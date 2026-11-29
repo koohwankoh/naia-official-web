@@ -1,0 +1,1421 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>나만의 eBook Player</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&family=Noto+Serif+KR:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-app: #f3efe6;
+      --bg-bar: rgba(250, 247, 240, 0.92);
+      --border-bar: #e2dacb;
+      --text-main: #2c251e;
+      --text-muted: #786d5f;
+      --accent: #8c5a32;
+      --accent-hover: #724725;
+      --page-bg: #fffdf8;
+      --book-shadow: 0 24px 55px -12px rgba(44, 37, 30, 0.28), 0 8px 20px -6px rgba(44, 37, 30, 0.14);
+      --spine-shadow: linear-gradient(90deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.06) 45%, rgba(0,0,0,0.18) 50%, rgba(0,0,0,0.06) 55%, rgba(0,0,0,0) 100%);
+    }
+
+    [data-theme="light"] {
+      --bg-app: #eef1f5;
+      --bg-bar: rgba(255, 255, 255, 0.94);
+      --border-bar: #dde2ea;
+      --text-main: #18202c;
+      --text-muted: #64748b;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --page-bg: #ffffff;
+      --book-shadow: 0 24px 55px -12px rgba(15, 23, 42, 0.2), 0 8px 20px -6px rgba(15, 23, 42, 0.1);
+    }
+
+    [data-theme="dark"] {
+      --bg-app: #14161a;
+      --bg-bar: rgba(26, 29, 36, 0.94);
+      --border-bar: #2d323d;
+      --text-main: #e5e7eb;
+      --text-muted: #9ca3af;
+      --accent: #d97706;
+      --accent-hover: #f59e0b;
+      --page-bg: #fcfaf5;
+      --book-shadow: 0 28px 65px -12px rgba(0, 0, 0, 0.7), 0 10px 24px -6px rgba(0, 0, 0, 0.5);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      font-family: 'Inter', 'Noto Sans KR', sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    /* Book Stage & 3D Perspective */
+    #stage-viewport {
+      perspective: 2400px;
+      perspective-origin: 50% 50%;
+      touch-action: pan-x pan-y;
+    }
+
+    #book-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform-style: preserve-3d;
+      transition: transform 0.2s ease-out;
+      box-shadow: var(--book-shadow);
+      border-radius: 6px;
+      background: var(--page-bg);
+      cursor: pointer;
+    }
+
+    .page-slot {
+      position: relative;
+      background: var(--page-bg);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+    }
+
+    .page-slot canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    /* Center Spine Gutter for 2-page spread */
+    #spine-gutter {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 36px;
+      transform: translateX(-50%);
+      background: var(--spine-shadow);
+      pointer-events: none;
+      z-index: 15;
+    }
+
+    /* Corner Curl Interactive Hotspots & Curl Animation */
+    .corner-hotspot {
+      position: absolute;
+      bottom: 0;
+      width: 120px;
+      height: 120px;
+      z-index: 25;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-end;
+      padding: 12px;
+      transition: opacity 0.2s ease;
+    }
+
+    .corner-hotspot.right {
+      right: 0;
+      justify-content: flex-end;
+    }
+
+    .corner-hotspot.left {
+      left: 0;
+      justify-content: flex-start;
+    }
+
+    /* Page Corner Curl Visual */
+    .corner-curl {
+      position: absolute;
+      bottom: 0;
+      width: 0;
+      height: 0;
+      pointer-events: none;
+      transition: width 0.24s cubic-bezier(0.22, 1, 0.36, 1), height 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+      opacity: 0;
+    }
+
+    .corner-hotspot.right .corner-curl {
+      right: 0;
+      background: linear-gradient(315deg,
+        rgba(0, 0, 0, 0.08) 0%,
+        rgba(0, 0, 0, 0.18) 46%,
+        #dfd5c5 49%,
+        #fffdf8 64%,
+        #f2eadc 100%);
+      box-shadow: -5px -5px 14px rgba(0, 0, 0, 0.18);
+      border-top-left-radius: 10px;
+    }
+
+    .corner-hotspot.left .corner-curl {
+      left: 0;
+      background: linear-gradient(45deg,
+        rgba(0, 0, 0, 0.08) 0%,
+        rgba(0, 0, 0, 0.18) 46%,
+        #dfd5c5 49%,
+        #fffdf8 64%,
+        #f2eadc 100%);
+      box-shadow: 5px -5px 14px rgba(0, 0, 0, 0.18);
+      border-top-right-radius: 10px;
+    }
+
+    .corner-hotspot:hover .corner-curl,
+    .corner-hotspot:active .corner-curl {
+      width: 48px;
+      height: 48px;
+      opacity: 1;
+    }
+
+    /* Programmatic curl state when touching anywhere on the book */
+    .corner-hotspot.curling .corner-curl {
+      width: 86px !important;
+      height: 86px !important;
+      opacity: 1 !important;
+    }
+
+    /* 3D Flipping Leaf Overlay */
+    #flip-leaf {
+      position: absolute;
+      top: 0;
+      height: 100%;
+      z-index: 30;
+      transform-style: preserve-3d;
+      pointer-events: none;
+      display: none;
+      will-change: transform;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+    }
+
+    #flip-leaf.animating {
+      display: block;
+      transition: transform 0.85s cubic-bezier(0.25, 0.8, 0.25, 1), box-shadow 0.85s ease;
+    }
+
+    .flip-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      background: var(--page-bg);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .flip-face canvas {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .flip-face.back {
+      transform: rotateY(180deg);
+    }
+
+    .flip-shade {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      transition: opacity 0.85s ease;
+    }
+
+    /* Custom Range Slider */
+    input[type="range"].page-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--border-bar);
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"].page-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.3);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    input[type="range"].page-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.18);
+    }
+
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+
+    #drop-overlay {
+      backdrop-filter: blur(6px);
+    }
+
+    @media (max-width: 640px) {
+      .corner-hotspot {
+        width: 90px;
+        height: 90px;
+      }
+      .corner-hotspot:hover .corner-curl,
+      .corner-hotspot:active .corner-curl {
+        width: 34px;
+        height: 34px;
+      }
+      .corner-hotspot.curling .corner-curl {
+        width: 68px !important;
+        height: 68px !important;
+      }
+    }
+  </style>
+</head>
+<body class="flex flex-col h-screen w-screen select-none">
+
+  <!-- Top Toolbar -->
+  <header class="h-14 shrink-0 px-3 sm:px-5 flex items-center justify-between border-b z-40"
+    style="background: var(--bg-bar); border-color: var(--border-bar); backdrop-filter: blur(10px);">
+    
+    <!-- Left: Brand & File Open -->
+    <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+      <div class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 text-white shadow-sm"
+        style="background: var(--accent);">
+        <i data-lucide="book-open" class="w-4 h-4"></i>
+      </div>
+      <div class="min-w-0">
+        <h1 id="book-title" class="text-sm sm:text-base font-semibold truncate max-w-[135px] sm:max-w-[260px] md:max-w-[360px]">
+          샘플 도서 (204p 체험판)
+        </h1>
+        <p id="book-subtitle" class="text-[11px] truncate hidden sm:block" style="color: var(--text-muted);">
+          v2.0 · 책 아무 곳이나 터치하면 귀퉁이가 감기며 넘어갑니다
+        </p>
+      </div>
+    </div>
+
+    <!-- Right: Controls -->
+    <div class="flex items-center gap-1 sm:gap-2 shrink-0">
+      <label for="pdf-file-input"
+        class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-white cursor-pointer shadow-sm transition-colors"
+        style="background: var(--accent);"
+        title="내 PDF 파일 열기">
+        <i data-lucide="folder-open" class="w-4 h-4"></i>
+        <span>PDF 열기</span>
+      </label>
+      <input id="pdf-file-input" type="file" accept="application/pdf,.pdf" class="hidden" />
+
+      <!-- Spread Mode Toggle -->
+      <button id="btn-spread-mode" type="button"
+        class="p-2 rounded-lg border text-xs font-medium flex items-center gap-1 transition-colors hover:opacity-80"
+        style="border-color: var(--border-bar); color: var(--text-main);"
+        title="1쪽 / 2쪽 양면 펼치기 전환">
+        <i data-lucide="columns-2" class="w-4 h-4"></i>
+        <span id="spread-label" class="hidden md:inline">양면</span>
+      </button>
+
+      <!-- Zoom Controls (Desktop / Tablet) -->
+      <div class="hidden sm:flex items-center rounded-lg border overflow-hidden" style="border-color: var(--border-bar);">
+        <button id="btn-zoom-out" type="button" class="p-1.5 hover:opacity-75 transition-opacity" title="축소">
+          <i data-lucide="zoom-out" class="w-4 h-4"></i>
+        </button>
+        <span id="zoom-label" class="px-1.5 text-xs font-medium min-w-[42px] text-center">100%</span>
+        <button id="btn-zoom-in" type="button" class="p-1.5 hover:opacity-75 transition-opacity" title="확대">
+          <i data-lucide="zoom-in" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Page Sound Toggle -->
+      <button id="btn-sound" type="button"
+        class="p-2 rounded-lg border transition-colors hover:opacity-80"
+        style="border-color: var(--border-bar);"
+        title="책장 넘김 소리 켜기/끄기">
+        <i data-lucide="volume-2" class="w-4 h-4"></i>
+      </button>
+
+      <!-- Theme Cycle -->
+      <button id="btn-theme" type="button"
+        class="p-2 rounded-lg border transition-colors hover:opacity-80"
+        style="border-color: var(--border-bar);"
+        title="화면 테마 변경 (서재 / 라이트 / 다크)">
+        <i data-lucide="sun-moon" class="w-4 h-4"></i>
+      </button>
+
+      <!-- Fullscreen -->
+      <button id="btn-fullscreen" type="button"
+        class="hidden sm:inline-flex p-2 rounded-lg border transition-colors hover:opacity-80"
+        style="border-color: var(--border-bar);"
+        title="전체 화면">
+        <i data-lucide="maximize-2" class="w-4 h-4"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Book Viewport -->
+  <main id="stage-viewport" class="relative flex-1 flex p-2.5 sm:p-6 overflow-auto">
+    
+    <!-- Loading Indicator -->
+    <!-- Exit Focus Fullscreen Floating Button -->
+    <button id="btn-exit-focus" type="button"
+      class="hidden fixed top-3 right-3 z-50 px-3 py-1.5 rounded-full shadow-lg text-xs font-medium text-white flex items-center gap-1.5 opacity-85 hover:opacity-100 transition-opacity"
+      style="background: rgba(24, 24, 27, 0.85);">
+      <i data-lucide="minimize-2" class="w-3.5 h-3.5"></i>
+      <span>전체화면 닫기</span>
+    </button>
+
+    <div id="loading-badge" class="hidden absolute top-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full shadow-lg flex items-center gap-2 text-xs font-medium text-white"
+      style="background: var(--accent);">
+      <svg class="animate-spin h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+      </svg>
+      <span id="loading-text">PDF 불러오는 중...</span>
+    </div>
+
+    <!-- Book Container -->
+    <div id="book-wrapper" class="m-auto shrink-0" title="책을 터치/클릭하면 다음 페이지로 넘어갑니다 (좌측 22% 영역은 이전 페이지)">
+      <!-- Left Page Slot (visible in 2-page spread) -->
+      <div id="slot-left" class="page-slot">
+        <canvas id="canvas-left"></canvas>
+      </div>
+
+      <!-- Right / Single Page Slot -->
+      <div id="slot-right" class="page-slot">
+        <canvas id="canvas-right"></canvas>
+      </div>
+
+      <!-- Center Spine Shadow -->
+      <div id="spine-gutter"></div>
+
+      <!-- 3D Flipping Leaf Overlay -->
+      <div id="flip-leaf">
+        <div class="flip-face front">
+          <canvas id="canvas-flip-front"></canvas>
+          <div id="flip-shade-front" class="flip-shade"></div>
+        </div>
+        <div class="flip-face back">
+          <canvas id="canvas-flip-back"></canvas>
+          <div id="flip-shade-back" class="flip-shade"></div>
+        </div>
+      </div>
+
+      <!-- Bottom Corner Curl Hotspots -->
+      <div id="corner-prev" class="corner-hotspot left" title="좌측 하단: 이전 장으로">
+        <div class="corner-curl"></div>
+        <span class="text-[10px] font-medium px-1.5 py-0.5 rounded bg-black/5 opacity-0 hover:opacity-100 transition-opacity pointer-events-none"
+          style="color: var(--text-muted);">이전</span>
+      </div>
+
+      <div id="corner-next" class="corner-hotspot right" title="우측 하단: 다음 장으로">
+        <div class="corner-curl"></div>
+        <span class="text-[10px] font-medium px-1.5 py-0.5 rounded bg-black/5 opacity-0 hover:opacity-100 transition-opacity pointer-events-none"
+          style="color: var(--text-muted);">다음</span>
+      </div>
+    </div>
+
+    <!-- Drag & Drop Overlay -->
+    <div id="drop-overlay" class="hidden fixed inset-0 z-50 bg-black/45 flex items-center justify-center p-6">
+      <div class="max-w-md w-full rounded-2xl border-2 border-dashed p-8 text-center shadow-2xl"
+        style="background: var(--page-bg); border-color: var(--accent); color: var(--text-main);">
+        <div class="w-14 h-14 mx-auto mb-4 rounded-full flex items-center justify-center text-white" style="background: var(--accent);">
+          <i data-lucide="file-up" class="w-7 h-7"></i>
+        </div>
+        <h2 class="text-lg font-bold mb-1">여기에 PDF 파일을 놓아주세요</h2>
+        <p class="text-sm" style="color: var(--text-muted);">204페이지 대용량 PDF도 바로 책 형태로 열립니다</p>
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast-box" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-lg text-xs sm:text-sm font-medium text-white shadow-lg transition-opacity duration-200"
+      style="background: rgba(24, 24, 27, 0.88);">
+    </div>
+  </main>
+
+  <!-- Bottom Navigation Bar -->
+  <footer class="shrink-0 px-3 sm:px-5 py-2.5 border-t z-40 flex flex-col gap-2"
+    style="background: var(--bg-bar); border-color: var(--border-bar); backdrop-filter: blur(10px);">
+    
+    <!-- Progress Slider Row -->
+    <div class="flex items-center gap-3 max-w-4xl w-full mx-auto">
+      <span class="text-[11px] font-medium tabular-nums shrink-0" style="color: var(--text-muted);">1</span>
+      <input id="page-slider" type="range" min="1" max="204" value="1" class="page-slider flex-1" aria-label="페이지 이동 슬라이더" />
+      <span id="slider-max-label" class="text-[11px] font-medium tabular-nums shrink-0" style="color: var(--text-muted);">204</span>
+    </div>
+
+    <!-- Action Buttons & Jump-to-Page Row -->
+    <div class="flex items-center justify-between max-w-4xl w-full mx-auto gap-2">
+      <!-- Left: First & Prev -->
+      <div class="flex items-center gap-1 sm:gap-1.5">
+        <button id="btn-first" type="button"
+          class="px-2.5 py-1.5 rounded-lg border text-xs font-medium flex items-center gap-1 transition-colors hover:opacity-80 disabled:opacity-35"
+          style="border-color: var(--border-bar);"
+          title="첫 페이지로 바로가기 (Home)">
+          <i data-lucide="chevrons-left" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">첫 페이지</span>
+        </button>
+        <button id="btn-prev" type="button"
+          class="px-2.5 py-1.5 rounded-lg border text-xs font-medium flex items-center gap-1 transition-colors hover:opacity-80 disabled:opacity-35"
+          style="border-color: var(--border-bar);"
+          title="이전 페이지 (←)">
+          <i data-lucide="chevron-left" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">이전</span>
+        </button>
+      </div>
+
+      <!-- Center: Direct Page Input -->
+      <form id="jump-form" class="flex items-center gap-1.5">
+        <input id="page-input" type="number" min="1" max="204" value="1"
+          class="w-14 sm:w-16 px-2 py-1 text-center text-xs sm:text-sm font-semibold rounded-lg border focus:outline-none focus:ring-2"
+          style="background: var(--page-bg); border-color: var(--border-bar); color: #1f2937;"
+          aria-label="이동할 페이지 번호" />
+        <span class="text-xs sm:text-sm font-medium tabular-nums" style="color: var(--text-muted);">
+          / <span id="total-pages-label">204</span>
+        </span>
+        <button type="submit"
+          class="px-2.5 py-1 rounded-lg text-xs font-medium text-white transition-opacity hover:opacity-90"
+          style="background: var(--accent);">
+          이동
+        </button>
+      </form>
+
+      <!-- Right: Next & Last -->
+      <div class="flex items-center gap-1 sm:gap-1.5">
+        <button id="btn-next" type="button"
+          class="px-2.5 py-1.5 rounded-lg border text-xs font-medium flex items-center gap-1 transition-colors hover:opacity-80 disabled:opacity-35"
+          style="border-color: var(--border-bar);"
+          title="다음 페이지 (→)">
+          <span class="hidden sm:inline">다음</span>
+          <i data-lucide="chevron-right" class="w-4 h-4"></i>
+        </button>
+        <button id="btn-last" type="button"
+          class="px-2.5 py-1.5 rounded-lg border text-xs font-medium flex items-center gap-1 transition-colors hover:opacity-80 disabled:opacity-35"
+          style="border-color: var(--border-bar);"
+          title="마지막 페이지로 바로가기 (End)">
+          <span class="hidden sm:inline">끝 페이지</span>
+          <i data-lucide="chevrons-right" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      'use strict';
+
+      if (window.pdfjsLib) {
+        pdfjsLib.GlobalWorkerOptions.workerSrc =
+          'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      }
+
+      const state = {
+        mode: 'demo',
+        pdfDoc: null,
+        totalPages: 204,
+        currentPage: 1,
+        spreadMode: 'auto',
+        isDoublePage: false,
+        zoom: 1,
+        themeIndex: 0,
+        themes: ['warm', 'light', 'dark'],
+        soundEnabled: true,
+        isFlipping: false,
+        isRendering: false,
+        fileKey: 'demo-204-book',
+        pageAspect: 0.707,
+        renderCache: new Map(),
+        inFlightRenders: new Map(),
+        renderEpoch: 0
+      };
+
+      const el = {
+        viewport: document.getElementById('stage-viewport'),
+        bookWrapper: document.getElementById('book-wrapper'),
+        slotLeft: document.getElementById('slot-left'),
+        slotRight: document.getElementById('slot-right'),
+        canvasLeft: document.getElementById('canvas-left'),
+        canvasRight: document.getElementById('canvas-right'),
+        spineGutter: document.getElementById('spine-gutter'),
+        flipLeaf: document.getElementById('flip-leaf'),
+        canvasFlipFront: document.getElementById('canvas-flip-front'),
+        canvasFlipBack: document.getElementById('canvas-flip-back'),
+        flipShadeFront: document.getElementById('flip-shade-front'),
+        flipShadeBack: document.getElementById('flip-shade-back'),
+        cornerPrev: document.getElementById('corner-prev'),
+        cornerNext: document.getElementById('corner-next'),
+        fileInput: document.getElementById('pdf-file-input'),
+        dropOverlay: document.getElementById('drop-overlay'),
+        bookTitle: document.getElementById('book-title'),
+        bookSubtitle: document.getElementById('book-subtitle'),
+        loadingBadge: document.getElementById('loading-badge'),
+        loadingText: document.getElementById('loading-text'),
+        toastBox: document.getElementById('toast-box'),
+        pageSlider: document.getElementById('page-slider'),
+        sliderMaxLabel: document.getElementById('slider-max-label'),
+        pageInput: document.getElementById('page-input'),
+        totalPagesLabel: document.getElementById('total-pages-label'),
+        jumpForm: document.getElementById('jump-form'),
+        btnFirst: document.getElementById('btn-first'),
+        btnPrev: document.getElementById('btn-prev'),
+        btnNext: document.getElementById('btn-next'),
+        btnLast: document.getElementById('btn-last'),
+        btnSpreadMode: document.getElementById('btn-spread-mode'),
+        spreadLabel: document.getElementById('spread-label'),
+        btnZoomIn: document.getElementById('btn-zoom-in'),
+        btnZoomOut: document.getElementById('btn-zoom-out'),
+        zoomLabel: document.getElementById('zoom-label'),
+        btnSound: document.getElementById('btn-sound'),
+        btnTheme: document.getElementById('btn-theme'),
+        btnFullscreen: document.getElementById('btn-fullscreen')
+      };
+
+      // Audio Context for soft paper flip sound
+      let audioCtx = null;
+      function unlockAudio() {
+        try {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextClass) return;
+          if (!audioCtx) audioCtx = new AudioContextClass();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+        } catch (e) {}
+      }
+
+      function playPageFlipSound() {
+        if (!state.soundEnabled) return;
+        try {
+          unlockAudio();
+          if (!audioCtx) return;
+
+          const duration = 0.28;
+          const bufferSize = Math.floor(audioCtx.sampleRate * duration);
+          const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+          const data = buffer.getChannelData(0);
+
+          for (let i = 0; i < bufferSize; i++) {
+            const t = i / bufferSize;
+            const env = Math.sin(t * Math.PI) * Math.pow(1 - t, 1.15);
+            data[i] = (Math.random() * 2 - 1) * env * 0.32;
+          }
+
+          const noise = audioCtx.createBufferSource();
+          noise.buffer = buffer;
+
+          const filter = audioCtx.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.setValueAtTime(1250, audioCtx.currentTime);
+          filter.frequency.exponentialRampToValueAtTime(2300, audioCtx.currentTime + duration);
+          filter.Q.value = 1.0;
+
+          const gain = audioCtx.createGain();
+          gain.gain.setValueAtTime(0.4, audioCtx.currentTime);
+
+          noise.connect(filter);
+          filter.connect(gain);
+          gain.connect(audioCtx.destination);
+          noise.start(0);
+        } catch (e) {}
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        el.toastBox.textContent = msg;
+        el.toastBox.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.toastBox.classList.add('hidden');
+        }, 2500);
+      }
+
+      function saveProgress() {
+        try {
+          localStorage.setItem('ebook_pos_' + state.fileKey, String(state.currentPage));
+        } catch (e) {}
+      }
+
+      function loadProgress(key) {
+        try {
+          const val = parseInt(localStorage.getItem('ebook_pos_' + key), 10);
+          return Number.isFinite(val) ? val : 1;
+        } catch (e) {
+          return 1;
+        }
+      }
+
+      function updateLayoutGeometry() {
+        const vw = Math.max(200, el.viewport.clientWidth - (window.innerWidth < 640 ? 12 : 44));
+        const vh = Math.max(200, el.viewport.clientHeight - (window.innerWidth < 640 ? 12 : 36));
+
+        if (state.spreadMode === 'auto') {
+          state.isDoublePage = window.innerWidth >= 768 && vw / vh >= 1.05;
+        } else {
+          state.isDoublePage = state.spreadMode === 'double';
+        }
+
+        const aspect = (Number.isFinite(state.pageAspect) && state.pageAspect > 0.1) ? state.pageAspect : 0.707;
+        let singleW, singleH;
+
+        if (state.isDoublePage) {
+          singleH = vh;
+          singleW = singleH * aspect;
+          if (singleW * 2 > vw) {
+            singleW = vw / 2;
+            singleH = singleW / aspect;
+          }
+          singleW *= state.zoom;
+          singleH *= state.zoom;
+          el.slotLeft.style.display = 'flex';
+          el.spineGutter.style.display = 'block';
+          el.slotLeft.style.width = Math.max(100, Math.floor(singleW)) + 'px';
+          el.slotLeft.style.height = Math.max(140, Math.floor(singleH)) + 'px';
+          el.slotRight.style.width = Math.max(100, Math.floor(singleW)) + 'px';
+          el.slotRight.style.height = Math.max(140, Math.floor(singleH)) + 'px';
+        } else {
+          singleH = vh;
+          singleW = singleH * aspect;
+          if (singleW > vw) {
+            singleW = vw;
+            singleH = singleW / aspect;
+          }
+          singleW *= state.zoom;
+          singleH *= state.zoom;
+          el.slotLeft.style.display = 'none';
+          el.spineGutter.style.display = 'none';
+          el.slotRight.style.width = Math.max(120, Math.floor(singleW)) + 'px';
+          el.slotRight.style.height = Math.max(160, Math.floor(singleH)) + 'px';
+        }
+
+        el.bookWrapper.style.transform = 'none';
+        el.spreadLabel.textContent = state.isDoublePage ? '2쪽' : '1쪽';
+        el.zoomLabel.textContent = Math.round(state.zoom * 100) + '%';
+
+        return {
+          width: Math.max(120, Math.floor(singleW)),
+          height: Math.max(160, Math.floor(singleH))
+        };
+      }
+
+      function copyCanvas(srcCanvas, dstCanvas) {
+        try {
+          if (!srcCanvas || !dstCanvas || srcCanvas.width <= 0 || srcCanvas.height <= 0) return false;
+          dstCanvas.width = srcCanvas.width;
+          dstCanvas.height = srcCanvas.height;
+          const ctx = dstCanvas.getContext('2d');
+          if (!ctx) return false;
+          ctx.clearRect(0, 0, dstCanvas.width, dstCanvas.height);
+          ctx.drawImage(srcCanvas, 0, 0);
+          return true;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      function renderDemoPageToCanvas(pageNum, targetCanvas, width, height) {
+        try {
+          const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+          targetCanvas.width = Math.max(1, Math.floor(width * dpr));
+          targetCanvas.height = Math.max(1, Math.floor(height * dpr));
+          const ctx = targetCanvas.getContext('2d');
+          if (!ctx) return;
+          ctx.scale(dpr, dpr);
+
+          ctx.fillStyle = '#fffdf8';
+          ctx.fillRect(0, 0, width, height);
+
+          if (pageNum === 1) {
+            ctx.fillStyle = '#2c251e';
+            ctx.fillRect(0, 0, width, height);
+            ctx.strokeStyle = '#c59b6d';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(width * 0.08, height * 0.06, width * 0.84, height * 0.88);
+
+            ctx.fillStyle = '#e6d5b8';
+            ctx.textAlign = 'center';
+            ctx.font = `600 ${Math.max(11, width * 0.036)}px "Noto Sans KR", sans-serif`;
+            ctx.fillText('MY PERSONAL EBOOK EDITION', width / 2, height * 0.24);
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = `700 ${Math.max(18, width * 0.068)}px "Noto Serif KR", serif`;
+            ctx.fillText('나만의 204페이지', width / 2, height * 0.42);
+            ctx.fillText('PDF 전자책 리더', width / 2, height * 0.51);
+
+            ctx.fillStyle = '#c59b6d';
+            ctx.fillRect(width * 0.35, height * 0.58, width * 0.3, 2);
+
+            ctx.fillStyle = '#d1c7b7';
+            ctx.font = `400 ${Math.max(11, width * 0.034)}px "Noto Sans KR", sans-serif`;
+            ctx.fillText('상단 [PDF 열기] 버튼으로 내 책을 불러오세요', width / 2, height * 0.72);
+            ctx.fillText('v2.0 · 책 아무 곳이나 터치하면 귀퉁이가 감기며 넘어갑니다', width / 2, height * 0.78);
+          } else if (pageNum === state.totalPages) {
+            ctx.fillStyle = '#f8f4eb';
+            ctx.fillRect(0, 0, width, height);
+            ctx.fillStyle = '#2c251e';
+            ctx.textAlign = 'center';
+            ctx.font = `700 ${Math.max(16, width * 0.055)}px "Noto Serif KR", serif`;
+            ctx.fillText('마지막 페이지입니다', width / 2, height * 0.44);
+            ctx.fillStyle = '#786d5f';
+            ctx.font = `400 ${Math.max(11, width * 0.034)}px "Noto Sans KR", sans-serif`;
+            ctx.fillText(`총 ${state.totalPages}페이지 완독`, width / 2, height * 0.52);
+            ctx.fillText('좌측 영역이나 첫 페이지 버튼으로 돌아갈 수 있습니다', width / 2, height * 0.59);
+          } else {
+            ctx.fillStyle = '#8c5a32';
+            ctx.textAlign = 'left';
+            ctx.font = `600 ${Math.max(10, width * 0.03)}px "Noto Sans KR", sans-serif`;
+            const chapter = Math.ceil(pageNum / 20);
+            ctx.fillText(`CHAPTER ${chapter}`, width * 0.11, height * 0.11);
+
+            ctx.fillStyle = '#2c251e';
+            ctx.font = `700 ${Math.max(14, width * 0.048)}px "Noto Serif KR", serif`;
+            ctx.fillText(`제 ${pageNum} 쪽 — 책장 넘김 미리보기`, width * 0.11, height * 0.18);
+
+            ctx.fillStyle = '#e2dacb';
+            ctx.fillRect(width * 0.11, height * 0.21, width * 0.78, 1);
+
+            ctx.fillStyle = '#3d352d';
+            const bodySize = Math.max(10.5, width * 0.032);
+            ctx.font = `400 ${bodySize}px "Noto Serif KR", serif`;
+
+            const lines = [
+              '이 화면은 PDF 파일을 불러오기 전에 책장 넘김 효과와',
+              '페이지 이동 기능을 바로 테스트해 보실 수 있는 204쪽',
+              '샘플 북입니다.',
+              '',
+              '• 책의 아무 곳이나 터치(클릭)하면 우측 하단 귀퉁이가',
+              '  살짝 감기면서 천천히 다음 페이지로 넘어갑니다.',
+              '• 좌측 가장자리(약 22%)를 터치하거나 오른쪽으로',
+              '  스와이프하면 이전 페이지로 돌아갑니다.',
+              '• 하단 바의 첫 페이지, 끝 페이지, 번호 입력 바로가기로',
+              '  204페이지 어디든 즉시 이동할 수 있습니다.',
+              '',
+              '상단의 [PDF 열기]를 누르거나 PDF 파일을 화면 위로',
+              '끌어다 놓으면 가지고 계신 204페이지 책이 바로 열립니다.'
+            ];
+
+            let y = height * 0.28;
+            const lineH = bodySize * 1.85;
+            for (const line of lines) {
+              if (y > height * 0.86) break;
+              ctx.fillText(line, width * 0.11, y);
+              y += lineH;
+            }
+          }
+
+          ctx.fillStyle = pageNum === 1 ? '#a89b8c' : '#786d5f';
+          ctx.textAlign = 'center';
+          ctx.font = `500 ${Math.max(10, width * 0.028)}px "Inter", sans-serif`;
+          ctx.fillText(`- ${pageNum} -`, width / 2, height * 0.94);
+        } catch (e) {}
+      }
+
+      // Safe PDF page renderer (caps canvas pixels for 4K PDFs & prevents unhandled rejections)
+      async function getRenderedPdfCanvas(pageNum, width, height) {
+        if (!state.pdfDoc || pageNum < 1 || pageNum > state.totalPages) return null;
+        const cacheKey = `${pageNum}_${width}x${height}`;
+        if (state.renderCache.has(cacheKey)) {
+          return state.renderCache.get(cacheKey);
+        }
+        if (state.inFlightRenders.has(cacheKey)) {
+          return state.inFlightRenders.get(cacheKey);
+        }
+
+        const promise = (async () => {
+          try {
+            const page = await state.pdfDoc.getPage(pageNum);
+            const unscaledViewport = page.getViewport({ scale: 1 });
+            if (!unscaledViewport || unscaledViewport.width <= 0 || unscaledViewport.height <= 0) {
+              return null;
+            }
+
+            const dpr = Math.min(window.devicePixelRatio || 1, 2.0);
+            let scale = Math.min(
+              (width * dpr) / unscaledViewport.width,
+              (height * dpr) / unscaledViewport.height
+            );
+
+            // Allow crisp HiDPI rendering up to 2800px even at 160%~200% zoom
+            const maxDim = 2800;
+            const rawW = unscaledViewport.width * scale;
+            const rawH = unscaledViewport.height * scale;
+            if (rawW > maxDim || rawH > maxDim) {
+              scale *= Math.min(maxDim / rawW, maxDim / rawH);
+            }
+
+            const viewport = page.getViewport({ scale: Math.max(0.1, scale) });
+            const offscreen = document.createElement('canvas');
+            offscreen.width = Math.max(1, Math.floor(viewport.width));
+            offscreen.height = Math.max(1, Math.floor(viewport.height));
+            const offCtx = offscreen.getContext('2d');
+            if (!offCtx) return null;
+
+            await page.render({ canvasContext: offCtx, viewport }).promise;
+
+            if (state.renderCache.size >= 12) {
+              const oldestKey = state.renderCache.keys().next().value;
+              state.renderCache.delete(oldestKey);
+            }
+            state.renderCache.set(cacheKey, offscreen);
+            return offscreen;
+          } catch (err) {
+            return null;
+          }
+        })();
+
+        state.inFlightRenders.set(cacheKey, promise);
+        try {
+          return await promise;
+        } finally {
+          state.inFlightRenders.delete(cacheKey);
+        }
+      }
+
+      async function renderPageToCanvas(pageNum, targetCanvas, width, height) {
+        try {
+          if (!targetCanvas) return;
+          if (!pageNum || pageNum < 1 || pageNum > state.totalPages) {
+            const ctx = targetCanvas.getContext('2d');
+            targetCanvas.width = Math.max(1, width);
+            targetCanvas.height = Math.max(1, height);
+            if (ctx) {
+              ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--page-bg') || '#fffdf8';
+              ctx.fillRect(0, 0, width, height);
+            }
+            return;
+          }
+
+          if (state.mode === 'demo') {
+            renderDemoPageToCanvas(pageNum, targetCanvas, width, height);
+            return;
+          }
+
+          const offscreen = await getRenderedPdfCanvas(pageNum, width, height);
+          if (offscreen) {
+            copyCanvas(offscreen, targetCanvas);
+          }
+        } catch (err) {}
+      }
+
+      async function preloadNearbyPages(basePage, width, height, epoch) {
+        if (state.mode !== 'pdf') return;
+        const offsets = state.isDoublePage ? [2, 3, -2, -1] : [1, -1, 2];
+        for (const offset of offsets) {
+          if (epoch !== state.renderEpoch) return;
+          const p = basePage + offset;
+          if (p >= 1 && p <= state.totalPages) {
+            const key = `${p}_${width}x${height}`;
+            if (!state.renderCache.has(key)) {
+              await getRenderedPdfCanvas(p, width, height);
+            }
+          }
+        }
+      }
+
+      function getVisiblePages(anchor) {
+        if (!state.isDoublePage) {
+          return { left: null, right: anchor };
+        }
+        const leftPage = anchor % 2 === 1 ? anchor : anchor - 1;
+        const rightPage = leftPage + 1 <= state.totalPages ? leftPage + 1 : null;
+        return { left: leftPage, right: rightPage };
+      }
+
+      async function renderCurrentView() {
+        const myEpoch = ++state.renderEpoch;
+        try {
+          const size = updateLayoutGeometry();
+          const { left, right } = getVisiblePages(state.currentPage);
+
+          // Render sequentially to avoid 4K PDF memory spikes in 2-page spread mode
+          if (state.isDoublePage) {
+            await renderPageToCanvas(left, el.canvasLeft, size.width, size.height);
+            if (myEpoch !== state.renderEpoch) return;
+            await renderPageToCanvas(right, el.canvasRight, size.width, size.height);
+          } else {
+            await renderPageToCanvas(right, el.canvasRight, size.width, size.height);
+          }
+
+          if (myEpoch !== state.renderEpoch) return;
+          updateNavigationUI();
+          preloadNearbyPages(state.currentPage, size.width, size.height, myEpoch).catch(() => {});
+        } catch (e) {}
+      }
+
+      function updateNavigationUI() {
+        const p = state.currentPage;
+        const max = state.totalPages;
+
+        el.pageInput.value = p;
+        el.pageInput.max = max;
+        el.pageSlider.max = max;
+        el.pageSlider.value = p;
+        el.sliderMaxLabel.textContent = max;
+        el.totalPagesLabel.textContent = max;
+
+        const atStart = state.isDoublePage ? (p <= 2 && getVisiblePages(p).left === 1) : p <= 1;
+        const atEnd = state.isDoublePage ? (getVisiblePages(p).left + 1 >= max) : p >= max;
+
+        el.btnFirst.disabled = atStart;
+        el.btnPrev.disabled = atStart;
+        el.btnNext.disabled = atEnd;
+        el.btnLast.disabled = atEnd;
+
+        el.cornerPrev.style.opacity = atStart ? '0.2' : '1';
+        el.cornerPrev.style.pointerEvents = atStart ? 'none' : 'auto';
+        el.cornerNext.style.opacity = atEnd ? '0.2' : '1';
+        el.cornerNext.style.pointerEvents = atEnd ? 'none' : 'auto';
+
+        saveProgress();
+      }
+
+      async function flipToPage(targetPage, direction) {
+        targetPage = Math.max(1, Math.min(state.totalPages, targetPage));
+        if (state.isFlipping) return;
+
+        if (state.isDoublePage) {
+          const curPair = getVisiblePages(state.currentPage);
+          const tgtPair = getVisiblePages(targetPage);
+          if (curPair.left === tgtPair.left) return;
+        } else if (targetPage === state.currentPage) {
+          return;
+        }
+
+        state.isFlipping = true;
+        playPageFlipSound();
+
+        const safetyUnlock = setTimeout(() => {
+          el.cornerNext.classList.remove('curling');
+          el.cornerPrev.classList.remove('curling');
+          el.flipLeaf.classList.remove('animating');
+          el.flipLeaf.style.display = 'none';
+          state.isFlipping = false;
+        }, 1800);
+
+        try {
+          const size = updateLayoutGeometry();
+          const isNext = direction === 'next';
+          const curlHotspot = isNext ? el.cornerNext : el.cornerPrev;
+          curlHotspot.classList.add('curling');
+
+          el.flipLeaf.style.width = size.width + 'px';
+          el.flipLeaf.style.height = size.height + 'px';
+
+          if (state.isDoublePage) {
+            const tgtPair = getVisiblePages(targetPage);
+
+            if (isNext) {
+              copyCanvas(el.canvasRight, el.canvasFlipFront);
+              el.flipLeaf.style.left = '50%';
+              el.flipLeaf.style.transformOrigin = 'left center';
+              el.flipLeaf.style.transform = 'rotateY(0deg)';
+              el.flipShadeFront.style.background = 'linear-gradient(90deg, rgba(0,0,0,0.08) 0%, rgba(0,0,0,0) 25%)';
+              el.flipShadeBack.style.background = 'linear-gradient(270deg, rgba(0,0,0,0.14) 0%, rgba(0,0,0,0) 30%)';
+
+              await renderPageToCanvas(tgtPair.left, el.canvasFlipBack, size.width, size.height);
+              await renderPageToCanvas(tgtPair.right, el.canvasRight, size.width, size.height);
+            } else {
+              copyCanvas(el.canvasLeft, el.canvasFlipFront);
+              el.flipLeaf.style.left = '0';
+              el.flipLeaf.style.transformOrigin = 'right center';
+              el.flipLeaf.style.transform = 'rotateY(0deg)';
+              el.flipShadeFront.style.background = 'linear-gradient(270deg, rgba(0,0,0,0.08) 0%, rgba(0,0,0,0) 25%)';
+              el.flipShadeBack.style.background = 'linear-gradient(90deg, rgba(0,0,0,0.14) 0%, rgba(0,0,0,0) 30%)';
+
+              await renderPageToCanvas(tgtPair.right, el.canvasFlipBack, size.width, size.height);
+              await renderPageToCanvas(tgtPair.left, el.canvasLeft, size.width, size.height);
+            }
+
+            await new Promise((r) => setTimeout(r, 130));
+            curlHotspot.classList.remove('curling');
+
+            el.flipLeaf.classList.add('animating');
+            void el.flipLeaf.offsetWidth;
+            el.flipLeaf.style.transform = isNext ? 'rotateY(-180deg)' : 'rotateY(180deg)';
+
+            await new Promise((r) => setTimeout(r, 860));
+            state.currentPage = targetPage;
+            el.flipLeaf.classList.remove('animating');
+            el.flipLeaf.style.display = 'none';
+            await renderCurrentView();
+          } else {
+            if (isNext) {
+              copyCanvas(el.canvasRight, el.canvasFlipFront);
+              el.flipLeaf.style.left = '0';
+              el.flipLeaf.style.transformOrigin = 'left center';
+              el.flipLeaf.style.transform = 'rotateY(0deg)';
+              el.flipShadeFront.style.background = 'linear-gradient(270deg, rgba(0,0,0,0.12) 0%, rgba(0,0,0,0) 35%)';
+
+              await renderPageToCanvas(targetPage, el.canvasRight, size.width, size.height);
+
+              await new Promise((r) => setTimeout(r, 150));
+              curlHotspot.classList.remove('curling');
+
+              el.flipLeaf.classList.add('animating');
+              void el.flipLeaf.offsetWidth;
+              el.flipLeaf.style.transform = 'rotateY(-120deg)';
+
+              await new Promise((r) => setTimeout(r, 860));
+            } else {
+              await renderPageToCanvas(targetPage, el.canvasFlipFront, size.width, size.height);
+              el.flipLeaf.style.left = '0';
+              el.flipLeaf.style.transformOrigin = 'left center';
+              el.flipLeaf.style.transform = 'rotateY(-120deg)';
+              el.flipShadeFront.style.background = 'linear-gradient(270deg, rgba(0,0,0,0.12) 0%, rgba(0,0,0,0) 35%)';
+
+              await new Promise((r) => setTimeout(r, 120));
+              curlHotspot.classList.remove('curling');
+
+              el.flipLeaf.classList.add('animating');
+              void el.flipLeaf.offsetWidth;
+              el.flipLeaf.style.transform = 'rotateY(0deg)';
+
+              await new Promise((r) => setTimeout(r, 860));
+            }
+
+            state.currentPage = targetPage;
+            el.flipLeaf.classList.remove('animating');
+            el.flipLeaf.style.display = 'none';
+            await renderCurrentView();
+          }
+        } catch (err) {
+          // Recover silently on transient errors
+        } finally {
+          clearTimeout(safetyUnlock);
+          el.cornerNext.classList.remove('curling');
+          el.cornerPrev.classList.remove('curling');
+          el.flipLeaf.classList.remove('animating');
+          el.flipLeaf.style.display = 'none';
+          state.isFlipping = false;
+        }
+      }
+
+      function goNext() {
+        const step = state.isDoublePage ? 2 : 1;
+        const curLeft = state.isDoublePage ? getVisiblePages(state.currentPage).left : state.currentPage;
+        const target = Math.min(state.totalPages, curLeft + step);
+        if (state.isDoublePage && curLeft + 1 >= state.totalPages) return;
+        if (!state.isDoublePage && state.currentPage >= state.totalPages) return;
+        flipToPage(target, 'next').catch(() => {});
+      }
+
+      function goPrev() {
+        const step = state.isDoublePage ? 2 : 1;
+        const curLeft = state.isDoublePage ? getVisiblePages(state.currentPage).left : state.currentPage;
+        const target = Math.max(1, curLeft - step);
+        if (curLeft <= 1) return;
+        flipToPage(target, 'prev').catch(() => {});
+      }
+
+      async function jumpToPage(pageNum) {
+        const target = Math.max(1, Math.min(state.totalPages, pageNum));
+        if (state.isFlipping) return;
+        playPageFlipSound();
+        state.currentPage = target;
+        await renderCurrentView();
+        showToast(`${target}페이지로 이동했습니다`);
+      }
+
+      async function loadPdfFile(file) {
+        if (!file || (!file.type.includes('pdf') && !file.name.toLowerCase().endsWith('.pdf'))) {
+          showToast('PDF 파일(.pdf)만 열 수 있습니다.');
+          return;
+        }
+
+        el.loadingBadge.classList.remove('hidden');
+        el.loadingText.textContent = 'PDF 불러오는 중...';
+
+        try {
+          const arrayBuffer = await file.arrayBuffer();
+          let pdfDoc;
+          try {
+            pdfDoc = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+          } catch (workerErr) {
+            pdfDoc = await pdfjsLib.getDocument({ data: arrayBuffer, disableWorker: true }).promise;
+          }
+
+          state.pdfDoc = pdfDoc;
+          state.mode = 'pdf';
+          state.totalPages = pdfDoc.numPages;
+          state.renderCache.clear();
+          state.inFlightRenders.clear();
+          state.fileKey = `${file.name}_${file.size}`;
+
+          const firstPage = await pdfDoc.getPage(1);
+          const vp = firstPage.getViewport({ scale: 1 });
+          state.pageAspect = vp.width / vp.height;
+
+          const savedPage = loadProgress(state.fileKey);
+          state.currentPage = Math.min(Math.max(1, savedPage), state.totalPages);
+
+          el.bookTitle.textContent = file.name.replace(/\.pdf$/i, '');
+          el.bookSubtitle.textContent = `총 ${state.totalPages}페이지 · PDF eBook`;
+
+          await renderCurrentView();
+          showToast(`총 ${state.totalPages}페이지 책을 열었습니다.`);
+        } catch (err) {
+          showToast('PDF 파일을 읽는 중 오류가 발생했습니다.');
+        } finally {
+          el.loadingBadge.classList.add('hidden');
+        }
+      }
+
+      // Unified Touch & Click Handling on Book Surface
+      let touchStartX = 0;
+      let touchStartY = 0;
+      let touchStartTime = 0;
+      let lastTouchEndTime = 0;
+
+      el.bookWrapper.addEventListener('touchstart', (e) => {
+        unlockAudio();
+        if (e.touches.length === 1) {
+          touchStartX = e.touches[0].clientX;
+          touchStartY = e.touches[0].clientY;
+          touchStartTime = Date.now();
+        }
+      }, { passive: true });
+
+      el.bookWrapper.addEventListener('touchend', (e) => {
+        if (e.changedTouches.length !== 1) return;
+        lastTouchEndTime = Date.now();
+
+        const touch = e.changedTouches[0];
+        const dx = touch.clientX - touchStartX;
+        const dy = touch.clientY - touchStartY;
+        const elapsed = Date.now() - touchStartTime;
+
+        if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+          if (dx < 0) goNext();
+          else goPrev();
+          return;
+        }
+
+        if (Math.abs(dx) < 16 && Math.abs(dy) < 16 && elapsed < 450) {
+          const rect = el.bookWrapper.getBoundingClientRect();
+          const relX = (touch.clientX - rect.left) / Math.max(1, rect.width);
+          if (relX < 0.22) {
+            goPrev();
+          } else {
+            goNext();
+          }
+        }
+      }, { passive: true });
+
+      el.bookWrapper.addEventListener('click', (e) => {
+        if (Date.now() - lastTouchEndTime < 500) return;
+        unlockAudio();
+        const rect = el.bookWrapper.getBoundingClientRect();
+        const relX = (e.clientX - rect.left) / Math.max(1, rect.width);
+        if (relX < 0.22) {
+          goPrev();
+        } else {
+          goNext();
+        }
+      });
+
+      el.btnNext.addEventListener('click', () => { unlockAudio(); goNext(); });
+      el.btnPrev.addEventListener('click', () => { unlockAudio(); goPrev(); });
+      el.btnFirst.addEventListener('click', () => { unlockAudio(); jumpToPage(1).catch(() => {}); });
+      el.btnLast.addEventListener('click', () => { unlockAudio(); jumpToPage(state.totalPages).catch(() => {}); });
+
+      el.jumpForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        unlockAudio();
+        const val = parseInt(el.pageInput.value, 10);
+        if (Number.isFinite(val)) {
+          jumpToPage(val).catch(() => {});
+        }
+        el.pageInput.blur();
+      });
+
+      el.pageSlider.addEventListener('input', (e) => {
+        el.pageInput.value = e.target.value;
+      });
+
+      el.pageSlider.addEventListener('change', (e) => {
+        unlockAudio();
+        const val = parseInt(e.target.value, 10);
+        if (Number.isFinite(val)) {
+          jumpToPage(val).catch(() => {});
+        }
+      });
+
+      el.fileInput.addEventListener('change', (e) => {
+        unlockAudio();
+        if (e.target.files && e.target.files[0]) {
+          loadPdfFile(e.target.files[0]).catch(() => {});
+          e.target.value = '';
+        }
+      });
+
+      let dragCounter = 0;
+      window.addEventListener('dragenter', (e) => {
+        e.preventDefault();
+        dragCounter++;
+        el.dropOverlay.classList.remove('hidden');
+      });
+      window.addEventListener('dragleave', (e) => {
+        e.preventDefault();
+        dragCounter--;
+        if (dragCounter <= 0) {
+          dragCounter = 0;
+          el.dropOverlay.classList.add('hidden');
+        }
+      });
+      window.addEventListener('dragover', (e) => e.preventDefault());
+      window.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dragCounter = 0;
+        el.dropOverlay.classList.add('hidden');
+        if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
+          loadPdfFile(e.dataTransfer.files[0]).catch(() => {});
+        }
+      });
+
+      // Safe 1-page / 2-page spread toggle
+      el.btnSpreadMode.addEventListener('click', () => {
+        if (state.isFlipping) return;
+        const nextIsDouble = !state.isDoublePage;
+        state.spreadMode = nextIsDouble ? 'double' : 'single';
+        state.renderCache.clear();
+        renderCurrentView().catch(() => {});
+        showToast(nextIsDouble ? '2쪽 양면 펼치기로 전환' : '1쪽 보기로 전환');
+      });
+
+      let zoomRenderTimer = null;
+      function applyZoomChange() {
+        updateLayoutGeometry();
+        clearTimeout(zoomRenderTimer);
+        zoomRenderTimer = setTimeout(() => {
+          state.renderCache.clear();
+          renderCurrentView().catch(() => {});
+        }, 80);
+      }
+
+      el.btnZoomIn.addEventListener('click', () => {
+        state.zoom = Math.min(2.2, +(state.zoom + 0.15).toFixed(2));
+        applyZoomChange();
+      });
+      el.btnZoomOut.addEventListener('click', () => {
+        state.zoom = Math.max(0.7, +(state.zoom - 0.15).toFixed(2));
+        applyZoomChange();
+      });
+
+      el.btnSound.addEventListener('click', () => {
+        unlockAudio();
+        state.soundEnabled = !state.soundEnabled;
+        el.btnSound.innerHTML = `<i data-lucide="${state.soundEnabled ? 'volume-2' : 'volume-x'}" class="w-4 h-4"></i>`;
+        if (window.lucide) lucide.createIcons();
+        showToast(state.soundEnabled ? '책장 넘김 소리 켜짐' : '책장 넘김 소리 꺼짐');
+      });
+
+      el.btnTheme.addEventListener('click', () => {
+        state.themeIndex = (state.themeIndex + 1) % state.themes.length;
+        const theme = state.themes[state.themeIndex];
+        if (theme === 'warm') {
+          document.documentElement.removeAttribute('data-theme');
+          showToast('따뜻한 서재 테마');
+        } else {
+          document.documentElement.setAttribute('data-theme', theme);
+          showToast(theme === 'light' ? '깔끔한 라이트 테마' : '눈이 편한 다크 테마');
+        }
+      });
+
+      const headerEl = document.querySelector('header');
+      const footerEl = document.querySelector('footer');
+      const btnExitFocus = document.getElementById('btn-exit-focus');
+      let isFocusMode = false;
+
+      function setFocusMode(active) {
+        isFocusMode = active;
+        if (headerEl) headerEl.classList.toggle('hidden', active);
+        if (footerEl) footerEl.classList.toggle('hidden', active);
+        if (btnExitFocus) btnExitFocus.classList.toggle('hidden', !active);
+        state.renderCache.clear();
+        renderCurrentView().catch(() => {});
+      }
+
+      if (btnExitFocus) {
+        btnExitFocus.addEventListener('click', async () => {
+          try {
+            if (document.fullscreenElement && document.exitFullscreen) {
+              await document.exitFullscreen();
+            }
+          } catch (e) {}
+          setFocusMode(false);
+        });
+      }
+
+      el.btnFullscreen.addEventListener('click', async () => {
+        // Try native fullscreen first only if allowed, otherwise seamlessly toggle focus mode
+        if (document.fullscreenEnabled && document.documentElement.requestFullscreen) {
+          try {
+            if (!document.fullscreenElement) {
+              await document.documentElement.requestFullscreen();
+              return;
+            } else {
+              await document.exitFullscreen();
+              return;
+            }
+          } catch (e) {
+            // Native fullscreen blocked in embedded preview -> fall back to focus mode without error
+          }
+        }
+        setFocusMode(!isFocusMode);
+        showToast(isFocusMode ? '꽉 찬 화면 보기 (우측 상단 버튼으로 복귀)' : '기본 보기로 돌아왔습니다');
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && isFocusMode) {
+          setFocusMode(false);
+        }
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (document.activeElement === el.pageInput) return;
+        if (e.key === 'ArrowRight' || e.key === 'PageDown') {
+          e.preventDefault();
+          goNext();
+        } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+          e.preventDefault();
+          goPrev();
+        } else if (e.key === 'Home') {
+          e.preventDefault();
+          jumpToPage(1).catch(() => {});
+        } else if (e.key === 'End') {
+          e.preventDefault();
+          jumpToPage(state.totalPages).catch(() => {});
+        }
+      });
+
+      let resizeTimer = null;
+      window.addEventListener('resize', () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => {
+          state.renderCache.clear();
+          renderCurrentView().catch(() => {});
+        }, 120);
+      });
+
+      if (window.lucide) lucide.createIcons();
+      renderCurrentView().catch(() => {});
+    })();
+  </script>
+</body>
+</html>
