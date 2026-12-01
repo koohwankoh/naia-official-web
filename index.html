@@ -353,7 +353,7 @@
       font-weight: 800 !important;
     }
   
-    /* v3.3.6: AI eBook Player 3D 책넘김(Flip) 애니메이션 & 책등 그림자 */
+    /* v3.3.7: AI eBook Player 3D 책넘김(Flip) 애니메이션 & 책등 그림자 */
     .ebook-stage {
       perspective: 2400px;
     }
@@ -514,11 +514,11 @@
                 <div id="desktopEduPracticeSub" class="hidden group-hover/sub:block absolute left-full top-0 pl-1.5 z-50">
                   <div class="w-56 rounded-2xl bg-white border border-slate-200 shadow-2xl text-slate-800 py-2 px-2 space-y-1">
                     <div class="px-3 py-1 text-[10px] font-extrabold text-amber-500 uppercase tracking-wider border-b border-slate-200 mb-1">PRACTICE LAB</div>
-                    <a href="https://www.naia.kr/rotary-1" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between px-3 py-2 rounded-xl text-slate-700 hover:text-amber-700 hover:bg-amber-50 text-xs font-semibold transition">
+                    <a href="javascript:void(0)" onclick="openProtectedEduItem('practice', 'https://www.naia.kr/rotary-1', '국제로타리3650지구 (1강 실습)')" class="flex items-center justify-between px-3 py-2 rounded-xl text-slate-700 hover:text-amber-700 hover:bg-amber-50 text-xs font-semibold transition">
                       <span class="flex items-center gap-2"><i class="fa-solid fa-gear text-amber-500"></i> <span>국제로타리3650지구</span></span>
                       <span class="px-1.5 py-0.5 rounded bg-amber-100 text-[10px] text-amber-700 font-bold">1강 ↗</span>
                     </a>
-                    <a href="https://www.naia.kr/rotary-3" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between px-3 py-2 rounded-xl text-slate-700 hover:text-amber-700 hover:bg-amber-50 text-xs font-semibold transition">
+                    <a href="javascript:void(0)" onclick="openProtectedEduItem('practice', 'https://www.naia.kr/rotary-3', '국제로타리3650지구 (3강 실습)')" class="flex items-center justify-between px-3 py-2 rounded-xl text-slate-700 hover:text-amber-700 hover:bg-amber-50 text-xs font-semibold transition">
                       <span class="flex items-center gap-2"><i class="fa-solid fa-gear text-amber-500"></i> <span>국제로타리3650지구</span></span>
                       <span class="px-1.5 py-0.5 rounded bg-amber-100 text-[10px] text-amber-700 font-bold">3강 ↗</span>
                     </a>
@@ -791,11 +791,11 @@
                 </button>
               </div>
               <div id="mobileEduPracticeSub" class="hidden pt-1.5 pl-2 border-l-2 border-amber-500/40 space-y-1">
-                <a href="https://www.naia.kr/rotary-1" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-[11px] font-bold text-amber-300 hover:bg-amber-500/15">
+                <a href="javascript:void(0)" onclick="openProtectedEduItem('practice', 'https://www.naia.kr/rotary-1', '국제로타리3650지구 (1강 실습)')" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-[11px] font-bold text-amber-300 hover:bg-amber-500/15">
                   <span><i class="fa-solid fa-gear mr-1"></i> 국제로타리3650지구 (1강 실습)</span>
                   <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
                 </a>
-                <a href="https://www.naia.kr/rotary-3" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-[11px] font-bold text-amber-300 hover:bg-amber-500/15">
+                <a href="javascript:void(0)" onclick="openProtectedEduItem('practice', 'https://www.naia.kr/rotary-3', '국제로타리3650지구 (3강 실습)')" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-[11px] font-bold text-amber-300 hover:bg-amber-500/15">
                   <span><i class="fa-solid fa-gear mr-1"></i> 국제로타리3650지구 (3강 실습)</span>
                   <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
                 </a>
@@ -927,11 +927,11 @@
     <!-- 1. HERO SECTION -->
     <section id="sec-hero" class="relative overflow-hidden py-20 lg:py-28 px-4 sm:px-6 lg:px-8 border-b border-slate-800">
       <div class="absolute -top-32 left-1/2 -translate-x-1/2 w-[700px] h-[350px] bg-gradient-to-r from-cyan-500/15 via-blue-600/20 to-purple-600/15 blur-3xl pointer-events-none rounded-full"></div>
-      <!-- 은은한 상단 NA 모노그램 워터마크 배경 (v3.3.6) -->
+      <!-- 은은한 상단 NA 모노그램 워터마크 배경 (v3.3.7) -->
       <div class="pointer-events-none select-none absolute inset-0 overflow-hidden z-0">
         <img src="./assets/na_monogram_bg.png" alt="" aria-hidden="true" class="na-watermark-float absolute left-[52%] top-[52%] w-[520px] sm:w-[680px] lg:w-[780px] max-w-none opacity-[0.06] drop-shadow-xl" />
       </div>
-      <!-- 실시간 Three.js 3D 입체 오브젝트 캔버스 (v3.3.6) -->
+      <!-- 실시간 Three.js 3D 입체 오브젝트 캔버스 (v3.3.7) -->
       <canvas id="hero3dCanvas" class="pointer-events-none absolute inset-0 w-full h-full z-[1] opacity-100"></canvas>
       
       <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center relative z-10">
@@ -981,7 +981,7 @@
           </div>
         </div>
 
-        <!-- Hero Graphic (프레임 없는 투명 NA 심볼 & 3D 구형 직접 투과, v3.3.6) -->
+        <!-- Hero Graphic (프레임 없는 투명 NA 심볼 & 3D 구형 직접 투과, v3.3.7) -->
         <div class="lg:col-span-5 flex justify-center">
           <div class="relative max-w-lg w-full text-center space-y-4 py-4">
             <div class="relative w-56 h-36 mx-auto flex items-center justify-center">
@@ -1978,8 +1978,8 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
 
             <div class="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
               <div class="flex flex-wrap gap-2">
-                <a href="https://www.naia.kr/rotary-1" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl bg-amber-100 text-amber-800 font-bold hover:bg-amber-200 transition">1강 실습실 ↗</a>
-                <a href="https://www.naia.kr/rotary-3" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl bg-amber-100 text-amber-800 font-bold hover:bg-amber-200 transition">3강 실습실 ↗</a>
+                <button type="button" onclick="openProtectedEduItem('practice', 'https://www.naia.kr/rotary-1', '국제로타리3650지구 (1강 실습)')" class="px-3 py-2 rounded-xl bg-amber-100 text-amber-800 font-bold hover:bg-amber-200 transition">🔒 1강 실습실 ↗</button>
+                <button type="button" onclick="openProtectedEduItem('practice', 'https://www.naia.kr/rotary-3', '국제로타리3650지구 (3강 실습)')" class="px-3 py-2 rounded-xl bg-amber-100 text-amber-800 font-bold hover:bg-amber-200 transition">🔒 3강 실습실 ↗</button>
               </div>
               <button type="button" onclick="showContactPage()" class="px-3.5 py-2 rounded-xl bg-[#1D63DC] text-white font-bold hover:bg-blue-700 transition">교육 도입 문의 →</button>
             </div>
@@ -1988,7 +1988,7 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
       </div>
     </section>
 
-    <!-- AI영상 제작 > 동북아공동체재단 전용 섹션 (v3.3.6) -->
+    <!-- AI영상 제작 > 동북아공동체재단 전용 섹션 (v3.3.7) -->
     <section id="sec-video-nea" style="display: none;" class="hidden koist-surface scroll-mt-20 py-14 px-4 sm:px-6 lg:px-8 border-b border-slate-200 bg-[#F8FAFC]">
       <div class="max-w-6xl mx-auto space-y-8">
         <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-slate-200 pb-6">
@@ -2045,7 +2045,7 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
       </div>
     </section>
 
-    <!-- AI 작사·작곡·뮤직비디오 제작 > AI 뮤직카페 전용 섹션 (v3.3.6) -->
+    <!-- AI 작사·작곡·뮤직비디오 제작 > AI 뮤직카페 전용 섹션 (v3.3.7) -->
     <section id="sec-music-cafe" style="display: none;" class="hidden koist-surface scroll-mt-20 py-14 px-4 sm:px-6 lg:px-8 border-b border-slate-200 bg-[#F8FAFC]">
       <div class="max-w-6xl mx-auto space-y-8">
         <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-slate-200 pb-6">
@@ -2103,7 +2103,7 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
       </div>
     </section>
 
-    <!-- AI 도서출판 컨설팅 > 만화와 노래로 배우는 노자의 도덕경 전용 섹션 (v3.3.6) -->
+    <!-- AI 도서출판 컨설팅 > 만화와 노래로 배우는 노자의 도덕경 전용 섹션 (v3.3.7) -->
     <section id="sec-pub-tao" style="display: none;" class="hidden koist-surface scroll-mt-20 py-14 px-4 sm:px-6 lg:px-8 border-b border-slate-200 bg-[#F8FAFC]">
       <div class="max-w-6xl mx-auto space-y-8">
         <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-slate-200 pb-6">
@@ -2162,7 +2162,7 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
       </div>
     </section>
 
-    <!-- AI eBook Player > 나만의 PDF 리더기 전용 섹션 (v3.3.6: 양쪽 펼침 책넘김 + 고해상도 확대) -->
+    <!-- AI eBook Player > 나만의 PDF 리더기 전용 섹션 (v3.3.7: 양쪽 펼침 책넘김 + 고해상도 확대) -->
     <section id="sec-ebook-pdf" style="display: none;" class="hidden koist-surface scroll-mt-20 py-12 px-4 sm:px-6 lg:px-8 border-b border-slate-200 bg-[#F8FAFC]">
       <div class="max-w-7xl mx-auto space-y-6">
         <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-slate-200 pb-5">
@@ -2445,7 +2445,7 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
         </div>
 
 
-        <!-- WIDE BETA NOTICE BANNER (v3.3.6) -->
+        <!-- WIDE BETA NOTICE BANNER (v3.3.7) -->
         <div class="w-full px-5 py-3.5 rounded-2xl bg-[#0B2545] border border-cyan-400/50 text-center shadow-sm">
           <p class="text-[11.5px] sm:text-xs font-medium lg:whitespace-nowrap overflow-x-auto" style="color: #67e8f9 !important;">
             <i class="fa-solid fa-circle-info mr-1.5" style="color: #67e8f9 !important;"></i>
@@ -2509,7 +2509,7 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
             <i class="fa-brands fa-github w-4 text-center text-indigo-400"></i> 도메인 & 배포 관리
           </button>
           <button onclick="switchAdminTab(this, 'tab-aiapps-pin')" class="admin-nav-btn w-full px-3 py-2.5 rounded-lg text-left flex items-center gap-2.5 text-slate-300 hover:bg-slate-800 transition" data-tab="tab-aiapps-pin">
-            <i class="fa-solid fa-key w-4 text-center text-amber-400"></i> AI앱모음 비밀번호 설정
+            <i class="fa-solid fa-key w-4 text-center text-amber-400"></i> AI교육비밀번호
           </button>
           <button onclick="switchAdminTab(this, 'tab-security')" class="admin-nav-btn w-full px-3 py-2.5 rounded-lg text-left flex items-center gap-2.5 text-slate-300 hover:bg-slate-800 transition" data-tab="tab-security">
             <i class="fa-solid fa-shield-halved w-4 text-center text-rose-400"></i> 관리자 보안 설정
@@ -3060,33 +3060,59 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
         </div>
 
         <div id="tab-aiapps-pin" class="admin-tab-pane hidden glass-card p-6 rounded-2xl border-slate-800 space-y-5">
-          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
             <div>
               <h4 class="text-base font-bold text-white flex items-center gap-2">
-                <i class="fa-solid fa-key text-amber-400"></i> AI앱모음 비밀번호 설정 (4자리 PIN)
+                <i class="fa-solid fa-key text-amber-400"></i> AI교육비밀번호 통합 관리 (4자리 PIN)
               </h4>
-              <p class="text-xs text-slate-400 mt-1">승인된 교육생·관계자만 AI앱모음(슬라이드·인포그래픽 디자인, 아이디어를 이미지로)을 사용할 수 있도록 4자리 숫자 비밀번호를 설정·변경합니다.</p>
+              <p class="text-xs text-slate-400 mt-1"><strong>AI교육실습</strong>과 <strong>AI앱모음</strong>을 선택해 각각 다른 4자리 비밀번호를 설정하고 개별 초기화할 수 있습니다.</p>
             </div>
-            <span class="px-3 py-1 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-300 text-xs font-bold">
-              현재 PIN: <span id="adminCurrentPinBadge">3650</span>
-            </span>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-3 py-1 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-300 text-xs font-bold">
+                AI교육실습: <span id="adminPracticePinBadge">3650</span>
+              </span>
+              <span class="px-3 py-1 rounded-full bg-indigo-500/20 border border-indigo-500/40 text-indigo-300 text-xs font-bold">
+                AI앱모음: <span id="adminCurrentPinBadge">3650</span>
+              </span>
+            </div>
           </div>
 
-          <form onsubmit="saveAdminAiAppsPin(event)" class="space-y-4 max-w-md text-xs">
-            <div>
-              <label for="adminNewAiAppsPin" class="block font-medium text-slate-300 mb-1.5">새 4자리 숫자 비밀번호 (PIN)</label>
-              <input type="text" id="adminNewAiAppsPin" maxlength="4" pattern="\d{4}" inputmode="numeric" required
-                class="w-44 px-4 py-2.5 rounded-xl bg-slate-900 border border-amber-500/50 text-white text-center font-extrabold tracking-[0.45em] text-base" value="3650" />
+          <div class="space-y-4 max-w-lg text-xs">
+            <div class="space-y-1.5">
+              <label class="block font-bold text-slate-300">1. 비밀번호를 설정/초기화할 메뉴 선택</label>
+              <div class="grid grid-cols-2 gap-2.5">
+                <button type="button" id="pinScopeBtn-practice" onclick="selectEduPinScope('practice')" class="px-4 py-3 rounded-xl border-2 border-amber-400 bg-amber-500/20 text-amber-200 font-extrabold transition flex items-center justify-center gap-2">
+                  <i class="fa-solid fa-laptop-code"></i> AI교육실습
+                </button>
+                <button type="button" id="pinScopeBtn-apps" onclick="selectEduPinScope('apps')" class="px-4 py-3 rounded-xl border border-slate-700 bg-slate-900 text-slate-300 font-bold hover:border-indigo-400 transition flex items-center justify-center gap-2">
+                  <i class="fa-solid fa-cubes"></i> AI앱모음
+                </button>
+              </div>
             </div>
-            <div class="flex flex-wrap items-center gap-2.5">
-              <button type="submit" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs transition shadow">
-                <i class="fa-solid fa-floppy-disk mr-1"></i> 비밀번호 저장 및 즉시 적용
-              </button>
-              <button type="button" onclick="resetAiAppsSessionUnlock()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-semibold text-xs transition">
-                인증 세션 초기화 (테스트)
-              </button>
-            </div>
-          </form>
+
+            <form onsubmit="saveSelectedEduPin(event)" class="p-4 rounded-2xl bg-slate-900/90 border border-slate-800 space-y-4">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-slate-200">선택 대상: <span id="pinSelectedScopeLabel" class="text-amber-300">AI교육실습</span></span>
+                <span class="text-[11px] text-slate-400">기본 비밀번호: 3650</span>
+              </div>
+              <div>
+                <label for="adminNewAiAppsPin" class="block font-medium text-slate-300 mb-1.5">2. 새 4자리 숫자 비밀번호 (PIN)</label>
+                <input type="text" id="adminNewAiAppsPin" maxlength="4" pattern="\d{4}" inputmode="numeric" required
+                  class="w-44 px-4 py-2.5 rounded-xl bg-slate-950 border border-amber-500/50 text-white text-center font-extrabold tracking-[0.45em] text-base" value="3650" />
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="submit" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs transition shadow">
+                  <i class="fa-solid fa-floppy-disk mr-1"></i> 선택한 메뉴 비밀번호 저장
+                </button>
+                <button type="button" onclick="resetSelectedEduPinToDefault()" class="px-3.5 py-2.5 rounded-xl bg-rose-600/20 hover:bg-rose-600/35 text-rose-300 border border-rose-500/40 font-bold text-xs transition">
+                  <i class="fa-solid fa-rotate-left mr-1"></i> 기본값(3650) 초기화
+                </button>
+                <button type="button" onclick="resetSelectedEduSession()" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-semibold text-xs transition">
+                  인증 세션 초기화
+                </button>
+              </div>
+            </form>
+          </div>
         </div>
 
         <div id="tab-security" class="admin-tab-pane hidden glass-card p-6 rounded-2xl border-slate-800 space-y-5">
@@ -3880,8 +3906,8 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
         let tabHtml = `<button type="button" onclick="navigateMenuDriven('${groupKey}', 'all')" class="px-4 py-3.5 text-xs sm:text-sm whitespace-nowrap transition border-b-2 ${activeKey === 'all' ? 'border-[#1D63DC] text-[#1D63DC] font-extrabold' : 'border-transparent text-slate-600 hover:text-[#1D63DC] font-medium'}">전체</button>`;
         subs.forEach(s => {
           if (groupKey === 'edu' && s === 'AI교육실습') {
-            tabHtml += `<a href="https://www.naia.kr/rotary-1" target="_blank" rel="noopener noreferrer" class="px-4 py-3.5 text-xs sm:text-sm whitespace-nowrap transition border-b-2 border-transparent text-amber-700 hover:text-[#1D63DC] font-bold">AI교육실습 (국제로타리3650지구 1강 ↗)</a>`;
-            tabHtml += `<a href="https://www.naia.kr/rotary-3" target="_blank" rel="noopener noreferrer" class="px-4 py-3.5 text-xs sm:text-sm whitespace-nowrap transition border-b-2 border-transparent text-amber-700 hover:text-[#1D63DC] font-bold">AI교육실습 (국제로타리3650지구 3강 ↗)</a>`;
+            tabHtml += `<button type="button" onclick="openProtectedEduItem('practice', 'https://www.naia.kr/rotary-1', '국제로타리3650지구 (1강 실습)')" class="px-4 py-3.5 text-xs sm:text-sm whitespace-nowrap transition border-b-2 border-transparent text-amber-700 hover:text-[#1D63DC] font-bold">🔒 AI교육실습 (국제로타리3650지구 1강 ↗)</button>`;
+            tabHtml += `<button type="button" onclick="openProtectedEduItem('practice', 'https://www.naia.kr/rotary-3', '국제로타리3650지구 (3강 실습)')" class="px-4 py-3.5 text-xs sm:text-sm whitespace-nowrap transition border-b-2 border-transparent text-amber-700 hover:text-[#1D63DC] font-bold">🔒 AI교육실습 (국제로타리3650지구 3강 ↗)</button>`;
           } else if (groupKey === 'edu' && s === 'AI앱모음') {
             tabHtml += `<button type="button" onclick="openProtectedAiApp('https://www.naia.kr/slide_design/', '슬라이드·인포그래픽 디자인')" class="px-4 py-3.5 text-xs sm:text-sm whitespace-nowrap transition border-b-2 border-transparent text-indigo-700 hover:text-[#1D63DC] font-bold">🔒 AI앱모음 · 슬라이드·인포그래픽 디자인 ↗</button>`;
             tabHtml += `<button type="button" onclick="openProtectedAiApp('https://www.naia.kr/image-generation/', '아이디어를 이미지로')" class="px-4 py-3.5 text-xs sm:text-sm whitespace-nowrap transition border-b-2 border-transparent text-cyan-700 hover:text-[#1D63DC] font-bold">🔒 AI앱모음 · 아이디어를 이미지로 ↗</button>`;
@@ -5393,7 +5419,7 @@ function closeArticleModal() {
       }
     });
   
-    // v3.3.6: 첫 페이지(#sec-hero) Three.js 실시간 3D 입체 오브젝트 (투명 NA 로고 뒤 선명한 3D 코어 구형 & 궤도)
+    // v3.3.7: 첫 페이지(#sec-hero) Three.js 실시간 3D 입체 오브젝트 (투명 NA 로고 뒤 선명한 3D 코어 구형 & 궤도)
     function initHero3DScene() {
       const canvas = document.getElementById('hero3dCanvas');
       const hero = document.getElementById('sec-hero');
@@ -5540,47 +5566,63 @@ function closeArticleModal() {
     window.addEventListener('load', initHero3DScene);
 
   
-    // v3.3.6: AI앱모음 4자리 비밀번호(PIN) 게이트 및 Admin 동적 변경
-    const DEFAULT_AI_APPS_PIN = '3650';
-    let _pendingAiAppUrl = '';
+    // v3.3.7: AI교육비밀번호 통합 관리 (AI교육실습 / AI앱모음 개별 4자리 PIN 설정 및 초기화)
+    const DEFAULT_EDU_PIN = '3650';
+    let _pendingProtectedUrl = '';
+    let _pendingProtectedScope = 'apps';
+    let _adminPinScope = 'practice';
 
-    function getAiAppsPin() {
+    function getEduScopePin(scope) {
+      const storageKey = scope === 'practice' ? 'naia_edu_practice_pin' : 'naia_ai_apps_pin';
       try {
-        const savedPin = localStorage.getItem('naia_ai_apps_pin');
-        if (savedPin && /^\d{4}$/.test(savedPin)) return savedPin;
-        const rawCfg = localStorage.getItem('naia_site_config_v2');
-        if (rawCfg) {
-          const parsed = JSON.parse(rawCfg);
-          if (parsed.aiAppsPin && /^\d{4}$/.test(parsed.aiAppsPin)) return parsed.aiAppsPin;
+        const saved = localStorage.getItem(storageKey);
+        if (saved && /^\d{4}$/.test(saved)) return saved;
+        if (scope === 'apps') {
+          const rawCfg = localStorage.getItem('naia_site_config_v2');
+          if (rawCfg) {
+            const parsed = JSON.parse(rawCfg);
+            if (parsed.aiAppsPin && /^\d{4}$/.test(parsed.aiAppsPin)) return parsed.aiAppsPin;
+          }
         }
       } catch (e) {}
-      return DEFAULT_AI_APPS_PIN;
+      return DEFAULT_EDU_PIN;
     }
 
-    function openProtectedAiApp(url, appName) {
+    function getAiAppsPin() { return getEduScopePin('apps'); }
+
+    function openProtectedEduItem(scope, url, itemName) {
       closeMobileMenu();
+      const sessionKey = scope === 'practice' ? 'naia_edu_practice_unlocked' : 'naia_ai_apps_unlocked';
+      const activePin = getEduScopePin(scope);
       try {
-        if (sessionStorage.getItem('naia_ai_apps_unlocked') === getAiAppsPin()) {
+        if (sessionStorage.getItem(sessionKey) === activePin) {
           window.open(url, '_blank', 'noopener,noreferrer');
           return;
         }
       } catch (e) {}
-      _pendingAiAppUrl = url;
+      _pendingProtectedScope = scope;
+      _pendingProtectedUrl = url;
       const modal = document.getElementById('aiAppsPinModal');
+      const titleEl = document.getElementById('aiAppsPinModalTitle');
       const targetEl = document.getElementById('aiAppsPinTargetName');
       const inp = document.getElementById('aiAppsPinInput');
       const err = document.getElementById('aiAppsPinError');
-      if (targetEl) targetEl.textContent = appName || '승인된 사용자 전용';
+      if (titleEl) titleEl.textContent = scope === 'practice' ? 'AI교육실습 전용 접속 인증' : 'AI앱모음 전용 접속 인증';
+      if (targetEl) targetEl.textContent = itemName || '승인된 사용자 전용';
       if (err) err.classList.add('hidden');
       if (inp) inp.value = '';
       if (modal) modal.classList.remove('hidden');
       setTimeout(() => { if (inp) inp.focus(); }, 60);
     }
 
+    function openProtectedAiApp(url, appName) {
+      openProtectedEduItem('apps', url, appName);
+    }
+
     function closeAiAppsPinModal() {
       const modal = document.getElementById('aiAppsPinModal');
       if (modal) modal.classList.add('hidden');
-      _pendingAiAppUrl = '';
+      _pendingProtectedUrl = '';
     }
 
     function submitAiAppsPin(e) {
@@ -5588,10 +5630,11 @@ function closeArticleModal() {
       const inp = document.getElementById('aiAppsPinInput');
       const err = document.getElementById('aiAppsPinError');
       const val = inp ? inp.value.trim() : '';
-      const activePin = getAiAppsPin();
+      const activePin = getEduScopePin(_pendingProtectedScope);
+      const sessionKey = _pendingProtectedScope === 'practice' ? 'naia_edu_practice_unlocked' : 'naia_ai_apps_unlocked';
       if (val === activePin) {
-        try { sessionStorage.setItem('naia_ai_apps_unlocked', activePin); } catch (ex) {}
-        const targetUrl = _pendingAiAppUrl;
+        try { sessionStorage.setItem(sessionKey, activePin); } catch (ex) {}
+        const targetUrl = _pendingProtectedUrl;
         closeAiAppsPinModal();
         if (targetUrl) window.open(targetUrl, '_blank', 'noopener,noreferrer');
       } else {
@@ -5600,45 +5643,93 @@ function closeArticleModal() {
       }
     }
 
-
-    function syncAdminPinDisplays(pin) {
-      const b = document.getElementById('adminCurrentPinBadge');
+    function syncAdminPinDisplays() {
+      const pPin = getEduScopePin('practice');
+      const aPin = getEduScopePin('apps');
+      const bp = document.getElementById('adminPracticePinBadge');
+      const ba = document.getElementById('adminCurrentPinBadge');
       const f1 = document.getElementById('cfgAiAppsPin');
       const f2 = document.getElementById('adminNewAiAppsPin');
-      if (b) b.textContent = pin;
-      if (f1) f1.value = pin;
-      if (f2) f2.value = pin;
+      if (bp) bp.textContent = pPin;
+      if (ba) ba.textContent = aPin;
+      if (f1) f1.value = aPin;
+      if (f2) f2.value = _adminPinScope === 'practice' ? pPin : aPin;
     }
 
-    function saveAdminAiAppsPin(e) {
+    function selectEduPinScope(scope) {
+      _adminPinScope = scope === 'apps' ? 'apps' : 'practice';
+      const btnP = document.getElementById('pinScopeBtn-practice');
+      const btnA = document.getElementById('pinScopeBtn-apps');
+      const lbl = document.getElementById('pinSelectedScopeLabel');
+      if (btnP && btnA) {
+        if (_adminPinScope === 'practice') {
+          btnP.className = 'px-4 py-3 rounded-xl border-2 border-amber-400 bg-amber-500/20 text-amber-200 font-extrabold transition flex items-center justify-center gap-2';
+          btnA.className = 'px-4 py-3 rounded-xl border border-slate-700 bg-slate-900 text-slate-300 font-bold hover:border-indigo-400 transition flex items-center justify-center gap-2';
+        } else {
+          btnA.className = 'px-4 py-3 rounded-xl border-2 border-indigo-400 bg-indigo-500/20 text-indigo-200 font-extrabold transition flex items-center justify-center gap-2';
+          btnP.className = 'px-4 py-3 rounded-xl border border-slate-700 bg-slate-900 text-slate-300 font-bold hover:border-amber-400 transition flex items-center justify-center gap-2';
+        }
+      }
+      if (lbl) {
+        lbl.textContent = _adminPinScope === 'practice' ? 'AI교육실습' : 'AI앱모음';
+        lbl.className = _adminPinScope === 'practice' ? 'text-amber-300' : 'text-indigo-300';
+      }
+      syncAdminPinDisplays();
+    }
+
+    function saveSelectedEduPin(e) {
       if (e) e.preventDefault();
       const inp = document.getElementById('adminNewAiAppsPin');
       const newPin = inp ? inp.value.trim() : '';
       if (!/^\d{4}$/.test(newPin)) {
-        showToast('AI앱모음 비밀번호는 숫자 4자리로 입력해 주세요.', 'error');
+        showToast('비밀번호는 숫자 4자리로 입력해 주세요.', 'error');
         return;
       }
+      const isPractice = _adminPinScope === 'practice';
+      const storageKey = isPractice ? 'naia_edu_practice_pin' : 'naia_ai_apps_pin';
+      const sessionKey = isPractice ? 'naia_edu_practice_unlocked' : 'naia_ai_apps_unlocked';
       try {
-        localStorage.setItem('naia_ai_apps_pin', newPin);
-        const rawCfg = localStorage.getItem('naia_site_config_v2');
-        const cfg = rawCfg ? JSON.parse(rawCfg) : {};
-        cfg.aiAppsPin = newPin;
-        localStorage.setItem('naia_site_config_v2', JSON.stringify(cfg));
-        sessionStorage.removeItem('naia_ai_apps_unlocked');
+        localStorage.setItem(storageKey, newPin);
+        if (!isPractice) {
+          const rawCfg = localStorage.getItem('naia_site_config_v2');
+          const cfg = rawCfg ? JSON.parse(rawCfg) : {};
+          cfg.aiAppsPin = newPin;
+          localStorage.setItem('naia_site_config_v2', JSON.stringify(cfg));
+        }
+        sessionStorage.removeItem(sessionKey);
       } catch (err) {}
-      syncAdminPinDisplays(newPin);
-      showToast(`AI앱모음 비밀번호가 [${newPin}]으로 변경되었습니다.`, 'success');
+      syncAdminPinDisplays();
+      showToast(`[${isPractice ? 'AI교육실습' : 'AI앱모음'}] 비밀번호가 [${newPin}]으로 변경되었습니다.`, 'success');
     }
 
-    function resetAiAppsSessionUnlock() {
-      try { sessionStorage.removeItem('naia_ai_apps_unlocked'); } catch (err) {}
-      showToast('현재 브라우저의 AI앱모음 인증 상태가 초기화되었습니다. 다시 클릭 시 비밀번호를 묻습니다.', 'success');
+    function resetSelectedEduPinToDefault() {
+      const isPractice = _adminPinScope === 'practice';
+      const storageKey = isPractice ? 'naia_edu_practice_pin' : 'naia_ai_apps_pin';
+      const sessionKey = isPractice ? 'naia_edu_practice_unlocked' : 'naia_ai_apps_unlocked';
+      try {
+        localStorage.setItem(storageKey, DEFAULT_EDU_PIN);
+        if (!isPractice) {
+          const rawCfg = localStorage.getItem('naia_site_config_v2');
+          const cfg = rawCfg ? JSON.parse(rawCfg) : {};
+          cfg.aiAppsPin = DEFAULT_EDU_PIN;
+          localStorage.setItem('naia_site_config_v2', JSON.stringify(cfg));
+        }
+        sessionStorage.removeItem(sessionKey);
+      } catch (err) {}
+      syncAdminPinDisplays();
+      showToast(`[${isPractice ? 'AI교육실습' : 'AI앱모음'}] 비밀번호가 기본값(${DEFAULT_EDU_PIN})으로 초기화되었습니다.`, 'success');
+    }
+
+    function resetSelectedEduSession() {
+      const isPractice = _adminPinScope === 'practice';
+      const sessionKey = isPractice ? 'naia_edu_practice_unlocked' : 'naia_ai_apps_unlocked';
+      try { sessionStorage.removeItem(sessionKey); } catch (err) {}
+      showToast(`[${isPractice ? 'AI교육실습' : 'AI앱모음'}] 인증 세션이 초기화되었습니다. 다시 클릭 시 비밀번호를 묻습니다.`, 'success');
     }
 
     document.addEventListener('DOMContentLoaded', () => {
-      syncAdminPinDisplays(getAiAppsPin());
+      selectEduPinScope('practice');
     });
-
   </script>
 
   <!-- ADMIN LOGIN MODAL -->
@@ -5717,7 +5808,7 @@ function closeArticleModal() {
   </div>
 
 
-  <!-- AI앱모음 4자리 비밀번호(PIN) 인증 모달 (v3.3.6) -->
+  <!-- AI앱모음 4자리 비밀번호(PIN) 인증 모달 (v3.3.7) -->
   <div id="aiAppsPinModal" class="hidden fixed inset-0 z-[100] bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="w-full max-w-sm rounded-2xl bg-white border border-slate-200 shadow-2xl p-6 space-y-4 text-slate-900">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
@@ -5726,7 +5817,7 @@ function closeArticleModal() {
             <i class="fa-solid fa-lock"></i>
           </span>
           <div>
-            <h3 class="text-sm font-extrabold text-slate-900">AI앱모음 전용 접속 인증</h3>
+            <h3 id="aiAppsPinModalTitle" class="text-sm font-extrabold text-slate-900">전용 접속 인증</h3>
             <p id="aiAppsPinTargetName" class="text-[11px] text-slate-500 font-medium">승인된 사용자 전용</p>
           </div>
         </div>
