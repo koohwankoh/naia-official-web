@@ -525,6 +525,21 @@
                   </div>
                 </div>
               </div>
+              <div class="relative group/sub">
+                <button type="button" onclick="showPdfReaderPage()" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-slate-700 hover:text-cyan-700 hover:bg-cyan-50 text-xs font-medium transition text-left">
+                  <span class="flex items-center gap-2.5"><i class="fa-solid fa-tablet-screen-button text-cyan-500 w-4 text-center"></i> <span>AI eBook Player</span></span>
+                  <i class="fa-solid fa-chevron-right text-[9px] text-slate-400"></i>
+                </button>
+                <div id="desktopEbookPlayerSub" class="hidden group-hover/sub:block absolute left-full top-0 pl-1.5 z-50">
+                  <div class="w-60 rounded-2xl bg-white border border-slate-200 shadow-2xl text-slate-800 py-2 px-2 space-y-1">
+                    <div class="px-3 py-1 text-[10px] font-extrabold text-cyan-600 uppercase tracking-wider border-b border-slate-200 mb-1">EBOOK &amp; PDF VIEWER</div>
+                    <button type="button" onclick="showPdfReaderPage()" class="w-full text-left flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-slate-700 hover:text-cyan-700 hover:bg-cyan-50 text-xs font-semibold transition">
+                      <span class="flex items-center gap-2 whitespace-nowrap"><i class="fa-solid fa-file-pdf text-rose-500"></i> <span>나만의 PDF 리더기</span></span>
+                      <span class="px-1.5 py-0.5 rounded bg-cyan-100 text-[10px] text-cyan-700 font-bold whitespace-nowrap">바로 실행</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -749,6 +764,7 @@
               <div class="flex flex-wrap gap-1.5 pt-1">
                 <button onclick="navigateMenuDriven('media', 'AI 도서출판 컨설팅')" class="px-2.5 py-1 rounded-lg bg-slate-950 hover:bg-emerald-500/20 border border-slate-700 text-[11px] text-slate-200">· AI 도서출판 컨설팅</button>
                 <button onclick="showPubTaoPage()" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-[11px] text-emerald-300 font-bold">· 만화와 노래로 배우는 노자의 도덕경 (출간 준비중)</button>
+                <button onclick="showPdfReaderPage()" class="px-2.5 py-1 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 text-[11px] text-cyan-300 font-bold">· AI eBook Player · 나만의 PDF 리더기</button>
               </div>
             </div>
 
@@ -854,11 +870,11 @@
     <!-- 1. HERO SECTION -->
     <section id="sec-hero" class="relative overflow-hidden py-20 lg:py-28 px-4 sm:px-6 lg:px-8 border-b border-slate-800">
       <div class="absolute -top-32 left-1/2 -translate-x-1/2 w-[700px] h-[350px] bg-gradient-to-r from-cyan-500/15 via-blue-600/20 to-purple-600/15 blur-3xl pointer-events-none rounded-full"></div>
-      <!-- 은은한 상단 NA 모노그램 워터마크 배경 (v3.3.1) -->
+      <!-- 은은한 상단 NA 모노그램 워터마크 배경 (v3.3.2) -->
       <div class="pointer-events-none select-none absolute inset-0 overflow-hidden z-0">
         <img src="./assets/na_monogram_bg.png" alt="" aria-hidden="true" class="na-watermark-float absolute left-[52%] top-[52%] w-[520px] sm:w-[680px] lg:w-[780px] max-w-none opacity-[0.06] drop-shadow-xl" />
       </div>
-      <!-- 실시간 Three.js 3D 입체 오브젝트 캔버스 (v3.3.1) -->
+      <!-- 실시간 Three.js 3D 입체 오브젝트 캔버스 (v3.3.2) -->
       <canvas id="hero3dCanvas" class="pointer-events-none absolute inset-0 w-full h-full z-[1] opacity-100"></canvas>
       
       <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center relative z-10">
@@ -908,7 +924,7 @@
           </div>
         </div>
 
-        <!-- Hero Graphic (프레임 없는 투명 NA 심볼 & 3D 구형 직접 투과, v3.3.1) -->
+        <!-- Hero Graphic (프레임 없는 투명 NA 심볼 & 3D 구형 직접 투과, v3.3.2) -->
         <div class="lg:col-span-5 flex justify-center">
           <div class="relative max-w-lg w-full text-center space-y-4 py-4">
             <div class="relative w-56 h-36 mx-auto flex items-center justify-center">
@@ -1915,7 +1931,7 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
       </div>
     </section>
 
-    <!-- AI영상 제작 > 동북아공동체재단 전용 섹션 (v3.3.1) -->
+    <!-- AI영상 제작 > 동북아공동체재단 전용 섹션 (v3.3.2) -->
     <section id="sec-video-nea" style="display: none;" class="hidden koist-surface scroll-mt-20 py-14 px-4 sm:px-6 lg:px-8 border-b border-slate-200 bg-[#F8FAFC]">
       <div class="max-w-6xl mx-auto space-y-8">
         <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-slate-200 pb-6">
@@ -1972,7 +1988,7 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
       </div>
     </section>
 
-    <!-- AI 작사·작곡·뮤직비디오 제작 > AI 뮤직카페 전용 섹션 (v3.3.1) -->
+    <!-- AI 작사·작곡·뮤직비디오 제작 > AI 뮤직카페 전용 섹션 (v3.3.2) -->
     <section id="sec-music-cafe" style="display: none;" class="hidden koist-surface scroll-mt-20 py-14 px-4 sm:px-6 lg:px-8 border-b border-slate-200 bg-[#F8FAFC]">
       <div class="max-w-6xl mx-auto space-y-8">
         <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-slate-200 pb-6">
@@ -2030,7 +2046,7 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
       </div>
     </section>
 
-    <!-- AI 도서출판 컨설팅 > 만화와 노래로 배우는 노자의 도덕경 전용 섹션 (v3.3.1) -->
+    <!-- AI 도서출판 컨설팅 > 만화와 노래로 배우는 노자의 도덕경 전용 섹션 (v3.3.2) -->
     <section id="sec-pub-tao" style="display: none;" class="hidden koist-surface scroll-mt-20 py-14 px-4 sm:px-6 lg:px-8 border-b border-slate-200 bg-[#F8FAFC]">
       <div class="max-w-6xl mx-auto space-y-8">
         <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-slate-200 pb-6">
@@ -2084,6 +2100,57 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
               <span class="text-slate-500 font-medium">출판 문의: 엔인공지능에이전트연구소(NAIA)</span>
               <button type="button" onclick="showContactPage()" class="px-3.5 py-2 rounded-xl bg-[#1D63DC] text-white font-bold hover:bg-blue-700 transition">출판·선주문 문의하기 →</button>
             </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- AI eBook Player > 나만의 PDF 리더기 전용 섹션 (v3.3.2) -->
+    <section id="sec-ebook-pdf" style="display: none;" class="hidden koist-surface scroll-mt-20 py-14 px-4 sm:px-6 lg:px-8 border-b border-slate-200 bg-[#F8FAFC]">
+      <div class="max-w-6xl mx-auto space-y-6">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-slate-200 pb-5">
+          <div>
+            <div class="text-xs font-extrabold text-[#1D63DC] uppercase tracking-widest mb-1.5">AI EBOOK PLAYER // 나만의 PDF 리더기</div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">AI eBook Player — 나만의 PDF 리더기</h2>
+            <p class="text-sm text-slate-600 mt-1.5">서버 전송 없이 내 PC·태블릿의 PDF 도서·교안·자료를 브라우저에서 즉시 열어 읽는 보안형 eBook 뷰어입니다.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <label for="naiaPdfFileInput" class="cursor-pointer px-4 py-2.5 rounded-xl bg-[#1D63DC] hover:bg-blue-700 text-white text-xs font-bold shadow transition inline-flex items-center gap-2">
+              <i class="fa-solid fa-folder-open"></i> PDF 파일 불러오기
+            </label>
+            <input type="file" id="naiaPdfFileInput" accept="application/pdf,.pdf" class="hidden" />
+          </div>
+        </div>
+
+        <div id="naiaPdfDropZone" class="bg-white border-2 border-dashed border-slate-300 hover:border-[#1D63DC] rounded-2xl p-8 text-center transition space-y-4 shadow-sm">
+          <div id="naiaPdfEmptyState" class="py-8 space-y-4">
+            <div class="w-16 h-16 mx-auto rounded-2xl bg-blue-50 border border-blue-200 flex items-center justify-center text-[#1D63DC] text-2xl">
+              <i class="fa-solid fa-file-pdf"></i>
+            </div>
+            <div class="space-y-1">
+              <h3 class="text-lg font-extrabold text-slate-900">읽고 싶은 PDF 파일을 선택하거나 이곳에 끌어다 놓으세요</h3>
+              <p class="text-xs text-slate-500">100% 브라우저 로컬에서 열람되므로 외부 서버로 파일이 업로드되지 않습니다.</p>
+            </div>
+            <div class="flex flex-wrap justify-center gap-2 pt-2 text-xs text-slate-600">
+              <span class="px-3 py-1 rounded-full bg-slate-100 border border-slate-200">🔒 100% 로컬 보안 열람</span>
+              <span class="px-3 py-1 rounded-full bg-slate-100 border border-slate-200">📖 eBook 페이지·확대 지원</span>
+              <span class="px-3 py-1 rounded-full bg-slate-100 border border-slate-200">⚡ 즉시 미리보기</span>
+            </div>
+          </div>
+
+          <div id="naiaPdfViewerWrap" class="hidden space-y-3 text-left">
+            <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-slate-100 border border-slate-200 text-xs">
+              <div class="flex items-center gap-2 font-bold text-slate-800 truncate">
+                <i class="fa-solid fa-file-pdf text-rose-500"></i>
+                <span id="naiaPdfFileName" class="truncate max-w-xs sm:max-w-md">문서.pdf</span>
+                <span id="naiaPdfFileSize" class="text-slate-500 font-normal"></span>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <a id="naiaPdfNewTabBtn" href="#" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700 font-bold hover:bg-slate-50 transition">새 창으로 보기 ↗</a>
+                <button type="button" onclick="resetNaiaPdfReader()" class="px-3 py-1.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 font-bold hover:bg-rose-100 transition">닫기</button>
+              </div>
+            </div>
+            <iframe id="naiaPdfFrame" title="나만의 PDF 리더기 뷰어" class="w-full h-[680px] rounded-xl border border-slate-200 bg-slate-50"></iframe>
           </div>
         </div>
       </div>
@@ -2286,7 +2353,7 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
         </div>
 
 
-        <!-- WIDE BETA NOTICE BANNER (v3.3.1) -->
+        <!-- WIDE BETA NOTICE BANNER (v3.3.2) -->
         <div class="w-full px-5 py-3.5 rounded-2xl bg-[#0B2545] border border-cyan-400/50 text-center shadow-sm">
           <p class="text-[11.5px] sm:text-xs font-medium lg:whitespace-nowrap overflow-x-auto" style="color: #67e8f9 !important;">
             <i class="fa-solid fa-circle-info mr-1.5" style="color: #67e8f9 !important;"></i>
@@ -3079,7 +3146,7 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
       about: ['CEO 인사말', '회사 조직도', 'CI 로고 소개', '미래 비전', '3개년 사업 성장 목표'],
       trends: ['AI트랜드', 'AI신기술동향'],
       edu: ['AI교육 설계 및 강의', 'AI컨설팅', 'AI교육진행', 'AI교육실습'],
-      media: ['AI 도서출판 컨설팅', '만화와 노래로 배우는 노자의 도덕경'],
+      media: ['AI 도서출판 컨설팅', '만화와 노래로 배우는 노자의 도덕경', 'AI eBook Player · 나만의 PDF 리더기'],
       music: ['AI영상 제작', '동북아공동체재단', 'AI 작사·작곡·뮤직비디오 제작', 'AI 뮤직카페'],
       wellness: ['건강한 삶', '웰니스'],
       humanities: ['만화·노래로 배우는 도덕경', '만화로 배우는 천자문'],
@@ -3697,7 +3764,7 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
 
     const ALL_PAGE_SECTIONS = [
       'sec-hero', 'sec-about', 'sec-vision-section', 'sec-catalog',
-      'sec-media', 'sec-growth', 'sec-ceo', 'sec-org', 'sec-security', 'sec-edu-progress', 'sec-video-nea', 'sec-music-cafe', 'sec-pub-tao', 'sec-domain', 'sec-contact'
+      'sec-media', 'sec-growth', 'sec-ceo', 'sec-org', 'sec-security', 'sec-edu-progress', 'sec-video-nea', 'sec-music-cafe', 'sec-pub-tao', 'sec-ebook-pdf', 'sec-domain', 'sec-contact'
     ];
 
     function showOnlySections(visibleIds) {
@@ -3747,6 +3814,71 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
 
 
 
+
+    let _naiaPdfObjectUrl = null;
+    function loadNaiaPdfFile(file) {
+      if (!file) return;
+      if (_naiaPdfObjectUrl) URL.revokeObjectURL(_naiaPdfObjectUrl);
+      _naiaPdfObjectUrl = URL.createObjectURL(file);
+      const frame = document.getElementById('naiaPdfFrame');
+      const wrap = document.getElementById('naiaPdfViewerWrap');
+      const empty = document.getElementById('naiaPdfEmptyState');
+      const nameEl = document.getElementById('naiaPdfFileName');
+      const sizeEl = document.getElementById('naiaPdfFileSize');
+      const newTab = document.getElementById('naiaPdfNewTabBtn');
+      if (frame) frame.src = _naiaPdfObjectUrl;
+      if (newTab) newTab.href = _naiaPdfObjectUrl;
+      if (nameEl) nameEl.textContent = file.name;
+      if (sizeEl) sizeEl.textContent = `(${(file.size / 1024 / 1024).toFixed(2)} MB)`;
+      if (empty) empty.classList.add('hidden');
+      if (wrap) wrap.classList.remove('hidden');
+    }
+
+    function resetNaiaPdfReader() {
+      if (_naiaPdfObjectUrl) { URL.revokeObjectURL(_naiaPdfObjectUrl); _naiaPdfObjectUrl = null; }
+      const frame = document.getElementById('naiaPdfFrame');
+      const wrap = document.getElementById('naiaPdfViewerWrap');
+      const empty = document.getElementById('naiaPdfEmptyState');
+      const inp = document.getElementById('naiaPdfFileInput');
+      if (frame) frame.src = 'about:blank';
+      if (inp) inp.value = '';
+      if (wrap) wrap.classList.add('hidden');
+      if (empty) empty.classList.remove('hidden');
+    }
+
+    function showPdfReaderPage(e) {
+      if (e) e.preventDefault();
+      closeMobileMenu();
+      if (currentMainView !== 'landing') switchMainView('landing');
+      document.querySelectorAll('.top-nav-item').forEach(navBtn => {
+        const active = navBtn.getAttribute('data-nav') === 'media';
+        navBtn.classList.toggle('bg-slate-900', active);
+        navBtn.classList.toggle('text-cyan-400', active);
+        navBtn.classList.toggle('border', active);
+        navBtn.classList.toggle('border-cyan-500/40', active);
+      });
+      renderKoistSubpageBar('media', 'AI eBook Player · 나만의 PDF 리더기', 'AI eBook Player — 나만의 PDF 리더기');
+      showOnlySections(['sec-ebook-pdf']);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const inp = document.getElementById('naiaPdfFileInput');
+      const dz = document.getElementById('naiaPdfDropZone');
+      if (inp) {
+        inp.addEventListener('change', (ev) => {
+          if (ev.target.files && ev.target.files[0]) loadNaiaPdfFile(ev.target.files[0]);
+        });
+      }
+      if (dz) {
+        dz.addEventListener('dragover', (ev) => { ev.preventDefault(); dz.classList.add('border-[#1D63DC]', 'bg-blue-50/40'); });
+        dz.addEventListener('dragleave', () => { dz.classList.remove('border-[#1D63DC]', 'bg-blue-50/40'); });
+        dz.addEventListener('drop', (ev) => {
+          ev.preventDefault();
+          dz.classList.remove('border-[#1D63DC]', 'bg-blue-50/40');
+          if (ev.dataTransfer.files && ev.dataTransfer.files[0]) loadNaiaPdfFile(ev.dataTransfer.files[0]);
+        });
+      }
+    });
     function showPubTaoPage(e) {
       if (e) e.preventDefault();
       closeMobileMenu();
@@ -3851,6 +3983,7 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
       if (catKey === 'music' && subKey === '동북아공동체재단') { showVideoNeaPage(); return; }
       if (catKey === 'music' && subKey === 'AI 뮤직카페') { showMusicCafePage(); return; }
       if (catKey === 'media' && subKey === '만화와 노래로 배우는 노자의 도덕경') { showPubTaoPage(); return; }
+      if (catKey === 'media' && subKey === 'AI eBook Player · 나만의 PDF 리더기') { showPdfReaderPage(); return; }
       if (catKey === 'security') {
         showSecurityPage();
         return;
@@ -4969,7 +5102,7 @@ function closeArticleModal() {
       }
     });
   
-    // v3.3.1: 첫 페이지(#sec-hero) Three.js 실시간 3D 입체 오브젝트 (투명 NA 로고 뒤 선명한 3D 코어 구형 & 궤도)
+    // v3.3.2: 첫 페이지(#sec-hero) Three.js 실시간 3D 입체 오브젝트 (투명 NA 로고 뒤 선명한 3D 코어 구형 & 궤도)
     function initHero3DScene() {
       const canvas = document.getElementById('hero3dCanvas');
       const hero = document.getElementById('sec-hero');
