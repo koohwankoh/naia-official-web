@@ -352,8 +352,34 @@
       color: #ffffff !important;
       font-weight: 800 !important;
     }
+  
+    /* v3.3.3: AI eBook Player 3D 책넘김(Flip) 애니메이션 & 책등 그림자 */
+    .ebook-stage {
+      perspective: 2400px;
+    }
+    .ebook-spread {
+      position: relative;
+      transform-style: preserve-3d;
+      box-shadow: 0 22px 48px -12px rgba(15, 23, 42, 0.32);
+    }
+    .ebook-spine {
+      background: linear-gradient(90deg, rgba(15,23,42,0.14) 0%, rgba(15,23,42,0.03) 45%, rgba(15,23,42,0.18) 50%, rgba(15,23,42,0.03) 55%, rgba(15,23,42,0.14) 100%);
+    }
+    @keyframes flipNextAnim {
+      0% { transform: rotateY(0deg) scale(1); filter: brightness(1); }
+      45% { transform: rotateY(-18deg) scale(0.985); filter: brightness(0.95); }
+      100% { transform: rotateY(0deg) scale(1); filter: brightness(1); }
+    }
+    @keyframes flipPrevAnim {
+      0% { transform: rotateY(0deg) scale(1); filter: brightness(1); }
+      45% { transform: rotateY(18deg) scale(0.985); filter: brightness(0.95); }
+      100% { transform: rotateY(0deg) scale(1); filter: brightness(1); }
+    }
+    .ebook-flip-next { animation: flipNextAnim 0.42s cubic-bezier(0.22, 1, 0.36, 1); transform-origin: left center; }
+    .ebook-flip-prev { animation: flipPrevAnim 0.42s cubic-bezier(0.22, 1, 0.36, 1); transform-origin: right center; }
   </style>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
 </head>
 <body class="koist-theme min-h-screen flex flex-col antialiased selection:bg-blue-600 selection:text-white">
 
@@ -870,11 +896,11 @@
     <!-- 1. HERO SECTION -->
     <section id="sec-hero" class="relative overflow-hidden py-20 lg:py-28 px-4 sm:px-6 lg:px-8 border-b border-slate-800">
       <div class="absolute -top-32 left-1/2 -translate-x-1/2 w-[700px] h-[350px] bg-gradient-to-r from-cyan-500/15 via-blue-600/20 to-purple-600/15 blur-3xl pointer-events-none rounded-full"></div>
-      <!-- 은은한 상단 NA 모노그램 워터마크 배경 (v3.3.2) -->
+      <!-- 은은한 상단 NA 모노그램 워터마크 배경 (v3.3.3) -->
       <div class="pointer-events-none select-none absolute inset-0 overflow-hidden z-0">
         <img src="./assets/na_monogram_bg.png" alt="" aria-hidden="true" class="na-watermark-float absolute left-[52%] top-[52%] w-[520px] sm:w-[680px] lg:w-[780px] max-w-none opacity-[0.06] drop-shadow-xl" />
       </div>
-      <!-- 실시간 Three.js 3D 입체 오브젝트 캔버스 (v3.3.2) -->
+      <!-- 실시간 Three.js 3D 입체 오브젝트 캔버스 (v3.3.3) -->
       <canvas id="hero3dCanvas" class="pointer-events-none absolute inset-0 w-full h-full z-[1] opacity-100"></canvas>
       
       <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center relative z-10">
@@ -924,7 +950,7 @@
           </div>
         </div>
 
-        <!-- Hero Graphic (프레임 없는 투명 NA 심볼 & 3D 구형 직접 투과, v3.3.2) -->
+        <!-- Hero Graphic (프레임 없는 투명 NA 심볼 & 3D 구형 직접 투과, v3.3.3) -->
         <div class="lg:col-span-5 flex justify-center">
           <div class="relative max-w-lg w-full text-center space-y-4 py-4">
             <div class="relative w-56 h-36 mx-auto flex items-center justify-center">
@@ -1931,7 +1957,7 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
       </div>
     </section>
 
-    <!-- AI영상 제작 > 동북아공동체재단 전용 섹션 (v3.3.2) -->
+    <!-- AI영상 제작 > 동북아공동체재단 전용 섹션 (v3.3.3) -->
     <section id="sec-video-nea" style="display: none;" class="hidden koist-surface scroll-mt-20 py-14 px-4 sm:px-6 lg:px-8 border-b border-slate-200 bg-[#F8FAFC]">
       <div class="max-w-6xl mx-auto space-y-8">
         <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-slate-200 pb-6">
@@ -1988,7 +2014,7 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
       </div>
     </section>
 
-    <!-- AI 작사·작곡·뮤직비디오 제작 > AI 뮤직카페 전용 섹션 (v3.3.2) -->
+    <!-- AI 작사·작곡·뮤직비디오 제작 > AI 뮤직카페 전용 섹션 (v3.3.3) -->
     <section id="sec-music-cafe" style="display: none;" class="hidden koist-surface scroll-mt-20 py-14 px-4 sm:px-6 lg:px-8 border-b border-slate-200 bg-[#F8FAFC]">
       <div class="max-w-6xl mx-auto space-y-8">
         <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-slate-200 pb-6">
@@ -2046,7 +2072,7 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
       </div>
     </section>
 
-    <!-- AI 도서출판 컨설팅 > 만화와 노래로 배우는 노자의 도덕경 전용 섹션 (v3.3.2) -->
+    <!-- AI 도서출판 컨설팅 > 만화와 노래로 배우는 노자의 도덕경 전용 섹션 (v3.3.3) -->
     <section id="sec-pub-tao" style="display: none;" class="hidden koist-surface scroll-mt-20 py-14 px-4 sm:px-6 lg:px-8 border-b border-slate-200 bg-[#F8FAFC]">
       <div class="max-w-6xl mx-auto space-y-8">
         <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-slate-200 pb-6">
@@ -2105,14 +2131,14 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
       </div>
     </section>
 
-    <!-- AI eBook Player > 나만의 PDF 리더기 전용 섹션 (v3.3.2) -->
-    <section id="sec-ebook-pdf" style="display: none;" class="hidden koist-surface scroll-mt-20 py-14 px-4 sm:px-6 lg:px-8 border-b border-slate-200 bg-[#F8FAFC]">
-      <div class="max-w-6xl mx-auto space-y-6">
+    <!-- AI eBook Player > 나만의 PDF 리더기 전용 섹션 (v3.3.3: 양쪽 펼침 책넘김 + 고해상도 확대) -->
+    <section id="sec-ebook-pdf" style="display: none;" class="hidden koist-surface scroll-mt-20 py-12 px-4 sm:px-6 lg:px-8 border-b border-slate-200 bg-[#F8FAFC]">
+      <div class="max-w-7xl mx-auto space-y-6">
         <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-slate-200 pb-5">
           <div>
             <div class="text-xs font-extrabold text-[#1D63DC] uppercase tracking-widest mb-1.5">AI EBOOK PLAYER // 나만의 PDF 리더기</div>
             <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">AI eBook Player — 나만의 PDF 리더기</h2>
-            <p class="text-sm text-slate-600 mt-1.5">서버 전송 없이 내 PC·태블릿의 PDF 도서·교안·자료를 브라우저에서 즉시 열어 읽는 보안형 eBook 뷰어입니다.</p>
+            <p class="text-sm text-slate-600 mt-1.5">양쪽 페이지를 클릭하면 책갈피처럼 사르르 넘어가고, 화면을 확대해도 고해상도 벡터 렌더링으로 글자가 깨지지 않습니다.</p>
           </div>
           <div class="flex flex-wrap gap-2">
             <label for="naiaPdfFileInput" class="cursor-pointer px-4 py-2.5 rounded-xl bg-[#1D63DC] hover:bg-blue-700 text-white text-xs font-bold shadow transition inline-flex items-center gap-2">
@@ -2122,35 +2148,70 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
           </div>
         </div>
 
-        <div id="naiaPdfDropZone" class="bg-white border-2 border-dashed border-slate-300 hover:border-[#1D63DC] rounded-2xl p-8 text-center transition space-y-4 shadow-sm">
-          <div id="naiaPdfEmptyState" class="py-8 space-y-4">
+        <div id="naiaPdfDropZone" class="bg-white border-2 border-dashed border-slate-300 hover:border-[#1D63DC] rounded-2xl p-4 sm:p-6 transition shadow-sm space-y-4">
+          <div id="naiaPdfEmptyState" class="py-12 text-center space-y-4">
             <div class="w-16 h-16 mx-auto rounded-2xl bg-blue-50 border border-blue-200 flex items-center justify-center text-[#1D63DC] text-2xl">
-              <i class="fa-solid fa-file-pdf"></i>
+              <i class="fa-solid fa-book-open"></i>
             </div>
             <div class="space-y-1">
-              <h3 class="text-lg font-extrabold text-slate-900">읽고 싶은 PDF 파일을 선택하거나 이곳에 끌어다 놓으세요</h3>
-              <p class="text-xs text-slate-500">100% 브라우저 로컬에서 열람되므로 외부 서버로 파일이 업로드되지 않습니다.</p>
+              <h3 class="text-lg font-extrabold text-slate-900">PDF 도서를 선택하거나 이곳에 끌어다 놓으세요</h3>
+              <p class="text-xs text-slate-500">100% 브라우저 로컬에서 렌더링되므로 서버 업로드 없이 안전하게 열람됩니다.</p>
             </div>
             <div class="flex flex-wrap justify-center gap-2 pt-2 text-xs text-slate-600">
-              <span class="px-3 py-1 rounded-full bg-slate-100 border border-slate-200">🔒 100% 로컬 보안 열람</span>
-              <span class="px-3 py-1 rounded-full bg-slate-100 border border-slate-200">📖 eBook 페이지·확대 지원</span>
-              <span class="px-3 py-1 rounded-full bg-slate-100 border border-slate-200">⚡ 즉시 미리보기</span>
+              <span class="px-3 py-1 rounded-full bg-slate-100 border border-slate-200">📖 양쪽 펼침 · 클릭 책넘김</span>
+              <span class="px-3 py-1 rounded-full bg-slate-100 border border-slate-200">🔍 고해상도(HiDPI) 확대</span>
+              <span class="px-3 py-1 rounded-full bg-slate-100 border border-slate-200">🔖 책갈피 저장 지원</span>
             </div>
           </div>
 
-          <div id="naiaPdfViewerWrap" class="hidden space-y-3 text-left">
-            <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-slate-100 border border-slate-200 text-xs">
+          <div id="naiaPdfViewerWrap" class="hidden space-y-4">
+            <!-- Reader Toolbar -->
+            <div class="flex flex-wrap items-center justify-between gap-3 p-3 rounded-xl bg-slate-100 border border-slate-200 text-xs">
               <div class="flex items-center gap-2 font-bold text-slate-800 truncate">
-                <i class="fa-solid fa-file-pdf text-rose-500"></i>
-                <span id="naiaPdfFileName" class="truncate max-w-xs sm:max-w-md">문서.pdf</span>
+                <i class="fa-solid fa-book-open text-[#1D63DC]"></i>
+                <span id="naiaPdfFileName" class="truncate max-w-[180px] sm:max-w-xs">도서.pdf</span>
                 <span id="naiaPdfFileSize" class="text-slate-500 font-normal"></span>
               </div>
-              <div class="flex flex-wrap items-center gap-2">
-                <a id="naiaPdfNewTabBtn" href="#" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700 font-bold hover:bg-slate-50 transition">새 창으로 보기 ↗</a>
-                <button type="button" onclick="resetNaiaPdfReader()" class="px-3 py-1.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 font-bold hover:bg-rose-100 transition">닫기</button>
+
+              <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                <button type="button" onclick="ebookPrevPage()" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700 font-bold hover:bg-slate-50" title="이전 페이지 (←)">◀ 이전</button>
+                <div class="flex items-center gap-1 bg-white border border-slate-300 rounded-lg px-2 py-1">
+                  <input type="number" id="naiaPdfPageInput" min="1" value="1" class="w-12 text-center font-bold text-slate-800 outline-none" onchange="ebookGoToPage(parseInt(this.value,10))" />
+                  <span class="text-slate-400">/</span>
+                  <span id="naiaPdfTotalPages" class="font-bold text-slate-600">1</span>
+                </div>
+                <button type="button" onclick="ebookNextPage()" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700 font-bold hover:bg-slate-50" title="다음 페이지 (→)">다음 ▶</button>
+
+                <span class="hidden sm:inline text-slate-300">|</span>
+
+                <button type="button" onclick="ebookZoom(-0.2)" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700 font-bold hover:bg-slate-50" title="축소">－</button>
+                <span id="naiaPdfZoomLabel" class="px-2 font-bold text-slate-700 min-w-[46px] text-center">100%</span>
+                <button type="button" onclick="ebookZoom(0.2)" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700 font-bold hover:bg-slate-50" title="고해상도 확대">＋</button>
+
+                <button type="button" id="naiaPdfModeBtn" onclick="ebookToggleSpreadMode()" class="px-2.5 py-1.5 rounded-lg bg-blue-50 border border-blue-200 text-[#1D63DC] font-bold hover:bg-blue-100">2쪽 펼침</button>
+                <button type="button" onclick="ebookToggleBookmark()" id="naiaPdfBookmarkBtn" class="px-2.5 py-1.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-700 font-bold hover:bg-amber-100" title="현재 쪽 책갈피 저장/이동">🔖 책갈피</button>
+                <button type="button" onclick="resetNaiaPdfReader()" class="px-2.5 py-1.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 font-bold hover:bg-rose-100">닫기</button>
               </div>
             </div>
-            <iframe id="naiaPdfFrame" title="나만의 PDF 리더기 뷰어" class="w-full h-[680px] rounded-xl border border-slate-200 bg-slate-50"></iframe>
+
+            <!-- Book Spread Stage -->
+            <div class="ebook-stage bg-[#e8eef7] rounded-2xl p-3 sm:p-6 overflow-auto flex justify-center items-start min-h-[540px]">
+              <div id="ebookSpreadContainer" class="ebook-spread bg-white rounded-xl overflow-hidden flex items-stretch border border-slate-300 select-none">
+                <!-- Left Page (Click -> Previous) -->
+                <div id="ebookLeftPane" onclick="ebookPrevPage()" title="클릭하면 이전 페이지로 사르르 넘어갑니다" class="relative cursor-pointer group bg-[#fffdf8] flex items-center justify-center">
+                  <canvas id="ebookCanvasLeft" class="block max-w-full h-auto"></canvas>
+                  <div class="pointer-events-none absolute inset-y-0 left-0 w-10 bg-gradient-to-r from-slate-900/10 to-transparent opacity-0 group-hover:opacity-100 transition"></div>
+                </div>
+                <!-- Book Spine -->
+                <div id="ebookSpine" class="ebook-spine w-4 shrink-0"></div>
+                <!-- Right Page (Click -> Next) -->
+                <div id="ebookRightPane" onclick="ebookNextPage()" title="클릭하면 다음 페이지로 사르르 넘어갑니다" class="relative cursor-pointer group bg-[#fffdf8] flex items-center justify-center">
+                  <canvas id="ebookCanvasRight" class="block max-w-full h-auto"></canvas>
+                  <div class="pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-slate-900/10 to-transparent opacity-0 group-hover:opacity-100 transition"></div>
+                </div>
+              </div>
+            </div>
+            <p class="text-[11px] text-center text-slate-500">💡 왼쪽 페이지를 클릭하면 이전 쪽, 오른쪽 페이지를 클릭하면 다음 쪽으로 부드럽게 넘어갑니다. (키보드 ← / → 지원)</p>
           </div>
         </div>
       </div>
@@ -2353,7 +2414,7 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
         </div>
 
 
-        <!-- WIDE BETA NOTICE BANNER (v3.3.2) -->
+        <!-- WIDE BETA NOTICE BANNER (v3.3.3) -->
         <div class="w-full px-5 py-3.5 rounded-2xl bg-[#0B2545] border border-cyan-400/50 text-center shadow-sm">
           <p class="text-[11.5px] sm:text-xs font-medium lg:whitespace-nowrap overflow-x-auto" style="color: #67e8f9 !important;">
             <i class="fa-solid fa-circle-info mr-1.5" style="color: #67e8f9 !important;"></i>
@@ -3815,36 +3876,181 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
 
 
 
-    let _naiaPdfObjectUrl = null;
-    function loadNaiaPdfFile(file) {
-      if (!file) return;
-      if (_naiaPdfObjectUrl) URL.revokeObjectURL(_naiaPdfObjectUrl);
-      _naiaPdfObjectUrl = URL.createObjectURL(file);
-      const frame = document.getElementById('naiaPdfFrame');
+    let _ebookPdfDoc = null;
+    let _ebookCurrentPage = 1;
+    let _ebookZoomScale = 1.0;
+    let _ebookSpreadMode = true;
+    let _ebookCurrentFileName = '';
+
+    async function renderSinglePdfPage(pageNum, canvasEl) {
+      if (!_ebookPdfDoc || !canvasEl) return;
+      if (pageNum < 1 || pageNum > _ebookPdfDoc.numPages) {
+        canvasEl.width = 0;
+        canvasEl.height = 0;
+        return;
+      }
+      const page = await _ebookPdfDoc.getPage(pageNum);
+      const dpr = Math.max(window.devicePixelRatio || 1, 2);
+      const baseViewport = page.getViewport({ scale: 1.0 });
+      const targetCssWidth = (_ebookSpreadMode ? 480 : 760) * _ebookZoomScale;
+      const cssScale = targetCssWidth / baseViewport.width;
+      const viewport = page.getViewport({ scale: cssScale * dpr });
+
+      canvasEl.width = Math.floor(viewport.width);
+      canvasEl.height = Math.floor(viewport.height);
+      canvasEl.style.width = Math.floor(viewport.width / dpr) + 'px';
+      canvasEl.style.height = Math.floor(viewport.height / dpr) + 'px';
+
+      const ctx = canvasEl.getContext('2d');
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      await page.render({ canvasContext: ctx, viewport }).promise;
+    }
+
+    async function renderEbookSpread() {
+      if (!_ebookPdfDoc) return;
+      const leftPane = document.getElementById('ebookLeftPane');
+      const rightPane = document.getElementById('ebookRightPane');
+      const spine = document.getElementById('ebookSpine');
+      const leftCanvas = document.getElementById('ebookCanvasLeft');
+      const rightCanvas = document.getElementById('ebookCanvasRight');
+      const pageInput = document.getElementById('naiaPdfPageInput');
+
+      if (pageInput) pageInput.value = _ebookCurrentPage;
+
+      if (_ebookSpreadMode) {
+        if (leftPane) leftPane.classList.remove('hidden');
+        if (spine) spine.classList.remove('hidden');
+        const leftPage = _ebookCurrentPage;
+        const rightPage = _ebookCurrentPage + 1 <= _ebookPdfDoc.numPages ? _ebookCurrentPage + 1 : null;
+        await renderSinglePdfPage(leftPage, leftCanvas);
+        if (rightPage) {
+          if (rightPane) rightPane.classList.remove('hidden');
+          await renderSinglePdfPage(rightPage, rightCanvas);
+        } else {
+          if (rightPane) rightPane.classList.add('hidden');
+        }
+      } else {
+        if (leftPane) leftPane.classList.add('hidden');
+        if (spine) spine.classList.add('hidden');
+        if (rightPane) rightPane.classList.remove('hidden');
+        await renderSinglePdfPage(_ebookCurrentPage, rightCanvas);
+      }
+      updateBookmarkBtnLabel();
+    }
+
+    function triggerEbookFlipAnim(dir) {
+      const box = document.getElementById('ebookSpreadContainer');
+      if (!box) return;
+      box.classList.remove('ebook-flip-next', 'ebook-flip-prev');
+      void box.offsetWidth;
+      box.classList.add(dir === 'next' ? 'ebook-flip-next' : 'ebook-flip-prev');
+    }
+
+    function ebookNextPage() {
+      if (!_ebookPdfDoc) return;
+      const step = _ebookSpreadMode ? 2 : 1;
+      if (_ebookCurrentPage + step <= _ebookPdfDoc.numPages) {
+        _ebookCurrentPage += step;
+        triggerEbookFlipAnim('next');
+        renderEbookSpread();
+      }
+    }
+
+    function ebookPrevPage() {
+      if (!_ebookPdfDoc) return;
+      const step = _ebookSpreadMode ? 2 : 1;
+      if (_ebookCurrentPage - step >= 1) {
+        _ebookCurrentPage -= step;
+        triggerEbookFlipAnim('prev');
+        renderEbookSpread();
+      } else if (_ebookCurrentPage > 1) {
+        _ebookCurrentPage = 1;
+        triggerEbookFlipAnim('prev');
+        renderEbookSpread();
+      }
+    }
+
+    function ebookGoToPage(p) {
+      if (!_ebookPdfDoc || isNaN(p)) return;
+      _ebookCurrentPage = Math.max(1, Math.min(_ebookPdfDoc.numPages, p));
+      renderEbookSpread();
+    }
+
+    function ebookZoom(delta) {
+      _ebookZoomScale = Math.max(0.6, Math.min(2.6, Number((_ebookZoomScale + delta).toFixed(2))));
+      const lbl = document.getElementById('naiaPdfZoomLabel');
+      if (lbl) lbl.textContent = Math.round(_ebookZoomScale * 100) + '%';
+      renderEbookSpread();
+    }
+
+    function ebookToggleSpreadMode() {
+      _ebookSpreadMode = !_ebookSpreadMode;
+      const btn = document.getElementById('naiaPdfModeBtn');
+      if (btn) btn.textContent = _ebookSpreadMode ? '2쪽 펼침' : '1쪽 보기';
+      renderEbookSpread();
+    }
+
+    function updateBookmarkBtnLabel() {
+      const btn = document.getElementById('naiaPdfBookmarkBtn');
+      if (!btn || !_ebookCurrentFileName) return;
+      const saved = localStorage.getItem('naia_bookmark_' + _ebookCurrentFileName);
+      btn.textContent = saved ? `🔖 책갈피 (${saved}p)` : '🔖 책갈피';
+    }
+
+    function ebookToggleBookmark() {
+      if (!_ebookPdfDoc || !_ebookCurrentFileName) return;
+      const key = 'naia_bookmark_' + _ebookCurrentFileName;
+      const saved = parseInt(localStorage.getItem(key) || '0', 10);
+      if (saved && saved !== _ebookCurrentPage) {
+        if (confirm(`저장된 책갈피(${saved}쪽)로 이동할까요? (취소 시 현재 ${_ebookCurrentPage}쪽으로 덮어씁니다)`)) {
+          ebookGoToPage(saved);
+          return;
+        }
+      }
+      localStorage.setItem(key, String(_ebookCurrentPage));
+      updateBookmarkBtnLabel();
+    }
+
+    async function loadNaiaPdfFile(file) {
+      if (!file || typeof pdfjsLib === 'undefined') return;
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      const buf = await file.arrayBuffer();
+      _ebookPdfDoc = await pdfjsLib.getDocument({ data: buf }).promise;
+      _ebookCurrentPage = 1;
+      _ebookCurrentFileName = file.name;
+      _ebookSpreadMode = window.innerWidth >= 900;
+
       const wrap = document.getElementById('naiaPdfViewerWrap');
       const empty = document.getElementById('naiaPdfEmptyState');
       const nameEl = document.getElementById('naiaPdfFileName');
       const sizeEl = document.getElementById('naiaPdfFileSize');
-      const newTab = document.getElementById('naiaPdfNewTabBtn');
-      if (frame) frame.src = _naiaPdfObjectUrl;
-      if (newTab) newTab.href = _naiaPdfObjectUrl;
+      const totalEl = document.getElementById('naiaPdfTotalPages');
+      const modeBtn = document.getElementById('naiaPdfModeBtn');
       if (nameEl) nameEl.textContent = file.name;
       if (sizeEl) sizeEl.textContent = `(${(file.size / 1024 / 1024).toFixed(2)} MB)`;
+      if (totalEl) totalEl.textContent = String(_ebookPdfDoc.numPages);
+      if (modeBtn) modeBtn.textContent = _ebookSpreadMode ? '2쪽 펼침' : '1쪽 보기';
       if (empty) empty.classList.add('hidden');
       if (wrap) wrap.classList.remove('hidden');
+      await renderEbookSpread();
     }
 
     function resetNaiaPdfReader() {
-      if (_naiaPdfObjectUrl) { URL.revokeObjectURL(_naiaPdfObjectUrl); _naiaPdfObjectUrl = null; }
-      const frame = document.getElementById('naiaPdfFrame');
+      _ebookPdfDoc = null;
       const wrap = document.getElementById('naiaPdfViewerWrap');
       const empty = document.getElementById('naiaPdfEmptyState');
       const inp = document.getElementById('naiaPdfFileInput');
-      if (frame) frame.src = 'about:blank';
       if (inp) inp.value = '';
       if (wrap) wrap.classList.add('hidden');
       if (empty) empty.classList.remove('hidden');
     }
+
+    document.addEventListener('keydown', (ev) => {
+      const sec = document.getElementById('sec-ebook-pdf');
+      if (!sec || sec.style.display === 'none' || !_ebookPdfDoc) return;
+      if (ev.key === 'ArrowRight') ebookNextPage();
+      if (ev.key === 'ArrowLeft') ebookPrevPage();
+    });
 
     function showPdfReaderPage(e) {
       if (e) e.preventDefault();
@@ -5102,7 +5308,7 @@ function closeArticleModal() {
       }
     });
   
-    // v3.3.2: 첫 페이지(#sec-hero) Three.js 실시간 3D 입체 오브젝트 (투명 NA 로고 뒤 선명한 3D 코어 구형 & 궤도)
+    // v3.3.3: 첫 페이지(#sec-hero) Three.js 실시간 3D 입체 오브젝트 (투명 NA 로고 뒤 선명한 3D 코어 구형 & 궤도)
     function initHero3DScene() {
       const canvas = document.getElementById('hero3dCanvas');
       const hero = document.getElementById('sec-hero');
