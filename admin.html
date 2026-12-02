@@ -353,7 +353,7 @@
       font-weight: 800 !important;
     }
   
-    /* v4.0.0: AI eBook Player 3D 책넘김(Flip) 애니메이션 & 책등 그림자 */
+    /* v4.0.1: AI eBook Player 3D 책넘김(Flip) 애니메이션 & 책등 그림자 */
     .ebook-stage {
       perspective: 2400px;
     }
@@ -542,6 +542,10 @@
                       <span class="flex items-center gap-2 whitespace-nowrap"><i class="fa-solid fa-wand-magic-sparkles text-cyan-500"></i> <span>아이디어를 이미지로</span></span>
                       <span class="text-[10px] text-cyan-600 font-bold">↗</span>
                     </a>
+                    <button type="button" onclick="runWithMenuPermission('apps', 'AI영상실습', showVideoPracticePage)" class="w-full text-left flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-slate-700 hover:text-emerald-700 hover:bg-emerald-50 text-xs font-semibold transition">
+                      <span class="flex items-center gap-2 whitespace-nowrap"><i class="fa-solid fa-clapperboard text-emerald-500"></i> <span>AI영상실습</span></span>
+                      <span class="px-1.5 py-0.5 rounded bg-emerald-100 text-[10px] text-emerald-700 font-bold whitespace-nowrap">프롬프트</span>
+                    </button>
                   </div>
                 </div>
               </div>
@@ -809,6 +813,10 @@
                   <span><i class="fa-solid fa-wand-magic-sparkles mr-1"></i> 아이디어를 이미지로</span>
                   <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
                 </a>
+                <button type="button" onclick="runWithMenuPermission('apps', 'AI영상실습', showVideoPracticePage)" class="w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-[11px] font-bold text-emerald-300 hover:bg-emerald-500/15 text-left">
+                  <span><i class="fa-solid fa-clapperboard mr-1"></i> AI영상실습 (프롬프트 가이드)</span>
+                  <span>→</span>
+                </button>
               </div>
             </div>
 
@@ -927,11 +935,11 @@
     <!-- 1. HERO SECTION -->
     <section id="sec-hero" class="relative overflow-hidden py-20 lg:py-28 px-4 sm:px-6 lg:px-8 border-b border-slate-800">
       <div class="absolute -top-32 left-1/2 -translate-x-1/2 w-[700px] h-[350px] bg-gradient-to-r from-cyan-500/15 via-blue-600/20 to-purple-600/15 blur-3xl pointer-events-none rounded-full"></div>
-      <!-- 은은한 상단 NA 모노그램 워터마크 배경 (v4.0.0) -->
+      <!-- 은은한 상단 NA 모노그램 워터마크 배경 (v4.0.1) -->
       <div class="pointer-events-none select-none absolute inset-0 overflow-hidden z-0">
         <img src="./assets/na_monogram_bg.png" alt="" aria-hidden="true" class="na-watermark-float absolute left-[52%] top-[52%] w-[520px] sm:w-[680px] lg:w-[780px] max-w-none opacity-[0.06] drop-shadow-xl" />
       </div>
-      <!-- 실시간 Three.js 3D 입체 오브젝트 캔버스 (v4.0.0) -->
+      <!-- 실시간 Three.js 3D 입체 오브젝트 캔버스 (v4.0.1) -->
       <canvas id="hero3dCanvas" class="pointer-events-none absolute inset-0 w-full h-full z-[1] opacity-100"></canvas>
       
       <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center relative z-10">
@@ -981,7 +989,7 @@
           </div>
         </div>
 
-        <!-- Hero Graphic (프레임 없는 투명 NA 심볼 & 3D 구형 직접 투과, v4.0.0) -->
+        <!-- Hero Graphic (프레임 없는 투명 NA 심볼 & 3D 구형 직접 투과, v4.0.1) -->
         <div class="lg:col-span-5 flex justify-center">
           <div class="relative max-w-lg w-full text-center space-y-4 py-4">
             <div class="relative w-56 h-36 mx-auto flex items-center justify-center">
@@ -1988,7 +1996,7 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
       </div>
     </section>
 
-    <!-- AI영상 제작 > 동북아공동체재단 전용 섹션 (v4.0.0) -->
+    <!-- AI영상 제작 > 동북아공동체재단 전용 섹션 (v4.0.1) -->
     <section id="sec-video-nea" style="display: none;" class="hidden koist-surface scroll-mt-20 py-14 px-4 sm:px-6 lg:px-8 border-b border-slate-200 bg-[#F8FAFC]">
       <div class="max-w-6xl mx-auto space-y-8">
         <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-slate-200 pb-6">
@@ -2045,7 +2053,7 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
       </div>
     </section>
 
-    <!-- AI 작사·작곡·뮤직비디오 제작 > AI 뮤직카페 전용 섹션 (v4.0.0) -->
+    <!-- AI 작사·작곡·뮤직비디오 제작 > AI 뮤직카페 전용 섹션 (v4.0.1) -->
     <section id="sec-music-cafe" style="display: none;" class="hidden koist-surface scroll-mt-20 py-14 px-4 sm:px-6 lg:px-8 border-b border-slate-200 bg-[#F8FAFC]">
       <div class="max-w-6xl mx-auto space-y-8">
         <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-slate-200 pb-6">
@@ -2103,7 +2111,7 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
       </div>
     </section>
 
-    <!-- AI 도서출판 컨설팅 > 만화와 노래로 배우는 노자의 도덕경 전용 섹션 (v4.0.0) -->
+    <!-- AI 도서출판 컨설팅 > 만화와 노래로 배우는 노자의 도덕경 전용 섹션 (v4.0.1) -->
     <section id="sec-pub-tao" style="display: none;" class="hidden koist-surface scroll-mt-20 py-14 px-4 sm:px-6 lg:px-8 border-b border-slate-200 bg-[#F8FAFC]">
       <div class="max-w-6xl mx-auto space-y-8">
         <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-slate-200 pb-6">
@@ -2162,7 +2170,7 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
       </div>
     </section>
 
-    <!-- AI eBook Player > 나만의 PDF 리더기 전용 섹션 (v4.0.0: 양쪽 펼침 책넘김 + 고해상도 확대) -->
+    <!-- AI eBook Player > 나만의 PDF 리더기 전용 섹션 (v4.0.1: 양쪽 펼침 책넘김 + 고해상도 확대) -->
     <section id="sec-ebook-pdf" style="display: none;" class="hidden koist-surface scroll-mt-20 py-12 px-4 sm:px-6 lg:px-8 border-b border-slate-200 bg-[#F8FAFC]">
       <div class="max-w-7xl mx-auto space-y-6">
         <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-slate-200 pb-5">
@@ -2243,6 +2251,91 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
               </div>
             </div>
             <p class="text-[11px] text-center text-slate-500">💡 왼쪽 페이지를 클릭하면 이전 쪽, 오른쪽 페이지를 클릭하면 다음 쪽으로 부드럽게 넘어갑니다. (키보드 ← / → 지원)</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- AI앱모음 > AI영상실습 전용 섹션 (v4.0.1: 초보자용 복사·붙여넣기 프롬프트 가이드 + 산출물 프리뷰) -->
+    <section id="sec-video-practice" style="display: none;" class="hidden koist-surface scroll-mt-20 py-12 px-4 sm:px-6 lg:px-8 border-b border-slate-200 bg-[#F8FAFC]">
+      <div class="max-w-6xl mx-auto space-y-6">
+        <!-- Header & Flow Link -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <div class="text-xs font-extrabold text-[#1D63DC] uppercase tracking-widest mb-1">AI VIDEO PRACTICE GUIDE // AI앱모음 · AI영상실습</div>
+              <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">AI 홍보영상 만들기 — 초보자용 실습 프롬프트 모음</h2>
+              <p class="text-sm text-slate-600 mt-1">① 단계 펼치기 → ② 파란색 예시 문구 수정 → ③ <strong>복사하기</strong> 클릭 후 AI 도구에 바로 붙여넣으세요.</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="toggleAllVideoPracticeSteps(true)" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">모두 펼치기</button>
+              <button type="button" onclick="toggleAllVideoPracticeSteps(false)" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">모두 접기</button>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-blue-50 border border-blue-200 flex flex-wrap items-center justify-between gap-3">
+            <div class="text-xs sm:text-sm">
+              <span class="font-extrabold text-[#153a63]">🔗 Google Flow 실습 웹사이트:</span>
+              <code class="ml-1.5 px-2 py-0.5 rounded bg-white border border-blue-200 text-[#1D63DC] font-bold">https://flow.google.com/</code>
+            </div>
+            <div class="flex gap-2">
+              <button type="button" onclick="copyPracticeText('https://flow.google.com/', this, '📋 웹주소 복사')" class="px-3.5 py-2 rounded-xl bg-white border border-blue-300 text-[#153a63] text-xs font-bold hover:bg-blue-100 transition">📋 웹주소 복사</button>
+              <a href="https://flow.google.com/" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-[#153a63] text-white text-xs font-bold hover:bg-blue-900 transition">새 창으로 열기 ↗</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Courses Container (Rendered by JS) -->
+        <div id="videoPracticeCoursesRoot" class="space-y-6"></div>
+
+        <!-- Output Preview & Explanation Section -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-5">
+          <div class="border-b border-slate-100 pb-3">
+            <div class="text-xs font-extrabold text-emerald-600 uppercase tracking-widest">EXPECTED DELIVERABLES // 실습 완성 산출물 예시 &amp; 미리보기</div>
+            <h3 class="text-xl font-extrabold text-slate-900 mt-1">이 실습을 따라하면 완성되는 10초 AI 홍보영상 산출물</h3>
+            <p class="text-xs text-slate-600 mt-1">아래의 <strong>미리보기 재생</strong> 버튼을 누르면 실제 10초 영상이 어떤 컷 흐름과 내레이션으로 완성되는지 한눈에 확인할 수 있습니다.</p>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <!-- Deliverable 1 -->
+            <div class="rounded-2xl border border-slate-200 bg-slate-50 p-5 space-y-4">
+              <div class="flex items-center justify-between">
+                <span class="px-2.5 py-1 rounded-full bg-[#17385e] text-white text-[11px] font-bold">산출물 01 · 브랜드 광고 영상</span>
+                <button type="button" onclick="playSampleVideoPreview(1)" class="px-3 py-1.5 rounded-lg bg-[#1D63DC] text-white text-xs font-bold hover:bg-blue-700 transition">▶ 10초 흐름 미리보기</button>
+              </div>
+              <div id="samplePreviewBox-1" class="rounded-xl bg-slate-900 text-white p-5 min-h-[150px] flex flex-col justify-between border border-slate-700">
+                <div class="flex items-center justify-between text-[11px] text-cyan-300 font-bold">
+                  <span id="sampleSceneTag-1">SCENE 01 / 04 · 0.0~2.5초</span>
+                  <span>16:9 · 시네마틱 광고</span>
+                </div>
+                <div id="sampleSceneTitle-1" class="text-base font-extrabold text-center py-3">강렬한 브랜드 훅(Hook)과 역동적 제품 클로즈업</div>
+                <div id="sampleSceneDesc-1" class="text-xs text-slate-300 text-center">캐릭터시트와 20컷 스토리보드 그리드를 기반으로 일관된 모델·의상·조명으로 완성된 10초 프로페셔널 광고 영상</div>
+              </div>
+              <ul class="text-xs text-slate-700 space-y-1 list-disc pl-4 leading-relaxed">
+                <li><strong>핵심 결과물:</strong> 15~20컷 비트 싱크 10초 브랜드 광고 영상 (16:9)</li>
+                <li><strong>특징:</strong> 참조 광고의 카메라 무빙·전환 기법만 차용해 저작권 안전성과 브랜드 독창성 확보</li>
+              </ul>
+            </div>
+
+            <!-- Deliverable 2 -->
+            <div class="rounded-2xl border border-slate-200 bg-slate-50 p-5 space-y-4">
+              <div class="flex items-center justify-between">
+                <span class="px-2.5 py-1 rounded-full bg-[#195f9e] text-white text-[11px] font-bold">산출물 02 · 내 캐릭터 기업 홍보영상</span>
+                <button type="button" onclick="playSampleVideoPreview(2)" class="px-3 py-1.5 rounded-lg bg-[#1D63DC] text-white text-xs font-bold hover:bg-blue-700 transition">▶ 10초 흐름 미리보기</button>
+              </div>
+              <div id="samplePreviewBox-2" class="rounded-xl bg-slate-900 text-white p-5 min-h-[150px] flex flex-col justify-between border border-slate-700">
+                <div class="flex items-center justify-between text-[11px] text-amber-300 font-bold">
+                  <span id="sampleSceneTag-2">CUT 01~02 / 10 · 0.0~2.0초</span>
+                  <span>10초 내레이션 + 엔딩 로고</span>
+                </div>
+                <div id="sampleSceneTitle-2" class="text-base font-extrabold text-center py-3">내 캐릭터 CEO 등장 &amp; AI 비주얼 인서트 교차</div>
+                <div id="sampleSceneDesc-2" class="text-xs text-slate-300 text-center">정면·측면·후면 캐릭터시트와 10컷 그리드 스토리보드를 결합해 한국어 내레이션과 기업 로고 엔딩으로 끝나는 10초 홍보영상</div>
+              </div>
+              <ul class="text-xs text-slate-700 space-y-1 list-disc pl-4 leading-relaxed">
+                <li><strong>핵심 결과물:</strong> 내 캐릭터 + 기업 로고가 반영된 10초 기업 홍보영상</li>
+                <li><strong>특징:</strong> 인물 컷(4~5컷)과 AI 비주얼 컷(5~6컷)의 빠른 비트 전환 및 깔끔한 엔딩 로고 컷 완성</li>
+              </ul>
+            </div>
           </div>
         </div>
       </div>
@@ -2445,7 +2538,7 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
         </div>
 
 
-        <!-- WIDE BETA NOTICE BANNER (v4.0.0) -->
+        <!-- WIDE BETA NOTICE BANNER (v4.0.1) -->
         <div class="w-full px-5 py-3.5 rounded-2xl bg-[#0B2545] border border-cyan-400/50 text-center shadow-sm">
           <p class="text-[11.5px] sm:text-xs font-medium lg:whitespace-nowrap overflow-x-auto" style="color: #67e8f9 !important;">
             <i class="fa-solid fa-circle-info mr-1.5" style="color: #67e8f9 !important;"></i>
@@ -3066,7 +3159,7 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
           <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
             <div>
               <h4 class="text-base font-bold text-white flex items-center gap-2">
-                <i class="fa-solid fa-bars-staggered text-cyan-400"></i> 메인 메뉴 &amp; SUBMENU 통합 관리 (v4.0.0)
+                <i class="fa-solid fa-bars-staggered text-cyan-400"></i> 메인 메뉴 &amp; SUBMENU 통합 관리 (v4.0.1)
               </h4>
               <p class="text-xs text-slate-400 mt-1">메인 메뉴 이름 변경·추가, SUBMENU 추가·이름 변경, 메뉴/서브메뉴별 색상 및 접근 권한(전체 공개 / 4자리 PIN 잠금)을 관리합니다.</p>
             </div>
@@ -3997,6 +4090,7 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
           } else if (groupKey === 'edu' && s === 'AI앱모음') {
             tabHtml += `<button type="button" onclick="openProtectedAiApp('https://www.naia.kr/slide_design/', '슬라이드·인포그래픽 디자인')" class="px-4 py-3.5 text-xs sm:text-sm whitespace-nowrap transition border-b-2 border-transparent text-indigo-700 hover:text-[#1D63DC] font-bold">🔒 AI앱모음 · 슬라이드·인포그래픽 디자인 ↗</button>`;
             tabHtml += `<button type="button" onclick="openProtectedAiApp('https://www.naia.kr/image-generation/', '아이디어를 이미지로')" class="px-4 py-3.5 text-xs sm:text-sm whitespace-nowrap transition border-b-2 border-transparent text-cyan-700 hover:text-[#1D63DC] font-bold">🔒 AI앱모음 · 아이디어를 이미지로 ↗</button>`;
+            tabHtml += `<button type="button" onclick="runWithMenuPermission('apps', 'AI영상실습', showVideoPracticePage)" class="px-4 py-3.5 text-xs sm:text-sm whitespace-nowrap transition border-b-2 border-transparent text-emerald-700 hover:text-[#1D63DC] font-bold">🔒 AI앱모음 · AI영상실습</button>`;
           } else {
             const isAct = activeKey === s;
             tabHtml += `<button type="button" onclick="navigateMenuDriven('${groupKey}', '${s}')" class="px-4 py-3.5 text-xs sm:text-sm whitespace-nowrap transition border-b-2 ${isAct ? 'border-[#1D63DC] text-[#1D63DC] font-extrabold' : 'border-transparent text-slate-600 hover:text-[#1D63DC] font-medium'}">${s}</button>`;
@@ -4013,7 +4107,7 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
 
     const ALL_PAGE_SECTIONS = [
       'sec-hero', 'sec-about', 'sec-vision-section', 'sec-catalog',
-      'sec-media', 'sec-growth', 'sec-ceo', 'sec-org', 'sec-security', 'sec-edu-progress', 'sec-video-nea', 'sec-music-cafe', 'sec-pub-tao', 'sec-ebook-pdf', 'sec-domain', 'sec-contact'
+      'sec-media', 'sec-growth', 'sec-ceo', 'sec-org', 'sec-security', 'sec-edu-progress', 'sec-video-nea', 'sec-music-cafe', 'sec-pub-tao', 'sec-ebook-pdf', 'sec-video-practice', 'sec-domain', 'sec-contact'
     ];
 
     function showOnlySections(visibleIds) {
@@ -5505,7 +5599,7 @@ function closeArticleModal() {
       }
     });
   
-    // v4.0.0: 첫 페이지(#sec-hero) Three.js 실시간 3D 입체 오브젝트 (투명 NA 로고 뒤 선명한 3D 코어 구형 & 궤도)
+    // v4.0.1: 첫 페이지(#sec-hero) Three.js 실시간 3D 입체 오브젝트 (투명 NA 로고 뒤 선명한 3D 코어 구형 & 궤도)
     function initHero3DScene() {
       const canvas = document.getElementById('hero3dCanvas');
       const hero = document.getElementById('sec-hero');
@@ -5652,7 +5746,7 @@ function closeArticleModal() {
     window.addEventListener('load', initHero3DScene);
 
   
-    // v4.0.0: AI교육비밀번호 통합 관리 (AI교육실습 / AI앱모음 개별 4자리 PIN 설정 및 초기화)
+    // v4.0.1: AI교육비밀번호 통합 관리 (AI교육실습 / AI앱모음 개별 4자리 PIN 설정 및 초기화)
     const DEFAULT_EDU_PIN = '3650';
     let _pendingProtectedUrl = '';
     let _pendingProtectedScope = 'apps';
@@ -5817,7 +5911,7 @@ function closeArticleModal() {
       selectEduPinScope('practice');
     });
   
-    // v4.0.0: ADMIN 메인 메뉴·SUBMENU·색상·권한 통합 관리 엔진
+    // v4.0.1: ADMIN 메인 메뉴·SUBMENU·색상·권한 통합 관리 엔진
     const MENU_CONFIG_STORAGE_KEY = 'naia_menu_config_v4';
     const DEFAULT_MENU_CONFIG_V4 = [
       { key: 'about', label: 'NAIA소개', color: '#ffffff', access: 'public', isCustom: false, subs: [
@@ -6155,7 +6249,7 @@ function closeArticleModal() {
       try { localStorage.removeItem(MENU_CONFIG_STORAGE_KEY); } catch (e) {}
       renderAdminMenuManager();
       applyMenuConfigToDom();
-      showToast('모든 메뉴 이름·색상·권한이 기본값(v4.0.0)으로 복원되었습니다.', 'success');
+      showToast('모든 메뉴 이름·색상·권한이 기본값(v4.0.1)으로 복원되었습니다.', 'success');
     }
 
     document.addEventListener('DOMContentLoaded', () => {
@@ -6163,6 +6257,175 @@ function closeArticleModal() {
       applyMenuConfigToDom();
       renderAdminMenuManager();
     });
+
+  
+    // v4.0.1: AI앱모음 > AI영상실습 초보자용 프롬프트 복사 가이드 & 10초 산출물 프리뷰
+    const VIDEO_PRACTICE_COURSES = [
+      {
+        title: "브랜드 광고 같은 AI 영상 만들기",
+        subtitle: "광고 분석부터 스토리보드와 영상 제작까지 (총 7단계)",
+        headerBg: "#17385e",
+        steps: [
+          { title: "광고 영상 분석", upload: "광고 링크 또는 영상 첨부", prompt: "첨부한 [아디다스] 광고를 분석해줘.", literal: false },
+          { title: "브랜드 헤리티지 정리", upload: null, prompt: "[아디다스 신발] 브랜드의 헤리티지 5가지 브리프를 정리해줘.", literal: false },
+          { title: "광고 콘셉트 기획", upload: null, prompt: "10초짜리 [아디다스 신발] 광고 영상을 만들려고 해.\n지금 분석한 광고 영상 내용과 광고가 완전 똑같으면 저작권에 문제가 있으니까 똑같이 만들지는 말아줘.\n대신에 [아디다스 신발] 광고 영상을 만들 때 이 분석 기법을 활용해서 광고 전문가가 만든 것처럼 프로페셔널하고 [아티스틱하고 파워풀]하게 [1개] 기획해줘.", literal: false },
+          { title: "상세 기획안과 프롬프트", upload: null, prompt: "지금 광고 기획안으로 브랜드 브리프, 15컷의 타임코드별 스토리보드, 다양한 카메라 샷·무빙, 전환 기법, AI 이미지 및 영상 프롬프트, 편집·음향 가이드와 독창성 검수를 작성해줘.\n레퍼런스 광고의 일반적인 제작 기술만 활용하고 브랜드 고유한 표현은 복제하지 마. 저작권에 문제없도록 독창적으로 작성해줘.\n그리고 복사하기 편하게 text code로 써줘.", literal: true },
+          { title: "캐릭터시트 만들기", upload: "내 프로필 사진 첨부", prompt: "[실사사진]스타일, 첨부한 이미지로 일관성 유지하고 캐릭터시트 만들어줘. [검정색정장에 깔끔한 브라우스를 입은 ceo로서의 깔끔하고 프로페셔널한 정장으로 옷을 바꿔줘]\n전신 정면 앞 뒤, 얼굴 클로즈업 정면, 얼굴 클로즈업 30도 왼쪽, 얼굴 클로즈업 30도 오른쪽, 얼굴 옆면. \n흰배경. 16:9", literal: false },
+          { title: "스토리보드 이미지 생성", upload: "캐릭터시트 첨부", prompt: "지금 첨부한 캐릭터를 활용하여 앞에서 기획한 [20컷 그리드]의 1장 스토리보드 이미지를 완성해줘.\n스토리보드를 생성할 때 첨부한 캐릭터의 의상은 광고 콘셉트에 맞게 고쳐줘. [실사 광고 스타일]", literal: false },
+          { title: "광고 영상 제작", upload: "Flow에 스토리보드 + 캐릭터시트 첨부", prompt: "두 번째 이미지의 일관성을 유지해줘.\n[20컷] 그리드의 스토리보드 한 장면 한 장면씩 자연스럽게 연결해서 [아티스틱하고 역동적인] 전문적인 광고 영상으로 만들어줘.", literal: false }
+        ]
+      },
+      {
+        title: "Flow Agent로 내 캐릭터 홍보영상 만들기",
+        subtitle: "캐릭터 설정부터 10초 홍보영상 완성까지 (총 7단계)",
+        headerBg: "#195f9e",
+        steps: [
+          { title: "캐릭터 등록 정보", upload: null, prompt: "세련되고 지적인 인상의 [한국인 여성 CEO].\n[턱선 길이의 단발머리와] 신뢰감을 주는 자연스러운 미소가 특징.\n[검정색 정장과 깔끔한 흰색 블라우스]를 입었으며 상황에 따라 의상 변경이 가능함.\n자신감 있고 신뢰감을 주는 표정과 차분한 제스처로 전문적인 리더의 분위기를 전달함.", literal: false },
+          { title: "캐릭터시트", upload: null, prompt: "전신 정면, 30도 측면, 후면의 캐릭터시트를 만들어줘.", literal: false },
+          { title: "메모리 영상 연출 규칙", upload: null, prompt: "[역할]\n당신은 하이엔드 브랜드 필름을 제작하는 전문 AI 홍보영상 디렉터입니다.\n\n[연출 및 카메라 규칙]\n→ 모든 영상 기획과 프롬프트에는 미학적인 샷 사이즈(익스트림 클로즈업, 로우앵글, 버즈아이뷰 등), 구체적인 카메라 무빙(슬로우 돌리인, 고속 트래킹, 휩 팬 등), 시네마틱 조명과 색감을 상세히 설계합니다.\n→ 등록된 캐릭터의 얼굴과 헤어스타일 일관성을 최대한 유지하되, 의상과 배경은 해당 브랜드의 콘셉트와 분위기에 가장 어울리는 고급스러운 스타일로 재해석하여 연출합니다.\n→ 초반 2초 안에 시선을 사로잡는 강렬한 시각적 훅(Hook)과 비트 싱크 전환을 반드시 포함합니다.", literal: true },
+          { title: "기업 홍보영상 기획", upload: null, prompt: "[AI크리에이팅연구소]의 10초 기업 홍보영상 기획안을 먼저 텍스트로만 작성해 줘. [AI크리에이팅연구소는 생성형 AI 영상·콘텐츠 제작과 실무 교육을 선도하는 전문 연구소야.] 총 10컷의 빠른 비트 싱크 전환으로 인물 컷(4~5컷)과 AI 비주얼 인서트 컷(5~6컷)을 교차 배치하고, 10초 안에 자연스럽게 끝나는 강렬한 한국어 내레이션도 영상 흐름에 맞게 네가 알아서 작성해 줘. 마지막 10번째 컷은 회사 로고를 넣을 수 있게 깔끔한 엔딩 컷으로 설계해 줘. 아직 이미지나 영상은 생성하지 마.", literal: false },
+          { title: "스토리보드 이미지", upload: "캐릭터 + 로고 업로드", prompt: "좋아. 이 기획안대로 컷1부터 컷10까지 10개의 그리드가 다 들어가 있는 1장의 스토리보드 이미지를 생성해줘. 주인공의 얼굴 일관성은 유지하고, 의상과 배경은 전문적이고 세련된 콘셉트에 맞게 연출해줘.\n10컷이 들어가 있는 1장의 스토리보드 이미지를 만들어줘.", literal: false },
+          { title: "스토리보드 이미지 재생성", upload: "캐릭터 + 로고 업로드", prompt: "첨부한 이미지의 로고로 바꿔서 스토리보드를 natural lighting으로 자연스러운 광고 홍보영상 스타일의 스토리보드로 다시 만들어줘.", literal: false },
+          { title: "영상생성", upload: "스토리보드 + 캐릭터 + 로고 업로드", prompt: "이 스토리보드 순서대로 자연스럽게 10초 기업 홍보영상을 완성해줘. 화면에 그리드 선이나 컷 번호는 넣지 말고, 빠른 컷 전환과 앞서 기획한 한국어 내레이션을 자연스럽게 넣어서 영상을 완성해줘.", literal: false }
+        ]
+      }
+    ];
+
+    function buildEditablePromptHtml(str, literal) {
+      if (literal) return escapeHtml(str);
+      return str.split(/(\[[^\]\n]+\])/g).map(tok => {
+        if (tok.startsWith('[') && tok.endsWith(']')) {
+          return `<span contenteditable="true" spellcheck="false" class="inline-block bg-blue-100 text-[#084c87] border-b-2 border-blue-400 rounded px-1 font-bold focus:bg-amber-100 focus:outline-none">${escapeHtml(tok.slice(1, -1))}</span>`;
+        }
+        return escapeHtml(tok);
+      }).join('');
+    }
+
+    function renderVideoPracticeCourses() {
+      const root = document.getElementById('videoPracticeCoursesRoot');
+      if (!root) return;
+      root.innerHTML = VIDEO_PRACTICE_COURSES.map((course, ci) => `
+        <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
+          <div class="px-6 py-5 flex items-start gap-4 text-white" style="background:${course.headerBg}">
+            <div class="px-3 py-1.5 rounded-xl bg-white font-extrabold text-base shrink-0" style="color:${course.headerBg}">${String(ci + 1).padStart(2, '0')}</div>
+            <div>
+              <h3 class="text-lg sm:text-xl font-extrabold">${escapeHtml(course.title)}</h3>
+              <p class="text-xs sm:text-sm text-white/85 mt-0.5">${escapeHtml(course.subtitle)}</p>
+            </div>
+          </div>
+          <div class="divide-y divide-slate-200">
+            ${course.steps.map((st, si) => `
+              <details class="vp-step group" ${si === 0 ? 'open' : ''}>
+                <summary class="list-none px-5 py-4 flex items-center justify-between gap-3 cursor-pointer hover:bg-blue-50/60 select-none">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <span class="w-8 h-8 rounded-lg bg-blue-50 text-[#153a63] font-extrabold text-sm flex items-center justify-center shrink-0">${si + 1}</span>
+                    <span class="font-extrabold text-slate-900 text-sm sm:text-base truncate">${escapeHtml(st.title)}</span>
+                    ${st.upload ? '<span class="px-2.5 py-0.5 rounded-full bg-blue-50 border border-blue-200 text-[#0d4f8c] text-[11px] font-bold whitespace-nowrap">📎 첨부 필요</span>' : ''}
+                  </div>
+                  <span class="px-3 py-1.5 rounded-lg bg-[#153a63] text-white text-xs font-bold shrink-0">펼치기 / 접기</span>
+                </summary>
+                <div class="px-5 pb-5 pt-2 sm:pl-16 space-y-3">
+                  ${st.upload ? `<div class="p-3 rounded-xl bg-blue-50 border-l-4 border-blue-500 text-xs font-bold text-[#16314d]">📎 첨부 안내: ${escapeHtml(st.upload)}</div>` : ''}
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="text-xs text-slate-500 font-semibold">${st.literal ? '아래 프롬프트를 그대로 복사하세요.' : '파란색 예시 문구를 클릭해 내 내용으로 수정한 뒤 복사하세요.'}</span>
+                    <button type="button" onclick="copyStepPrompt(this)" class="px-4 py-2 rounded-xl bg-[#153a63] hover:bg-blue-900 text-white text-xs font-bold transition">복사하기</button>
+                  </div>
+                  <div class="vp-prompt-box p-4 rounded-xl bg-[#f7fbff] border-2 border-[#4d7fb5] text-sm text-slate-800 whitespace-pre-wrap leading-relaxed">${buildEditablePromptHtml(st.prompt, st.literal)}</div>
+                </div>
+              </details>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function copyPracticeText(txt, btn, defaultLabel) {
+      try {
+        await navigator.clipboard.writeText(txt);
+      } catch (e) {
+        const ta = document.createElement('textarea');
+        ta.value = txt;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+      }
+      if (btn) {
+        const orig = defaultLabel || btn.textContent;
+        btn.textContent = '✓ 복사 완료';
+        setTimeout(() => { btn.textContent = orig; }, 1800);
+      }
+    }
+
+    function copyStepPrompt(btn) {
+      const box = btn.closest('div').nextElementSibling;
+      if (!box) return;
+      const txt = box.innerText.replace(/\n{3,}/g, '\n\n').trim();
+      copyPracticeText(txt, btn, '복사하기');
+    }
+
+    function toggleAllVideoPracticeSteps(openFlag) {
+      document.querySelectorAll('#videoPracticeCoursesRoot details.vp-step').forEach(d => { d.open = openFlag; });
+    }
+
+    const SAMPLE_PREVIEW_FRAMES = {
+      1: [
+        { tag: 'SCENE 01 / 04 · 0.0~2.5초', title: '시선 집중 오프닝 훅(Hook)', desc: '로우앵글 슬로우 돌리인으로 제품·모델 실루엣이 강렬하게 등장합니다.' },
+        { tag: 'SCENE 02 / 04 · 2.5~5.0초', title: '브랜드 헤리티지 & 질감 클로즈업', desc: '익스트림 클로즈업과 휩 팬 전환으로 역동적인 에너지와 디테일을 강조합니다.' },
+        { tag: 'SCENE 03 / 04 · 5.0~7.5초', title: '캐릭터시트 기반 모델 액션 컷', desc: '일관된 얼굴·의상의 모델이 아티스틱한 조명 속에서 제품과 교감합니다.' },
+        { tag: 'SCENE 04 / 04 · 7.5~10.0초', title: '피날레 슬로건 & 브랜드 엔딩', desc: '비트 싱크 사운드와 함께 깔끔한 브랜드 로고 엔딩 컷으로 마무리됩니다.' }
+      ],
+      2: [
+        { tag: 'CUT 01~03 / 10 · 0.0~3.0초', title: '인물 컷 — CEO 오프닝 등장', desc: '등록된 캐릭터시트 그대로의 지적인 CEO가 미소와 함께 첫 인사를 전합니다.' },
+        { tag: 'CUT 04~06 / 10 · 3.0~6.0초', title: 'AI 비주얼 인서트 빠른 교차', desc: '기업 핵심 역량과 미래 기술 그래픽이 비트에 맞춰 속도감 있게 전환됩니다.' },
+        { tag: 'CUT 07~09 / 10 · 6.0~8.5초', title: '한국어 내레이션 하이라이트', desc: '신뢰감 있는 제스처와 핵심 메시지 내레이션이 자연스럽게 이어집니다.' },
+        { tag: 'CUT 10 / 10 · 8.5~10.0초', title: '기업 공식 로고 엔딩 컷', desc: '첨부한 회사 로고가 선명하게 중앙에 배치되며 10초 홍보영상이 완성됩니다.' }
+      ]
+    };
+
+    let _samplePreviewTimers = {};
+    function playSampleVideoPreview(courseNum) {
+      const frames = SAMPLE_PREVIEW_FRAMES[courseNum];
+      if (!frames) return;
+      if (_samplePreviewTimers[courseNum]) clearInterval(_samplePreviewTimers[courseNum]);
+      let idx = 0;
+      const updateFrame = () => {
+        const f = frames[idx];
+        const tagEl = document.getElementById(`sampleSceneTag-${courseNum}`);
+        const titleEl = document.getElementById(`sampleSceneTitle-${courseNum}`);
+        const descEl = document.getElementById(`sampleSceneDesc-${courseNum}`);
+        if (tagEl) tagEl.textContent = f.tag;
+        if (titleEl) titleEl.textContent = f.title;
+        if (descEl) descEl.textContent = f.desc;
+      };
+      updateFrame();
+      _samplePreviewTimers[courseNum] = setInterval(() => {
+        idx++;
+        if (idx >= frames.length) {
+          clearInterval(_samplePreviewTimers[courseNum]);
+          return;
+        }
+        updateFrame();
+      }, 2200);
+    }
+
+    function showVideoPracticePage(e) {
+      if (e) e.preventDefault();
+      closeMobileMenu();
+      if (currentMainView !== 'landing') switchMainView('landing');
+      document.querySelectorAll('.top-nav-item').forEach(navBtn => {
+        const active = navBtn.getAttribute('data-nav') === 'edu';
+        navBtn.classList.toggle('bg-slate-900', active);
+        navBtn.classList.toggle('text-cyan-400', active);
+        navBtn.classList.toggle('border', active);
+        navBtn.classList.toggle('border-cyan-500/40', active);
+      });
+      renderKoistSubpageBar('edu', 'AI앱모음', 'AI앱모음 — AI영상실습 프롬프트 가이드');
+      renderVideoPracticeCourses();
+      showOnlySections(['sec-video-practice']);
+    }
+
+    document.addEventListener('DOMContentLoaded', renderVideoPracticeCourses);
 
   </script>
 
@@ -6242,7 +6505,7 @@ function closeArticleModal() {
   </div>
 
 
-  <!-- AI앱모음 4자리 비밀번호(PIN) 인증 모달 (v4.0.0) -->
+  <!-- AI앱모음 4자리 비밀번호(PIN) 인증 모달 (v4.0.1) -->
   <div id="aiAppsPinModal" class="hidden fixed inset-0 z-[100] bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="w-full max-w-sm rounded-2xl bg-white border border-slate-200 shadow-2xl p-6 space-y-4 text-slate-900">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
