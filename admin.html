@@ -353,7 +353,7 @@
       font-weight: 800 !important;
     }
   
-    /* v4.0.1: AI eBook Player 3D 책넘김(Flip) 애니메이션 & 책등 그림자 */
+    /* v4.0.3: AI eBook Player 3D 책넘김(Flip) 애니메이션 & 책등 그림자 */
     .ebook-stage {
       perspective: 2400px;
     }
@@ -377,6 +377,48 @@
     }
     .ebook-flip-next { animation: flipNextAnim 0.42s cubic-bezier(0.22, 1, 0.36, 1); transform-origin: left center; }
     .ebook-flip-prev { animation: flipPrevAnim 0.42s cubic-bezier(0.22, 1, 0.36, 1); transform-origin: right center; }
+  
+    /* v4.0.3: AI영상실습 다크 배경 버튼·배지·프리뷰 흰색 텍스트 가독성 보장 */
+    body.koist-theme #sec-video-practice .bg-\[\#153a63\],
+    body.koist-theme #sec-video-practice .bg-\[\#17385e\],
+    body.koist-theme #sec-video-practice .bg-\[\#195f9e\],
+    body.koist-theme #sec-video-practice .bg-\[\#1D63DC\],
+    body.koist-theme #sec-video-practice .bg-\[\#153a63\] *,
+    body.koist-theme #sec-video-practice .bg-\[\#17385e\] *,
+    body.koist-theme #sec-video-practice .bg-\[\#195f9e\] *,
+    body.koist-theme #sec-video-practice .bg-\[\#1D63DC\] * {
+      color: #FFFFFF !important;
+    }
+    body.koist-theme #sec-video-practice #samplePreviewBox-1,
+    body.koist-theme #sec-video-practice #samplePreviewBox-2 {
+      background-color: #0F172A !important;
+      color: #FFFFFF !important;
+    }
+    body.koist-theme #sec-video-practice #sampleSceneTitle-1,
+    body.koist-theme #sec-video-practice #sampleSceneTitle-2 {
+      color: #FFFFFF !important;
+    }
+    body.koist-theme #sec-video-practice #sampleSceneDesc-1,
+    body.koist-theme #sec-video-practice #sampleSceneDesc-2 {
+      color: #E2E8F0 !important;
+    }
+
+  
+    body.koist-theme #sec-video-practice .bg-\[\#0B1F3A\],
+    body.koist-theme #sec-video-practice .bg-\[\#0D2B52\],
+    body.koist-theme #sec-video-practice .bg-\[\#1E40AF\],
+    body.koist-theme #sec-video-practice .bg-\[\#0B1F3A\] *,
+    body.koist-theme #sec-video-practice .bg-\[\#0D2B52\] *,
+    body.koist-theme #sec-video-practice .bg-\[\#1E40AF\] *,
+    body.koist-theme #sec-video-practice #samplePreviewBox-1,
+    body.koist-theme #sec-video-practice #samplePreviewBox-2 {
+      color: #FFFFFF !important;
+    }
+    body.koist-theme #sec-video-practice #samplePreviewBox-1,
+    body.koist-theme #sec-video-practice #samplePreviewBox-2 {
+      background-color: #0B1628 !important;
+    }
+
   </style>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
@@ -935,11 +977,11 @@
     <!-- 1. HERO SECTION -->
     <section id="sec-hero" class="relative overflow-hidden py-20 lg:py-28 px-4 sm:px-6 lg:px-8 border-b border-slate-800">
       <div class="absolute -top-32 left-1/2 -translate-x-1/2 w-[700px] h-[350px] bg-gradient-to-r from-cyan-500/15 via-blue-600/20 to-purple-600/15 blur-3xl pointer-events-none rounded-full"></div>
-      <!-- 은은한 상단 NA 모노그램 워터마크 배경 (v4.0.1) -->
+      <!-- 은은한 상단 NA 모노그램 워터마크 배경 (v4.0.3) -->
       <div class="pointer-events-none select-none absolute inset-0 overflow-hidden z-0">
         <img src="./assets/na_monogram_bg.png" alt="" aria-hidden="true" class="na-watermark-float absolute left-[52%] top-[52%] w-[520px] sm:w-[680px] lg:w-[780px] max-w-none opacity-[0.06] drop-shadow-xl" />
       </div>
-      <!-- 실시간 Three.js 3D 입체 오브젝트 캔버스 (v4.0.1) -->
+      <!-- 실시간 Three.js 3D 입체 오브젝트 캔버스 (v4.0.3) -->
       <canvas id="hero3dCanvas" class="pointer-events-none absolute inset-0 w-full h-full z-[1] opacity-100"></canvas>
       
       <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center relative z-10">
@@ -989,7 +1031,7 @@
           </div>
         </div>
 
-        <!-- Hero Graphic (프레임 없는 투명 NA 심볼 & 3D 구형 직접 투과, v4.0.1) -->
+        <!-- Hero Graphic (프레임 없는 투명 NA 심볼 & 3D 구형 직접 투과, v4.0.3) -->
         <div class="lg:col-span-5 flex justify-center">
           <div class="relative max-w-lg w-full text-center space-y-4 py-4">
             <div class="relative w-56 h-36 mx-auto flex items-center justify-center">
@@ -1903,7 +1945,7 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
               <span>📞 문의: 010-2378-2060 (구교광 부회장) · 02-598-8177 (고구환 기술원장)</span>
               <div class="flex flex-wrap gap-2">
                 <a href="https://www.wakeupnews.co.kr/news/articleView.html?idxno=1925&page=4&total=323" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-emerald-100 text-emerald-800 font-bold hover:bg-emerald-200 transition">📰 홍보 기사 보기 (웨이크업뉴스 ↗)</a>
-                <button type="button" onclick="showContactPage()" class="px-3.5 py-2 rounded-xl bg-[#1D63DC] text-white font-bold hover:bg-blue-700 transition">수강·도입 문의하기 →</button>
+                <button type="button" onclick="showContactPage()" class="px-3.5 py-2 rounded-xl bg-[#1E40AF] text-white font-bold hover:bg-blue-700 transition">수강·도입 문의하기 →</button>
               </div>
             </div>
           </article>
@@ -1989,14 +2031,14 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
                 <button type="button" onclick="openProtectedEduItem('practice', 'https://www.naia.kr/rotary-1', '국제로타리3650지구 (1강 실습)')" class="px-3 py-2 rounded-xl bg-amber-100 text-amber-800 font-bold hover:bg-amber-200 transition">🔒 1강 실습실 ↗</button>
                 <button type="button" onclick="openProtectedEduItem('practice', 'https://www.naia.kr/rotary-3', '국제로타리3650지구 (3강 실습)')" class="px-3 py-2 rounded-xl bg-amber-100 text-amber-800 font-bold hover:bg-amber-200 transition">🔒 3강 실습실 ↗</button>
               </div>
-              <button type="button" onclick="showContactPage()" class="px-3.5 py-2 rounded-xl bg-[#1D63DC] text-white font-bold hover:bg-blue-700 transition">교육 도입 문의 →</button>
+              <button type="button" onclick="showContactPage()" class="px-3.5 py-2 rounded-xl bg-[#1E40AF] text-white font-bold hover:bg-blue-700 transition">교육 도입 문의 →</button>
             </div>
           </article>
         </div>
       </div>
     </section>
 
-    <!-- AI영상 제작 > 동북아공동체재단 전용 섹션 (v4.0.1) -->
+    <!-- AI영상 제작 > 동북아공동체재단 전용 섹션 (v4.0.3) -->
     <section id="sec-video-nea" style="display: none;" class="hidden koist-surface scroll-mt-20 py-14 px-4 sm:px-6 lg:px-8 border-b border-slate-200 bg-[#F8FAFC]">
       <div class="max-w-6xl mx-auto space-y-8">
         <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-slate-200 pb-6">
@@ -2046,14 +2088,14 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
 
             <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
               <span class="text-slate-500 font-medium">제작: 엔인공지능에이전트연구소(NAIA)</span>
-              <button type="button" onclick="showContactPage()" class="px-3.5 py-2 rounded-xl bg-[#1D63DC] text-white font-bold hover:bg-blue-700 transition">기관 기념식 영상 제작 문의 →</button>
+              <button type="button" onclick="showContactPage()" class="px-3.5 py-2 rounded-xl bg-[#1E40AF] text-white font-bold hover:bg-blue-700 transition">기관 기념식 영상 제작 문의 →</button>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- AI 작사·작곡·뮤직비디오 제작 > AI 뮤직카페 전용 섹션 (v4.0.1) -->
+    <!-- AI 작사·작곡·뮤직비디오 제작 > AI 뮤직카페 전용 섹션 (v4.0.3) -->
     <section id="sec-music-cafe" style="display: none;" class="hidden koist-surface scroll-mt-20 py-14 px-4 sm:px-6 lg:px-8 border-b border-slate-200 bg-[#F8FAFC]">
       <div class="max-w-6xl mx-auto space-y-8">
         <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-slate-200 pb-6">
@@ -2083,7 +2125,7 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
             </div>
             <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
               <span class="text-slate-500">웨이크업뉴스 생활문학</span>
-              <a href="https://www.wakeupnews.co.kr/news/articleView.html?idxno=1920" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-[#1D63DC] text-white font-bold hover:bg-blue-700 transition">기사 원문 보기 ↗</a>
+              <a href="https://www.wakeupnews.co.kr/news/articleView.html?idxno=1920" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-[#1E40AF] text-white font-bold hover:bg-blue-700 transition">기사 원문 보기 ↗</a>
             </div>
           </article>
 
@@ -2104,14 +2146,14 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
             </div>
             <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
               <span class="text-slate-500">웨이크업뉴스 생활문학</span>
-              <a href="https://www.wakeupnews.co.kr/news/articleView.html?idxno=1254" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-[#1D63DC] text-white font-bold hover:bg-blue-700 transition">기사 원문 보기 ↗</a>
+              <a href="https://www.wakeupnews.co.kr/news/articleView.html?idxno=1254" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-[#1E40AF] text-white font-bold hover:bg-blue-700 transition">기사 원문 보기 ↗</a>
             </div>
           </article>
         </div>
       </div>
     </section>
 
-    <!-- AI 도서출판 컨설팅 > 만화와 노래로 배우는 노자의 도덕경 전용 섹션 (v4.0.1) -->
+    <!-- AI 도서출판 컨설팅 > 만화와 노래로 배우는 노자의 도덕경 전용 섹션 (v4.0.3) -->
     <section id="sec-pub-tao" style="display: none;" class="hidden koist-surface scroll-mt-20 py-14 px-4 sm:px-6 lg:px-8 border-b border-slate-200 bg-[#F8FAFC]">
       <div class="max-w-6xl mx-auto space-y-8">
         <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-slate-200 pb-6">
@@ -2163,14 +2205,14 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
 
             <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
               <span class="text-slate-500 font-medium">출판 문의: 엔인공지능에이전트연구소(NAIA)</span>
-              <button type="button" onclick="showContactPage()" class="px-3.5 py-2 rounded-xl bg-[#1D63DC] text-white font-bold hover:bg-blue-700 transition">출판·선주문 문의하기 →</button>
+              <button type="button" onclick="showContactPage()" class="px-3.5 py-2 rounded-xl bg-[#1E40AF] text-white font-bold hover:bg-blue-700 transition">출판·선주문 문의하기 →</button>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- AI eBook Player > 나만의 PDF 리더기 전용 섹션 (v4.0.1: 양쪽 펼침 책넘김 + 고해상도 확대) -->
+    <!-- AI eBook Player > 나만의 PDF 리더기 전용 섹션 (v4.0.3: 양쪽 펼침 책넘김 + 고해상도 확대) -->
     <section id="sec-ebook-pdf" style="display: none;" class="hidden koist-surface scroll-mt-20 py-12 px-4 sm:px-6 lg:px-8 border-b border-slate-200 bg-[#F8FAFC]">
       <div class="max-w-7xl mx-auto space-y-6">
         <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-slate-200 pb-5">
@@ -2256,7 +2298,7 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
       </div>
     </section>
 
-    <!-- AI앱모음 > AI영상실습 전용 섹션 (v4.0.1: 초보자용 복사·붙여넣기 프롬프트 가이드 + 산출물 프리뷰) -->
+    <!-- AI앱모음 > AI영상실습 전용 섹션 (v4.0.3: 초보자용 복사·붙여넣기 프롬프트 가이드 + 산출물 프리뷰) -->
     <section id="sec-video-practice" style="display: none;" class="hidden koist-surface scroll-mt-20 py-12 px-4 sm:px-6 lg:px-8 border-b border-slate-200 bg-[#F8FAFC]">
       <div class="max-w-6xl mx-auto space-y-6">
         <!-- Header & Flow Link -->
@@ -2280,7 +2322,7 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
             </div>
             <div class="flex gap-2">
               <button type="button" onclick="copyPracticeText('https://flow.google.com/', this, '📋 웹주소 복사')" class="px-3.5 py-2 rounded-xl bg-white border border-blue-300 text-[#153a63] text-xs font-bold hover:bg-blue-100 transition">📋 웹주소 복사</button>
-              <a href="https://flow.google.com/" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-[#153a63] text-white text-xs font-bold hover:bg-blue-900 transition">새 창으로 열기 ↗</a>
+              <a href="https://flow.google.com/" target="_blank" rel="noopener noreferrer" style="color:#ffffff !important;" class="px-3.5 py-2 rounded-xl bg-[#0B1F3A] text-white text-xs font-bold hover:bg-blue-900 transition">새 창으로 열기 ↗</a>
             </div>
           </div>
         </div>
@@ -2300,16 +2342,16 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
             <!-- Deliverable 1 -->
             <div class="rounded-2xl border border-slate-200 bg-slate-50 p-5 space-y-4">
               <div class="flex items-center justify-between">
-                <span class="px-2.5 py-1 rounded-full bg-[#17385e] text-white text-[11px] font-bold">산출물 01 · 브랜드 광고 영상</span>
-                <button type="button" onclick="playSampleVideoPreview(1)" class="px-3 py-1.5 rounded-lg bg-[#1D63DC] text-white text-xs font-bold hover:bg-blue-700 transition">▶ 10초 흐름 미리보기</button>
+                <span style="color:#FFFFFF !important;" class="px-2.5 py-1 rounded-full bg-[#0B1F3A] text-white text-[11px] font-bold">산출물 01 · 브랜드 광고 영상</span>
+                <button type="button" onclick="playSampleVideoPreview(1)" style="color:#ffffff !important;" class="px-3 py-1.5 rounded-lg bg-[#1E40AF] text-white text-xs font-bold hover:bg-blue-700 transition">▶ 10초 흐름 미리보기</button>
               </div>
-              <div id="samplePreviewBox-1" class="rounded-xl bg-slate-900 text-white p-5 min-h-[150px] flex flex-col justify-between border border-slate-700">
+              <div id="samplePreviewBox-1" style="background-color:#0B1628 !important; color:#FFFFFF !important; border-color:#1E293B !important;" class="rounded-xl text-white p-5 min-h-[150px] flex flex-col justify-between border">
                 <div class="flex items-center justify-between text-[11px] text-cyan-300 font-bold">
                   <span id="sampleSceneTag-1">SCENE 01 / 04 · 0.0~2.5초</span>
                   <span>16:9 · 시네마틱 광고</span>
                 </div>
-                <div id="sampleSceneTitle-1" class="text-base font-extrabold text-center py-3">강렬한 브랜드 훅(Hook)과 역동적 제품 클로즈업</div>
-                <div id="sampleSceneDesc-1" class="text-xs text-slate-300 text-center">캐릭터시트와 20컷 스토리보드 그리드를 기반으로 일관된 모델·의상·조명으로 완성된 10초 프로페셔널 광고 영상</div>
+                <div id="sampleSceneTitle-1" style="color:#FFFFFF !important;" class="text-base font-extrabold text-center py-3">강렬한 브랜드 훅(Hook)과 역동적 제품 클로즈업</div>
+                <div id="sampleSceneDesc-1" style="color:#E2E8F0 !important;" class="text-xs text-center">캐릭터시트와 20컷 스토리보드 그리드를 기반으로 일관된 모델·의상·조명으로 완성된 10초 프로페셔널 광고 영상</div>
               </div>
               <ul class="text-xs text-slate-700 space-y-1 list-disc pl-4 leading-relaxed">
                 <li><strong>핵심 결과물:</strong> 15~20컷 비트 싱크 10초 브랜드 광고 영상 (16:9)</li>
@@ -2320,16 +2362,16 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
             <!-- Deliverable 2 -->
             <div class="rounded-2xl border border-slate-200 bg-slate-50 p-5 space-y-4">
               <div class="flex items-center justify-between">
-                <span class="px-2.5 py-1 rounded-full bg-[#195f9e] text-white text-[11px] font-bold">산출물 02 · 내 캐릭터 기업 홍보영상</span>
-                <button type="button" onclick="playSampleVideoPreview(2)" class="px-3 py-1.5 rounded-lg bg-[#1D63DC] text-white text-xs font-bold hover:bg-blue-700 transition">▶ 10초 흐름 미리보기</button>
+                <span style="color:#FFFFFF !important;" class="px-2.5 py-1 rounded-full bg-[#0D2B52] text-white text-[11px] font-bold">산출물 02 · 내 캐릭터 기업 홍보영상</span>
+                <button type="button" onclick="playSampleVideoPreview(2)" style="color:#ffffff !important;" class="px-3 py-1.5 rounded-lg bg-[#1E40AF] text-white text-xs font-bold hover:bg-blue-700 transition">▶ 10초 흐름 미리보기</button>
               </div>
-              <div id="samplePreviewBox-2" class="rounded-xl bg-slate-900 text-white p-5 min-h-[150px] flex flex-col justify-between border border-slate-700">
+              <div id="samplePreviewBox-2" style="background-color:#0B1628 !important; color:#FFFFFF !important; border-color:#1E293B !important;" class="rounded-xl text-white p-5 min-h-[150px] flex flex-col justify-between border">
                 <div class="flex items-center justify-between text-[11px] text-amber-300 font-bold">
                   <span id="sampleSceneTag-2">CUT 01~02 / 10 · 0.0~2.0초</span>
                   <span>10초 내레이션 + 엔딩 로고</span>
                 </div>
-                <div id="sampleSceneTitle-2" class="text-base font-extrabold text-center py-3">내 캐릭터 CEO 등장 &amp; AI 비주얼 인서트 교차</div>
-                <div id="sampleSceneDesc-2" class="text-xs text-slate-300 text-center">정면·측면·후면 캐릭터시트와 10컷 그리드 스토리보드를 결합해 한국어 내레이션과 기업 로고 엔딩으로 끝나는 10초 홍보영상</div>
+                <div id="sampleSceneTitle-2" style="color:#FFFFFF !important;" class="text-base font-extrabold text-center py-3">내 캐릭터 CEO 등장 &amp; AI 비주얼 인서트 교차</div>
+                <div id="sampleSceneDesc-2" style="color:#E2E8F0 !important;" class="text-xs text-center">정면·측면·후면 캐릭터시트와 10컷 그리드 스토리보드를 결합해 한국어 내레이션과 기업 로고 엔딩으로 끝나는 10초 홍보영상</div>
               </div>
               <ul class="text-xs text-slate-700 space-y-1 list-disc pl-4 leading-relaxed">
                 <li><strong>핵심 결과물:</strong> 내 캐릭터 + 기업 로고가 반영된 10초 기업 홍보영상</li>
@@ -2538,7 +2580,7 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
         </div>
 
 
-        <!-- WIDE BETA NOTICE BANNER (v4.0.1) -->
+        <!-- WIDE BETA NOTICE BANNER (v4.0.3) -->
         <div class="w-full px-5 py-3.5 rounded-2xl bg-[#0B2545] border border-cyan-400/50 text-center shadow-sm">
           <p class="text-[11.5px] sm:text-xs font-medium lg:whitespace-nowrap overflow-x-auto" style="color: #67e8f9 !important;">
             <i class="fa-solid fa-circle-info mr-1.5" style="color: #67e8f9 !important;"></i>
@@ -3159,7 +3201,7 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
           <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
             <div>
               <h4 class="text-base font-bold text-white flex items-center gap-2">
-                <i class="fa-solid fa-bars-staggered text-cyan-400"></i> 메인 메뉴 &amp; SUBMENU 통합 관리 (v4.0.1)
+                <i class="fa-solid fa-bars-staggered text-cyan-400"></i> 메인 메뉴 &amp; SUBMENU 통합 관리 (v4.0.3)
               </h4>
               <p class="text-xs text-slate-400 mt-1">메인 메뉴 이름 변경·추가, SUBMENU 추가·이름 변경, 메뉴/서브메뉴별 색상 및 접근 권한(전체 공개 / 4자리 PIN 잠금)을 관리합니다.</p>
             </div>
@@ -5599,7 +5641,7 @@ function closeArticleModal() {
       }
     });
   
-    // v4.0.1: 첫 페이지(#sec-hero) Three.js 실시간 3D 입체 오브젝트 (투명 NA 로고 뒤 선명한 3D 코어 구형 & 궤도)
+    // v4.0.3: 첫 페이지(#sec-hero) Three.js 실시간 3D 입체 오브젝트 (투명 NA 로고 뒤 선명한 3D 코어 구형 & 궤도)
     function initHero3DScene() {
       const canvas = document.getElementById('hero3dCanvas');
       const hero = document.getElementById('sec-hero');
@@ -5746,7 +5788,7 @@ function closeArticleModal() {
     window.addEventListener('load', initHero3DScene);
 
   
-    // v4.0.1: AI교육비밀번호 통합 관리 (AI교육실습 / AI앱모음 개별 4자리 PIN 설정 및 초기화)
+    // v4.0.3: AI교육비밀번호 통합 관리 (AI교육실습 / AI앱모음 개별 4자리 PIN 설정 및 초기화)
     const DEFAULT_EDU_PIN = '3650';
     let _pendingProtectedUrl = '';
     let _pendingProtectedScope = 'apps';
@@ -5911,7 +5953,7 @@ function closeArticleModal() {
       selectEduPinScope('practice');
     });
   
-    // v4.0.1: ADMIN 메인 메뉴·SUBMENU·색상·권한 통합 관리 엔진
+    // v4.0.3: ADMIN 메인 메뉴·SUBMENU·색상·권한 통합 관리 엔진
     const MENU_CONFIG_STORAGE_KEY = 'naia_menu_config_v4';
     const DEFAULT_MENU_CONFIG_V4 = [
       { key: 'about', label: 'NAIA소개', color: '#ffffff', access: 'public', isCustom: false, subs: [
@@ -6249,7 +6291,7 @@ function closeArticleModal() {
       try { localStorage.removeItem(MENU_CONFIG_STORAGE_KEY); } catch (e) {}
       renderAdminMenuManager();
       applyMenuConfigToDom();
-      showToast('모든 메뉴 이름·색상·권한이 기본값(v4.0.1)으로 복원되었습니다.', 'success');
+      showToast('모든 메뉴 이름·색상·권한이 기본값(v4.0.3)으로 복원되었습니다.', 'success');
     }
 
     document.addEventListener('DOMContentLoaded', () => {
@@ -6259,12 +6301,12 @@ function closeArticleModal() {
     });
 
   
-    // v4.0.1: AI앱모음 > AI영상실습 초보자용 프롬프트 복사 가이드 & 10초 산출물 프리뷰
+    // v4.0.3: AI앱모음 > AI영상실습 초보자용 프롬프트 복사 가이드 & 10초 산출물 프리뷰
     const VIDEO_PRACTICE_COURSES = [
       {
         title: "브랜드 광고 같은 AI 영상 만들기",
         subtitle: "광고 분석부터 스토리보드와 영상 제작까지 (총 7단계)",
-        headerBg: "#17385e",
+        headerBg: "#0B1F3A",
         steps: [
           { title: "광고 영상 분석", upload: "광고 링크 또는 영상 첨부", prompt: "첨부한 [아디다스] 광고를 분석해줘.", literal: false },
           { title: "브랜드 헤리티지 정리", upload: null, prompt: "[아디다스 신발] 브랜드의 헤리티지 5가지 브리프를 정리해줘.", literal: false },
@@ -6278,7 +6320,7 @@ function closeArticleModal() {
       {
         title: "Flow Agent로 내 캐릭터 홍보영상 만들기",
         subtitle: "캐릭터 설정부터 10초 홍보영상 완성까지 (총 7단계)",
-        headerBg: "#195f9e",
+        headerBg: "#0D2B52",
         steps: [
           { title: "캐릭터 등록 정보", upload: null, prompt: "세련되고 지적인 인상의 [한국인 여성 CEO].\n[턱선 길이의 단발머리와] 신뢰감을 주는 자연스러운 미소가 특징.\n[검정색 정장과 깔끔한 흰색 블라우스]를 입었으며 상황에 따라 의상 변경이 가능함.\n자신감 있고 신뢰감을 주는 표정과 차분한 제스처로 전문적인 리더의 분위기를 전달함.", literal: false },
           { title: "캐릭터시트", upload: null, prompt: "전신 정면, 30도 측면, 후면의 캐릭터시트를 만들어줘.", literal: false },
@@ -6309,8 +6351,8 @@ function closeArticleModal() {
           <div class="px-6 py-5 flex items-start gap-4 text-white" style="background:${course.headerBg}">
             <div class="px-3 py-1.5 rounded-xl bg-white font-extrabold text-base shrink-0" style="color:${course.headerBg}">${String(ci + 1).padStart(2, '0')}</div>
             <div>
-              <h3 class="text-lg sm:text-xl font-extrabold">${escapeHtml(course.title)}</h3>
-              <p class="text-xs sm:text-sm text-white/85 mt-0.5">${escapeHtml(course.subtitle)}</p>
+              <h3 style="color:#FFFFFF !important;" class="text-lg sm:text-xl font-extrabold">${escapeHtml(course.title)}</h3>
+              <p style="color:#E2E8F0 !important;" class="text-xs sm:text-sm mt-0.5">${escapeHtml(course.subtitle)}</p>
             </div>
           </div>
           <div class="divide-y divide-slate-200">
@@ -6322,13 +6364,13 @@ function closeArticleModal() {
                     <span class="font-extrabold text-slate-900 text-sm sm:text-base truncate">${escapeHtml(st.title)}</span>
                     ${st.upload ? '<span class="px-2.5 py-0.5 rounded-full bg-blue-50 border border-blue-200 text-[#0d4f8c] text-[11px] font-bold whitespace-nowrap">📎 첨부 필요</span>' : ''}
                   </div>
-                  <span class="px-3 py-1.5 rounded-lg bg-[#153a63] text-white text-xs font-bold shrink-0">펼치기 / 접기</span>
+                  <span style="color:#ffffff !important;" class="px-3 py-1.5 rounded-lg bg-[#0B1F3A] text-white text-xs font-bold shrink-0">펼치기 / 접기</span>
                 </summary>
                 <div class="px-5 pb-5 pt-2 sm:pl-16 space-y-3">
                   ${st.upload ? `<div class="p-3 rounded-xl bg-blue-50 border-l-4 border-blue-500 text-xs font-bold text-[#16314d]">📎 첨부 안내: ${escapeHtml(st.upload)}</div>` : ''}
                   <div class="flex flex-wrap items-center justify-between gap-2">
                     <span class="text-xs text-slate-500 font-semibold">${st.literal ? '아래 프롬프트를 그대로 복사하세요.' : '파란색 예시 문구를 클릭해 내 내용으로 수정한 뒤 복사하세요.'}</span>
-                    <button type="button" onclick="copyStepPrompt(this)" class="px-4 py-2 rounded-xl bg-[#153a63] hover:bg-blue-900 text-white text-xs font-bold transition">복사하기</button>
+                    <button type="button" onclick="copyStepPrompt(this)" style="color:#ffffff !important;" class="px-4 py-2 rounded-xl bg-[#0B1F3A] hover:bg-blue-900 text-white text-xs font-bold transition">복사하기</button>
                   </div>
                   <div class="vp-prompt-box p-4 rounded-xl bg-[#f7fbff] border-2 border-[#4d7fb5] text-sm text-slate-800 whitespace-pre-wrap leading-relaxed">${buildEditablePromptHtml(st.prompt, st.literal)}</div>
                 </div>
@@ -6505,7 +6547,7 @@ function closeArticleModal() {
   </div>
 
 
-  <!-- AI앱모음 4자리 비밀번호(PIN) 인증 모달 (v4.0.1) -->
+  <!-- AI앱모음 4자리 비밀번호(PIN) 인증 모달 (v4.0.3) -->
   <div id="aiAppsPinModal" class="hidden fixed inset-0 z-[100] bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="w-full max-w-sm rounded-2xl bg-white border border-slate-200 shadow-2xl p-6 space-y-4 text-slate-900">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
