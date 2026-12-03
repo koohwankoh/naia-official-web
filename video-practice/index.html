@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI영상실습 — 초보자용 AI 홍보영상 프롬프트 가이드 | NAIA.KR</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800;900&display=swap');
+    body { font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif; background: #F8FAFC; color: #0F172A; }
+    .vp-ph {
+      display: inline;
+      padding: 1px 6px;
+      border-radius: 6px;
+      background: #dbeafe;
+      color: #1e40af;
+      font-weight: 700;
+      border-bottom: 2px dashed #2563eb;
+      outline: none;
+    }
+    .vp-ph:focus {
+      background: #bfdbfe;
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.35);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- PIN Gate Overlay -->
+  <div id="vpPinGate" class="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-white rounded-3xl shadow-2xl border border-slate-200 p-7 space-y-5 text-center">
+      <div class="w-14 h-14 mx-auto rounded-2xl bg-[#0B1F3A] text-white flex items-center justify-center text-2xl shadow">
+        <i class="fa-solid fa-film"></i>
+      </div>
+      <div>
+        <div class="text-xs font-extrabold text-[#1D63DC] uppercase tracking-widest">NAIA.KR // AI앱모음</div>
+        <h1 class="text-xl font-extrabold text-slate-900 mt-1">AI영상실습 전용 접속 인증</h1>
+        <p class="text-xs text-slate-500 mt-1">관리자 페이지에서 설정된 4자리 비밀번호를 입력하세요.</p>
+      </div>
+      <form onsubmit="verifyStandalonePin(event)" class="space-y-4">
+        <input id="vpPinInput" type="password" maxlength="4" inputmode="numeric" pattern="\d4" placeholder="••••" required
+          class="w-44 mx-auto block px-4 py-3 rounded-2xl border-2 border-slate-300 focus:border-[#1D63DC] outline-none text-center text-2xl font-extrabold tracking-[0.5em] text-slate-900" />
+        <p id="vpPinError" class="hidden text-xs font-bold text-rose-600">비밀번호가 일치하지 않습니다. 다시 확인해 주세요.</p>
+        <button type="submit" class="w-full py-3 rounded-2xl bg-[#0B1F3A] hover:bg-blue-900 text-white font-extrabold text-sm transition shadow">
+          입장하기
+        </button>
+      </form>
+      <a href="https://www.naia.kr/" class="inline-block text-xs font-semibold text-slate-400 hover:text-slate-600">← NAIA.KR 메인으로 돌아가기</a>
+    </div>
+  </div>
+
+  <!-- Top Bar -->
+  <header class="bg-[#1D63DC] text-white shadow-md">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <span class="px-2.5 py-1 rounded-lg bg-white/15 font-extrabold text-xs tracking-wider">NAIA.KR</span>
+        <span class="font-extrabold text-sm sm:text-base">AI앱모음 · AI영상실습 (/video-practice)</span>
+      </div>
+      <a href="https://www.naia.kr/" class="px-3.5 py-1.5 rounded-xl bg-[#0B1F3A] hover:bg-blue-950 text-white text-xs font-bold transition">← 메인 홈페이지</a>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main id="vpMainContent" class="hidden flex-1 py-10 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-6xl mx-auto space-y-6">
+      <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <div class="text-xs font-extrabold text-[#1D63DC] uppercase tracking-widest mb-1">AI VIDEO PRACTICE GUIDE // AI앱모음 · AI영상실습</div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">AI 홍보영상 만들기 — 초보자용 실습 프롬프트 모음</h2>
+            <p class="text-sm text-slate-600 mt-1">① 단계 펼치기 → ② 파란색 예시 문구 수정 → ③ <strong>복사하기</strong> 클릭 후 AI 도구에 바로 붙여넣으세요.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="toggleAllVideoPracticeSteps(true)" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">모두 펼치기</button>
+            <button type="button" onclick="toggleAllVideoPracticeSteps(false)" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">모두 접기</button>
+          </div>
+        </div>
+
+        <div class="p-4 rounded-xl bg-blue-50 border border-blue-200 flex flex-wrap items-center justify-between gap-3">
+          <div class="text-xs sm:text-sm">
+            <span class="font-extrabold text-[#0B1F3A]">🔗 Google Flow 실습 웹사이트:</span>
+            <code class="ml-1.5 px-2 py-0.5 rounded bg-white border border-blue-200 text-[#1D63DC] font-bold">https://flow.google.com/</code>
+          </div>
+          <div class="flex gap-2">
+            <button type="button" onclick="copyPracticeText('https://flow.google.com/', this, '📋 웹주소 복사')" class="px-3.5 py-2 rounded-xl bg-white border border-blue-300 text-[#0B1F3A] text-xs font-bold hover:bg-blue-100 transition">📋 웹주소 복사</button>
+            <a href="https://flow.google.com/" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-[#0B1F3A] text-white text-xs font-bold hover:bg-blue-900 transition">새 창으로 열기 ↗</a>
+          </div>
+        </div>
+      </div>
+
+      <div id="videoPracticeCoursesRoot" class="space-y-6"></div>
+
+      <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-5">
+        <div class="border-b border-slate-100 pb-3">
+          <div class="text-xs font-extrabold text-emerald-600 uppercase tracking-widest">EXPECTED DELIVERABLES // 실습 완성 산출물 예시 &amp; 미리보기</div>
+          <h3 class="text-xl font-extrabold text-slate-900 mt-1">이 실습을 따라하면 완성되는 10초 AI 홍보영상 산출물</h3>
+          <p class="text-xs text-slate-600 mt-1">아래의 <strong>미리보기 재생</strong> 버튼을 누르면 실제 10초 영상이 어떤 컷 흐름과 내레이션으로 완성되는지 한눈에 확인할 수 있습니다.</p>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div class="rounded-2xl border border-slate-200 bg-slate-50 p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <span class="px-2.5 py-1 rounded-full bg-[#0B1F3A] text-white text-[11px] font-bold">산출물 01 · 브랜드 광고 영상</span>
+              <button type="button" onclick="playSampleVideoPreview(1)" class="px-3 py-1.5 rounded-lg bg-[#1E40AF] text-white text-xs font-bold hover:bg-blue-800 transition">▶ 10초 흐름 미리보기</button>
+            </div>
+            <div id="samplePreviewBox-1" class="rounded-xl bg-[#0B1628] text-white p-5 min-h-[150px] flex flex-col justify-between border border-slate-800">
+              <div class="flex items-center justify-between text-[11px] text-cyan-300 font-bold">
+                <span id="sampleSceneTag-1">SCENE 01 / 04 · 0.0~2.5초</span>
+                <span>16:9 · 시네마틱 광고</span>
+              </div>
+              <div id="sampleSceneTitle-1" class="text-base font-extrabold text-white text-center py-3">강렬한 브랜드 훅(Hook)과 역동적 제품 클로즈업</div>
+              <div id="sampleSceneDesc-1" class="text-xs text-slate-200 text-center">캐릭터시트와 20컷 스토리보드 그리드를 기반으로 일관된 모델·의상·조명으로 완성된 10초 프로페셔널 광고 영상</div>
+            </div>
+            <ul class="text-xs text-slate-700 space-y-1 list-disc pl-4 leading-relaxed">
+              <li><strong>핵심 결과물:</strong> 15~20컷 비트 싱크 10초 브랜드 광고 영상 (16:9)</li>
+              <li><strong>특징:</strong> 참조 광고의 카메라 무빙·전환 기법만 차용해 저작권 안전성과 브랜드 독창성 확보</li>
+            </ul>
+          </div>
+          <div class="rounded-2xl border border-slate-200 bg-slate-50 p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <span class="px-2.5 py-1 rounded-full bg-[#0D2B52] text-white text-[11px] font-bold">산출물 02 · 내 캐릭터 기업 홍보영상</span>
+              <button type="button" onclick="playSampleVideoPreview(2)" class="px-3 py-1.5 rounded-lg bg-[#1E40AF] text-white text-xs font-bold hover:bg-blue-800 transition">▶ 10초 흐름 미리보기</button>
+            </div>
+            <div id="samplePreviewBox-2" class="rounded-xl bg-[#0B1628] text-white p-5 min-h-[150px] flex flex-col justify-between border border-slate-800">
+              <div class="flex items-center justify-between text-[11px] text-amber-300 font-bold">
+                <span id="sampleSceneTag-2">CUT 01~02 / 10 · 0.0~2.0초</span>
+                <span>10초 내레이션 + 엔딩 로고</span>
+              </div>
+              <div id="sampleSceneTitle-2" class="text-base font-extrabold text-white text-center py-3">내 캐릭터 CEO 등장 &amp; AI 비주얼 인서트 교차</div>
+              <div id="sampleSceneDesc-2" class="text-xs text-slate-200 text-center">정면·측면·후면 캐릭터시트와 10컷 그리드 스토리보드를 결합해 한국어 내레이션과 기업 로고 엔딩으로 끝나는 10초 홍보영상</div>
+            </div>
+            <ul class="text-xs text-slate-700 space-y-1 list-disc pl-4 leading-relaxed">
+              <li><strong>핵심 결과물:</strong> 내 캐릭터 + 기업 로고가 반영된 10초 기업 홍보영상</li>
+              <li><strong>특징:</strong> 인물 컷(4~5컷)과 AI 비주얼 컷(5~6컷)의 빠른 비트 전환 및 깔끔한 엔딩 로고 컷 완성</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    function getActiveVideoPin() {
+      try {
+        const p = localStorage.getItem('naia_ai_app_pin_video');
+        if (p && /^\d{4}$/.test(p)) return p;
+        const base = localStorage.getItem('naia_ai_apps_pin');
+        if (base && /^\d{4}$/.test(base)) return base;
+        const rawCfg = localStorage.getItem('naia_site_config_v2');
+        if (rawCfg) {
+          const parsed = JSON.parse(rawCfg);
+          if (parsed.aiAppsPin && /^\d{4}$/.test(parsed.aiAppsPin)) return parsed.aiAppsPin;
+        }
+      } catch (e) {}
+      return '3650';
+    }
+
+    function unlockStandalonePage() {
+      document.getElementById('vpPinGate').classList.add('hidden');
+      document.getElementById('vpMainContent').classList.remove('hidden');
+      renderVideoPracticeCourses();
+    }
+
+    function verifyStandalonePin(e) {
+      if (e) e.preventDefault();
+      const inp = document.getElementById('vpPinInput');
+      const err = document.getElementById('vpPinError');
+      const val = inp ? inp.value.trim() : '';
+      const activePin = getActiveVideoPin();
+      if (val === activePin) {
+        try { sessionStorage.setItem('naia_unlocked_app_video', activePin); } catch (ex) {}
+        unlockStandalonePage();
+      } else {
+        if (err) err.classList.remove('hidden');
+        if (inp) { inp.value = ''; inp.focus(); }
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    const VIDEO_PRACTICE_COURSES = [
+      {
+        title: "브랜드 광고 같은 AI 영상 만들기",
+        subtitle: "광고 분석부터 스토리보드와 영상 제작까지 (총 7단계)",
+        headerBg: "#0B1F3A",
+        steps: [
+          { title: "광고 영상 분석", upload: "광고 링크 또는 영상 첨부", prompt: "첨부한 [아디다스] 광고를 분석해줘.", literal: false },
+          { title: "브랜드 헤리티지 정리", upload: null, prompt: "[아디다스 신발] 브랜드의 헤리티지 5가지 브리프를 정리해줘.", literal: false },
+          { title: "광고 콘셉트 기획", upload: null, prompt: "10초짜리 [아디다스 신발] 광고 영상을 만들려고 해.\n지금 분석한 광고 영상 내용과 광고가 완전 똑같으면 저작권에 문제가 있으니까 똑같이 만들지는 말아줘.\n대신에 [아디다스 신발] 광고 영상을 만들 때 이 분석 기법을 활용해서 광고 전문가가 만든 것처럼 프로페셔널하고 [아티스틱하고 파워풀]하게 [1개] 기획해줘.", literal: false },
+          { title: "상세 기획안과 프롬프트", upload: null, prompt: "지금 광고 기획안으로 브랜드 브리프, 15컷의 타임코드별 스토리보드, 다양한 카메라 샷·무빙, 전환 기법, AI 이미지 및 영상 프롬프트, 편집·음향 가이드와 독창성 검수를 작성해줘.\n레퍼런스 광고의 일반적인 제작 기술만 활용하고 브랜드 고유한 표현은 복제하지 마. 저작권에 문제없도록 독창적으로 작성해줘.\n그리고 복사하기 편하게 text code로 써줘.", literal: true },
+          { title: "캐릭터시트 만들기", upload: "내 프로필 사진 첨부", prompt: "[실사사진]스타일, 첨부한 이미지로 일관성 유지하고 캐릭터시트 만들어줘. [검정색정장에 깔끔한 브라우스를 입은 ceo로서의 깔끔하고 프로페셔널한 정장으로 옷을 바꿔줘]\n전신 정면 앞 뒤, 얼굴 클로즈업 정면, 얼굴 클로즈업 30도 왼쪽, 얼굴 클로즈업 30도 오른쪽, 얼굴 옆면. \n흰배경. 16:9", literal: false },
+          { title: "스토리보드 이미지 생성", upload: "캐릭터시트 첨부", prompt: "지금 첨부한 캐릭터를 활용하여 앞에서 기획한 [20컷 그리드]의 1장 스토리보드 이미지를 완성해줘.\n스토리보드를 생성할 때 첨부한 캐릭터의 의상은 광고 콘셉트에 맞게 고쳐줘. [실사 광고 스타일]", literal: false },
+          { title: "광고 영상 제작", upload: "Flow에 스토리보드 + 캐릭터시트 첨부", prompt: "두 번째 이미지의 일관성을 유지해줘.\n[20컷] 그리드의 스토리보드 한 장면 한 장면씩 자연스럽게 연결해서 [아티스틱하고 역동적인] 전문적인 광고 영상으로 만들어줘.", literal: false }
+        ]
+      },
+      {
+        title: "Flow Agent로 내 캐릭터 홍보영상 만들기",
+        subtitle: "캐릭터 설정부터 10초 홍보영상 완성까지 (총 7단계)",
+        headerBg: "#0D2B52",
+        steps: [
+          { title: "캐릭터 등록 정보", upload: null, prompt: "세련되고 지적인 인상의 [한국인 여성 CEO].\n[턱선 길이의 단발머리와] 신뢰감을 주는 자연스러운 미소가 특징.\n[검정색 정장과 깔끔한 흰색 블라우스]를 입었으며 상황에 따라 의상 변경이 가능함.\n자신감 있고 신뢰감을 주는 표정과 차분한 제스처로 전문적인 리더의 분위기를 전달함.", literal: false },
+          { title: "캐릭터시트", upload: null, prompt: "전신 정면, 30도 측면, 후면의 캐릭터시트를 만들어줘.", literal: false },
+          { title: "메모리 영상 연출 규칙", upload: null, prompt: "[역할]\n당신은 하이엔드 브랜드 필름을 제작하는 전문 AI 홍보영상 디렉터입니다.\n\n[연출 및 카메라 규칙]\n→ 모든 영상 기획과 프롬프트에는 미학적인 샷 사이즈(익스트림 클로즈업, 로우앵글, 버즈아이뷰 등), 구체적인 카메라 무빙(슬로우 돌리인, 고속 트래킹, 휩 팬 등), 시네마틱 조명과 색감을 상세히 설계합니다.\n→ 등록된 캐릭터의 얼굴과 헤어스타일 일관성을 최대한 유지하되, 의상과 배경은 해당 브랜드의 콘셉트와 분위기에 가장 어울리는 고급스러운 스타일로 재해석하여 연출합니다.\n→ 초반 2초 안에 시선을 사로잡는 강렬한 시각적 훅(Hook)과 비트 싱크 전환을 반드시 포함합니다.", literal: true },
+          { title: "기업 홍보영상 기획", upload: null, prompt: "[AI크리에이팅연구소]의 10초 기업 홍보영상 기획안을 먼저 텍스트로만 작성해 줘. [AI크리에이팅연구소는 생성형 AI 영상·콘텐츠 제작과 실무 교육을 선도하는 전문 연구소야.] 총 10컷의 빠른 비트 싱크 전환으로 인물 컷(4~5컷)과 AI 비주얼 인서트 컷(5~6컷)을 교차 배치하고, 10초 안에 자연스럽게 끝나는 강렬한 한국어 내레이션도 영상 흐름에 맞게 네가 알아서 작성해 줘. 마지막 10번째 컷은 회사 로고를 넣을 수 있게 깔끔한 엔딩 컷으로 설계해 줘. 아직 이미지나 영상은 생성하지 마.", literal: false },
+          { title: "스토리보드 이미지", upload: "캐릭터 + 로고 업로드", prompt: "좋아. 이 기획안대로 컷1부터 컷10까지 10개의 그리드가 다 들어가 있는 1장의 스토리보드 이미지를 생성해줘. 주인공의 얼굴 일관성은 유지하고, 의상과 배경은 전문적이고 세련된 콘셉트에 맞게 연출해줘.\n10컷이 들어가 있는 1장의 스토리보드 이미지를 만들어줘.", literal: false },
+          { title: "스토리보드 이미지 재생성", upload: "캐릭터 + 로고 업로드", prompt: "첨부한 이미지의 로고로 바꿔서 스토리보드를 natural lighting으로 자연스러운 광고 홍보영상 스타일의 스토리보드로 다시 만들어줘.", literal: false },
+          { title: "영상생성", upload: "스토리보드 + 캐릭터 + 로고 업로드", prompt: "이 스토리보드 순서대로 자연스럽게 10초 기업 홍보영상을 완성해줘. 화면에 그리드 선이나 컷 번호는 넣지 말고, 빠른 컷 전환과 앞서 기획한 한국어 내레이션을 자연스럽게 넣어서 영상을 완성해줘.", literal: false }
+        ]
+      }
+    ];
+
+    const SAMPLE_PREVIEW_FRAMES = {
+      1: [
+        { tag: 'SCENE 01 / 04 · 0.0~2.5초', title: '시선 집중 오프닝 훅(Hook)', desc: '로우앵글 슬로우 돌리인으로 제품·모델 실루엣이 강렬하게 등장합니다.' },
+        { tag: 'SCENE 02 / 04 · 2.5~5.0초', title: '브랜드 헤리티지 & 질감 클로즈업', desc: '익스트림 클로즈업과 휩 팬 전환으로 역동적인 에너지와 디테일을 강조합니다.' },
+        { tag: 'SCENE 03 / 04 · 5.0~7.5초', title: '캐릭터시트 기반 모델 액션 컷', desc: '일관된 얼굴·의상의 모델이 아티스틱한 조명 속에서 제품과 교감합니다.' },
+        { tag: 'SCENE 04 / 04 · 7.5~10.0초', title: '피날레 슬로건 & 브랜드 엔딩', desc: '비트 싱크 사운드와 함께 깔끔한 브랜드 로고 엔딩 컷으로 마무리됩니다.' }
+      ],
+      2: [
+        { tag: 'CUT 01~03 / 10 · 0.0~3.0초', title: '인물 컷 — CEO 오프닝 등장', desc: '등록된 캐릭터시트 그대로의 지적인 CEO가 미소와 함께 첫 인사를 전합니다.' },
+        { tag: 'CUT 04~06 / 10 · 3.0~6.0초', title: 'AI 비주얼 인서트 빠른 교차', desc: '기업 핵심 역량과 미래 기술 그래픽이 비트에 맞춰 속도감 있게 전환됩니다.' },
+        { tag: 'CUT 07~09 / 10 · 6.0~8.5초', title: '한국어 내레이션 하이라이트', desc: '신뢰감 있는 제스처와 핵심 메시지 내레이션이 자연스럽게 이어집니다.' },
+        { tag: 'CUT 10 / 10 · 8.5~10.0초', title: '기업 공식 로고 엔딩 컷', desc: '첨부한 회사 로고가 선명하게 중앙에 배치되며 10초 홍보영상이 완성됩니다.' }
+      ]
+    };
+
+    function buildEditablePromptHtml(rawPrompt, isLiteral) {
+      const esc = escapeHtml(rawPrompt);
+      if (isLiteral) return esc;
+      return esc.replace(/\[([^\]]+)\]/g, '<span class="vp-ph" contenteditable="true" spellcheck="false">[$1]</span>');
+    }
+
+    function renderVideoPracticeCourses() {
+      const root = document.getElementById('videoPracticeCoursesRoot');
+      if (!root) return;
+      root.innerHTML = VIDEO_PRACTICE_COURSES.map((course, ci) => `
+        <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
+          <div class="px-6 py-5 flex items-start gap-4 text-white" style="background:${course.headerBg}">
+            <div class="px-3 py-1.5 rounded-xl bg-white font-extrabold text-base shrink-0" style="color:${course.headerBg}">${String(ci + 1).padStart(2, '0')}</div>
+            <div>
+              <h3 class="text-lg sm:text-xl font-extrabold text-white">${escapeHtml(course.title)}</h3>
+              <p class="text-xs sm:text-sm text-slate-200 mt-0.5">${escapeHtml(course.subtitle)}</p>
+            </div>
+          </div>
+          <div class="divide-y divide-slate-200">
+            ${course.steps.map((st, si) => `
+              <details class="vp-step group" ${si === 0 ? 'open' : ''}>
+                <summary class="list-none px-5 py-4 flex items-center justify-between gap-3 cursor-pointer hover:bg-blue-50/60 select-none">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <span class="w-8 h-8 rounded-lg bg-blue-50 text-[#0B1F3A] font-extrabold text-sm flex items-center justify-center shrink-0">${si + 1}</span>
+                    <span class="font-extrabold text-slate-900 text-sm sm:text-base truncate">${escapeHtml(st.title)}</span>
+                    ${st.upload ? '<span class="px-2.5 py-0.5 rounded-full bg-blue-50 border border-blue-200 text-[#0d4f8c] text-[11px] font-bold whitespace-nowrap">📎 첨부 필요</span>' : ''}
+                  </div>
+                  <span class="px-3 py-1.5 rounded-lg bg-[#0B1F3A] text-white text-xs font-bold shrink-0">펼치기 / 접기</span>
+                </summary>
+                <div class="px-5 pb-5 pt-2 sm:pl-16 space-y-3">
+                  ${st.upload ? `<div class="p-3 rounded-xl bg-blue-50 border-l-4 border-blue-500 text-xs font-bold text-[#16314d]">📎 첨부 안내: ${escapeHtml(st.upload)}</div>` : ''}
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="text-xs text-slate-500 font-semibold">${st.literal ? '아래 프롬프트를 그대로 복사하세요.' : '파란색 예시 문구를 클릭해 내 내용으로 수정한 뒤 복사하세요.'}</span>
+                    <button type="button" onclick="copyStepPrompt(this)" class="px-4 py-2 rounded-xl bg-[#0B1F3A] hover:bg-blue-900 text-white text-xs font-bold transition">복사하기</button>
+                  </div>
+                  <div class="vp-prompt-box p-4 rounded-xl bg-[#f7fbff] border-2 border-[#4d7fb5] text-sm text-slate-800 whitespace-pre-wrap leading-relaxed">${buildEditablePromptHtml(st.prompt, st.literal)}</div>
+                </div>
+              </details>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function copyPracticeText(txt, btn, defaultLabel) {
+      try { await navigator.clipboard.writeText(txt); } catch (e) {
+        const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+      }
+      if (btn) { const orig = defaultLabel || btn.textContent; btn.textContent = '✓ 복사 완료'; setTimeout(() => { btn.textContent = orig; }, 1800); }
+    }
+
+    function copyStepPrompt(btn) {
+      const box = btn.closest('div').nextElementSibling;
+      if (!box) return;
+      copyPracticeText(box.innerText.replace(/\n{3,}/g, '\n\n').trim(), btn, '복사하기');
+    }
+
+    function toggleAllVideoPracticeSteps(openFlag) {
+      document.querySelectorAll('#videoPracticeCoursesRoot details.vp-step').forEach(d => { d.open = openFlag; });
+    }
+
+    let _previewTimers = {};
+    function playSampleVideoPreview(idx) {
+      const frames = SAMPLE_PREVIEW_FRAMES[idx];
+      if (!frames) return;
+      if (_previewTimers[idx]) clearInterval(_previewTimers[idx]);
+      let step = 0;
+      const updateFrame = () => {
+        const fr = frames[step % frames.length];
+        const tag = document.getElementById('sampleSceneTag-' + idx);
+        const title = document.getElementById('sampleSceneTitle-' + idx);
+        const desc = document.getElementById('sampleSceneDesc-' + idx);
+        if (tag) tag.textContent = fr.tag;
+        if (title) title.textContent = fr.title;
+        if (desc) desc.textContent = fr.desc;
+      };
+      updateFrame();
+      _previewTimers[idx] = setInterval(() => {
+        step++;
+        if (step >= frames.length) { clearInterval(_previewTimers[idx]); return; }
+        updateFrame();
+      }, 2200);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      try {
+        if (sessionStorage.getItem('naia_unlocked_app_video') === getActiveVideoPin()) {
+          unlockStandalonePage();
+          return;
+        }
+      } catch (e) {}
+      const inp = document.getElementById('vpPinInput');
+      if (inp) inp.focus();
+    });
+  </script>
+</body>
+</html>
