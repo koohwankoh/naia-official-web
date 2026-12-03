@@ -353,7 +353,7 @@
       font-weight: 800 !important;
     }
   
-    /* v4.0.5: AI eBook Player 3D 책넘김(Flip) 애니메이션 & 책등 그림자 */
+    /* v4.1.0: AI eBook Player 3D 책넘김(Flip) 애니메이션 & 책등 그림자 */
     .ebook-stage {
       perspective: 2400px;
     }
@@ -378,7 +378,7 @@
     .ebook-flip-next { animation: flipNextAnim 0.42s cubic-bezier(0.22, 1, 0.36, 1); transform-origin: left center; }
     .ebook-flip-prev { animation: flipPrevAnim 0.42s cubic-bezier(0.22, 1, 0.36, 1); transform-origin: right center; }
   
-    /* v4.0.5: AI영상실습 다크 배경 버튼·배지·프리뷰 흰색 텍스트 가독성 보장 */
+    /* v4.1.0: AI영상실습 다크 배경 버튼·배지·프리뷰 흰색 텍스트 가독성 보장 */
     body.koist-theme #sec-video-practice .bg-\[\#153a63\],
     body.koist-theme #sec-video-practice .bg-\[\#17385e\],
     body.koist-theme #sec-video-practice .bg-\[\#195f9e\],
@@ -584,7 +584,7 @@
                       <span class="flex items-center gap-2 whitespace-nowrap"><i class="fa-solid fa-wand-magic-sparkles text-cyan-500"></i> <span>아이디어를 이미지로</span></span>
                       <span class="text-[10px] text-cyan-600 font-bold">↗</span>
                     </a>
-                    <button type="button" onclick="runWithMenuPermission('apps', 'AI영상실습', showVideoPracticePage)" class="w-full text-left flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-slate-700 hover:text-emerald-700 hover:bg-emerald-50 text-xs font-semibold transition">
+                    <button type="button" onclick="runWithMenuPermission('pin', 'AI영상실습', showVideoPracticePage)" class="w-full text-left flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-slate-700 hover:text-emerald-700 hover:bg-emerald-50 text-xs font-semibold transition">
                       <span class="flex items-center gap-2 whitespace-nowrap"><i class="fa-solid fa-clapperboard text-emerald-500"></i> <span>AI영상실습</span></span>
                       <span class="px-1.5 py-0.5 rounded bg-emerald-100 text-[10px] text-emerald-700 font-bold whitespace-nowrap">프롬프트</span>
                     </button>
@@ -855,7 +855,7 @@
                   <span><i class="fa-solid fa-wand-magic-sparkles mr-1"></i> 아이디어를 이미지로</span>
                   <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
                 </a>
-                <button type="button" onclick="runWithMenuPermission('apps', 'AI영상실습', showVideoPracticePage)" class="w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-[11px] font-bold text-emerald-300 hover:bg-emerald-500/15 text-left">
+                <button type="button" onclick="runWithMenuPermission('pin', 'AI영상실습', showVideoPracticePage)" class="w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-[11px] font-bold text-emerald-300 hover:bg-emerald-500/15 text-left">
                   <span><i class="fa-solid fa-clapperboard mr-1"></i> AI영상실습 (프롬프트 가이드)</span>
                   <span>→</span>
                 </button>
@@ -977,11 +977,11 @@
     <!-- 1. HERO SECTION -->
     <section id="sec-hero" class="relative overflow-hidden py-20 lg:py-28 px-4 sm:px-6 lg:px-8 border-b border-slate-800">
       <div class="absolute -top-32 left-1/2 -translate-x-1/2 w-[700px] h-[350px] bg-gradient-to-r from-cyan-500/15 via-blue-600/20 to-purple-600/15 blur-3xl pointer-events-none rounded-full"></div>
-      <!-- 은은한 상단 NA 모노그램 워터마크 배경 (v4.0.5) -->
+      <!-- 은은한 상단 NA 모노그램 워터마크 배경 (v4.1.0) -->
       <div class="pointer-events-none select-none absolute inset-0 overflow-hidden z-0">
         <img src="./assets/na_monogram_bg.png" alt="" aria-hidden="true" class="na-watermark-float absolute left-[52%] top-[52%] w-[520px] sm:w-[680px] lg:w-[780px] max-w-none opacity-[0.06] drop-shadow-xl" />
       </div>
-      <!-- 실시간 Three.js 3D 입체 오브젝트 캔버스 (v4.0.5) -->
+      <!-- 실시간 Three.js 3D 입체 오브젝트 캔버스 (v4.1.0) -->
       <canvas id="hero3dCanvas" class="pointer-events-none absolute inset-0 w-full h-full z-[1] opacity-100"></canvas>
       
       <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center relative z-10">
@@ -1031,7 +1031,7 @@
           </div>
         </div>
 
-        <!-- Hero Graphic (프레임 없는 투명 NA 심볼 & 3D 구형 직접 투과, v4.0.5) -->
+        <!-- Hero Graphic (프레임 없는 투명 NA 심볼 & 3D 구형 직접 투과, v4.1.0) -->
         <div class="lg:col-span-5 flex justify-center">
           <div class="relative max-w-lg w-full text-center space-y-4 py-4">
             <div class="relative w-56 h-36 mx-auto flex items-center justify-center">
@@ -2038,7 +2038,7 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
       </div>
     </section>
 
-    <!-- AI영상 제작 > 동북아공동체재단 전용 섹션 (v4.0.5) -->
+    <!-- AI영상 제작 > 동북아공동체재단 전용 섹션 (v4.1.0) -->
     <section id="sec-video-nea" style="display: none;" class="hidden koist-surface scroll-mt-20 py-14 px-4 sm:px-6 lg:px-8 border-b border-slate-200 bg-[#F8FAFC]">
       <div class="max-w-6xl mx-auto space-y-8">
         <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-slate-200 pb-6">
@@ -2095,7 +2095,7 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
       </div>
     </section>
 
-    <!-- AI 작사·작곡·뮤직비디오 제작 > AI 뮤직카페 전용 섹션 (v4.0.5) -->
+    <!-- AI 작사·작곡·뮤직비디오 제작 > AI 뮤직카페 전용 섹션 (v4.1.0) -->
     <section id="sec-music-cafe" style="display: none;" class="hidden koist-surface scroll-mt-20 py-14 px-4 sm:px-6 lg:px-8 border-b border-slate-200 bg-[#F8FAFC]">
       <div class="max-w-6xl mx-auto space-y-8">
         <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-slate-200 pb-6">
@@ -2153,7 +2153,7 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
       </div>
     </section>
 
-    <!-- AI 도서출판 컨설팅 > 만화와 노래로 배우는 노자의 도덕경 전용 섹션 (v4.0.5) -->
+    <!-- AI 도서출판 컨설팅 > 만화와 노래로 배우는 노자의 도덕경 전용 섹션 (v4.1.0) -->
     <section id="sec-pub-tao" style="display: none;" class="hidden koist-surface scroll-mt-20 py-14 px-4 sm:px-6 lg:px-8 border-b border-slate-200 bg-[#F8FAFC]">
       <div class="max-w-6xl mx-auto space-y-8">
         <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-slate-200 pb-6">
@@ -2212,7 +2212,7 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
       </div>
     </section>
 
-    <!-- AI eBook Player > 나만의 PDF 리더기 전용 섹션 (v4.0.5: 양쪽 펼침 책넘김 + 고해상도 확대) -->
+    <!-- AI eBook Player > 나만의 PDF 리더기 전용 섹션 (v4.1.0: 양쪽 펼침 책넘김 + 고해상도 확대) -->
     <section id="sec-ebook-pdf" style="display: none;" class="hidden koist-surface scroll-mt-20 py-12 px-4 sm:px-6 lg:px-8 border-b border-slate-200 bg-[#F8FAFC]">
       <div class="max-w-7xl mx-auto space-y-6">
         <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-slate-200 pb-5">
@@ -2298,7 +2298,7 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
       </div>
     </section>
 
-    <!-- AI앱모음 > AI영상실습 전용 섹션 (v4.0.5: 초보자용 복사·붙여넣기 프롬프트 가이드 + 산출물 프리뷰) -->
+    <!-- AI앱모음 > AI영상실습 전용 섹션 (v4.1.0: 초보자용 복사·붙여넣기 프롬프트 가이드 + 산출물 프리뷰) -->
     <section id="sec-video-practice" style="display: none;" class="hidden koist-surface scroll-mt-20 py-12 px-4 sm:px-6 lg:px-8 border-b border-slate-200 bg-[#F8FAFC]">
       <div class="max-w-6xl mx-auto space-y-6">
         <!-- Header & Flow Link -->
@@ -2581,7 +2581,7 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
         </div>
 
 
-        <!-- WIDE BETA NOTICE BANNER (v4.0.5) -->
+        <!-- WIDE BETA NOTICE BANNER (v4.1.0) -->
         <div class="w-full px-5 py-3.5 rounded-2xl bg-[#0B2545] border border-cyan-400/50 text-center shadow-sm">
           <p class="text-[11.5px] sm:text-xs font-medium lg:whitespace-nowrap overflow-x-auto" style="color: #67e8f9 !important;">
             <i class="fa-solid fa-circle-info mr-1.5" style="color: #67e8f9 !important;"></i>
@@ -3202,9 +3202,9 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
           <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
             <div>
               <h4 class="text-base font-bold text-white flex items-center gap-2">
-                <i class="fa-solid fa-bars-staggered text-cyan-400"></i> 메인 메뉴 &amp; SUBMENU 통합 관리 (v4.0.5)
+                <i class="fa-solid fa-bars-staggered text-cyan-400"></i> 3단계 메뉴·SUBMENU·위치이동·색상·권한 통합 관리 (v4.1.0)
               </h4>
-              <p class="text-xs text-slate-400 mt-1">메인 메뉴 이름 변경·추가, SUBMENU 추가·이름 변경, 메뉴/서브메뉴별 색상 및 접근 권한(전체 공개 / 4자리 PIN 잠금)을 관리합니다.</p>
+              <p class="text-xs text-slate-400 mt-1">메인 메뉴, SUBMENU(2단계), 하위 SUBMENU(3단계)의 <strong>이름·색상·접근권한(공개/PIN)</strong> 수정 및 <strong>순서 변경·다른 메뉴로 이동</strong>이 가능합니다.</p>
             </div>
             <div class="flex flex-wrap gap-2">
               <button type="button" onclick="saveAndApplyMenuConfig()" class="px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-extrabold text-xs transition shadow">
@@ -3217,14 +3217,11 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
           </div>
 
           <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 text-xs">
-            <!-- Left: Main Menus -->
+            <!-- 1. Main Menus -->
             <div class="xl:col-span-6 space-y-4">
-              <div class="flex items-center justify-between">
-                <h5 class="font-extrabold text-cyan-300 uppercase tracking-wider">1. 메인 메뉴 관리 (클릭하여 SUBMENU 편집)</h5>
-              </div>
-              <div id="adminMainMenuList" class="space-y-2 max-h-[420px] overflow-y-auto pr-1"></div>
+              <h5 class="font-extrabold text-cyan-300 uppercase tracking-wider">1. 메인 메뉴 관리 (▲▼ 위치 이동 · 클릭해 2단계 편집)</h5>
+              <div id="adminMainMenuList" class="space-y-2 max-h-[360px] overflow-y-auto pr-1"></div>
 
-              <!-- Add New Main Menu Form -->
               <div class="p-4 rounded-2xl bg-slate-900/90 border border-slate-800 space-y-3">
                 <div class="font-bold text-emerald-300 flex items-center gap-1.5">
                   <i class="fa-solid fa-plus-circle"></i> 새 메인 메뉴 추가
@@ -3248,14 +3245,11 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
               </div>
             </div>
 
-            <!-- Right: Submenus for Selected Main Menu -->
+            <!-- 2. Submenus (2단계) -->
             <div class="xl:col-span-6 space-y-4">
-              <div class="flex items-center justify-between">
-                <h5 class="font-extrabold text-amber-300 uppercase tracking-wider">2. SUBMENU 관리 — <span id="adminSubMenuParentName" class="text-white">NAIA소개</span></h5>
-              </div>
-              <div id="adminSubMenuList" class="space-y-2 max-h-[420px] overflow-y-auto pr-1"></div>
+              <h5 class="font-extrabold text-amber-300 uppercase tracking-wider">2. SUBMENU (2단계) — <span id="adminSubMenuParentName" class="text-white">NAIA소개</span></h5>
+              <div id="adminSubMenuList" class="space-y-2 max-h-[360px] overflow-y-auto pr-1"></div>
 
-              <!-- Add New Submenu Form -->
               <div class="p-4 rounded-2xl bg-slate-900/90 border border-slate-800 space-y-3">
                 <div class="font-bold text-amber-300 flex items-center gap-1.5">
                   <i class="fa-solid fa-plus-circle"></i> 선택한 메인 메뉴에 새 SUBMENU 추가
@@ -3276,6 +3270,39 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
                     + SUBMENU 추가
                   </button>
                 </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. 3rd-level 하위 SUBMENU 관리 -->
+          <div class="p-5 rounded-2xl bg-slate-900/70 border border-slate-800 space-y-4 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+              <h5 class="font-extrabold text-purple-300 uppercase tracking-wider">
+                3. 하위 SUBMENU (3단계) 관리 — <span id="adminThirdMenuParentName" class="text-white">선택된 SUBMENU 없음</span>
+              </h5>
+              <span class="text-[11px] text-slate-400">위 2단계 목록에서 <strong>[3단계]</strong> 버튼을 누르면 해당 하위 메뉴들을 편집·이동할 수 있습니다.</span>
+            </div>
+            <div id="adminThirdMenuList" class="space-y-2 max-h-[280px] overflow-y-auto pr-1"></div>
+
+            <div class="p-4 rounded-xl bg-slate-950/80 border border-slate-800 space-y-3">
+              <div class="font-bold text-purple-300 flex items-center gap-1.5">
+                <i class="fa-solid fa-plus-circle"></i> 선택한 SUBMENU 아래에 3단계 하위 메뉴 추가
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <input type="text" id="newThirdMenuName" placeholder="새 3단계 하위 메뉴 이름" class="px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-white" />
+                <input type="text" id="newThirdMenuUrl" placeholder="연결 URL (선택, https://...)" class="px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-white" />
+              </div>
+              <div class="flex flex-wrap items-center gap-3">
+                <label class="flex items-center gap-1.5 text-slate-300">
+                  색상: <input type="color" id="newThirdMenuColor" value="#334155" class="w-8 h-7 rounded bg-transparent cursor-pointer" />
+                </label>
+                <select id="newThirdMenuAccess" class="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-white">
+                  <option value="public">전체 공개</option>
+                  <option value="pin">🔒 PIN 잠금 (권한 필요)</option>
+                </select>
+                <button type="button" onclick="addCustomThirdMenu()" class="ml-auto px-3.5 py-2 rounded-xl bg-purple-500 hover:bg-purple-400 text-white font-extrabold transition">
+                  + 3단계 메뉴 추가
+                </button>
               </div>
             </div>
           </div>
@@ -4151,7 +4178,7 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
           } else if (groupKey === 'edu' && s === 'AI앱모음') {
             tabHtml += `<button type="button" onclick="openProtectedAiApp('https://www.naia.kr/slide_design/', '슬라이드·인포그래픽 디자인')" class="px-4 py-3.5 text-xs sm:text-sm whitespace-nowrap transition border-b-2 border-transparent text-indigo-700 hover:text-[#1D63DC] font-bold">🔒 AI앱모음 · 슬라이드·인포그래픽 디자인 ↗</button>`;
             tabHtml += `<button type="button" onclick="openProtectedAiApp('https://www.naia.kr/image-generation/', '아이디어를 이미지로')" class="px-4 py-3.5 text-xs sm:text-sm whitespace-nowrap transition border-b-2 border-transparent text-cyan-700 hover:text-[#1D63DC] font-bold">🔒 AI앱모음 · 아이디어를 이미지로 ↗</button>`;
-            tabHtml += `<button type="button" onclick="runWithMenuPermission('apps', 'AI영상실습', showVideoPracticePage)" class="px-4 py-3.5 text-xs sm:text-sm whitespace-nowrap transition border-b-2 border-transparent text-emerald-700 hover:text-[#1D63DC] font-bold">🔒 AI앱모음 · AI영상실습</button>`;
+            tabHtml += `<button type="button" onclick="runWithMenuPermission('pin', 'AI영상실습', showVideoPracticePage)" class="px-4 py-3.5 text-xs sm:text-sm whitespace-nowrap transition border-b-2 border-transparent text-emerald-700 hover:text-[#1D63DC] font-bold">🔒 AI앱모음 · AI영상실습</button>`;
           } else {
             const isAct = activeKey === s;
             tabHtml += `<button type="button" onclick="navigateMenuDriven('${groupKey}', '${s}')" class="px-4 py-3.5 text-xs sm:text-sm whitespace-nowrap transition border-b-2 ${isAct ? 'border-[#1D63DC] text-[#1D63DC] font-extrabold' : 'border-transparent text-slate-600 hover:text-[#1D63DC] font-medium'}">${s}</button>`;
@@ -5660,7 +5687,7 @@ function closeArticleModal() {
       }
     });
   
-    // v4.0.5: 첫 페이지(#sec-hero) Three.js 실시간 3D 입체 오브젝트 (투명 NA 로고 뒤 선명한 3D 코어 구형 & 궤도)
+    // v4.1.0: 첫 페이지(#sec-hero) Three.js 실시간 3D 입체 오브젝트 (투명 NA 로고 뒤 선명한 3D 코어 구형 & 궤도)
     function initHero3DScene() {
       const canvas = document.getElementById('hero3dCanvas');
       const hero = document.getElementById('sec-hero');
@@ -5807,7 +5834,7 @@ function closeArticleModal() {
     window.addEventListener('load', initHero3DScene);
 
   
-    // v4.0.5: AI교육비밀번호 통합 관리 (AI교육실습 / AI앱모음 개별 4자리 PIN 설정 및 초기화)
+    // v4.1.0: AI교육비밀번호 통합 관리 (AI교육실습 / AI앱모음 개별 4자리 PIN 설정 및 초기화)
     const DEFAULT_EDU_PIN = '3650';
     let _pendingProtectedUrl = '';
     let _pendingProtectedScope = 'apps';
@@ -5887,6 +5914,7 @@ function closeArticleModal() {
       const modal = document.getElementById('aiAppsPinModal');
       if (modal) modal.classList.add('hidden');
       _pendingProtectedUrl = '';
+      _pendingCustomCallback = null;
     }
 
     function submitAiAppsPin(e) {
@@ -6000,54 +6028,73 @@ function closeArticleModal() {
       selectEduPinScope('practice');
     });
   
-    // v4.0.5: ADMIN 메인 메뉴·SUBMENU·색상·권한 통합 관리 엔진
-    const MENU_CONFIG_STORAGE_KEY = 'naia_menu_config_v4';
+    // v4.1.0: ADMIN 3단계 메뉴·위치이동·색상·권한 통합 관리 엔진
+    const MENU_CONFIG_STORAGE_KEY = 'naia_menu_config_v41';
     const DEFAULT_MENU_CONFIG_V4 = [
       { key: 'about', label: 'NAIA소개', color: '#ffffff', access: 'public', isCustom: false, subs: [
-        { key: 'sec-ceo', label: 'CEO 인사말', color: '#334155', access: 'public', url: '', isCustom: false },
-        { key: 'sec-org', label: '회사 조직도', color: '#334155', access: 'public', url: '', isCustom: false },
-        { key: 'sec-about', label: 'CI 로고 소개', color: '#334155', access: 'public', url: '', isCustom: false },
-        { key: 'sec-vision-section', label: '미래 비전', color: '#334155', access: 'public', url: '', isCustom: false },
-        { key: 'sec-growth', label: '3개년 사업 성장 목표', color: '#334155', access: 'public', url: '', isCustom: false }
+        { key: 'sec-ceo', label: 'CEO 인사말', color: '#334155', access: 'public', url: '', isCustom: false, items: [] },
+        { key: 'sec-org', label: '회사 조직도', color: '#334155', access: 'public', url: '', isCustom: false, items: [] },
+        { key: 'sec-about', label: 'CI 로고 소개', color: '#334155', access: 'public', url: '', isCustom: false, items: [] },
+        { key: 'sec-vision-section', label: '미래 비전', color: '#334155', access: 'public', url: '', isCustom: false, items: [] },
+        { key: 'sec-growth', label: '3개년 사업 성장 목표', color: '#334155', access: 'public', url: '', isCustom: false, items: [] }
       ]},
       { key: 'trends', label: 'AI기획특집', color: '#ffffff', access: 'public', isCustom: false, subs: [
-        { key: 'AI트랜드', label: 'AI트랜드', color: '#334155', access: 'public', url: '', isCustom: false },
-        { key: 'AI신기술동향', label: 'AI신기술동향', color: '#334155', access: 'public', url: '', isCustom: false }
+        { key: 'AI트랜드', label: 'AI트랜드', color: '#334155', access: 'public', url: '', isCustom: false, items: [] },
+        { key: 'AI신기술동향', label: 'AI신기술동향', color: '#334155', access: 'public', url: '', isCustom: false, items: [] }
       ]},
       { key: 'edu', label: 'AI교육·컨설팅', color: '#ffffff', access: 'public', isCustom: false, subs: [
-        { key: 'AI교육 설계 및 강의', label: 'AI교육 설계 및 강의', color: '#334155', access: 'public', url: '', isCustom: false },
-        { key: 'AI컨설팅', label: 'AI컨설팅', color: '#334155', access: 'public', url: '', isCustom: false },
-        { key: 'AI교육진행중', label: 'AI교육진행중', color: '#334155', access: 'public', url: '', isCustom: false },
-        { key: 'AI교육실습', label: 'AI교육실습', color: '#b45309', access: 'pin', url: '', isCustom: false },
-        { key: 'AI앱모음', label: 'AI앱모음', color: '#4338ca', access: 'pin', url: '', isCustom: false }
+        { key: 'AI교육 설계 및 강의', label: 'AI교육 설계 및 강의', color: '#334155', access: 'public', url: '', isCustom: false, items: [] },
+        { key: 'AI컨설팅', label: 'AI컨설팅', color: '#334155', access: 'public', url: '', isCustom: false, items: [] },
+        { key: 'AI교육진행중', label: 'AI교육진행중', color: '#334155', access: 'public', url: '', isCustom: false, items: [
+          { key: 'edu-card-ict', label: '동북아 ICT포럼 최고위과정 7기', color: '#334155', access: 'public', url: '', isCustom: false },
+          { key: 'edu-card-rotary', label: '국제로타리3650지구 AI실무교육', color: '#334155', access: 'public', url: '', isCustom: false }
+        ]},
+        { key: 'AI교육실습', label: 'AI교육실습', color: '#b45309', access: 'pin', url: '', isCustom: false, items: [
+          { key: 'rotary-1', label: '국제로타리3650지구 (1강 실습)', color: '#b45309', access: 'pin', url: 'https://www.naia.kr/rotary-1', isCustom: false },
+          { key: 'rotary-3', label: '국제로타리3650지구 (3강 실습)', color: '#b45309', access: 'pin', url: 'https://www.naia.kr/rotary-3', isCustom: false }
+        ]},
+        { key: 'AI앱모음', label: 'AI앱모음', color: '#4338ca', access: 'pin', url: '', isCustom: false, items: [
+          { key: 'app-slide', label: '슬라이드·인포그래픽 디자인', color: '#4338ca', access: 'pin', url: 'https://www.naia.kr/slide_design/', isCustom: false },
+          { key: 'app-image', label: '아이디어를 이미지로', color: '#4338ca', access: 'pin', url: 'https://www.naia.kr/image-generation/', isCustom: false },
+          { key: 'app-video', label: 'AI영상실습', color: '#047857', access: 'pin', url: '', isCustom: false }
+        ]}
       ]},
       { key: 'media', label: 'AI출판지원', color: '#ffffff', access: 'public', isCustom: false, subs: [
-        { key: 'AI 도서출판 컨설팅', label: 'AI 도서출판 컨설팅', color: '#334155', access: 'public', url: '', isCustom: false },
-        { key: 'AI eBook Player', label: 'AI eBook Player', color: '#0e7490', access: 'public', url: '', isCustom: false }
+        { key: 'AI 도서출판 컨설팅', label: 'AI 도서출판 컨설팅', color: '#334155', access: 'public', url: '', isCustom: false, items: [
+          { key: 'tao-book', label: '만화와 노래로 배우는 노자의 도덕경', color: '#334155', access: 'public', url: '', isCustom: false }
+        ]},
+        { key: 'AI eBook Player', label: 'AI eBook Player', color: '#0e7490', access: 'public', url: '', isCustom: false, items: [
+          { key: 'ebook-pdf', label: '나만의 PDF 리더기', color: '#0e7490', access: 'public', url: '', isCustom: false }
+        ]}
       ]},
       { key: 'music', label: 'AI영상·뮤직비디오', color: '#ffffff', access: 'public', isCustom: false, subs: [
-        { key: 'AI영상 제작', label: 'AI영상 제작', color: '#334155', access: 'public', url: '', isCustom: false },
-        { key: 'AI 작사·작곡·뮤직비디오 제작', label: 'AI 작사·작곡·뮤직비디오 제작', color: '#334155', access: 'public', url: '', isCustom: false }
+        { key: 'AI영상 제작', label: 'AI영상 제작', color: '#334155', access: 'public', url: '', isCustom: false, items: [
+          { key: 'nea-video', label: '동북아공동체재단', color: '#334155', access: 'public', url: '', isCustom: false }
+        ]},
+        { key: 'AI 작사·작곡·뮤직비디오 제작', label: 'AI 작사·작곡·뮤직비디오 제작', color: '#334155', access: 'public', url: '', isCustom: false, items: [
+          { key: 'ai-music-cafe', label: 'AI 뮤직카페', color: '#334155', access: 'public', url: '', isCustom: false }
+        ]}
       ]},
       { key: 'wellness', label: '건강·웰니스', color: '#ffffff', access: 'public', isCustom: false, subs: [
-        { key: '건강한 삶', label: '건강한 삶', color: '#334155', access: 'public', url: '', isCustom: false },
-        { key: '웰니스', label: '웰니스', color: '#334155', access: 'public', url: '', isCustom: false }
+        { key: '건강한 삶', label: '건강한 삶', color: '#334155', access: 'public', url: '', isCustom: false, items: [] },
+        { key: '웰니스', label: '웰니스', color: '#334155', access: 'public', url: '', isCustom: false, items: [] }
       ]},
       { key: 'humanities', label: 'AI생활문학', color: '#ffffff', access: 'public', isCustom: false, subs: [
-        { key: '만화·노래로 배우는 도덕경', label: '만화·노래로 배우는 도덕경', color: '#334155', access: 'public', url: '', isCustom: false },
-        { key: '만화로 배우는 천자문', label: '만화로 배우는 천자문', color: '#334155', access: 'public', url: '', isCustom: false }
+        { key: '만화·노래로 배우는 도덕경', label: '만화·노래로 배우는 도덕경', color: '#334155', access: 'public', url: '', isCustom: false, items: [] },
+        { key: '만화로 배우는 천자문', label: '만화로 배우는 천자문', color: '#334155', access: 'public', url: '', isCustom: false, items: [] }
       ]},
       { key: 'webdesign', label: '웹디자인·홈페이지', color: '#ffffff', access: 'public', isCustom: false, subs: [
-        { key: 'AI 기반 홈페이지 설계 및 제작', label: 'AI 기반 홈페이지 설계 및 제작', color: '#334155', access: 'public', url: '', isCustom: false },
-        { key: 'AI 기반 웹페이지 설계 및 제작', label: 'AI 기반 웹페이지 설계 및 제작', color: '#334155', access: 'public', url: '', isCustom: false }
+        { key: 'AI 기반 홈페이지 설계 및 제작', label: 'AI 기반 홈페이지 설계 및 제작', color: '#334155', access: 'public', url: '', isCustom: false, items: [] },
+        { key: 'AI 기반 웹페이지 설계 및 제작', label: 'AI 기반 웹페이지 설계 및 제작', color: '#334155', access: 'public', url: '', isCustom: false, items: [] }
       ]},
       { key: 'security', label: '정보보호', color: '#ffffff', access: 'public', isCustom: false, subs: [
-        { key: '정보보호준비도 평가', label: '정보보호준비도 평가', color: '#334155', access: 'public', url: '', isCustom: false }
+        { key: '정보보호준비도 평가', label: '정보보호준비도 평가', color: '#334155', access: 'public', url: '', isCustom: false, items: [] }
       ]}
     ];
 
     let _menuConfigState = JSON.parse(JSON.stringify(DEFAULT_MENU_CONFIG_V4));
-    let _selectedAdminMenuKey = 'about';
+    let _selectedAdminMenuKey = 'edu';
+    let _selectedAdminSubKey = 'AI앱모음';
     let _pendingCustomCallback = null;
 
     function loadMenuConfigState() {
@@ -6078,7 +6125,6 @@ function closeArticleModal() {
       openProtectedEduItem(scope, '', label || '승인된 사용자 전용');
     }
 
-    // Hook submitAiAppsPin to also execute _pendingCustomCallback if set
     const _origSubmitPin = submitAiAppsPin;
     submitAiAppsPin = function(e) {
       if (e) e.preventDefault();
@@ -6108,27 +6154,34 @@ function closeArticleModal() {
       const nav = document.getElementById('desktopMainNav');
       if (!nav) return;
 
-      // Remove previously rendered custom desktop menus
+      // Capture existing built-in wrappers by data-nav key before reordering
+      const builtInWrappers = {};
+      nav.querySelectorAll('.top-nav-item[data-nav]').forEach(btn => {
+        const k = btn.getAttribute('data-nav');
+        const wrap = btn.closest('.relative.group');
+        if (k && wrap && !wrap.classList.contains('custom-main-nav-item')) {
+          builtInWrappers[k] = wrap;
+        }
+      });
+
+      // Remove old custom items
       nav.querySelectorAll('.custom-main-nav-item').forEach(el => el.remove());
 
+      // Re-append menus in exact _menuConfigState order
       _menuConfigState.forEach(menu => {
-        if (!menu.isCustom) {
-          const btn = nav.querySelector(`.top-nav-item[data-nav="${menu.key}"]`);
+        if (!menu.isCustom && builtInWrappers[menu.key]) {
+          const wrap = builtInWrappers[menu.key];
+          nav.appendChild(wrap);
+          const btn = wrap.querySelector(`.top-nav-item[data-nav="${menu.key}"]`);
           if (btn) {
             const labelSpan = btn.querySelector('span');
             if (labelSpan) labelSpan.textContent = menu.label;
-            if (menu.color && menu.color.toLowerCase() !== '#ffffff') {
-              btn.style.color = menu.color;
-            } else {
-              btn.style.color = '';
-            }
-            const wrapper = btn.closest('.relative.group');
-            const dropdown = wrapper ? wrapper.querySelector('div.invisible') : null;
+            btn.style.color = (menu.color && menu.color.toLowerCase() !== '#ffffff') ? menu.color : '';
+            const dropdown = wrap.querySelector('div.invisible');
             if (dropdown) {
               dropdown.querySelectorAll('.custom-sub-nav-item').forEach(el => el.remove());
-              // Update existing submenus' label/color/access
               const directBtns = Array.from(dropdown.children).filter(el => el.tagName === 'BUTTON' || el.classList.contains('group/sub') || el.tagName === 'A');
-              menu.subs.forEach((sub, idx) => {
+              (menu.subs || []).forEach((sub, idx) => {
                 if (sub.isCustom) {
                   const subBtn = document.createElement('button');
                   subBtn.type = 'button';
@@ -6141,27 +6194,49 @@ function closeArticleModal() {
                   });
                   dropdown.appendChild(subBtn);
                 } else if (directBtns[idx]) {
-                  const targetEl = directBtns[idx].tagName === 'BUTTON' ? directBtns[idx] : directBtns[idx].querySelector('button');
+                  const subNode = directBtns[idx];
+                  dropdown.appendChild(subNode); // Reorder 2nd-level DOM node
+                  const targetEl = subNode.tagName === 'BUTTON' ? subNode : subNode.querySelector('button');
                   if (targetEl) {
                     const spans = targetEl.querySelectorAll('span');
                     const textSpan = spans.length > 1 ? spans[spans.length - 1] : spans[0];
                     if (textSpan) textSpan.textContent = sub.label;
-                    if (sub.color && sub.color.toLowerCase() !== '#334155') {
-                      targetEl.style.color = sub.color;
-                    } else {
-                      targetEl.style.color = '';
-                    }
+                    targetEl.style.color = (sub.color && sub.color.toLowerCase() !== '#334155') ? sub.color : '';
+                  }
+                  // Sync 3rd-level items if flyout exists
+                  const flyoutWrap = subNode.querySelector('.group-hover\/sub\:block > div');
+                  if (flyoutWrap && Array.isArray(sub.items)) {
+                    flyoutWrap.querySelectorAll('.custom-third-nav-item').forEach(el => el.remove());
+                    const itemNodes = Array.from(flyoutWrap.children).filter(el => el.tagName === 'BUTTON' || el.tagName === 'A');
+                    sub.items.forEach((it, itIdx) => {
+                      if (it.isCustom) {
+                        const ib = document.createElement('button');
+                        ib.type = 'button';
+                        ib.className = 'custom-third-nav-item w-full text-left flex items-center justify-between gap-2 px-3 py-2 rounded-xl hover:bg-blue-50 text-xs font-semibold transition';
+                        ib.style.color = it.color || '#334155';
+                        ib.innerHTML = `<span>${escapeHtml(it.label)}</span>${it.access === 'pin' ? '<span class="text-[10px]">🔒</span>' : ''}`;
+                        ib.onclick = () => runWithMenuPermission(it.access, it.label, () => {
+                          if (it.url) window.open(it.url, '_blank', 'noopener,noreferrer');
+                          else navigateMenuDriven(menu.key, sub.key);
+                        });
+                        flyoutWrap.appendChild(ib);
+                      } else if (itemNodes[itIdx]) {
+                        const iNode = itemNodes[itIdx];
+                        flyoutWrap.appendChild(iNode); // Reorder 3rd-level DOM node
+                        const labelEl = iNode.querySelector('span:last-of-type') || iNode.querySelector('span');
+                        if (labelEl) labelEl.textContent = it.label;
+                        iNode.style.color = (it.color && it.color.toLowerCase() !== '#334155') ? it.color : '';
+                      }
+                    });
                   }
                 }
               });
             }
           }
-          // Sync CATEGORY_NAMES_MAP
           if (typeof CATEGORY_NAMES_MAP !== 'undefined' && CATEGORY_NAMES_MAP[menu.key]) {
             CATEGORY_NAMES_MAP[menu.key] = menu.label;
           }
-        } else {
-          // Render brand-new custom main menu into desktopMainNav
+        } else if (menu.isCustom) {
           const wrap = document.createElement('div');
           wrap.className = 'relative group custom-main-nav-item';
           const mainBtn = document.createElement('button');
@@ -6175,53 +6250,56 @@ function closeArticleModal() {
             else navigateMenuDriven('all', 'all');
           });
           wrap.appendChild(mainBtn);
-
           if (menu.subs && menu.subs.length) {
-            const dd = document.createElement('div');
-            dd.className = 'invisible opacity-0 group-hover:visible group-hover:opacity-100 transition-all duration-150 absolute left-0 mt-1 w-56 rounded-2xl bg-white border border-slate-200 shadow-2xl text-slate-800 py-2 px-2 z-50 space-y-1';
-            dd.innerHTML = `<div class="px-3 py-1 text-[10px] font-extrabold text-cyan-600 uppercase tracking-wider border-b border-slate-200 mb-1">${escapeHtml(menu.label)}</div>`;
+            const drop = document.createElement('div');
+            drop.className = 'invisible opacity-0 group-hover:visible group-hover:opacity-100 transition-all duration-200 absolute left-0 top-full pt-2 w-60 z-50';
+            const inner = document.createElement('div');
+            inner.className = 'rounded-2xl bg-white border border-slate-200 shadow-2xl text-slate-800 py-2 px-2 space-y-1';
             menu.subs.forEach(sub => {
               const sb = document.createElement('button');
               sb.type = 'button';
-              sb.className = 'w-full flex items-center justify-between px-3 py-2 rounded-xl hover:bg-blue-50 text-xs font-semibold transition text-left';
+              sb.className = 'w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl hover:bg-blue-50 text-xs font-semibold transition text-left';
               sb.style.color = sub.color || '#334155';
               sb.innerHTML = `<span>${escapeHtml(sub.label)}</span>${sub.access === 'pin' ? '<span class="text-[10px]">🔒</span>' : ''}`;
               sb.onclick = () => runWithMenuPermission(sub.access, sub.label, () => {
                 if (sub.url) window.open(sub.url, '_blank', 'noopener,noreferrer');
                 else navigateMenuDriven('all', 'all');
               });
-              dd.appendChild(sb);
+              inner.appendChild(sb);
             });
-            wrap.appendChild(dd);
+            drop.appendChild(inner);
+            wrap.appendChild(drop);
           }
           nav.appendChild(wrap);
         }
       });
 
-      // Also sync mobile custom menus
-      const mobGrid = document.getElementById('mobileMenuGrid');
-      if (mobGrid) {
-        mobGrid.querySelectorAll('.custom-mobile-nav-card').forEach(el => el.remove());
+      // Also sync mobile drawer custom menus
+      const mobileMenu = document.getElementById('mobileMenu');
+      if (mobileMenu) {
+        mobileMenu.querySelectorAll('.custom-mobile-nav-item').forEach(el => el.remove());
+        const mobContainer = mobileMenu.querySelector('.space-y-2') || mobileMenu;
         _menuConfigState.filter(m => m.isCustom).forEach(menu => {
-          const card = document.createElement('div');
-          card.className = 'custom-mobile-nav-card p-3 rounded-2xl bg-slate-900/90 border border-cyan-500/40 space-y-1.5';
-          const hdr = document.createElement('div');
-          hdr.className = 'text-xs font-extrabold flex items-center justify-between cursor-pointer';
-          hdr.style.color = menu.color || '#67e8f9';
-          hdr.innerHTML = `<span>· [${escapeHtml(menu.label)}] ${menu.access === 'pin' ? '🔒' : ''}</span><span class="text-[10px] text-slate-400">바로가기 →</span>`;
+          const box = document.createElement('div');
+          box.className = 'custom-mobile-nav-item p-3 rounded-xl bg-slate-900/90 border border-slate-800 space-y-2';
+          const hdr = document.createElement('button');
+          hdr.type = 'button';
+          hdr.className = 'w-full flex items-center justify-between font-bold text-sm text-left';
+          hdr.style.color = menu.color || '#ffffff';
+          hdr.innerHTML = `<span>${escapeHtml(menu.label)}${menu.access === 'pin' ? ' 🔒' : ''}</span><span class="text-[10px] text-slate-400">바로가기 →</span>`;
           hdr.onclick = () => runWithMenuPermission(menu.access, menu.label, () => {
             if (menu.url) window.open(menu.url, '_blank', 'noopener,noreferrer');
             else navigateMenuDriven('all', 'all');
           });
-          card.appendChild(hdr);
+          box.appendChild(hdr);
           if (menu.subs && menu.subs.length) {
             const subWrap = document.createElement('div');
-            subWrap.className = 'flex flex-wrap gap-1.5 pt-1';
+            subWrap.className = 'pl-2 space-y-1 border-l border-slate-700';
             menu.subs.forEach(sub => {
               const b = document.createElement('button');
               b.type = 'button';
-              b.className = 'px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-700 text-[11px] font-bold';
-              b.style.color = sub.color === '#334155' ? '#e2e8f0' : sub.color;
+              b.className = 'w-full text-left text-xs font-semibold py-1 px-2 rounded hover:bg-slate-800';
+              b.style.color = sub.color === '#334155' ? '#cbd5e1' : (sub.color || '#cbd5e1');
               b.textContent = `· ${sub.label}${sub.access === 'pin' ? ' 🔒' : ''}`;
               b.onclick = () => runWithMenuPermission(sub.access, sub.label, () => {
                 if (sub.url) window.open(sub.url, '_blank', 'noopener,noreferrer');
@@ -6229,31 +6307,100 @@ function closeArticleModal() {
               });
               subWrap.appendChild(b);
             });
-            card.appendChild(subWrap);
+            box.appendChild(subWrap);
           }
-          mobGrid.appendChild(card);
+          mobContainer.appendChild(box);
         });
       }
+    }
+
+    function swapArrayItems(arr, i, j) {
+      if (!arr || i < 0 || j < 0 || i >= arr.length || j >= arr.length) return;
+      const tmp = arr[i];
+      arr[i] = arr[j];
+      arr[j] = tmp;
+    }
+
+    function moveMainMenu(idx, dir) {
+      const target = idx + dir;
+      if (target < 0 || target >= _menuConfigState.length) return;
+      swapArrayItems(_menuConfigState, idx, target);
+      renderAdminMenuManager();
+      saveAndApplyMenuConfig();
+    }
+
+    function moveSubMenu(mIdx, sIdx, dir) {
+      const subs = _menuConfigState[mIdx] && _menuConfigState[mIdx].subs;
+      if (!subs) return;
+      const target = sIdx + dir;
+      if (target < 0 || target >= subs.length) return;
+      swapArrayItems(subs, sIdx, target);
+      renderAdminMenuManager();
+      saveAndApplyMenuConfig();
+    }
+
+    function moveSubMenuToMain(fromMIdx, sIdx, toMIdxStr) {
+      const toMIdx = parseInt(toMIdxStr, 10);
+      if (isNaN(toMIdx) || toMIdx === fromMIdx || !_menuConfigState[toMIdx]) return;
+      const moved = _menuConfigState[fromMIdx].subs.splice(sIdx, 1)[0];
+      if (!moved) return;
+      moved.isCustom = true;
+      _menuConfigState[toMIdx].subs.push(moved);
+      _selectedAdminMenuKey = _menuConfigState[toMIdx].key;
+      _selectedAdminSubKey = moved.key;
+      renderAdminMenuManager();
+      saveAndApplyMenuConfig();
+    }
+
+    function moveThirdMenu(mIdx, sIdx, iIdx, dir) {
+      const items = _menuConfigState[mIdx]?.subs?.[sIdx]?.items;
+      if (!items) return;
+      const target = iIdx + dir;
+      if (target < 0 || target >= items.length) return;
+      swapArrayItems(items, iIdx, target);
+      renderAdminMenuManager();
+      saveAndApplyMenuConfig();
+    }
+
+    function moveThirdMenuToSub(mIdx, fromSIdx, iIdx, targetPairStr) {
+      const [toMIdx, toSIdx] = String(targetPairStr).split(':').map(n => parseInt(n, 10));
+      const destSub = _menuConfigState[toMIdx]?.subs?.[toSIdx];
+      if (!destSub) return;
+      const moved = _menuConfigState[mIdx].subs[fromSIdx].items.splice(iIdx, 1)[0];
+      if (!moved) return;
+      moved.isCustom = true;
+      if (!Array.isArray(destSub.items)) destSub.items = [];
+      destSub.items.push(moved);
+      _selectedAdminMenuKey = _menuConfigState[toMIdx].key;
+      _selectedAdminSubKey = destSub.key;
+      renderAdminMenuManager();
+      saveAndApplyMenuConfig();
     }
 
     function renderAdminMenuManager() {
       const mainList = document.getElementById('adminMainMenuList');
       const subList = document.getElementById('adminSubMenuList');
+      const thirdList = document.getElementById('adminThirdMenuList');
       const parentTitle = document.getElementById('adminSubMenuParentName');
+      const thirdTitle = document.getElementById('adminThirdMenuParentName');
       if (!mainList || !subList) return;
 
       mainList.innerHTML = _menuConfigState.map((m, idx) => {
         const isSel = m.key === _selectedAdminMenuKey;
         return `
-          <div class="p-3 rounded-xl border ${isSel ? 'border-cyan-400 bg-cyan-950/30' : 'border-slate-800 bg-slate-900/80'} space-y-2">
-            <div class="flex items-center gap-2">
-              <input type="text" value="${escapeHtml(m.label)}" onchange="_menuConfigState[${idx}].label=this.value" class="flex-1 px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-white font-bold text-xs" />
-              <input type="color" value="${m.color || '#ffffff'}" onchange="_menuConfigState[${idx}].color=this.value" title="메인 메뉴 색상" class="w-8 h-7 rounded bg-transparent cursor-pointer" />
+          <div class="p-2.5 rounded-xl border ${isSel ? 'border-cyan-400 bg-cyan-950/30' : 'border-slate-800 bg-slate-900/80'} space-y-2">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <div class="flex flex-col gap-0.5">
+                <button type="button" onclick="moveMainMenu(${idx}, -1)" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-[10px]" title="위로 이동">▲</button>
+                <button type="button" onclick="moveMainMenu(${idx}, 1)" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-[10px]" title="아래로 이동">▼</button>
+              </div>
+              <input type="text" value="${escapeHtml(m.label)}" onchange="_menuConfigState[${idx}].label=this.value" class="flex-1 min-w-[110px] px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-white font-bold text-xs" />
+              <input type="color" value="${m.color || '#ffffff'}" onchange="_menuConfigState[${idx}].color=this.value" title="메인 메뉴 색상" class="w-7 h-7 rounded bg-transparent cursor-pointer" />
               <select onchange="_menuConfigState[${idx}].access=this.value" class="px-2 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-white text-[11px]">
                 <option value="public" ${m.access === 'public' ? 'selected' : ''}>공개</option>
                 <option value="pin" ${m.access === 'pin' ? 'selected' : ''}>🔒 PIN</option>
               </select>
-              <button type="button" onclick="_selectedAdminMenuKey='${m.key}'; renderAdminMenuManager();" class="px-2.5 py-1.5 rounded-lg bg-cyan-600/30 hover:bg-cyan-600/50 text-cyan-200 font-bold text-[11px]">SUBMENU (${m.subs.length})</button>
+              <button type="button" onclick="_selectedAdminMenuKey='${m.key}'; _selectedAdminSubKey=(_menuConfigState[${idx}].subs[0]?.key||''); renderAdminMenuManager();" class="px-2.5 py-1.5 rounded-lg bg-cyan-600/30 hover:bg-cyan-600/50 text-cyan-200 font-bold text-[11px]">SUB (${(m.subs||[]).length})</button>
               ${m.isCustom ? `<button type="button" onclick="_menuConfigState.splice(${idx},1); _selectedAdminMenuKey=_menuConfigState[0].key; renderAdminMenuManager();" class="px-2 py-1.5 rounded-lg bg-rose-600/30 text-rose-300 text-[11px]">삭제</button>` : ''}
             </div>
           </div>
@@ -6265,20 +6412,76 @@ function closeArticleModal() {
       if (parentTitle) parentTitle.textContent = activeMenu.label;
       const mIdx = _menuConfigState.indexOf(activeMenu);
 
-      subList.innerHTML = activeMenu.subs.length ? activeMenu.subs.map((s, sIdx) => `
-        <div class="p-3 rounded-xl border border-slate-800 bg-slate-900/80 space-y-2">
-          <div class="flex items-center gap-2">
-            <input type="text" value="${escapeHtml(s.label)}" onchange="_menuConfigState[${mIdx}].subs[${sIdx}].label=this.value" class="flex-1 px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-white font-semibold text-xs" />
-            <input type="color" value="${s.color || '#334155'}" onchange="_menuConfigState[${mIdx}].subs[${sIdx}].color=this.value" title="SUBMENU 색상" class="w-8 h-7 rounded bg-transparent cursor-pointer" />
+      const mainMoveOpts = (curMIdx) => _menuConfigState.map((mm, i) => `<option value="${i}" ${i === curMIdx ? 'selected' : ''}>${i === curMIdx ? '이동: 다른 메인메뉴' : '→ ' + escapeHtml(mm.label)}</option>`).join('');
+
+      subList.innerHTML = (activeMenu.subs && activeMenu.subs.length) ? activeMenu.subs.map((s, sIdx) => {
+        const isSubSel = s.key === _selectedAdminSubKey;
+        const cnt3 = Array.isArray(s.items) ? s.items.length : 0;
+        return `
+        <div class="p-2.5 rounded-xl border ${isSubSel ? 'border-purple-400 bg-purple-950/25' : 'border-slate-800 bg-slate-900/80'} space-y-2">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <div class="flex flex-col gap-0.5">
+              <button type="button" onclick="moveSubMenu(${mIdx}, ${sIdx}, -1)" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-[10px]" title="위로 이동">▲</button>
+              <button type="button" onclick="moveSubMenu(${mIdx}, ${sIdx}, 1)" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-[10px]" title="아래로 이동">▼</button>
+            </div>
+            <input type="text" value="${escapeHtml(s.label)}" onchange="_menuConfigState[${mIdx}].subs[${sIdx}].label=this.value" class="flex-1 min-w-[100px] px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-white font-semibold text-xs" />
+            <input type="color" value="${s.color || '#334155'}" onchange="_menuConfigState[${mIdx}].subs[${sIdx}].color=this.value" title="SUBMENU 색상" class="w-7 h-7 rounded bg-transparent cursor-pointer" />
             <select onchange="_menuConfigState[${mIdx}].subs[${sIdx}].access=this.value" class="px-2 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-white text-[11px]">
               <option value="public" ${s.access === 'public' ? 'selected' : ''}>공개</option>
               <option value="pin" ${s.access === 'pin' ? 'selected' : ''}>🔒 PIN</option>
             </select>
+            <button type="button" onclick="_selectedAdminSubKey='${escapeHtml(s.key)}'; renderAdminMenuManager();" class="px-2 py-1.5 rounded-lg bg-purple-600/30 hover:bg-purple-600/50 text-purple-200 font-bold text-[11px]">3단계 (${cnt3})</button>
             ${s.isCustom ? `<button type="button" onclick="_menuConfigState[${mIdx}].subs.splice(${sIdx},1); renderAdminMenuManager();" class="px-2 py-1.5 rounded-lg bg-rose-600/30 text-rose-300 text-[11px]">삭제</button>` : ''}
           </div>
-          ${s.url !== undefined && s.isCustom ? `<input type="text" value="${escapeHtml(s.url)}" placeholder="연결 URL" onchange="_menuConfigState[${mIdx}].subs[${sIdx}].url=this.value" class="w-full px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 text-slate-300 text-[11px]" />` : ''}
+          <div class="flex flex-wrap items-center gap-2">
+            <select onchange="moveSubMenuToMain(${mIdx}, ${sIdx}, this.value)" class="px-2 py-1 rounded-lg bg-slate-950 border border-slate-800 text-slate-300 text-[11px]">
+              ${mainMoveOpts(mIdx)}
+            </select>
+            ${s.url !== undefined && s.isCustom ? `<input type="text" value="${escapeHtml(s.url)}" placeholder="연결 URL" onchange="_menuConfigState[${mIdx}].subs[${sIdx}].url=this.value" class="flex-1 px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 text-slate-300 text-[11px]" />` : ''}
+          </div>
         </div>
-      `).join('') : '<p class="text-slate-500 text-xs py-4 text-center">등록된 SUBMENU가 없습니다. 아래에서 새 SUBMENU를 추가하세요.</p>';
+      `; }).join('') : '<p class="text-slate-500 text-xs py-4 text-center">등록된 SUBMENU가 없습니다. 아래에서 새 SUBMENU를 추가하세요.</p>';
+
+      // Render 3rd-level 하위 SUBMENU
+      if (!thirdList) return;
+      const activeSub = (activeMenu.subs || []).find(s => s.key === _selectedAdminSubKey) || (activeMenu.subs || [])[0];
+      if (!activeSub) {
+        if (thirdTitle) thirdTitle.textContent = '선택된 SUBMENU 없음';
+        thirdList.innerHTML = '<p class="text-slate-500 text-xs py-3 text-center">먼저 2단계 SUBMENU를 선택하거나 추가해 주세요.</p>';
+        return;
+      }
+      const sIdx = activeMenu.subs.indexOf(activeSub);
+      if (thirdTitle) thirdTitle.textContent = `${activeMenu.label} > ${activeSub.label}`;
+      if (!Array.isArray(activeSub.items)) activeSub.items = [];
+
+      const subMoveOpts = _menuConfigState.map((mm, mi) => (mm.subs || []).map((ss, si) => {
+        const isCur = (mi === mIdx && si === sIdx);
+        return `<option value="${mi}:${si}" ${isCur ? 'selected' : ''}>${isCur ? '이동: 다른 SUBMENU' : `→ ${escapeHtml(mm.label)} > ${escapeHtml(ss.label)}`}</option>`;
+      }).join('')).join('');
+
+      thirdList.innerHTML = activeSub.items.length ? activeSub.items.map((it, iIdx) => `
+        <div class="p-2.5 rounded-xl border border-slate-800 bg-slate-950/70 space-y-2">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <div class="flex flex-col gap-0.5">
+              <button type="button" onclick="moveThirdMenu(${mIdx}, ${sIdx}, ${iIdx}, -1)" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-[10px]" title="위로 이동">▲</button>
+              <button type="button" onclick="moveThirdMenu(${mIdx}, ${sIdx}, ${iIdx}, 1)" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-[10px]" title="아래로 이동">▼</button>
+            </div>
+            <input type="text" value="${escapeHtml(it.label)}" onchange="_menuConfigState[${mIdx}].subs[${sIdx}].items[${iIdx}].label=this.value" class="flex-1 min-w-[120px] px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-white font-semibold text-xs" />
+            <input type="color" value="${it.color || '#334155'}" onchange="_menuConfigState[${mIdx}].subs[${sIdx}].items[${iIdx}].color=this.value" title="3단계 메뉴 색상" class="w-7 h-7 rounded bg-transparent cursor-pointer" />
+            <select onchange="_menuConfigState[${mIdx}].subs[${sIdx}].items[${iIdx}].access=this.value" class="px-2 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-white text-[11px]">
+              <option value="public" ${it.access === 'public' ? 'selected' : ''}>공개</option>
+              <option value="pin" ${it.access === 'pin' ? 'selected' : ''}>🔒 PIN</option>
+            </select>
+            ${it.isCustom ? `<button type="button" onclick="_menuConfigState[${mIdx}].subs[${sIdx}].items.splice(${iIdx},1); renderAdminMenuManager();" class="px-2 py-1.5 rounded-lg bg-rose-600/30 text-rose-300 text-[11px]">삭제</button>` : ''}
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select onchange="moveThirdMenuToSub(${mIdx}, ${sIdx}, ${iIdx}, this.value)" class="px-2 py-1 rounded-lg bg-slate-900 border border-slate-800 text-slate-300 text-[11px]">
+              ${subMoveOpts}
+            </select>
+            ${it.url !== undefined && it.isCustom ? `<input type="text" value="${escapeHtml(it.url)}" placeholder="연결 URL" onchange="_menuConfigState[${mIdx}].subs[${sIdx}].items[${iIdx}].url=this.value" class="flex-1 px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800 text-slate-300 text-[11px]" />` : ''}
+          </div>
+        </div>
+      `).join('') : '<p class="text-slate-500 text-xs py-3 text-center">이 SUBMENU 아래에는 등록된 3단계 하위 메뉴가 없습니다. 아래에서 추가할 수 있습니다.</p>';
     }
 
     function addCustomMainMenu() {
@@ -6299,6 +6502,7 @@ function closeArticleModal() {
         subs: []
       });
       _selectedAdminMenuKey = newKey;
+      _selectedAdminSubKey = '';
       if (nameEl) nameEl.value = '';
       if (urlEl) urlEl.value = '';
       renderAdminMenuManager();
@@ -6314,8 +6518,36 @@ function closeArticleModal() {
       if (!label) { showToast('새 SUBMENU 이름을 입력해 주세요.', 'error'); return; }
       const activeMenu = _menuConfigState.find(m => m.key === _selectedAdminMenuKey);
       if (!activeMenu) return;
+      const newKey = 'sub_' + Date.now();
       activeMenu.subs.push({
-        key: 'sub_' + Date.now(),
+        key: newKey,
+        label,
+        url: urlEl ? urlEl.value.trim() : '',
+        color: colorEl ? colorEl.value : '#334155',
+        access: accEl ? accEl.value : 'public',
+        isCustom: true,
+        items: []
+      });
+      _selectedAdminSubKey = newKey;
+      if (nameEl) nameEl.value = '';
+      if (urlEl) urlEl.value = '';
+      renderAdminMenuManager();
+      saveAndApplyMenuConfig();
+    }
+
+    function addCustomThirdMenu() {
+      const nameEl = document.getElementById('newThirdMenuName');
+      const urlEl = document.getElementById('newThirdMenuUrl');
+      const colorEl = document.getElementById('newThirdMenuColor');
+      const accEl = document.getElementById('newThirdMenuAccess');
+      const label = nameEl ? nameEl.value.trim() : '';
+      if (!label) { showToast('새 3단계 하위 메뉴 이름을 입력해 주세요.', 'error'); return; }
+      const activeMenu = _menuConfigState.find(m => m.key === _selectedAdminMenuKey);
+      const activeSub = activeMenu && (activeMenu.subs || []).find(s => s.key === _selectedAdminSubKey);
+      if (!activeSub) { showToast('먼저 2단계 SUBMENU를 선택해 주세요.', 'error'); return; }
+      if (!Array.isArray(activeSub.items)) activeSub.items = [];
+      activeSub.items.push({
+        key: 'third_' + Date.now(),
         label,
         url: urlEl ? urlEl.value.trim() : '',
         color: colorEl ? colorEl.value : '#334155',
@@ -6333,16 +6565,17 @@ function closeArticleModal() {
         localStorage.setItem(MENU_CONFIG_STORAGE_KEY, JSON.stringify(_menuConfigState));
       } catch (e) {}
       applyMenuConfigToDom();
-      showToast('메뉴 이름·색상·권한 설정이 저장되어 홈페이지에 즉시 반영되었습니다.', 'success');
+      showToast('3단계 메뉴·위치·색상·권한 설정이 저장되어 즉시 반영되었습니다.', 'success');
     }
 
     function resetMenuConfigToDefault() {
       _menuConfigState = JSON.parse(JSON.stringify(DEFAULT_MENU_CONFIG_V4));
-      _selectedAdminMenuKey = 'about';
+      _selectedAdminMenuKey = 'edu';
+      _selectedAdminSubKey = 'AI앱모음';
       try { localStorage.removeItem(MENU_CONFIG_STORAGE_KEY); } catch (e) {}
       renderAdminMenuManager();
       applyMenuConfigToDom();
-      showToast('모든 메뉴 이름·색상·권한이 기본값(v4.0.5)으로 복원되었습니다.', 'success');
+      showToast('모든 메뉴 구조·색상·권한이 기본값(v4.1.0)으로 복원되었습니다.', 'success');
     }
 
     document.addEventListener('DOMContentLoaded', () => {
@@ -6352,7 +6585,7 @@ function closeArticleModal() {
     });
 
   
-    // v4.0.5: AI앱모음 > AI영상실습 초보자용 프롬프트 복사 가이드 & 10초 산출물 프리뷰
+    // v4.1.0: AI앱모음 > AI영상실습 초보자용 프롬프트 복사 가이드 & 10초 산출물 프리뷰
     const VIDEO_PRACTICE_COURSES = [
       {
         title: "브랜드 광고 같은 AI 영상 만들기",
@@ -6598,7 +6831,7 @@ function closeArticleModal() {
   </div>
 
 
-  <!-- AI앱모음 4자리 비밀번호(PIN) 인증 모달 (v4.0.5) -->
+  <!-- AI앱모음 4자리 비밀번호(PIN) 인증 모달 (v4.1.0) -->
   <div id="aiAppsPinModal" class="hidden fixed inset-0 z-[100] bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="w-full max-w-sm rounded-2xl bg-white border border-slate-200 shadow-2xl p-6 space-y-4 text-slate-900">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
