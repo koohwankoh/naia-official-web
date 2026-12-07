@@ -361,11 +361,21 @@
         type: 'copy',
         slide: '37쪽',
         tag: 'SUNO 스타일·제목 · 복사',
-        title: "[SUNO 복사 2] 영문 스타일(Styles) & 제목(Title)",
-        desc: 'SUNO [스타일] 칸에 영문 스타일을, [노래 제목] 칸에 ‘봉사장소에서 들려드리는 음악’을 입력하세요.',
+        title: "[SUNO 복사 2] 영문 스타일(Styles) & 노래제목(Title)",
+        desc: 'SUNO [스타일] 칸에 영문 스타일을 복사해 넣고, [노래 제목] 칸에 아래 노래제목도 바로 복사해 붙여넣으세요.',
         content: "Acoustic Folk, Warm Guitar, Cheerful, Male and Female Duet, 100 BPM",
-        extraCopyLabel: '트로트 버전 스타일 복사',
-        extraCopyText: "Trot, Brass, Accordion, Upbeat, Male and Female Duet, 122 BPM"
+        extraItems: [
+          {
+            label: '트로트 버전 스타일',
+            btnLabel: '트로트 스타일 복사',
+            text: "Trot, Brass, Accordion, Upbeat, Male and Female Duet, 122 BPM"
+          },
+          {
+            label: '노래제목 (Title)',
+            btnLabel: '노래제목 복사',
+            text: "봉사장소에서 들려드리는 음악"
+          }
+        ]
       },
       {
         id: 'm4-result',
@@ -469,8 +479,18 @@
         title: "[보너스 응용 #4 SUNO 복사] 가족 노래 SUNO 가사 & 스타일 바로 입력",
         desc: 'SUNO [고급의(Custom)] 가사 칸에 바로 붙여넣으세요. [우리 아가] 자리에 실제 손주·자녀 이름을 넣을 수 있습니다.',
         content: "[Intro, Warm Piano]\n[Verse 1 - Male Vocal]\n작은 손 꼭 잡고 걷던 봄날의 골목길\n네가 웃을 때마다 할아버지 세상도 환해졌단다\n[Chorus - Mixed Duet]\n사랑한다 [우리 아가], 너는 세상의 가장 귀한 선물\n비가 오고 바람 불어도 언제나 네 뒤엔 우리가 서 있단다\n[Verse 2 - Female Vocal]\n조금 늦어도 괜찮아, 넘어지면 다시 일어서면 돼\n엄마 아빠 할머니의 기도가 늘 너를 지켜줄 거야\n[Chorus - Mixed Duet]\n사랑한다 [우리 아가], 너는 세상의 가장 귀한 선물\n비가 오고 바람 불어도 언제나 네 뒤엔 우리가 서 있단다\n[Outro]",
-        extraCopyLabel: '가족 발라드 스타일 복사',
-        extraCopyText: "Warm Ballad, Piano, Acoustic Guitar, Gentle Male, Warm Female, 78 BPM"
+        extraItems: [
+          {
+            label: '노래 스타일 (Styles)',
+            btnLabel: '스타일 복사',
+            text: "Warm Ballad, Piano, Acoustic Guitar, Gentle Male, Warm Female, 78 BPM"
+          },
+          {
+            label: '노래제목 (Title)',
+            btnLabel: '노래제목 복사',
+            text: "아이들에게 아빠 엄마 할아버지 할머니가 들려주는 노래"
+          }
+        ]
       },
       {
         id: 'b4-result',
@@ -566,7 +586,8 @@
 
       if (searchQuery.trim() !== '') {
         const q = searchQuery.trim().toLowerCase();
-        const hay = [card.slide, card.tag, card.title, card.desc, card.content, card.extraCopyText || '']
+        const extraTexts = (card.extraItems || []).map((it) => it.text).join(' ');
+        const hay = [card.slide, card.tag, card.title, card.desc, card.content, card.extraCopyText || '', extraTexts]
           .join(' ')
           .toLowerCase();
         if (!hay.includes(q)) return false;
@@ -656,19 +677,27 @@
         ? 'bg-white/95 border-amber-200 text-slate-800'
         : 'bg-sky-50/60 border-sky-200 text-slate-800';
 
-      const extraBlock = card.extraCopyText
-        ? `
-          <div class="mt-2.5 bg-sky-50 border border-sky-200 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div class="text-xs text-slate-700 font-mono break-all">${escapeHtml(card.extraCopyText)}</div>
+      const extraList = card.extraItems && card.extraItems.length > 0
+        ? card.extraItems
+        : (card.extraCopyText ? [{ label: '', btnLabel: card.extraCopyLabel || '변형 복사', text: card.extraCopyText }] : []);
+
+      const extraBlock = extraList.length > 0
+        ? extraList.map((it, idx) => `
+          <div class="mt-2 bg-sky-50 border border-sky-200 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div class="space-y-0.5 min-w-0">
+              ${it.label ? `<div class="text-[11px] font-bold text-[#0A2246]">${escapeHtml(it.label)}</div>` : ''}
+              <div class="text-xs text-slate-700 font-mono break-all">${escapeHtml(it.text)}</div>
+            </div>
             <button
               type="button"
               data-extra-copy="${card.id}"
+              data-extra-idx="${idx}"
               class="shrink-0 px-3 py-1.5 rounded-lg bg-white border border-sky-300 text-[#0A2246] hover:bg-sky-100 text-xs font-bold transition"
             >
-              ${escapeHtml(card.extraCopyLabel || '변형 복사')}
+              ${escapeHtml(it.btnLabel || '복사하기')}
             </button>
           </div>
-        `
+        `).join('')
         : '';
 
       const footerHtml = isResult
@@ -748,10 +777,15 @@
       const extraBtn = e.target.closest('[data-extra-copy]');
       if (extraBtn) {
         const id = extraBtn.dataset.extraCopy;
+        const idx = parseInt(extraBtn.dataset.extraIdx || '0', 10);
         const card = CARDS.find((c) => c.id === id);
-        if (!card || !card.extraCopyText) return;
-        copyTextToClipboard(card.extraCopyText).then(() => {
-          showToast('변형 스타일이 복사되었습니다!');
+        if (!card) return;
+        const item = card.extraItems && card.extraItems[idx] ? card.extraItems[idx] : null;
+        const textToCopy = item ? item.text : card.extraCopyText;
+        if (!textToCopy) return;
+        copyTextToClipboard(textToCopy).then(() => {
+          const label = item && item.label ? item.label : '항목';
+          showToast(`${label}이(가) 복사되었습니다!`);
         });
       }
     });
