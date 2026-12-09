@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>엑셀 파일 하나로 끝내는 AI 데이터 분석·시각화 실전 | NAIA 실습실</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Noto Sans KR', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; background-color: #f8fafc; color: #0f172a; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-900 antialiased">
+  <!-- Sticky Header (NAIA Official Lab Style) -->
+  <header class="sticky top-0 z-40 bg-[#0A2246] text-white shadow-md border-b border-white/10">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 shrink-0">
+        <a href="https://www.naia.kr/" class="flex items-center gap-2 text-white hover:opacity-90 transition">
+          <span class="px-2.5 py-1 rounded-lg bg-[#1D63DC] text-white text-xs font-black tracking-wider">NAIA</span>
+          <span class="font-extrabold text-sm sm:text-base tracking-tight">엔인공지능에이전트연구소</span>
+        </a>
+      </div>
+      <nav class="hidden md:flex items-center gap-5 text-xs font-bold text-slate-200">
+        <a href="#tools" class="hover:text-[#F7A81B] transition">실습 도구</a>
+        <a href="#files" class="hover:text-[#F7A81B] transition">실습 파일</a>
+        <a href="#prompts" class="hover:text-[#F7A81B] transition">실습 프롬프트</a>
+        <a href="#bonus" class="hover:text-[#F7A81B] transition">보너스 프롬프트</a>
+      </nav>
+      <div class="flex items-center gap-2 shrink-0">
+        <span class="hidden sm:inline-flex items-center px-3 py-1 rounded-full bg-white/10 border border-white/20 text-[11px] font-semibold text-amber-200">
+          김숙명 강사 제공
+        </span>
+        <a href="https://www.naia.kr/" class="px-3.5 py-1.5 rounded-full bg-[#F7A81B] text-[#0A2246] text-xs font-extrabold hover:bg-amber-400 transition">NAIA 홈 ↗</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 space-y-10">
+    <!-- Hero Section -->
+    <section class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-9 relative overflow-hidden">
+      <div class="max-w-4xl space-y-4">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-blue-50 text-[#1D63DC] border border-blue-200">
+            NAIA AI앱모음 · 데이터 분석 실습실
+          </span>
+          <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+            제7기 생성형 AI 실전 마스터 과정 9강
+          </span>
+          <span class="px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200">
+            2026년 12월 9일 · 디지털러닝연구소 김숙명 강사 제공
+          </span>
+        </div>
+        <h1 class="text-2xl sm:text-4xl font-extrabold text-[#0A2246] tracking-tight leading-tight">
+          엑셀 파일 하나로 끝내는<br class="sm:hidden" /> AI 데이터 분석·시각화 실전
+        </h1>
+        <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
+          실습용 원본 매출 데이터와 온기 베이커리 이미지를 바로 내려받고, <strong>01 전처리 → 02 EDA → 03 1원 단위 검산 → 04 차트 2종 → 05 A4 경영 보고서 → 06 홍보 영상 → 07 월간 매출 주치의 지침</strong>까지 단계별 프롬프트를 원클릭으로 복사해 실행해 보세요.
+        </p>
+        <div class="flex flex-wrap gap-2.5 pt-2">
+          <a href="#tools" class="px-4 py-2.5 rounded-xl bg-[#0A2246] hover:bg-blue-900 text-white text-xs sm:text-sm font-bold transition">🚀 실습 도구 바로가기</a>
+          <a href="#files" class="px-4 py-2.5 rounded-xl bg-[#1D63DC] hover:bg-blue-700 text-white text-xs sm:text-sm font-bold transition">📥 실습 파일 다운로드</a>
+          <a href="#prompts" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-bold transition">📋 단계별 프롬프트 (8단계)</a>
+          <a href="#bonus" class="px-4 py-2.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs sm:text-sm font-bold transition">✨ 보너스 프롬프트</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 1: 실습 도구 바로가기 -->
+    <section id="tools" class="scroll-mt-20 space-y-4">
+      <div>
+        <div class="text-xs font-extrabold text-[#1D63DC] uppercase tracking-widest">STEP 0 // PRACTICE TOOLS</div>
+        <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">실습 도구 바로가기</h2>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-3">
+          <div class="text-xs font-extrabold text-indigo-600">데이터 분석 · 시각화 · 보고서 (실습 1~5, 7)</div>
+          <p class="text-sm text-slate-600">CSV 파일을 업로드하고 Python 코드 실행 기능을 활용해 전처리·검산·차트·Word 보고서를 생성합니다.</p>
+          <div class="flex flex-wrap gap-2 pt-1">
+            <a href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">ChatGPT 열기 ↗</a>
+            <a href="https://gemini.google.com/" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl bg-[#1E40AF] hover:bg-blue-800 text-white text-xs font-bold transition">Gemini 열기 ↗</a>
+            <a href="https://claude.ai/" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-xs font-bold transition">Claude 열기 ↗</a>
+          </div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-3">
+          <div class="text-xs font-extrabold text-rose-600">AI 홍보 영상 제작 (실습 6)</div>
+          <p class="text-sm text-slate-600">온기 베이커리 이미지 5장과 짧은 요청 문구만으로 16:9 매장 홍보 영상을 제작합니다.</p>
+          <div class="flex flex-wrap gap-2 pt-1">
+            <a href="https://vstory.ai/" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition">vStory 바로가기 ↗</a>
+            <a href="https://www.naia.kr/video-practice" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition">NAIA AI영상실습 보기 ↗</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: 실습 파일 다운로드 -->
+    <section id="files" class="scroll-mt-20 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <div>
+          <div class="text-xs font-extrabold text-[#1D63DC] uppercase tracking-widest">STEP 1 // DOWNLOAD FILES</div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">실습 파일 다운로드</h2>
+        </div>
+        <span class="text-xs text-slate-500 font-medium">※ 매출 데이터와 온기 베이커리 이미지는 교육용 가상 자료입니다.</span>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 flex flex-col justify-between space-y-4">
+          <div class="space-y-2">
+            <span class="inline-block px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-extrabold">CSV · 슬라이드 14 (483행)</span>
+            <h3 class="text-base font-extrabold text-slate-900">원본 매출 데이터 (전처리 전)</h3>
+            <p class="text-xs text-slate-600 leading-relaxed">날짜 표기 혼선, 천 단위 쉼표, 음수/문자 혼입 등이 포함된 실습용 원본 매출 데이터입니다.</p>
+          </div>
+          <a href="./files/slide14_raw_sales_data.csv" download="슬라이드 14_전처리전_매출데이터.csv" class="w-full text-center px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition">📥 CSV 다운로드</a>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 flex flex-col justify-between space-y-4">
+          <div class="space-y-2">
+            <span class="inline-block px-2.5 py-1 rounded-full bg-rose-100 text-rose-800 text-[11px] font-extrabold">ZIP · 슬라이드 37 (이미지 5장)</span>
+            <h3 class="text-base font-extrabold text-slate-900">온기 베이커리 이미지 5장</h3>
+            <p class="text-xs text-slate-600 leading-relaxed">실습 6(vStory 홍보 영상 만들기)에 사용하는 외관·내부·상품·포장·위치안내 PNG 이미지 압축 파일입니다.</p>
+          </div>
+          <a href="./files/slide37_ongi_bakery_images.zip" download="slide37_ongi_bakery_images.zip" class="w-full text-center px-4 py-2.5 rounded-xl bg-rose-700 hover:bg-rose-800 text-white text-xs font-bold transition">📦 ZIP 다운로드</a>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 flex flex-col justify-between space-y-4">
+          <div class="space-y-2">
+            <span class="inline-block px-2.5 py-1 rounded-full bg-blue-100 text-blue-800 text-[11px] font-extrabold">TXT · 슬라이드 14~49</span>
+            <h3 class="text-base font-extrabold text-slate-900">전체 실습 프롬프트 모음</h3>
+            <p class="text-xs text-slate-600 leading-relaxed">01~07-② 단계별 프롬프트와 보너스 프롬프트 2종을 한 번에 보관할 수 있는 텍스트 파일입니다.</p>
+          </div>
+          <a href="./files/all_practice_prompts.txt" download="전체_실습_프롬프트_모음.txt" class="w-full text-center px-4 py-2.5 rounded-xl bg-[#1E40AF] hover:bg-blue-800 text-white text-xs font-bold transition">📄 TXT 다운로드</a>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 flex flex-col justify-between space-y-4">
+          <div class="space-y-2">
+            <span class="inline-block px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 text-[11px] font-extrabold">CSV · 슬라이드 16·19 (481행)</span>
+            <h3 class="text-base font-extrabold text-slate-900">정제 완료 매출 데이터 (예비 자료)</h3>
+            <p class="text-xs text-slate-600 leading-relaxed">전처리 완료 후 실습 2(EDA)~실습 5(경영 보고서)에 바로 활용할 수 있는 정제 완료 CSV 파일입니다.</p>
+          </div>
+          <a href="./files/slide19_cleaned_sales_data.csv" download="슬라이드 19_정제완료_매출데이터.csv" class="w-full text-center px-4 py-2.5 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-xs font-bold transition">📥 정제 CSV 다운로드</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: 단계별 실습 프롬프트 & 완료 체크리스트 -->
+    <section id="prompts" class="scroll-mt-20 space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div>
+          <div class="text-xs font-extrabold text-[#1D63DC] uppercase tracking-widest">STEP 2 // STEP-BY-STEP PROMPTS</div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">단계별 실습 프롬프트 (01 ~ 07-②)</h2>
+        </div>
+        <div class="flex gap-2">
+          <button type="button" onclick="toggleAllPrompts(true)" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-xs font-bold text-slate-700 transition">모두 펼치기</button>
+          <button type="button" onclick="toggleAllPrompts(false)" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-xs font-bold text-slate-700 transition">모두 접기</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+        <div class="lg:col-span-2 space-y-4">
+          
+          <article id="step-card-0" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden transition hover:border-blue-300">
+            <div class="p-5 sm:p-6 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="px-2.5 py-1 rounded-lg bg-[#0A2246] text-white text-xs font-extrabold">01</span>
+                  <span class="px-2.5 py-1 rounded-full border text-xs font-bold bg-blue-50 text-blue-700 border-blue-200">전처리 · 정제 · 슬라이드 14</span>
+                </div>
+                <label class="inline-flex items-center gap-1.5 cursor-pointer text-xs font-bold text-slate-600 select-none">
+                  <input type="checkbox" class="step-check w-4 h-4 rounded text-[#1D63DC] border-slate-300 focus:ring-[#1D63DC]" data-step-idx="0" onchange="toggleStepCheck(0, this.checked)" />
+                  <span>실습 완료</span>
+                </label>
+              </div>
+              <h3 class="text-lg sm:text-xl font-extrabold text-slate-900">데이터 전처리</h3>
+              <p class="text-sm text-slate-600">원본 매출 CSV를 Python으로 직접 읽어 오류를 탐지·정제하고, 정제 완료 CSV(UTF-8 BOM)를 생성합니다.</p>
+              <div class="flex flex-wrap items-center gap-2 pt-1">
+                <button type="button" onclick="copyPromptById('prompt-text-0', this)" class="px-4 py-2 rounded-xl bg-[#1E40AF] hover:bg-blue-700 text-white text-xs font-bold shadow-sm transition inline-flex items-center gap-1.5">
+                  <span>📋 프롬프트 전체 복사</span>
+                </button>
+                <button type="button" onclick="togglePromptBody(0, this)" data-open="true" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+                  접기 ▲
+                </button>
+              </div>
+              <div id="prompt-body-0" class=" pt-2">
+                <pre id="prompt-text-0" class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-[13px] text-slate-800 whitespace-pre-wrap leading-relaxed font-sans">첨부한 CSV 파일을 Python으로 직접 읽고, 데이터 오류를 찾아 정제해 주세요.
+
+[처리 기준]
+1. 빈칸, 중복 행, 날짜 형식, 앞뒤 공백, 천 단위 쉼표, 음수 및 문자 혼입 여부를 검사하세요.
+2. 날짜는 YYYY-MM 형식으로 통일하고(예: 25-11 → 2025-11), 문자열의 앞뒤 공백을 제거하세요.
+3. 정상적인 천 단위 쉼표만 제거하고, 뜻을 알 수 없는 음수나 문자 매출 값은 임의로 추측하지 말고 빈칸(결측) 처리하세요.
+4. 완전히 동일한 행만 1개 남기고 제거하되, 원본은 보존하고 모호한 날짜나 동일 레코드ID의 서로 다른 행은 임의로 변경·삭제하지 말고 먼저 확인을 요청하세요.
+5. 정제 파일의 기준월·판매채널·상품군 조합 중복 및 누락 여부를 확인하세요. (실제 파일 처리 불가 시 안내)
+
+[결과물]
+① 오류 유형별 발견 건수 요약
+② 레코드ID별 수정 전·후 값과 수정 사유
+③ 정제 전·후 행 수 및 결측치 비교
+④ 정제 완료 CSV 파일 다운로드 제공 (UTF-8 BOM 인코딩 저장)</pre>
+              </div>
+            </div>
+          </article>
+          <article id="step-card-1" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden transition hover:border-blue-300">
+            <div class="p-5 sm:p-6 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="px-2.5 py-1 rounded-lg bg-[#0A2246] text-white text-xs font-extrabold">02</span>
+                  <span class="px-2.5 py-1 rounded-full border text-xs font-bold bg-indigo-50 text-indigo-700 border-indigo-200">탐색적 분석 · 슬라이드 19</span>
+                </div>
+                <label class="inline-flex items-center gap-1.5 cursor-pointer text-xs font-bold text-slate-600 select-none">
+                  <input type="checkbox" class="step-check w-4 h-4 rounded text-[#1D63DC] border-slate-300 focus:ring-[#1D63DC]" data-step-idx="1" onchange="toggleStepCheck(1, this.checked)" />
+                  <span>실습 완료</span>
+                </label>
+              </div>
+              <h3 class="text-lg sm:text-xl font-extrabold text-slate-900">핵심 지표 뽑기(EDA)</h3>
+              <p class="text-sm text-slate-600">정제 완료 CSV를 기반으로 월별·채널별·상품군별 매출 및 객단가, 증감률 5대 표를 산출합니다.</p>
+              <div class="flex flex-wrap items-center gap-2 pt-1">
+                <button type="button" onclick="copyPromptById('prompt-text-1', this)" class="px-4 py-2 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-bold shadow-sm transition inline-flex items-center gap-1.5">
+                  <span>📋 프롬프트 전체 복사</span>
+                </button>
+                <button type="button" onclick="togglePromptBody(1, this)" data-open="false" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+                  프롬프트 전문 보기 ▼
+                </button>
+              </div>
+              <div id="prompt-body-1" class="hidden pt-2">
+                <pre id="prompt-text-1" class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-[13px] text-slate-800 whitespace-pre-wrap leading-relaxed font-sans">정제 완료된 CSV 파일을 Python으로 직접 읽어 아래 5가지 항목을 표로 정리해 주세요.
+
+1. 전체 행 수, 매출액 결측 건수, 불완전 집계 월 목록
+2. 월별 매출액, 주문건수, 객단가(매출액 ÷ 주문건수), 집계 상태(완전/불완전)
+3. 완전 집계 월 중 최고 매출월(기준월까지)
+4. 2026-10 기준 전월, 전년 동월, 최고 매출월 대비 증감액 및 증감률
+5. 판매채널별·상품군별 매출액, 매출 비중(%), 전월/전년 동월/최고월 대비 증감률
+
+[주의 및 표기 기준]
+- 불완전 집계 월은 부분 합계만 표시하고 객단가·비중·증감액/증감률 산출은 보류하세요.
+- 분모가 0이거나 비교월이 없는 경우 해당 비율 및 비교 값은 산출 보류로 표기하세요.
+- 주문건수 결측 시 부분 합계만 표시하고 객단가는 미산출, 전체 매출 0원 시 비중은 보류 처리하세요.
+- 금액은 원 단위(천 단위 쉼표), 비율은 소수점 둘째 자리까지 표시하며, 실제 계산이 불가능할 경우 사유를 안내하세요.</pre>
+              </div>
+            </div>
+          </article>
+          <article id="step-card-2" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden transition hover:border-blue-300">
+            <div class="p-5 sm:p-6 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="px-2.5 py-1 rounded-lg bg-[#0A2246] text-white text-xs font-extrabold">03</span>
+                  <span class="px-2.5 py-1 rounded-full border text-xs font-bold bg-emerald-50 text-emerald-700 border-emerald-200">독립 검산 · XLSX · 슬라이드 24</span>
+                </div>
+                <label class="inline-flex items-center gap-1.5 cursor-pointer text-xs font-bold text-slate-600 select-none">
+                  <input type="checkbox" class="step-check w-4 h-4 rounded text-[#1D63DC] border-slate-300 focus:ring-[#1D63DC]" data-step-idx="2" onchange="toggleStepCheck(2, this.checked)" />
+                  <span>실습 완료</span>
+                </label>
+              </div>
+              <h3 class="text-lg sm:text-xl font-extrabold text-slate-900">1원까지 검산하기</h3>
+              <p class="text-sm text-slate-600">Pandas 그룹 집계와 Python 개별 행 합산으로 1원 단위까지 독립 재계산하고 엑셀 검산표를 만듭니다.</p>
+              <div class="flex flex-wrap items-center gap-2 pt-1">
+                <button type="button" onclick="copyPromptById('prompt-text-2', this)" class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow-sm transition inline-flex items-center gap-1.5">
+                  <span>📋 프롬프트 전체 복사</span>
+                </button>
+                <button type="button" onclick="togglePromptBody(2, this)" data-open="false" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+                  프롬프트 전문 보기 ▼
+                </button>
+              </div>
+              <div id="prompt-body-2" class="hidden pt-2">
+                <pre id="prompt-text-2" class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-[13px] text-slate-800 whitespace-pre-wrap leading-relaxed font-sans">정제 완료 CSV 파일을 처음부터 다시 읽고 Python으로 독립 검산을 수행해 주세요.
+
+[검산 기준]
+1. 원본 파일과 정제 파일의 행 수, 중복 건수, 결측치를 다시 확인하세요.
+2. Pandas 그룹별 집계와 Python 개별 행 합산 두 가지 방식으로 각각 재계산한 뒤 기존 분석 결과와 대조하세요.
+3. 전체, 판매채널별, 상품군별 매출 합계가 1원까지 정확히 일치하는지 검증하고, 결측값은 0으로 채우지 말고 불완전 집계를 별도 표시하세요.
+4. 불일치 발견 시 원인을 추적해 재검산하고, 실제 재계산을 수행하지 못한 항목은 &#x27;검산 미완료&#x27;로 표시하세요.
+
+[결과물]
+- [항목 | 기존 분석값 | 재계산값 | 차이 | 판정] 형식의 엑셀(.xlsx) 파일 제작
+  · 시트 1: 핵심 검산표 (최신월 주요 지표 및 증감률 셀 노란색 강조)
+  · 시트 2: 상세 검산표
+- 핵심 검산표는 채팅창에도 표로 표시해 주세요. (사용자 확인 및 승인 전까지 다음 단계로 넘어가지 마세요.)</pre>
+              </div>
+            </div>
+          </article>
+          <article id="step-card-3" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden transition hover:border-blue-300">
+            <div class="p-5 sm:p-6 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="px-2.5 py-1 rounded-lg bg-[#0A2246] text-white text-xs font-extrabold">04</span>
+                  <span class="px-2.5 py-1 rounded-full border text-xs font-bold bg-cyan-50 text-cyan-700 border-cyan-200">시각화 · PNG · 슬라이드 29</span>
+                </div>
+                <label class="inline-flex items-center gap-1.5 cursor-pointer text-xs font-bold text-slate-600 select-none">
+                  <input type="checkbox" class="step-check w-4 h-4 rounded text-[#1D63DC] border-slate-300 focus:ring-[#1D63DC]" data-step-idx="3" onchange="toggleStepCheck(3, this.checked)" />
+                  <span>실습 완료</span>
+                </label>
+              </div>
+              <h3 class="text-lg sm:text-xl font-extrabold text-slate-900">차트 2개 만들기</h3>
+              <p class="text-sm text-slate-600">검산 수치를 바탕으로 월별 매출 추세 차트와 최고월 vs 2026-10 채널별 비교 차트(PNG 2종)를 제작합니다.</p>
+              <div class="flex flex-wrap items-center gap-2 pt-1">
+                <button type="button" onclick="copyPromptById('prompt-text-3', this)" class="px-4 py-2 rounded-xl bg-cyan-700 hover:bg-cyan-800 text-white text-xs font-bold shadow-sm transition inline-flex items-center gap-1.5">
+                  <span>📋 프롬프트 전체 복사</span>
+                </button>
+                <button type="button" onclick="togglePromptBody(3, this)" data-open="false" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+                  프롬프트 전문 보기 ▼
+                </button>
+              </div>
+              <div id="prompt-body-3" class="hidden pt-2">
+                <pre id="prompt-text-3" class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-[13px] text-slate-800 whitespace-pre-wrap leading-relaxed font-sans">검산이 완료된 수치를 바탕으로 Python을 이용해 고해상도 PNG 차트 2개를 제작해 주세요.
+
+[차트 구성]
+1. 월별 매출 추세 차트: 불완전 집계 월은 추세선을 끊고 부분 합계임을 별도 표시하세요.
+2. 최고 매출월 vs 2026-10 판매채널별 비교 차트: Y축은 반드시 0부터 시작하고 채널별 증감률을 함께 표시하세요.
+
+[작성 기준]
+- 제목, 단위(만 원), 기준월, 주요 수치 및 반올림 기준을 명확히 표기하세요.
+- 크고 굵은 제목과 읽기 쉬운 축·범례·데이터 라벨을 적용하고 한글 깨짐이 없도록 나눔고딕 등 한글 폰트를 설정하세요.
+- 모든 수치는 검산 결과와 일치해야 하며, 불완전 월 포함 비교·비교월 없음·비교월 매출 0원인 경우 증감률은 &#x27;산출 보류&#x27;로 표시하세요.
+- 완성된 차트 2개는 각각 개별 PNG 파일로 다운로드 제공해 주세요.</pre>
+              </div>
+            </div>
+          </article>
+          <article id="step-card-4" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden transition hover:border-blue-300">
+            <div class="p-5 sm:p-6 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="px-2.5 py-1 rounded-lg bg-[#0A2246] text-white text-xs font-extrabold">05</span>
+                  <span class="px-2.5 py-1 rounded-full border text-xs font-bold bg-violet-50 text-violet-700 border-violet-200">보고서 · DOCX · 슬라이드 35</span>
+                </div>
+                <label class="inline-flex items-center gap-1.5 cursor-pointer text-xs font-bold text-slate-600 select-none">
+                  <input type="checkbox" class="step-check w-4 h-4 rounded text-[#1D63DC] border-slate-300 focus:ring-[#1D63DC]" data-step-idx="4" onchange="toggleStepCheck(4, this.checked)" />
+                  <span>실습 완료</span>
+                </label>
+              </div>
+              <h3 class="text-lg sm:text-xl font-extrabold text-slate-900">A4 1장 경영 보고서</h3>
+              <p class="text-sm text-slate-600">검산된 분석 수치를 기반으로 A4 1장 분량의 월간 매출 요약 및 대응 보고서(Word .docx)를 생성합니다.</p>
+              <div class="flex flex-wrap items-center gap-2 pt-1">
+                <button type="button" onclick="copyPromptById('prompt-text-4', this)" class="px-4 py-2 rounded-xl bg-violet-700 hover:bg-violet-800 text-white text-xs font-bold shadow-sm transition inline-flex items-center gap-1.5">
+                  <span>📋 프롬프트 전체 복사</span>
+                </button>
+                <button type="button" onclick="togglePromptBody(4, this)" data-open="false" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+                  프롬프트 전문 보기 ▼
+                </button>
+              </div>
+              <div id="prompt-body-4" class="hidden pt-2">
+                <pre id="prompt-text-4" class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-[13px] text-slate-800 whitespace-pre-wrap leading-relaxed font-sans">검산을 마친 분석 결과를 바탕으로 「2026년 10월 월간 매출 요약 및 대응 보고서」를 작성해 주세요.
+
+[보고서 구성]
+1. 주요 현황 (2줄 요약)
+2. 매출 변화 및 원인 분석 (2줄 요약)
+3. 2026년 11월 실행 계획 (3가지 핵심 액션)
+4. 출처 및 분석 한계 (1줄 명시)
+
+[작성 기준]
+- 실무용 업무보고서 형식의 간결한 개조식으로 작성하고, 모든 숫자는 핵심/상세 검산표와 대조해 정확히 일치시키세요.
+- 불완전 집계 월을 반드시 명시하고, 데이터상 확인되지 않은 원인은 단정하지 말고 &#x27;추정&#x27; 또는 &#x27;확인 필요&#x27;로 표현하세요.
+- 금액은 원 단위로 통일해 표기하세요.
+
+[결과물]
+- A4 1장 분량의 Word(.docx) 파일 1개 다운로드 제공 및 보고서 전문 채팅창 표시</pre>
+              </div>
+            </div>
+          </article>
+          <article id="step-card-5" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden transition hover:border-blue-300">
+            <div class="p-5 sm:p-6 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="px-2.5 py-1 rounded-lg bg-[#0A2246] text-white text-xs font-extrabold">06</span>
+                  <span class="px-2.5 py-1 rounded-full border text-xs font-bold bg-rose-50 text-rose-700 border-rose-200">영상 제작 · vStory · 슬라이드 37</span>
+                </div>
+                <label class="inline-flex items-center gap-1.5 cursor-pointer text-xs font-bold text-slate-600 select-none">
+                  <input type="checkbox" class="step-check w-4 h-4 rounded text-[#1D63DC] border-slate-300 focus:ring-[#1D63DC]" data-step-idx="5" onchange="toggleStepCheck(5, this.checked)" />
+                  <span>실습 완료</span>
+                </label>
+              </div>
+              <h3 class="text-lg sm:text-xl font-extrabold text-slate-900">홍보 영상 만들기(vStory)</h3>
+              <p class="text-sm text-slate-600">온기 베이커리 이미지 5장(ZIP)을 활용해 vStory로 16:9 홍보 영상을 제작합니다.</p>
+              <div class="flex flex-wrap items-center gap-2 pt-1">
+                <button type="button" onclick="copyPromptById('prompt-text-5', this)" class="px-4 py-2 rounded-xl bg-rose-700 hover:bg-rose-800 text-white text-xs font-bold shadow-sm transition inline-flex items-center gap-1.5">
+                  <span>📋 프롬프트 전체 복사</span>
+                </button>
+                <button type="button" onclick="togglePromptBody(5, this)" data-open="false" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+                  프롬프트 전문 보기 ▼
+                </button>
+              </div>
+              <div id="prompt-body-5" class="hidden pt-2">
+                <pre id="prompt-text-5" class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-[13px] text-slate-800 whitespace-pre-wrap leading-relaxed font-sans">[vStory &#x27;요청 사항&#x27; 칸에 입력 — ChatGPT 입력 프롬프트 아님]
+온기 베이커리 홍보 영상을 만들어줘. 강점이 한눈에 드러나게 소개하고, 마지막엔 방문·문의를 안내해줘.
+
+[실습 진행 안내 — 입력하지 않음]
+- 준비된 온기 베이커리 이미지 5장(01_외관 ~ 05_위치안내)을 순서대로 업로드하세요.
+- 설정 권장: 16:9 가로형 / 콕콕 포인트 / 사진 움직임 자동 / AI 목소리 / 기본 자막
+- 생성 후 실제 영상 길이와 자막 오탈자를 확인하세요. (지도·주소·전화번호는 교육용 가상 예시이며, 미확인 할인·혜택은 넣지 않습니다.)</pre>
+              </div>
+            </div>
+          </article>
+          <article id="step-card-6" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden transition hover:border-blue-300">
+            <div class="p-5 sm:p-6 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="px-2.5 py-1 rounded-lg bg-[#0A2246] text-white text-xs font-extrabold">07-①</span>
+                  <span class="px-2.5 py-1 rounded-full border text-xs font-bold bg-amber-50 text-amber-800 border-amber-200">프로젝트 지침 · 슬라이드 42</span>
+                </div>
+                <label class="inline-flex items-center gap-1.5 cursor-pointer text-xs font-bold text-slate-600 select-none">
+                  <input type="checkbox" class="step-check w-4 h-4 rounded text-[#1D63DC] border-slate-300 focus:ring-[#1D63DC]" data-step-idx="6" onchange="toggleStepCheck(6, this.checked)" />
+                  <span>실습 완료</span>
+                </label>
+              </div>
+              <h3 class="text-lg sm:text-xl font-extrabold text-slate-900">월간 매출 주치의 지침 만들기</h3>
+              <p class="text-sm text-slate-600">실습 1~5의 전처리·분석·검산·차트·보고서 절차를 매달 한 번에 재실행하는 프로젝트 지침을 생성합니다.</p>
+              <div class="flex flex-wrap items-center gap-2 pt-1">
+                <button type="button" onclick="copyPromptById('prompt-text-6', this)" class="px-4 py-2 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-xs font-bold shadow-sm transition inline-flex items-center gap-1.5">
+                  <span>📋 프롬프트 전체 복사</span>
+                </button>
+                <button type="button" onclick="togglePromptBody(6, this)" data-open="false" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+                  프롬프트 전문 보기 ▼
+                </button>
+              </div>
+              <div id="prompt-body-6" class="hidden pt-2">
+                <pre id="prompt-text-6" class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-[13px] text-slate-800 whitespace-pre-wrap leading-relaxed font-sans">실습 1~5의 데이터 분석 과정을 매달 재사용할 수 있도록 AI 프로젝트 지침 전문을 작성해 주세요.
+
+[지침 이름]
+우리회사 월간 매출 주치의
+
+[필수 포함 절차]
+CSV 파일이 첨부되고 실행을 요청받으면 아래 5단계를 순서대로 자동 수행하도록 작성하세요.
+1. 파일 확인 및 전처리
+2. 핵심 지표 분석(EDA)
+3. 독립 재계산 및 검산 (1원 단위 대조)
+4. 차트 2개 제작 (한글 폰트 적용 PNG 2종)
+5. A4 1장 경영 보고서 (DOCX 1종)
+
+[실행 원칙 및 결과물]
+- 한 번의 요청으로 전처리부터 보고서까지 연속 진행하며 중간 승인 대기 규칙은 제외하세요. (단, 해소되지 않은 불일치, 구조 오류, 계산 실패 시 즉시 중단하고 사유를 안내)
+- 최종 성공 시 정제 CSV 1개, 검산 XLSX 1개, 차트 PNG 2개, 보고서 DOCX 1개(총 5개 파일)를 제공하고 사람이 최종 확인할 사항을 요약 안내하도록, 프로젝트 설정 지침 칸에 바로 붙여 넣을 수 있는 형태로 작성해 주세요.</pre>
+              </div>
+            </div>
+          </article>
+          <article id="step-card-7" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden transition hover:border-blue-300">
+            <div class="p-5 sm:p-6 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="px-2.5 py-1 rounded-lg bg-[#0A2246] text-white text-xs font-extrabold">07-②</span>
+                  <span class="px-2.5 py-1 rounded-full border text-xs font-bold bg-sky-50 text-sky-700 border-sky-200">원클릭 실행 · 슬라이드 44</span>
+                </div>
+                <label class="inline-flex items-center gap-1.5 cursor-pointer text-xs font-bold text-slate-600 select-none">
+                  <input type="checkbox" class="step-check w-4 h-4 rounded text-[#1D63DC] border-slate-300 focus:ring-[#1D63DC]" data-step-idx="7" onchange="toggleStepCheck(7, this.checked)" />
+                  <span>실습 완료</span>
+                </label>
+              </div>
+              <h3 class="text-lg sm:text-xl font-extrabold text-slate-900">새 채팅으로 실행하기</h3>
+              <p class="text-sm text-slate-600">저장된 프로젝트 지침과 원본 CSV 파일만으로 전체 분석 파이프라인을 한 번에 실행합니다.</p>
+              <div class="flex flex-wrap items-center gap-2 pt-1">
+                <button type="button" onclick="copyPromptById('prompt-text-7', this)" class="px-4 py-2 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-xs font-bold shadow-sm transition inline-flex items-center gap-1.5">
+                  <span>📋 프롬프트 전체 복사</span>
+                </button>
+                <button type="button" onclick="togglePromptBody(7, this)" data-open="false" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+                  프롬프트 전문 보기 ▼
+                </button>
+              </div>
+              <div id="prompt-body-7" class="hidden pt-2">
+                <pre id="prompt-text-7" class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-[13px] text-slate-800 whitespace-pre-wrap leading-relaxed font-sans">첨부한 CSV 파일을 기준으로 저장된 프로젝트 지침에 따라 전처리부터 검산, 차트 제작, 경영 보고서 작성까지 순서대로 수행해 줘.</pre>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <!-- Sticky Right Sidebar: Progress Checklist -->
+        <aside class="lg:sticky lg:top-20 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div>
+              <div class="text-xs font-extrabold text-[#1D63DC]">진행 체크리스트</div>
+              <div class="text-base font-extrabold text-slate-900">완료 현황: <span id="progressCount" class="text-[#1D63DC]">0 / 8</span></div>
+            </div>
+            <button type="button" onclick="resetStepChecks()" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-bold text-slate-600 transition">초기화</button>
+          </div>
+          <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+            <div id="progressBar" class="h-full bg-[#1D63DC] transition-all duration-300" style="width: 0%;"></div>
+          </div>
+          <div class="space-y-2">
+            
+              <label class="flex items-start gap-2.5 p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition">
+                <input type="checkbox" class="sidebar-check mt-0.5 w-4 h-4 rounded text-[#1D63DC] border-slate-300" data-step-idx="0" onchange="toggleStepCheck(0, this.checked)" />
+                <span class="text-xs font-semibold text-slate-700 leading-snug"><span class="font-extrabold text-[#0A2246]">01.</span> 데이터 전처리</span>
+              </label>
+              <label class="flex items-start gap-2.5 p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition">
+                <input type="checkbox" class="sidebar-check mt-0.5 w-4 h-4 rounded text-[#1D63DC] border-slate-300" data-step-idx="1" onchange="toggleStepCheck(1, this.checked)" />
+                <span class="text-xs font-semibold text-slate-700 leading-snug"><span class="font-extrabold text-[#0A2246]">02.</span> 핵심 지표 뽑기(EDA)</span>
+              </label>
+              <label class="flex items-start gap-2.5 p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition">
+                <input type="checkbox" class="sidebar-check mt-0.5 w-4 h-4 rounded text-[#1D63DC] border-slate-300" data-step-idx="2" onchange="toggleStepCheck(2, this.checked)" />
+                <span class="text-xs font-semibold text-slate-700 leading-snug"><span class="font-extrabold text-[#0A2246]">03.</span> 1원까지 검산하기</span>
+              </label>
+              <label class="flex items-start gap-2.5 p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition">
+                <input type="checkbox" class="sidebar-check mt-0.5 w-4 h-4 rounded text-[#1D63DC] border-slate-300" data-step-idx="3" onchange="toggleStepCheck(3, this.checked)" />
+                <span class="text-xs font-semibold text-slate-700 leading-snug"><span class="font-extrabold text-[#0A2246]">04.</span> 차트 2개 만들기</span>
+              </label>
+              <label class="flex items-start gap-2.5 p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition">
+                <input type="checkbox" class="sidebar-check mt-0.5 w-4 h-4 rounded text-[#1D63DC] border-slate-300" data-step-idx="4" onchange="toggleStepCheck(4, this.checked)" />
+                <span class="text-xs font-semibold text-slate-700 leading-snug"><span class="font-extrabold text-[#0A2246]">05.</span> A4 1장 경영 보고서</span>
+              </label>
+              <label class="flex items-start gap-2.5 p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition">
+                <input type="checkbox" class="sidebar-check mt-0.5 w-4 h-4 rounded text-[#1D63DC] border-slate-300" data-step-idx="5" onchange="toggleStepCheck(5, this.checked)" />
+                <span class="text-xs font-semibold text-slate-700 leading-snug"><span class="font-extrabold text-[#0A2246]">06.</span> 홍보 영상 만들기(vStory)</span>
+              </label>
+              <label class="flex items-start gap-2.5 p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition">
+                <input type="checkbox" class="sidebar-check mt-0.5 w-4 h-4 rounded text-[#1D63DC] border-slate-300" data-step-idx="6" onchange="toggleStepCheck(6, this.checked)" />
+                <span class="text-xs font-semibold text-slate-700 leading-snug"><span class="font-extrabold text-[#0A2246]">07-①.</span> 월간 매출 주치의 지침 만들기</span>
+              </label>
+              <label class="flex items-start gap-2.5 p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition">
+                <input type="checkbox" class="sidebar-check mt-0.5 w-4 h-4 rounded text-[#1D63DC] border-slate-300" data-step-idx="7" onchange="toggleStepCheck(7, this.checked)" />
+                <span class="text-xs font-semibold text-slate-700 leading-snug"><span class="font-extrabold text-[#0A2246]">07-②.</span> 새 채팅으로 실행하기</span>
+              </label>
+          </div>
+          <p class="text-[11px] text-slate-500 leading-relaxed pt-1">
+            💡 체크 상태는 현재 브라우저에 자동 저장됩니다.
+          </p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Section 4: 보너스 프롬프트 -->
+    <section id="bonus" class="scroll-mt-20 space-y-4">
+      <div>
+        <div class="text-xs font-extrabold text-amber-700 uppercase tracking-widest">BONUS // ADVANCED VERIFICATION</div>
+        <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">보너스 프롬프트 (자기 검증 · 3인 경영 자문단)</h2>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        
+        <article class="bg-white rounded-2xl border border-amber-200 shadow-sm p-6 space-y-3 flex flex-col justify-between">
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between text-xs">
+              <span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 font-extrabold">슬라이드 48</span>
+              <span class="text-slate-500 font-semibold">심화 활용</span>
+            </div>
+            <h3 class="text-lg font-extrabold text-slate-900">보너스 1 · 자기 검증 프롬프트</h3>
+            <pre id="bonus-text-0" class="p-3.5 rounded-xl bg-amber-50/60 border border-amber-100 text-xs text-slate-800 whitespace-pre-wrap leading-relaxed font-sans">방금 작성한 결과를 원본 자료와 검산표에 대조해 검토해 줘. 숫자·논리·누락·과장 오류를 찾아 [문제 | 근거 | 수정안] 표로 정리하고, 수정본도 보여줘. 확인할 수 없는 내용은 &#x27;확인 필요&#x27;로 표시해 줘.</pre>
+          </div>
+          <div class="pt-2">
+            <button type="button" onclick="copyPromptById('bonus-text-0', this)" class="px-4 py-2 rounded-xl bg-[#0A2246] hover:bg-blue-900 text-white text-xs font-bold transition">📋 보너스 프롬프트 복사</button>
+          </div>
+        </article>
+        <article class="bg-white rounded-2xl border border-amber-200 shadow-sm p-6 space-y-3 flex flex-col justify-between">
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between text-xs">
+              <span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 font-extrabold">슬라이드 49</span>
+              <span class="text-slate-500 font-semibold">심화 활용</span>
+            </div>
+            <h3 class="text-lg font-extrabold text-slate-900">보너스 2 · 3인 경영 자문단 프롬프트</h3>
+            <pre id="bonus-text-1" class="p-3.5 rounded-xl bg-amber-50/60 border border-amber-100 text-xs text-slate-800 whitespace-pre-wrap leading-relaxed font-sans">검산한 매출 자료를 근거로 다음 3가지 관점의 조언을 해 줘.
+1. 마케팅: 신규 고객·홍보
+2. 수익성: 원가·객단가
+3. CRM: 재방문·재구매
+
+각 관점에서 다음 달 실행할 저비용 방법 1개씩 제안해 줘. [근거 수치 | 실행 방법 | 확인할 정보 | 성과 확인 지표] 표로 정리해 줘. 원가·마진·고객별 정보가 없으므로 확정하지 말고 ‘확인 필요’로 표시해 줘. 비용과 효과도 임의로 보장하지 마.</pre>
+          </div>
+          <div class="pt-2">
+            <button type="button" onclick="copyPromptById('bonus-text-1', this)" class="px-4 py-2 rounded-xl bg-[#0A2246] hover:bg-blue-900 text-white text-xs font-bold transition">📋 보너스 프롬프트 복사</button>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <!-- Toast -->
+  <div id="copyToast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-2.5 rounded-full bg-[#0A2246] text-white text-xs font-bold shadow-xl opacity-0 pointer-events-none transition-opacity duration-200">
+    프롬프트가 클립보드에 복사되었습니다!
+  </div>
+
+  <!-- Floating Back to Top -->
+  <button type="button" onclick="window.scrollTo({top:0, behavior:'smooth'})" class="fixed bottom-6 right-6 z-40 px-4 py-2.5 rounded-full bg-white border border-slate-300 shadow-lg text-xs font-extrabold text-slate-800 hover:bg-slate-100 transition">
+    ↑ 맨 위로
+  </button>
+
+  <footer class="bg-white border-t border-slate-200 py-6 mt-12">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <div>© 2026 <strong>NAIA 엔인공지능에이전트연구소</strong> (<a href="https://www.naia.kr/" class="text-[#1D63DC] hover:underline">www.naia.kr</a>)</div>
+      <div>실습 콘텐츠 제공: 디지털러닝연구소 김숙명 강사</div>
+    </div>
+  </footer>
+
+  <script>
+    const LAB_STORAGE_KEY = 'naia_excel_lab_progress_v1';
+    const TOTAL_STEPS = 8;
+
+    function showToast(msg) {
+      const t = document.getElementById('copyToast');
+      if (!t) return;
+      t.textContent = msg || '클립보드에 복사되었습니다!';
+      t.classList.remove('opacity-0');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => t.classList.add('opacity-0'), 1800);
+    }
+
+    function copyPromptById(elId, btn) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      const text = el.innerText || el.textContent || '';
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          flashBtn(btn);
+          showToast('프롬프트가 클립보드에 복사되었습니다!');
+        }).catch(() => fallbackCopy(text, btn));
+      } else {
+        fallbackCopy(text, btn);
+      }
+    }
+
+    function fallbackCopy(text, btn) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); flashBtn(btn); showToast('프롬프트가 복사되었습니다!'); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    function flashBtn(btn) {
+      if (!btn) return;
+      const orig = btn.innerHTML;
+      btn.innerHTML = '✅ 복사 완료!';
+      setTimeout(() => { btn.innerHTML = orig; }, 1400);
+    }
+
+    function togglePromptBody(idx, btn) {
+      const body = document.getElementById('prompt-body-' + idx);
+      if (!body) return;
+      const isHidden = body.classList.contains('hidden');
+      body.classList.toggle('hidden', !isHidden);
+      if (btn) btn.textContent = isHidden ? '접기 ▲' : '프롬프트 전문 보기 ▼';
+    }
+
+    function toggleAllPrompts(open) {
+      for (let i = 0; i < TOTAL_STEPS; i++) {
+        const body = document.getElementById('prompt-body-' + i);
+        const card = document.getElementById('step-card-' + i);
+        if (body) body.classList.toggle('hidden', !open);
+        if (card) {
+          const btn = card.querySelector('button[onclick*="togglePromptBody"]');
+          if (btn) btn.textContent = open ? '접기 ▲' : '프롬프트 전문 보기 ▼';
+        }
+      }
+    }
+
+    function loadChecks() {
+      try {
+        const raw = localStorage.getItem(LAB_STORAGE_KEY);
+        const arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr : [];
+      } catch (e) { return []; }
+    }
+
+    function saveChecks(arr) {
+      try { localStorage.setItem(LAB_STORAGE_KEY, JSON.stringify(arr)); } catch (e) {}
+    }
+
+    function syncCheckUI() {
+      const checked = loadChecks();
+      document.querySelectorAll('.step-check, .sidebar-check').forEach(cb => {
+        const idx = Number(cb.getAttribute('data-step-idx'));
+        cb.checked = checked.includes(idx);
+      });
+      const cntEl = document.getElementById('progressCount');
+      const barEl = document.getElementById('progressBar');
+      if (cntEl) cntEl.textContent = `${checked.length} / ${TOTAL_STEPS}`;
+      if (barEl) barEl.style.width = `${Math.round((checked.length / TOTAL_STEPS) * 100)}%`;
+    }
+
+    function toggleStepCheck(idx, isChecked) {
+      let checked = loadChecks();
+      if (isChecked && !checked.includes(idx)) checked.push(idx);
+      if (!isChecked) checked = checked.filter(x => x !== idx);
+      saveChecks(checked);
+      syncCheckUI();
+    }
+
+    function resetStepChecks() {
+      saveChecks([]);
+      syncCheckUI();
+      showToast('체크리스트가 초기화되었습니다.');
+    }
+
+    document.addEventListener('DOMContentLoaded', syncCheckUI);
+  </script>
+</body>
+</html>
