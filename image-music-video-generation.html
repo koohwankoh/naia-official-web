@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>음원길이 + 이미지장수 자유조합 뮤직비디오 생성기 | NAIA</title>
+  <style>
+    :root {
+      --bg-primary: #0b0f19;
+      --bg-secondary: #131a2a;
+      --bg-card: #192236;
+      --border-color: #2a3652;
+      --accent-primary: #4f46e5;
+      --accent-hover: #6366f1;
+      --accent-cyan: #06b6d4;
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif;
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+      border-bottom: 1px solid var(--border-color);
+      padding: 1.25rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .brand-badge {
+      background: linear-gradient(135deg, var(--accent-primary), var(--accent-cyan));
+      color: #fff;
+      font-weight: 800;
+      padding: 0.35rem 0.7rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      letter-spacing: 0.05em;
+    }
+
+    .brand h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+
+    .home-link {
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 0.9rem;
+      padding: 0.45rem 0.9rem;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      transition: all 0.2s;
+    }
+
+    .home-link:hover {
+      color: #fff;
+      border-color: var(--accent-cyan);
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 2rem auto;
+      padding: 0 1.5rem;
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 1.75rem;
+    }
+
+    @media (max-width: 960px) {
+      .container {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 1.5rem;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+    }
+
+    .card-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: #fff;
+    }
+
+    .dropzone {
+      border: 2px dashed var(--border-color);
+      border-radius: 12px;
+      padding: 1.5rem 1rem;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+      background: rgba(15, 23, 42, 0.5);
+      margin-bottom: 1rem;
+    }
+
+    .dropzone:hover, .dropzone.dragover {
+      border-color: var(--accent-cyan);
+      background: rgba(6, 182, 212, 0.08);
+    }
+
+    .dropzone p {
+      font-size: 0.95rem;
+      color: var(--text-primary);
+      margin-bottom: 0.25rem;
+      font-weight: 600;
+    }
+
+    .dropzone span {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    .file-summary {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--bg-secondary);
+      padding: 0.75rem 1rem;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      margin-bottom: 0.75rem;
+      border: 1px solid var(--border-color);
+    }
+
+    .badge-count {
+      background: var(--accent-primary);
+      color: #fff;
+      padding: 0.15rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .file-list {
+      max-height: 150px;
+      overflow-y: auto;
+      background: var(--bg-secondary);
+      border-radius: 10px;
+      padding: 0.5rem;
+      border: 1px solid var(--border-color);
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      margin-bottom: 1.25rem;
+    }
+
+    .file-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.3rem 0.5rem;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .file-item:last-child {
+      border-bottom: none;
+    }
+
+    .settings-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      margin-bottom: 0.35rem;
+    }
+
+    .form-group select, .form-group input {
+      width: 100%;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+      padding: 0.55rem 0.75rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
+    }
+
+    .calc-box {
+      background: linear-gradient(135deg, rgba(79, 70, 229, 0.15), rgba(6, 182, 212, 0.15));
+      border: 1px solid rgba(99, 102, 241, 0.4);
+      border-radius: 12px;
+      padding: 1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .calc-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      margin-bottom: 0.35rem;
+    }
+
+    .calc-row:last-child {
+      margin-bottom: 0;
+      padding-top: 0.4rem;
+      border-top: 1px dashed rgba(255,255,255,0.15);
+      font-weight: 700;
+      color: var(--accent-cyan);
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 0.75rem;
+    }
+
+    button {
+      flex: 1;
+      padding: 0.85rem 1.25rem;
+      border: none;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-primary), var(--accent-cyan));
+      color: #fff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      opacity: 0.92;
+      transform: translateY(-1px);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+      flex: 0.45;
+    }
+
+    .canvas-wrapper {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #000;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border-color);
+      position: relative;
+      margin-bottom: 1rem;
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .canvas-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+      pointer-events: none;
+      background: rgba(0, 0, 0, 0.55);
+      text-align: center;
+      padding: 1rem;
+    }
+
+    .progress-section {
+      margin-top: 1rem;
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .progress-bar-bg {
+      width: 100%;
+      height: 14px;
+      background: var(--bg-secondary);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border-color);
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent-primary), var(--accent-cyan), var(--success));
+      transition: width 0.2s ease;
+    }
+
+    .status-log {
+      margin-top: 1rem;
+      background: #080b12;
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 0.85rem;
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 0.82rem;
+      color: #cbd5e1;
+      height: 145px;
+      overflow-y: auto;
+      white-space: pre-line;
+    }
+
+    .notice {
+      margin-top: 1rem;
+      font-size: 0.82rem;
+      color: var(--warning);
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      padding: 0.75rem;
+      border-radius: 10px;
+    }
+
+    .download-banner {
+      display: none;
+      margin-top: 1rem;
+      padding: 0.9rem 1rem;
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid var(--success);
+      border-radius: 10px;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .download-banner a {
+      background: var(--success);
+      color: #06281e;
+      text-decoration: none;
+      font-weight: 800;
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <span class="brand-badge">NAIA STUDIO</span>
+    <h1>🪗 음원길이 + 이미지장수 자유조합 뮤직비디오 생성기</h1>
+  </div>
+  <a href="https://www.naia.kr" class="home-link">← NAIA 홈으로</a>
+</header>
+
+<main class="container">
+  <!-- 좌측: 파일 업로드 및 설정 -->
+  <section class="card">
+    <div class="card-title">1. 이미지 및 음원(MP3) 업로드</div>
+
+    <div class="dropzone" id="imageDropzone">
+      <p>🖼️ 이미지 파일 선택 또는 드래그 (JPG, PNG, WEBP)</p>
+      <span>파일명 가나다/알파벳순 자동 정렬 · 2장 이상 권장 (32장 최적화)</span>
+      <input type="file" id="imageInput" accept="image/jpeg,image/png,image/webp" multiple hidden />
+    </div>
+
+    <div class="file-summary">
+      <span>선택된 이미지</span>
+      <span class="badge-count" id="imageCountBadge">0장</span>
+    </div>
+    <div class="file-list" id="imageListBox">업로드된 이미지가 없습니다.</div>
+
+    <div class="dropzone" id="audioDropzone">
+      <p>🎵 배경음악(MP3, WAV, M4A) 선택 또는 드래그</p>
+      <span>여러 곡 선택 시 순서대로 자동 이어붙이기(Concatenate) 지원</span>
+      <input type="file" id="audioInput" accept="audio/*" multiple hidden />
+    </div>
+
+    <div class="file-summary">
+      <span>선택된 음원</span>
+      <span class="badge-count" id="audioCountBadge">0곡 (00:00)</span>
+    </div>
+    <div class="file-list" id="audioListBox">업로드된 음원이 없습니다.</div>
+
+    <div class="card-title">2. 영상 연출 및 렌더링 설정</div>
+    <div class="settings-grid">
+      <div class="form-group">
+        <label for="overlapInput">교차 디졸브(겹침) 시간 (초)</label>
+        <input type="number" id="overlapInput" value="4.0" min="0" max="10" step="0.5" />
+      </div>
+      <div class="form-group">
+        <label for="resolutionSelect">출력 해상도 (16:9)</label>
+        <select id="resolutionSelect">
+          <option value="1920x1080" selected>1920 × 1080 (Full HD · 코랩 기본)</option>
+          <option value="1280x720">1280 × 720 (HD · 빠른 렌더링)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="panSelect">패닝(Panning) 효과</label>
+        <select id="panSelect">
+          <option value="lr" selected>좌 → 우 패닝 (20% 확대 스크롤)</option>
+          <option value="alt">좌→우 / 우→좌 교차 패닝</option>
+          <option value="none">고정 화면 (패닝 없음)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="fpsSelect">프레임 속도 (FPS)</label>
+        <select id="fpsSelect">
+          <option value="24" selected>24 FPS (영화/코랩 표준)</option>
+          <option value="30">30 FPS (부드러운 움직임)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="calc-box">
+      <div class="calc-row">
+        <span>총 음원 길이:</span>
+        <span id="calcTotalAudio">0.00초</span>
+      </div>
+      <div class="calc-row">
+        <span>공식: (음원길이 + (장수-1)×겹침) ÷ 장수</span>
+        <span id="calcFormulaSummary">-</span>
+      </div>
+      <div class="calc-row">
+        <span>사진 1장당 노출 시간 (겹침 포함):</span>
+        <span id="calcPerImage">0.00초</span>
+      </div>
+    </div>
+
+    <div class="btn-group">
+      <button id="startBtn" class="btn-primary" disabled>🎬 뮤직비디오 제작 시작</button>
+      <button id="cancelBtn" class="btn-danger" style="display:none;">중단</button>
+    </div>
+  </section>
+
+  <!-- 우측: 실시간 프리뷰 및 렌더링 상태 -->
+  <section class="card">
+    <div class="card-title">3. 실시간 렌더링 프리뷰 & 다운로드</div>
+
+    <div class="canvas-wrapper">
+      <canvas id="renderCanvas" width="1920" height="1080"></canvas>
+      <div class="canvas-overlay" id="canvasOverlay">
+        이미지와 MP3 음원을 업로드한 뒤<br/>[뮤직비디오 제작 시작] 버튼을 눌러주세요.
+      </div>
+    </div>
+
+    <div class="progress-section">
+      <div class="progress-header">
+        <span id="progressStatus">대기 중</span>
+        <span id="progressPercent">0% (00:00 / 00:00)</span>
+      </div>
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill" id="progressBar"></div>
+      </div>
+    </div>
+
+    <div class="download-banner" id="downloadBanner">
+      <div>
+        <strong style="color:#10b981;">🎉 뮤직비디오 제작 완료!</strong>
+        <div id="downloadFileName" style="font-size:0.82rem; color:#cbd5e1;"></div>
+      </div>
+      <a id="manualDownloadLink" href="#" download>다시 다운로드</a>
+    </div>
+
+    <div class="status-log" id="statusLog">준비 완료: 서버 전송 없이 내 브라우저에서 안전하게 영상을 합성합니다.</div>
+
+    <div class="notice">
+      ⚠️ <strong>안내:</strong> 브라우저 실시간 합성 방식이므로 제작이 진행되는 동안 <strong>이 화면(탭)을 최소화하거나 다른 창으로 가리지 말고 유지</strong>해 주세요. 완료 시 맑은 알림음과 함께 자동 다운로드됩니다.
+    </div>
+  </section>
+</main>
+
+<script>
+  // 상태 변수
+  let imageFiles = [];
+  let audioFiles = [];
+  let decodedAudioBuffer = null;
+  let totalAudioDuration = 0;
+  let isRendering = false;
+  let cancelRequested = false;
+
+  // DOM 요소
+  const imageDropzone = document.getElementById('imageDropzone');
+  const imageInput = document.getElementById('imageInput');
+  const imageCountBadge = document.getElementById('imageCountBadge');
+  const imageListBox = document.getElementById('imageListBox');
+
+  const audioDropzone = document.getElementById('audioDropzone');
+  const audioInput = document.getElementById('audioInput');
+  const audioCountBadge = document.getElementById('audioCountBadge');
+  const audioListBox = document.getElementById('audioListBox');
+
+  const overlapInput = document.getElementById('overlapInput');
+  const resolutionSelect = document.getElementById('resolutionSelect');
+  const panSelect = document.getElementById('panSelect');
+  const fpsSelect = document.getElementById('fpsSelect');
+
+  const calcTotalAudio = document.getElementById('calcTotalAudio');
+  const calcFormulaSummary = document.getElementById('calcFormulaSummary');
+  const calcPerImage = document.getElementById('calcPerImage');
+
+  const startBtn = document.getElementById('startBtn');
+  const cancelBtn = document.getElementById('cancelBtn');
+  const canvas = document.getElementById('renderCanvas');
+  const ctx = canvas.getContext('2d');
+  const canvasOverlay = document.getElementById('canvasOverlay');
+
+  const progressStatus = document.getElementById('progressStatus');
+  const progressPercent = document.getElementById('progressPercent');
+  const progressBar = document.getElementById('progressBar');
+  const statusLog = document.getElementById('statusLog');
+  const downloadBanner = document.getElementById('downloadBanner');
+  const downloadFileName = document.getElementById('downloadFileName');
+  const manualDownloadLink = document.getElementById('manualDownloadLink');
+
+  function log(msg) {
+    const now = new Date().toLocaleTimeString('ko-KR', { hour12: false });
+    statusLog.textContent += `\n[${now}] ${msg}`;
+    statusLog.scrollTop = statusLog.scrollHeight;
+  }
+
+  function formatTime(sec) {
+    if (!isFinite(sec) || sec < 0) return '00:00';
+    const m = Math.floor(sec / 60);
+    const s = Math.floor(sec % 60);
+    return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  }
+
+  // 코랩 종료음 재생 함수 (Web Audio API 동일 구현)
+  function playCompletionSound() {
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      const audioCtx = new AudioCtx();
+      function playNote(freq, startTime, duration) {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0, startTime);
+        gain.gain.linearRampToValueAtTime(0.2, startTime + 0.05);
+        gain.gain.exponentialRampToValueAtTime(0.01, startTime + duration);
+        osc.start(startTime);
+        osc.stop(startTime + duration);
+      }
+      const now = audioCtx.currentTime;
+      playNote(523.25, now, 1.0);        // C5
+      playNote(659.25, now + 0.15, 1.0); // E5
+      playNote(783.99, now + 0.30, 1.0); // G5
+      playNote(1046.50, now + 0.45, 1.5);// C6
+    } catch (e) {
+      console.warn('Audio chime failed:', e);
+    }
+  }
+
+  // 드래그 앤 드롭 바인딩
+  function setupDropzone(zone, input, handler) {
+    zone.addEventListener('click', () => input.click());
+    zone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      zone.classList.add('dragover');
+    });
+    zone.addEventListener('dragleave', () => zone.classList.remove('dragover'));
+    zone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      zone.classList.remove('dragover');
+      if (e.dataTransfer.files.length) {
+        handler(Array.from(e.dataTransfer.files));
+      }
+    });
+    input.addEventListener('change', (e) => {
+      if (e.target.files.length) {
+        handler(Array.from(e.target.files));
+      }
+    });
+  }
+
+  setupDropzone(imageDropzone, imageInput, (files) => {
+    const valid = files.filter(f => f.type.startsWith('image/') || /\.(jpe?g|png|webp)$/i.test(f.name));
+    valid.sort((a, b) => a.name.localeCompare(b.name, 'ko'));
+    imageFiles = valid;
+    imageCountBadge.textContent = `${imageFiles.length}장`;
+    if (imageFiles.length === 0) {
+      imageListBox.textContent = '유효한 이미지가 없습니다.';
+    } else {
+      imageListBox.innerHTML = imageFiles.map((f, idx) =>
+        `<div class="file-item"><span>${idx + 1}. ${f.name}</span><span>${(f.size / 1024 / 1024).toFixed(2)} MB</span></div>`
+      ).join('');
+      log(`📸 이미지 ${imageFiles.length}장 로드 및 이름순 정렬 완료`);
+    }
+    updateCalculations();
+  });
+
+  setupDropzone(audioDropzone, audioInput, async (files) => {
+    const valid = files.filter(f => f.type.startsWith('audio/') || /\.(mp3|wav|m4a|ogg)$/i.test(f.name));
+    valid.sort((a, b) => a.name.localeCompare(b.name, 'ko'));
+    audioFiles = valid;
+
+    if (audioFiles.length === 0) {
+      audioListBox.textContent = '유효한 음원 파일이 없습니다.';
+      audioCountBadge.textContent = '0곡 (00:00)';
+      totalAudioDuration = 0;
+      decodedAudioBuffer = null;
+      updateCalculations();
+      return;
+    }
+
+    audioListBox.innerHTML = audioFiles.map((f, idx) =>
+      `<div class="file-item"><span>${idx + 1}. ${f.name}</span><span>분석 중...</span></div>`
+    ).join('');
+    log(`🎵 음원 ${audioFiles.length}곡 디코딩 및 총 길이 분석 중...`);
+
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      const tempCtx = new AudioCtx();
+      const buffers = [];
+      let totalSamples = 0;
+      const sampleRate = tempCtx.sampleRate;
+      let maxChannels = 2;
+
+      for (const file of audioFiles) {
+        const arrayBuf = await file.arrayBuffer();
+        const audioBuf = await tempCtx.decodeAudioData(arrayBuf);
+        buffers.push(audioBuf);
+        totalSamples += audioBuf.length;
+        maxChannels = Math.max(maxChannels, audioBuf.numberOfChannels);
+      }
+
+      // 여러 음원 병합 (concatenate_audioclips 대응)
+      const merged = tempCtx.createBuffer(maxChannels, totalSamples, sampleRate);
+      let offset = 0;
+      for (const buf of buffers) {
+        for (let ch = 0; ch < maxChannels; ch++) {
+          const srcData = buf.getChannelData(Math.min(ch, buf.numberOfChannels - 1));
+          merged.getChannelData(ch).set(srcData, offset);
+        }
+        offset += buf.length;
+      }
+
+      decodedAudioBuffer = merged;
+      totalAudioDuration = merged.duration;
+      await tempCtx.close();
+
+      audioCountBadge.textContent = `${audioFiles.length}곡 (${formatTime(totalAudioDuration)})`;
+      audioListBox.innerHTML = audioFiles.map((f, idx) =>
+        `<div class="file-item"><span>${idx + 1}. ${f.name}</span><span>${buffers[idx].duration.toFixed(1)}초</span></div>`
+      ).join('');
+      log(`✅ 총 음원 길이 분석 완료: ${totalAudioDuration.toFixed(2)}초 (${formatTime(totalAudioDuration)})`);
+    } catch (err) {
+      log(`❌ 음원 분석 오류: ${err.message}`);
+      decodedAudioBuffer = null;
+      totalAudioDuration = 0;
+    }
+    updateCalculations();
+  });
+
+  function updateCalculations() {
+    const numImages = imageFiles.length;
+    let overlap = parseFloat(overlapInput.value);
+    if (isNaN(overlap) || overlap < 0) overlap = 0;
+
+    calcTotalAudio.textContent = `${totalAudioDuration.toFixed(2)}초 (${formatTime(totalAudioDuration)})`;
+
+    if (numImages >= 2 && totalAudioDuration > 0) {
+      // 코랩 공식: D = (총 오디오 시간 + (이미지수 - 1) * Overlap) / 이미지수
+      const perImage = (totalAudioDuration + (numImages - 1) * overlap) / numImages;
+      if (perImage <= overlap) {
+        calcFormulaSummary.textContent = `겹침 시간이 너무 깁니다`;
+        calcPerImage.textContent = `오류 (겹침 시간 축소 필요)`;
+        startBtn.disabled = true;
+        return;
+      }
+      calcFormulaSummary.textContent = `${numImages}장 / 겹침 ${overlap.toFixed(1)}초`;
+      calcPerImage.textContent = `${perImage.toFixed(2)}초`;
+      startBtn.disabled = isRendering;
+    } else {
+      calcFormulaSummary.textContent = numImages < 2 ? '이미지 최소 2장 필요' : '음원 업로드 필요';
+      calcPerImage.textContent = '0.00초';
+      startBtn.disabled = true;
+    }
+  }
+
+  overlapInput.addEventListener('input', updateCalculations);
+
+  // 이미지 파일을 HTMLImageElement로 미리 로드
+  function loadImageElement(file) {
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        URL.revokeObjectURL(url);
+        resolve(img);
+      };
+      img.onerror = (e) => {
+        URL.revokeObjectURL(url);
+        reject(new Error(`이미지 로드 실패: ${file.name}`));
+      };
+      img.src = url;
+    });
+  }
+
+  // 이미지를 16:9 비율에 맞춰 패닝 적용 후 캔버스에 그리기
+  function drawClipFrame(img, progress, alpha, panMode, clipIndex, targetW, targetH) {
+    if (alpha <= 0) return;
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+
+    // 패닝 여유를 위해 목표 해상도보다 20% 크게 잡음 (panMode !== 'none')
+    const scaleFactor = panMode === 'none' ? 1.0 : 1.2;
+    const panW = targetW * scaleFactor;
+    const panH = targetH * scaleFactor;
+
+    // 이미지 원본 비율 유지하며 panW x panH 영역을 가득 채우도록(Cover) 스케일 계산
+    const imgRatio = img.width / img.height;
+    const targetRatio = panW / panH;
+    let drawW, drawH;
+
+    if (imgRatio > targetRatio) {
+      drawH = panH;
+      drawW = panH * imgRatio;
+    } else {
+      drawW = panW;
+      drawH = panW / imgRatio;
+    }
+
+    // 좌 -> 우 패닝 오프셋 계산 (코랩 vfx.scroll 동일 원리)
+    const maxShiftX = panW - targetW;
+    let shiftX = 0;
+    if (panMode === 'lr') {
+      shiftX = -maxShiftX * progress;
+    } else if (panMode === 'alt') {
+      shiftX = (clipIndex % 2 === 0)
+        ? -maxShiftX * progress
+        : -maxShiftX * (1 - progress);
+    }
+
+    const offsetX = shiftX - (drawW - panW) / 2;
+    const offsetY = -(drawH - panH) / 2;
+
+    ctx.drawImage(img, offsetX, offsetY, drawW, drawH);
+    ctx.restore();
+  }
+
+  // 렌더링 실행
+  startBtn.addEventListener('click', async () => {
+    if (isRendering || imageFiles.length < 2 || !decodedAudioBuffer) return;
+
+    isRendering = true;
+    cancelRequested = false;
+    startBtn.disabled = true;
+    cancelBtn.style.display = 'inline-block';
+    downloadBanner.style.display = 'none';
+    canvasOverlay.style.display = 'none';
+
+    const [targetW, targetH] = resolutionSelect.value.split('x').map(Number);
+    canvas.width = targetW;
+    canvas.height = targetH;
+
+    const overlap = parseFloat(overlapInput.value) || 0;
+    const panMode = panSelect.value;
+    const fps = parseInt(fpsSelect.value, 10) || 24;
+    const numImages = imageFiles.length;
+    const clipDuration = (totalAudioDuration + (numImages - 1) * overlap) / numImages;
+    const stepDuration = clipDuration - overlap; // 각 클립의 시작 시간 간격
+
+    log(`========================================`);
+    log(`🚀 렌더링 시작 (${targetW}×${targetH}, ${fps}fps, 장당 ${clipDuration.toFixed(2)}초)`);
+
+    try {
+      log(`🖼️ 이미지 ${numImages}장 메모리 준비 중...`);
+      const loadedImages = [];
+      for (let i = 0; i < numImages; i++) {
+        const img = await loadImageElement(imageFiles[i]);
+        loadedImages.push(img);
+      }
+
+      // 오디오 스트림 구성
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      const playCtx = new AudioCtx();
+      const sourceNode = playCtx.createBufferSource();
+      sourceNode.buffer = decodedAudioBuffer;
+
+      const destNode = playCtx.createMediaStreamDestination();
+      sourceNode.connect(destNode);
+      // 사용자에게도 소리가 들리도록 모니터 연결 (볼륨 작게)
+      const monitorGain = playCtx.createGain();
+      monitorGain.gain.value = 0.15;
+      sourceNode.connect(monitorGain);
+      monitorGain.connect(playCtx.destination);
+
+      // 캔버스 + 오디오 스트림 결합
+      const canvasStream = canvas.captureStream(fps);
+      const combinedStream = new MediaStream([
+        ...canvasStream.getVideoTracks(),
+        ...destNode.stream.getAudioTracks()
+      ]);
+
+      // 지원 코덱 탐지 (MP4 우선, 미지원 시 WebM)
+      const mimeCandidates = [
+        'video/mp4;codecs=avc1,mp4a.40.2',
+        'video/mp4',
+        'video/webm;codecs=vp9,opus',
+        'video/webm;codecs=vp8,opus',
+        'video/webm'
+      ];
+      let selectedMime = '';
+      for (const mime of mimeCandidates) {
+        if (MediaRecorder.isTypeSupported(mime)) {
+          selectedMime = mime;
+          break;
+        }
+      }
+
+      const recorderOptions = selectedMime
+        ? { mimeType: selectedMime, videoBitsPerSecond: 8000000 }
+        : { videoBitsPerSecond: 8000000 };
+
+      const recorder = new MediaRecorder(combinedStream, recorderOptions);
+      const chunks = [];
+      recorder.ondataavailable = (e) => {
+        if (e.data && e.data.size > 0) chunks.push(e.data);
+      };
+
+      const recordingFinished = new Promise((resolve) => {
+        recorder.onstop = resolve;
+      });
+
+      // 녹화 및 오디오 재생 동시 시작
+      recorder.start(250);
+      sourceNode.start(0);
+      const startTimePerf = performance.now();
+
+      log(`🎥 실시간 영상 합성 및 인코딩 진행 중...`);
+
+      await new Promise((resolve) => {
+        function renderLoop() {
+          if (cancelRequested) {
+            resolve();
+            return;
+          }
+
+          const elapsed = (performance.now() - startTimePerf) / 1000;
+          if (elapsed >= totalAudioDuration) {
+            resolve();
+            return;
+          }
+
+          // 배경 초기화
+          ctx.fillStyle = '#000000';
+          ctx.fillRect(0, 0, targetW, targetH);
+
+          // 현재 시간(elapsed)에 활성화된 클립(최대 2개) 렌더링
+          for (let i = 0; i < numImages; i++) {
+            const clipStart = i * stepDuration;
+            const clipEnd = clipStart + clipDuration;
+
+            if (elapsed >= clipStart && elapsed <= clipEnd) {
+              const localT = elapsed - clipStart;
+              const progress = Math.min(1, Math.max(0, localT / clipDuration));
+
+              // 교차 디졸브 (첫 장면 제외 crossfadein)
+              let alpha = 1.0;
+              if (i > 0 && overlap > 0 && localT < overlap) {
+                alpha = localT / overlap;
+              }
+
+              drawClipFrame(loadedImages[i], progress, alpha, panMode, i, targetW, targetH);
+            }
+          }
+
+          // 전체 영상 페이드 인 (2초) & 페이드 아웃 (4초) — 코랩 fadein(2).fadeout(4) 동일
+          let masterFade = 0;
+          if (elapsed < 2.0) {
+            masterFade = 1.0 - (elapsed / 2.0);
+          } else if (elapsed > totalAudioDuration - 4.0) {
+            masterFade = Math.min(1.0, (elapsed - (totalAudioDuration - 4.0)) / 4.0);
+          }
+          if (masterFade > 0) {
+            ctx.fillStyle = `rgba(0, 0, 0, ${masterFade})`;
+            ctx.fillRect(0, 0, targetW, targetH);
+          }
+
+          // 진행률 업데이트
+          const pct = Math.min(100, (elapsed / totalAudioDuration) * 100);
+          progressBar.style.width = `${pct.toFixed(1)}%`;
+          progressStatus.textContent = `렌더링 진행 중...`;
+          progressPercent.textContent = `${pct.toFixed(1)}% (${formatTime(elapsed)} / ${formatTime(totalAudioDuration)})`;
+
+          requestAnimationFrame(renderLoop);
+        }
+        requestAnimationFrame(renderLoop);
+      });
+
+      // 종료 처리
+      try { sourceNode.stop(); } catch (_) {}
+      if (recorder.state !== 'inactive') recorder.stop();
+      await recordingFinished;
+      await playCtx.close();
+
+      if (cancelRequested) {
+        log(`🛑 사용자에 의해 작업이 중단되었습니다.`);
+        progressStatus.textContent = '중단됨';
+        canvasOverlay.style.display = 'flex';
+      } else {
+        progressBar.style.width = '100%';
+        progressStatus.textContent = '제작 완료!';
+        progressPercent.textContent = `100% (${formatTime(totalAudioDuration)} / ${formatTime(totalAudioDuration)})`;
+
+        const isMp4 = (recorder.mimeType || selectedMime).includes('mp4');
+        const ext = isMp4 ? 'mp4' : 'webm';
+        const baseName = audioFiles[0].name.replace(/\.[^/.]+$/, '');
+        const outFilename = `${baseName}.${ext}`;
+
+        const blob = new Blob(chunks, { type: recorder.mimeType || 'video/webm' });
+        const url = URL.createObjectURL(blob);
+
+        // 자동 다운로드 실행
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = outFilename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+
+        // 수동 재다운로드 배너 표시
+        downloadFileName.textContent = `파일명: ${outFilename} (${(blob.size / 1024 / 1024).toFixed(2)} MB)`;
+        manualDownloadLink.href = url;
+        manualDownloadLink.download = outFilename;
+        downloadBanner.style.display = 'flex';
+
+        log(`🎉 제작 완료! '${outFilename}' 자동 다운로드가 실행되었습니다.`);
+        playCompletionSound();
+      }
+    } catch (err) {
+      log(`❌ 오류 발생: ${err.message}`);
+      progressStatus.textContent = '오류 발생';
+    } finally {
+      isRendering = false;
+      cancelBtn.style.display = 'none';
+      updateCalculations();
+    }
+  });
+
+  cancelBtn.addEventListener('click', () => {
+    if (isRendering) {
+      cancelRequested = true;
+    }
+  });
+</script>
+</body>
+</html>
