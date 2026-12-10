@@ -112,7 +112,7 @@
           <h2 class="text-base font-extrabold text-white">실시간 미리보기 &amp; 자막 마스킹 설정</h2>
           <div class="flex items-center gap-2 text-xs">
             <span id="modeBadge" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 font-bold">대기 중</span>
-            <span id="timeDisplay" class="font-mono font-bold text-cyan-300 bg-slate-950 px-2.5 py-1 rounded-lg border border-slate-800">00:00.0 / 00:00.0</span>
+            <span id="timeDisplay" class="font-mono font-bold text-cyan-300 bg-slate-950 px-2.5 py-1 rounded-lg border border-slate-800">0.0초 / 0.0초</span>
           </div>
         </div>
 
@@ -128,16 +128,23 @@
           <div id="maskOverlayBar" class="hidden z-10 absolute left-0 right-0 bottom-0 pointer-events-none transition-all" style="height: 15%; background: rgba(0,0,0,0.88);"></div>
           <!-- New Synced Subtitle -->
           <div id="liveSubtitleOverlay" class="z-20 absolute left-4 right-4 bottom-4 text-center pointer-events-none transition-all">
-            <span id="liveSubtitleText" class="inline-block px-4 py-1.5 rounded-lg bg-black/75 text-white font-bold shadow-lg text-base sm:text-xl leading-snug hidden"></span>
+            <span id="liveSubtitleText" class="inline-block px-4 py-1.5 rounded-lg text-white font-bold text-base sm:text-xl leading-snug hidden" style="background: rgba(0,0,0,0.35); text-shadow: 0 1px 4px rgba(0,0,0,0.9);"></span>
           </div>
         </div>
 
-        <!-- Waveform Canvas -->
-        <div class="space-y-1">
-          <canvas id="waveformCanvas" height="54" class="w-full h-[54px] rounded-lg bg-slate-950 border border-slate-800 cursor-pointer" title="파형을 클릭하면 해당 위치로 이동합니다"></canvas>
+        <!-- Waveform Canvas with Seconds Ruler -->
+        <div class="space-y-1.5">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-2">
+              <span class="font-bold text-amber-300">📊 초 단위 오디오 파형</span>
+              <span id="waveCurrentSecBadge" class="font-mono font-extrabold text-cyan-300 bg-slate-950 border border-slate-800 px-2 py-0.5 rounded">현재 0.0초</span>
+              <span id="waveformHoverTime" class="font-mono text-[11px] text-slate-400"></span>
+            </div>
+            <span id="waveformStatus" class="text-[11px] text-emerald-400 font-semibold"></span>
+          </div>
+          <canvas id="waveformCanvas" height="76" class="w-full h-[76px] rounded-lg bg-slate-950 border border-slate-800 cursor-pointer" title="파형을 클릭하면 해당 초 위치로 이동합니다"></canvas>
           <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
-            <span>💡 파형 클릭 시 이동 · 단축키: <kbd class="px-1.5 py-0.5 bg-slate-800 rounded text-slate-200">Space</kbd> 재생/정지, <kbd class="px-1.5 py-0.5 bg-slate-800 rounded text-slate-200">S</kbd> 시작 찍기, <kbd class="px-1.5 py-0.5 bg-slate-800 rounded text-slate-200">E</kbd> 끝 찍기</span>
-            <span id="waveformStatus" class="text-emerald-400 font-semibold"></span>
+            <span>💡 파형 위 눈금(초)을 보고 클릭해 이동 · <kbd class="px-1.5 py-0.5 bg-slate-800 rounded text-slate-200">Space</kbd> 재생/정지, <kbd class="px-1.5 py-0.5 bg-slate-800 rounded text-slate-200">S</kbd> 시작 찍기, <kbd class="px-1.5 py-0.5 bg-slate-800 rounded text-slate-200">E</kbd> 끝 찍기</span>
           </div>
         </div>
 
@@ -189,6 +196,11 @@
             <button type="button" onclick="setFontColor('#38BDF8')" class="w-5 h-5 rounded-full bg-sky-400 border border-slate-600" title="하늘"></button>
             <button type="button" onclick="setFontColor('#4ADE80')" class="w-5 h-5 rounded-full bg-green-400 border border-slate-600" title="연두"></button>
             <button type="button" onclick="setFontColor('#F472B6')" class="w-5 h-5 rounded-full bg-pink-400 border border-slate-600" title="분홍"></button>
+            <label class="inline-flex items-center gap-1 text-slate-300 ml-2">
+              <span>배경</span>
+              <input type="range" id="subBgAlphaRange" min="0" max="85" value="35" oninput="updateOverlayStyle()" class="w-14 accent-emerald-400" title="자막 배경 투명도 조절 (기본 35% 반투명)" />
+              <span id="subBgAlphaLabel" class="font-mono text-emerald-300 w-8">35%</span>
+            </label>
           </div>
         </div>
       </div>
@@ -326,13 +338,19 @@
       const fontSz = document.getElementById('fontSizeRange').value;
       const fontFamily = document.getElementById('fontFamilySelect')?.value || "'Noto Sans KR', sans-serif";
       const fontColor = document.getElementById('fontColorInput')?.value || '#FFFFFF';
-      maskBar.classList.toggle('hidden', !maskOn);
+      const subBgAlpha = Number(document.getElementById('subBgAlphaRange')?.value ?? 35) / 100;
+      const bgAlphaPct = Number(document.getElementById('subBgAlphaRange')?.value ?? 35);
+      maskBar.classList.toggle('hidden', isAudioOnly || !maskOn);
       maskBar.style.height = maskH + '%';
       liveSubText.style.fontSize = fontSz + 'px';
       liveSubText.style.fontFamily = fontFamily;
       liveSubText.style.color = fontColor;
+      liveSubText.style.backgroundColor = `rgba(0, 0, 0, ${(bgAlphaPct / 100).toFixed(2)})`;
+      liveSubText.style.textShadow = '0 1px 4px rgba(0, 0, 0, 0.9)';
       const lbl = document.getElementById('fontSizeValLabel');
       if (lbl) lbl.textContent = fontSz + 'px';
+      const bgLbl = document.getElementById('subBgAlphaLabel');
+      if (bgLbl) bgLbl.textContent = bgAlphaPct + '%';
       refreshPreviewMode();
       updateLiveSubtitle(videoEl.paused);
     }
@@ -377,6 +395,7 @@
         return;
       }
       if (isAudioOnly) {
+        maskBar.classList.add('hidden');
         if (imageSlides.length) {
           badge.textContent = `🎵 MP3 + 이미지 ${imageSlides.length}장 슬라이드쇼`;
           previewSlideCanvas.classList.remove('hidden');
@@ -514,7 +533,7 @@
         const maxP = Math.max(...audioPeaks, 0.01);
         audioPeaks = audioPeaks.map(v => v / maxP);
         drawWaveform();
-        statusEl.textContent = `파형 분석 완료 (${fmtTime(audioDuration)})`;
+        statusEl.textContent = `파형 분석 완료 (총 ${audioDuration.toFixed(1)}초)`;
         ctx.close();
       } catch (e) {
         statusEl.textContent = '로드 완료 (재생 가능)';
@@ -524,20 +543,88 @@
     function drawWaveform() {
       const ctx = waveCanvas.getContext('2d');
       const w = waveCanvas.width = waveCanvas.clientWidth || 700;
-      const h = waveCanvas.height = 54;
+      const h = waveCanvas.height = 76;
+      const rulerH = 20;
       ctx.clearRect(0, 0, w, h);
+
+      const dur = videoEl.duration || audioDuration || 0;
+      const curT = videoEl.currentTime || 0;
+
+      // Top seconds ruler background
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(0, 0, w, rulerH);
+      ctx.strokeStyle = '#1e293b';
+      ctx.beginPath();
+      ctx.moveTo(0, rulerH);
+      ctx.lineTo(w, rulerH);
+      ctx.stroke();
+
+      if (dur > 0) {
+        // Draw cue spans softly on waveform
+        cues.forEach((c, idx) => {
+          const x1 = (c.start / dur) * w;
+          const x2 = (c.end / dur) * w;
+          ctx.fillStyle = idx === selectedIdx ? 'rgba(245, 158, 11, 0.22)' : 'rgba(56, 189, 248, 0.09)';
+          ctx.fillRect(x1, rulerH, Math.max(1, x2 - x1), h - rulerH);
+        });
+
+        // Draw seconds ticks every 10s / 20s / 30s depending on duration
+        const stepSec = dur <= 90 ? 10 : (dur <= 200 ? 20 : 30);
+        ctx.font = '10px monospace';
+        ctx.textBaseline = 'top';
+        for (let s = 0; s <= dur; s += 5) {
+          const x = (s / dur) * w;
+          const isMajor = (s % stepSec === 0);
+          ctx.strokeStyle = isMajor ? '#64748b' : '#334155';
+          ctx.beginPath();
+          ctx.moveTo(x, isMajor ? 10 : 15);
+          ctx.lineTo(x, rulerH);
+          ctx.stroke();
+          if (isMajor && x < w - 26) {
+            ctx.fillStyle = '#94a3b8';
+            ctx.fillText(`${s}s`, x + 2, 2);
+          }
+        }
+      }
+
       if (!audioPeaks.length) return;
-      const dur = videoEl.duration || audioDuration || 1;
-      const playRatio = (videoEl.currentTime || 0) / dur;
+      const effDur = dur || 1;
+      const playRatio = Math.max(0, Math.min(1, curT / effDur));
       const barW = w / audioPeaks.length;
+      const waveH = h - rulerH;
       audioPeaks.forEach((p, i) => {
-        const bh = Math.max(3, p * (h - 8));
+        const bh = Math.max(3, p * (waveH - 8));
         ctx.fillStyle = (i / audioPeaks.length) <= playRatio ? '#38bdf8' : '#334155';
-        ctx.fillRect(i * barW, (h - bh) / 2, Math.max(1, barW - 1), bh);
+        ctx.fillRect(i * barW, rulerH + (waveH - bh) / 2, Math.max(1, barW - 1), bh);
       });
+
+      // Playhead line + live seconds pill
+      const px = playRatio * w;
       ctx.fillStyle = '#f59e0b';
-      ctx.fillRect(playRatio * w, 0, 2, h);
+      ctx.fillRect(px, 0, 2, h);
+      const secTag = `${curT.toFixed(1)}s`;
+      ctx.font = 'bold 10px monospace';
+      const tw = ctx.measureText(secTag).width + 8;
+      const tx = Math.min(w - tw - 2, Math.max(2, px - tw / 2));
+      ctx.fillStyle = '#f59e0b';
+      ctx.fillRect(tx, 1, tw, 14);
+      ctx.fillStyle = '#0f172a';
+      ctx.textBaseline = 'top';
+      ctx.fillText(secTag, tx + 4, 2);
     }
+
+    waveCanvas.addEventListener('mousemove', (e) => {
+      const dur = videoEl.duration || audioDuration;
+      const el = document.getElementById('waveformHoverTime');
+      if (!dur || !el) return;
+      const rect = waveCanvas.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      el.textContent = `(커서: ${(ratio * dur).toFixed(1)}초)`;
+    });
+    waveCanvas.addEventListener('mouseleave', () => {
+      const el = document.getElementById('waveformHoverTime');
+      if (el) el.textContent = '';
+    });
 
     waveCanvas.addEventListener('click', (e) => {
       const dur = videoEl.duration || audioDuration;
@@ -878,7 +965,9 @@
     function syncPreviewAtCurrentTime() {
       const t = videoEl.currentTime || 0;
       const d = videoEl.duration || audioDuration || 0;
-      document.getElementById('timeDisplay').textContent = `${fmtTime(t)} / ${fmtTime(d)}`;
+      document.getElementById('timeDisplay').textContent = `${t.toFixed(1)}초 / ${d.toFixed(1)}초`;
+      const badge = document.getElementById('waveCurrentSecBadge');
+      if (badge) badge.textContent = `현재 ${t.toFixed(1)}초`;
       if (isAudioOnly && imageSlides.length) drawSlideshowFrame(previewSlideCanvas, t, d || 1);
       updateLiveSubtitle(false);
       drawWaveform();
@@ -1001,10 +1090,17 @@
           const tw = ctx.measureText(cur.text).width;
           const bx = (w - tw) / 2 - 22;
           const by = h - Math.max(h * 0.09, fontSz * 1.6);
-          ctx.fillStyle = 'rgba(0,0,0,0.72)';
-          ctx.fillRect(bx, by - fontSz * 0.85, tw + 44, fontSz * 1.7);
+          if (subBgAlpha > 0) {
+            ctx.fillStyle = `rgba(0,0,0,${subBgAlpha.toFixed(2)})`;
+            ctx.fillRect(bx, by - fontSz * 0.85, tw + 44, fontSz * 1.7);
+          }
+          ctx.save();
+          ctx.shadowColor = 'rgba(0,0,0,0.9)';
+          ctx.shadowBlur = 6;
+          ctx.shadowOffsetY = 1;
           ctx.fillStyle = fontColor;
           ctx.fillText(cur.text, w / 2, by);
+          ctx.restore();
         }
         const pct = Math.min(100, Math.round((t / dur) * 100));
         bar.style.width = pct + '%';
