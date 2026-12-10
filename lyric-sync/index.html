@@ -38,46 +38,64 @@
     <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
       <!-- Media & Images Loader -->
       <div class="lg:col-span-5 bg-slate-900/90 border border-slate-800 rounded-2xl p-5 space-y-4">
-        <div class="flex items-center justify-between">
-          <h1 class="text-base sm:text-lg font-extrabold text-white">1. MP4 영상 또는 MP3 + 이미지 올리기</h1>
-          <span class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold">용량 제한 없음</span>
+        <div class="flex items-center justify-between gap-2">
+          <h1 class="text-base sm:text-lg font-extrabold text-white">1. MP3/MP4 · 이미지 · 가사 불러오기</h1>
+          <span class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold shrink-0">클릭·드래그 · 교체 가능</span>
         </div>
 
-        <label id="mediaDropZone" class="flex flex-col items-center justify-center border-2 border-dashed border-slate-700 hover:border-blue-500 rounded-xl p-4 cursor-pointer bg-slate-950/60 transition text-center space-y-1">
-          <span class="text-xl">🎞️ / 🎵</span>
-          <span class="text-xs font-bold text-slate-200">MP4 영상 또는 MP3 · WAV 음원 선택</span>
-          <span id="loadedMediaName" class="text-[11px] text-cyan-400 font-semibold">선택된 파일 없음 (어떤 곡이든 즉시 로드)</span>
-          <input type="file" id="mediaFileInput" accept="video/*,audio/*,.mp4,.mp3,.wav,.m4a,.webm" class="hidden" onchange="handleMediaUpload(this.files[0])" />
-        </label>
-
-        <!-- Multi-Image Uploader for MP3 + Images MV creation -->
-        <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3.5 space-y-2">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-emerald-300">🖼️ 뮤직비디오 이미지 (MP3 사용 시 여러 장 선택)</span>
+        <!-- MP3 / MP4 Drag&Drop + Button -->
+        <div id="mediaDropZone" ondragover="handleDragOver(event, this)" ondragleave="handleDragLeave(this)" ondrop="handleMediaDrop(event)" class="border-2 border-dashed border-slate-700 hover:border-blue-500 rounded-xl p-3.5 bg-slate-950/60 transition space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label class="cursor-pointer flex items-center gap-2 text-xs font-bold text-slate-200 hover:text-cyan-300">
+              <span class="text-lg">🎞️/🎵</span>
+              <span>PC에서 MP3 · MP4 끌어서 놓기 또는 클릭</span>
+              <input type="file" id="mediaFileInput" accept="video/*,audio/*,.mp4,.mp3,.wav,.m4a,.webm" class="hidden" onchange="handleMediaUpload(this.files[0])" />
+            </label>
             <div class="flex items-center gap-1.5">
-              <label class="px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-[11px] font-bold cursor-pointer transition">
-                + 이미지 추가
-                <input type="file" id="imageFilesInput" accept="image/*" multiple class="hidden" onchange="handleImageUploads(this.files)" />
-              </label>
-              <button type="button" onclick="clearImages()" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-300">비우기</button>
+              <button type="button" onclick="document.getElementById('mediaFileInput').click()" class="px-2.5 py-1 rounded-lg bg-[#1D63DC] hover:bg-blue-600 text-white text-[11px] font-bold transition">📂 MP3/MP4 추가·변경</button>
+              <button type="button" onclick="clearMediaFile()" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-300">제거</button>
+            </div>
+          </div>
+          <div id="loadedMediaName" class="text-[11px] text-cyan-400 font-semibold truncate">선택된 파일 없음 (어떤 곡이든 즉시 로드)</div>
+        </div>
+
+        <!-- Multi-Image Drag&Drop + Button + Per-image Replace/Reorder -->
+        <div id="imageDropZone" ondragover="handleDragOver(event, this)" ondragleave="handleDragLeave(this)" ondrop="handleImagesDrop(event)" class="bg-slate-950/70 border-2 border-dashed border-slate-800 hover:border-emerald-500 rounded-xl p-3.5 space-y-2 transition">
+          <div class="flex flex-wrap items-center justify-between gap-1.5">
+            <span class="text-xs font-bold text-emerald-300 cursor-pointer" onclick="document.getElementById('imageFilesInput').click()">🖼️ 이미지 (클릭·드래그로 추가/교체)</span>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="document.getElementById('imageFilesInput').click()" class="px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-[11px] font-bold transition">+ 이미지 추가</button>
+              <button type="button" onclick="clearImages()" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-300">전체 비우기</button>
+              <input type="file" id="imageFilesInput" accept="image/*" multiple class="hidden" onchange="handleImageUploads(this.files)" />
+              <input type="file" id="replaceSingleImageInput" accept="image/*" class="hidden" onchange="handleSingleImageReplace(this.files[0])" />
             </div>
           </div>
           <div id="imageThumbStrip" class="flex items-center gap-2 overflow-x-auto py-1 text-[11px] text-slate-500">
-            MP3 음원과 함께 이미지를 올리면 음원 길이에 맞춰 자동 배분·패닝·크로스디졸브됩니다.
+            PC 폴더에서 이미지를 끌어다 놓거나 [+ 이미지 추가]를 누르세요. (썸네일 클릭 시 개별 교체·순서 이동 가능)
           </div>
         </div>
 
-        <!-- Lyric File / Text Input -->
-        <div class="space-y-2">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-slate-300">2. 가사 입력 (줄바꿈 구분 · TXT/SRT/LRC 지원)</span>
-            <label class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-amber-300 cursor-pointer transition">
-              📂 SRT/LRC/TXT 열기
+        <!-- Lyric File / Text Input with Drag&Drop + Expand + Live Apply -->
+        <div id="lyricDropZone" ondragover="handleDragOver(event, this)" ondragleave="handleDragLeave(this)" ondrop="handleLyricDrop(event)" class="space-y-2 rounded-xl border border-slate-800 bg-slate-950/50 p-3">
+          <div class="flex flex-wrap items-center justify-between gap-1.5">
+            <span class="text-xs font-bold text-slate-200">2. 가사 입력·수정 (TXT/SRT/LRC)</span>
+            <div class="flex flex-wrap items-center gap-1">
+              <button type="button" onclick="adjustLyricBoxFont(-1)" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-slate-200" title="글자 작게">A-</button>
+              <button type="button" onclick="adjustLyricBoxFont(1)" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-slate-200" title="글자 크게">A+</button>
+              <button type="button" id="toggleLyricBoxBtn" onclick="toggleLyricBoxSize()" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-[11px] font-bold text-white transition">⤢ 가사창 확대</button>
+              <button type="button" onclick="document.getElementById('lyricFileInput').click()" class="px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-[11px] font-bold transition">📂 가사 추가</button>
               <input type="file" id="lyricFileInput" accept=".txt,.srt,.lrc" class="hidden" onchange="handleLyricFile(this.files[0])" />
-            </label>
+            </div>
           </div>
-          <textarea id="rawLyricsInput" rows="4" placeholder="가사를 한 줄씩 입력하거나 붙여넣으세요. (SRT/LRC 파일도 바로 붙여넣기 가능)" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-slate-100 focus:border-blue-500 focus:outline-none leading-relaxed"></textarea>
-          <div class="flex flex-wrap gap-2">
+          <textarea id="rawLyricsInput" rows="7" placeholder="여기에 가사를 입력·수정하거나 PC의 TXT/SRT/LRC 파일을 끌어다 놓으세요." class="w-full min-h-[130px] resize-y rounded-xl bg-slate-950 border border-slate-700 px-3 py-2.5 text-sm text-slate-100 focus:border-blue-500 focus:outline-none leading-relaxed transition-all"></textarea>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label class="inline-flex items-center gap-1.5 text-[11px] text-slate-400 cursor-pointer select-none">
+              <input type="checkbox" id="stripMetaTagsCheck" checked class="w-3.5 h-3.5 rounded accent-blue-500" />
+              <span><code class="text-amber-300">[Verse]</code> 등 메타태그 자동 제외</span>
+            </label>
+            <button type="button" onclick="syncModifiedTextToCues()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-emerald-300 transition" title="기존 타이밍은 유지한 채 수정한 가사 문구만 반영">✏️ 수정된 가사만 반영</button>
+          </div>
+          <div class="flex flex-wrap gap-2 pt-1">
             <button type="button" onclick="autoSyncLyrics()" class="flex-1 px-4 py-2.5 rounded-xl bg-[#1D63DC] hover:bg-blue-600 text-white text-xs font-extrabold shadow transition">
               ⚡ 오디오 분석 · 가사 자동 싱크 맞추기
             </button>
@@ -202,9 +220,12 @@
           <h2 class="text-base font-extrabold text-white">3. 구간별 부분 수동 미세 조정 (<span id="cueCount">0</span>줄)</h2>
           <p class="text-xs text-slate-400">원하는 줄을 클릭한 뒤 <strong>-0.1s / +0.1s</strong> 버튼으로 미세 조정하거나, 재생 중 <strong>S / E</strong> 키로 즉시 싱크를 찍으세요.</p>
         </div>
-        <button type="button" onclick="addCueRow()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-emerald-300 transition">+ 가사 줄 추가</button>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="toggleCueTableBtn" onclick="toggleCueTableSize()" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-bold text-white transition">⤢ 가사표 크게 보기</button>
+          <button type="button" onclick="addCueRow()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-emerald-300 transition">+ 가사 줄 추가</button>
+        </div>
       </div>
-      <div class="overflow-x-auto max-h-[460px] overflow-y-auto rounded-xl border border-slate-800">
+      <div id="cueTableScrollBox" class="overflow-x-auto max-h-[480px] overflow-y-auto rounded-xl border border-slate-800 transition-all">
         <table class="w-full text-left border-collapse text-xs">
           <thead class="sticky top-0 bg-slate-950 text-slate-400 border-b border-slate-800 z-10">
             <tr>
@@ -325,13 +346,19 @@
     function renderImageStrip() {
       const strip = document.getElementById('imageThumbStrip');
       if (!imageSlides.length) {
-        strip.innerHTML = 'MP3 음원과 함께 이미지를 올리면 음원 길이에 맞춰 자동 배분·패닝·크로스디졸브됩니다.';
+        strip.innerHTML = 'PC 폴더에서 이미지를 끌어다 놓거나 [+ 이미지 추가]를 누르세요. (썸네일 클릭 시 개별 교체·순서 이동 가능)';
         return;
       }
       strip.innerHTML = imageSlides.map((s, idx) => `
-        <div class="relative shrink-0 w-16 h-11 rounded-lg overflow-hidden border border-slate-700 group">
-          <img src="${s.url}" class="w-full h-full object-cover" title="${s.name}" />
-          <span class="absolute bottom-0 left-0 px-1 bg-black/70 text-[9px] text-white">${idx+1}</span>
+        <div class="relative shrink-0 w-20 rounded-lg overflow-hidden border border-slate-700 bg-slate-900 group">
+          <img src="${s.url}" onclick="triggerReplaceImage(${idx})" class="w-full h-12 object-cover cursor-pointer hover:opacity-80" title="${s.name} (클릭해 이미지 교체)" />
+          <span class="absolute top-0 left-0 px-1 bg-black/75 text-[9px] font-bold text-white">${idx+1}</span>
+          <div class="flex items-center justify-between bg-slate-950 px-1 py-0.5 text-[9px]">
+            <button type="button" onclick="moveImageSlide(${idx}, -1)" class="text-slate-300 hover:text-white" title="앞으로">◀</button>
+            <button type="button" onclick="triggerReplaceImage(${idx})" class="text-cyan-300 hover:text-white" title="교체">🔄</button>
+            <button type="button" onclick="removeImageSlide(${idx})" class="text-rose-400 hover:text-white" title="삭제">✕</button>
+            <button type="button" onclick="moveImageSlide(${idx}, 1)" class="text-slate-300 hover:text-white" title="뒤로">▶</button>
+          </div>
         </div>
       `).join('');
     }
@@ -381,6 +408,7 @@
       if (mediaUrl) URL.revokeObjectURL(mediaUrl);
       mediaUrl = URL.createObjectURL(file);
       isAudioOnly = file.type.startsWith('audio/') || /\.(mp3|wav|m4a|ogg)$/i.test(file.name);
+      document.getElementById('mediaFileInput').value = '';
       document.getElementById('loadedMediaName').textContent = `✅ ${file.name} (${(file.size / (1024*1024)).toFixed(1)} MB)`;
       videoEl.src = mediaUrl;
       videoEl.load();
@@ -488,7 +516,8 @@
         for (let i = 0; i < parsed.length - 1; i++) parsed[i].end = Math.min(parsed[i].start + 6, parsed[i+1].start);
         if (parsed.length) { cues = parsed; renderCueTable(); return; }
       }
-      const lines = raw.split('\n').map(l => l.trim()).filter(Boolean);
+      const stripMeta = document.getElementById('stripMetaTagsCheck')?.checked;
+      const lines = raw.split('\n').map(l => l.trim()).filter(Boolean).filter(l => !stripMeta || !/^\[.*\]$/.test(l));
       const dur = videoEl.duration || audioDuration || lines.length * 5;
       const intro = 10;
       const usable = Math.max(10, dur - intro - 4);
@@ -504,7 +533,8 @@
     function autoSyncLyrics() {
       const raw = document.getElementById('rawLyricsInput').value.trim();
       if (!raw) { alert('먼저 가사를 입력해 주세요.'); return; }
-      const lines = raw.split('\n').map(l => l.trim()).filter(Boolean).filter(l => !/^\d+$/.test(l) && !/-->/.test(l));
+      const stripMeta = document.getElementById('stripMetaTagsCheck')?.checked;
+      const lines = raw.split('\n').map(l => l.trim()).filter(Boolean).filter(l => !/^\d+$/.test(l) && !/-->/.test(l)).filter(l => !stripMeta || !/^\[.*\]$/.test(l));
       const dur = videoEl.duration || audioDuration || (lines.length * 5.2);
 
       let startSec = 10.0;
@@ -552,7 +582,7 @@
             </div>
           </td>
           <td class="py-2 px-3">
-            <input type="text" value="${c.text.replace(/"/g, '&quot;')}" onchange="updateCueField(${i}, 'text', this.value)" onclick="event.stopPropagation()" class="w-full bg-slate-950/70 border border-slate-700 rounded px-2.5 py-1 text-slate-100" />
+            <input type="text" value="${c.text.replace(/"/g, '&quot;')}" oninput="updateCueField(${i}, 'text', this.value)" onclick="event.stopPropagation()" class="w-full bg-slate-950/70 border border-slate-700 rounded px-2.5 py-1 text-slate-100" />
           </td>
           <td class="py-2 px-3 text-right whitespace-nowrap space-x-1">
             <button type="button" onclick="event.stopPropagation(); playFromCue(${i})" class="px-2 py-1 rounded bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-bold">▶</button>
@@ -573,8 +603,114 @@
     }
 
     function updateCueField(idx, field, val) {
-      if (field === 'text') cues[idx].text = val;
-      else cues[idx][field] = Math.max(0, Number(parseFloat(val || 0).toFixed(1)));
+      if (field === 'text') {
+        cues[idx].text = val;
+        const t = videoEl.currentTime || 0;
+        const cur = cues.find(c => t >= c.start && t <= c.end);
+        if (cur) {
+          liveSubText.textContent = cur.text;
+          liveSubText.classList.remove('hidden');
+        }
+        document.getElementById('rawLyricsInput').value = cues.map(c => c.text).join('\n');
+      } else {
+        cues[idx][field] = Math.max(0, Number(parseFloat(val || 0).toFixed(1)));
+      }
+    }
+
+    function syncModifiedTextToCues() {
+      const raw = document.getElementById('rawLyricsInput').value.trim();
+      if (!raw) return;
+      const stripMeta = document.getElementById('stripMetaTagsCheck')?.checked;
+      const lines = raw.split('\n').map(l => l.trim()).filter(Boolean).filter(l => !stripMeta || !/^\[.*\]$/.test(l));
+      if (!cues.length) { parseLyricsOnly(); return; }
+      const minLen = Math.min(cues.length, lines.length);
+      for (let i = 0; i < minLen; i++) cues[i].text = lines[i];
+      if (lines.length > cues.length) {
+        let lastEnd = cues[cues.length - 1].end;
+        for (let i = cues.length; i < lines.length; i++) {
+          cues.push({ start: Number((lastEnd + 0.2).toFixed(1)), end: Number((lastEnd + 4.2).toFixed(1)), text: lines[i] });
+          lastEnd += 4.2;
+        }
+      } else if (lines.length < cues.length) {
+        cues = cues.slice(0, lines.length);
+      }
+      renderCueTable();
+      const t = videoEl.currentTime || 0;
+      const cur = cues.find(c => t >= c.start && t <= c.end);
+      if (cur) { liveSubText.textContent = cur.text; liveSubText.classList.remove('hidden'); }
+    }
+
+    function handleDragOver(e, el) {
+      e.preventDefault();
+      el.classList.add('ring-2', 'ring-blue-400');
+    }
+    function handleDragLeave(el) {
+      el.classList.remove('ring-2', 'ring-blue-400');
+    }
+    function handleMediaDrop(e) {
+      e.preventDefault();
+      handleDragLeave(e.currentTarget);
+      const f = e.dataTransfer?.files?.[0];
+      if (f) handleMediaUpload(f);
+    }
+    function handleImagesDrop(e) {
+      e.preventDefault();
+      handleDragLeave(e.currentTarget);
+      if (e.dataTransfer?.files?.length) handleImageUploads(e.dataTransfer.files);
+    }
+    function handleLyricDrop(e) {
+      e.preventDefault();
+      handleDragLeave(e.currentTarget);
+      const f = e.dataTransfer?.files?.[0];
+      if (f) handleLyricFile(f);
+    }
+
+    function clearMediaFile() {
+      if (mediaUrl) URL.revokeObjectURL(mediaUrl);
+      mediaUrl = '';
+      videoEl.removeAttribute('src');
+      videoEl.load();
+      audioPeaks = [];
+      audioDuration = 0;
+      isAudioOnly = false;
+      document.getElementById('loadedMediaName').textContent = '선택된 파일 없음 (어떤 곡이든 즉시 로드)';
+      document.getElementById('waveformStatus').textContent = '';
+      document.getElementById('mediaFileInput').value = '';
+      drawWaveform();
+      refreshPreviewMode();
+    }
+
+    let _replaceImgIdx = -1;
+    function triggerReplaceImage(idx) {
+      _replaceImgIdx = idx;
+      const inp = document.getElementById('replaceSingleImageInput');
+      if (inp) { inp.value = ''; inp.click(); }
+    }
+    function handleSingleImageReplace(file) {
+      if (!file || _replaceImgIdx < 0 || _replaceImgIdx >= imageSlides.length) return;
+      URL.revokeObjectURL(imageSlides[_replaceImgIdx].url);
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => { renderImageStrip(); refreshPreviewMode(); };
+      img.src = url;
+      imageSlides[_replaceImgIdx] = { name: file.name, url, img };
+      _replaceImgIdx = -1;
+      renderImageStrip();
+    }
+    function moveImageSlide(idx, dir) {
+      const target = idx + dir;
+      if (target < 0 || target >= imageSlides.length) return;
+      const tmp = imageSlides[idx];
+      imageSlides[idx] = imageSlides[target];
+      imageSlides[target] = tmp;
+      renderImageStrip();
+      refreshPreviewMode();
+    }
+    function removeImageSlide(idx) {
+      URL.revokeObjectURL(imageSlides[idx].url);
+      imageSlides.splice(idx, 1);
+      renderImageStrip();
+      refreshPreviewMode();
     }
 
     function playFromCue(idx) {
@@ -828,6 +964,38 @@
       cues = sampleCues;
       document.getElementById('rawLyricsInput').value = sampleCues.map(c => c.text).join('\n');
       renderCueTable();
+    }
+
+    let lyricBoxExpanded = false;
+    let lyricBoxFontPx = 14;
+    let cueTableExpanded = false;
+
+    function toggleLyricBoxSize() {
+      lyricBoxExpanded = !lyricBoxExpanded;
+      const ta = document.getElementById('rawLyricsInput');
+      const btn = document.getElementById('toggleLyricBoxBtn');
+      if (ta) {
+        ta.rows = lyricBoxExpanded ? 16 : 7;
+        ta.style.height = lyricBoxExpanded ? '360px' : '';
+      }
+      if (btn) btn.textContent = lyricBoxExpanded ? '⤡ 가사창 줄이기' : '⤢ 가사창 확대';
+    }
+
+    function adjustLyricBoxFont(delta) {
+      lyricBoxFontPx = Math.max(11, Math.min(22, lyricBoxFontPx + delta));
+      const ta = document.getElementById('rawLyricsInput');
+      if (ta) ta.style.fontSize = lyricBoxFontPx + 'px';
+    }
+
+    function toggleCueTableSize() {
+      cueTableExpanded = !cueTableExpanded;
+      const box = document.getElementById('cueTableScrollBox');
+      const btn = document.getElementById('toggleCueTableBtn');
+      if (box) {
+        box.classList.toggle('max-h-[480px]', !cueTableExpanded);
+        box.classList.toggle('max-h-none', cueTableExpanded);
+      }
+      if (btn) btn.textContent = cueTableExpanded ? '⤡ 가사표 줄이기' : '⤢ 가사표 크게 보기';
     }
 
     updateOverlayStyle();
