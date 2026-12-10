@@ -3378,17 +3378,13 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
                 <table class="w-full text-left text-xs border-collapse" id="crmExcelGridTable">
                   <thead>
                     <tr class="bg-emerald-950/70 text-emerald-200 border-b border-slate-700 font-mono text-[11px]">
-                      <th class="py-2.5 px-3 border-r border-slate-700 w-12 text-center bg-slate-900 text-slate-400">행(No)</th>
-                      <th class="py-2.5 px-3 border-r border-slate-700">A. 접수일시</th>
-                      <th class="py-2.5 px-3 border-r border-slate-700">B. 고객/요청인</th>
-                      <th class="py-2.5 px-3 border-r border-slate-700">C. 소속/기관명</th>
-                      <th class="py-2.5 px-3 border-r border-slate-700">D. 연락처</th>
-                      <th class="py-2.5 px-3 border-r border-slate-700">E. 이메일</th>
-                      <th class="py-2.5 px-3 border-r border-slate-700">F. 희망 메뉴(분야)</th>
-                      <th class="py-2.5 px-3 border-r border-slate-700 min-w-[220px]">G. 상담 요청 내용</th>
-                      <th class="py-2.5 px-3 border-r border-slate-700 min-w-[140px]">H. 관리자 메모 (셀 편집)</th>
-                      <th class="py-2.5 px-3 border-r border-slate-700 text-center">I. 처리상태</th>
-                      <th class="py-2.5 px-3 text-center">관리</th>
+                      <th class="py-2 px-2 border-r border-slate-700 w-24 text-center">No · 일시</th>
+                      <th class="py-2 px-2 border-r border-slate-700 w-28">고객 · 소속</th>
+                      <th class="py-2 px-2 border-r border-slate-700 w-36">연락처 · 이메일</th>
+                      <th class="py-2 px-2 border-r border-slate-700 w-24">희망 분야</th>
+                      <th class="py-2 px-2 border-r border-slate-700">상담 요청 내용</th>
+                      <th class="py-2 px-2 border-r border-slate-700 w-32">관리자 메모</th>
+                      <th class="py-2 px-2 w-24 text-center">상태 · 관리</th>
                     </tr>
                   </thead>
                   <tbody id="adminCrmTableBody" class="divide-y divide-slate-800 text-slate-200"></tbody>
@@ -3944,7 +3940,7 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
   </div>
 
   <!-- FLOATING HAN SECRETARY AI ASSISTANT CHATBOT -->
-  <div class="fixed bottom-6 right-6 z-50 flex flex-col items-end">
+  <div id="floatingChatDock" class="fixed bottom-6 right-6 z-50 flex flex-col items-end" style="will-change: left, top;">
     <div id="chatWindow" class="hidden mb-3 w-[350px] sm:w-[400px] h-[500px] glass-card rounded-3xl border-cyan-500/40 shadow-2xl flex flex-col overflow-hidden">
       <div class="bg-gradient-to-r from-cyan-950 via-slate-900 to-blue-950 p-4 border-b border-cyan-500/30 flex items-center justify-between">
         <div class="flex items-center gap-3">
@@ -4059,44 +4055,7 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
       security: '정보보호'
     };
 
-    const SAMPLE_INITIAL_INQUIRIES = [
-      {
-        id: 'inq_sample_1',
-        date: '2026-11-07 09:30',
-        name: '김혁신 상무',
-        company: '(주)한국미래테크',
-        phone: '010-2345-6789',
-        email: 'hkim@futuretech.co.kr',
-        category: 'AI교육·컨설팅 (AI교육 설계 및 강의 / AI컨설팅)',
-        message: '[AI컨설팅 문의] 사내 보안 격리형 Private RAG 구축 및 임직원 대상 생성형 AI 실전 마스터 교육(출강) 견적을 요청드립니다.',
-        memo: '안지능 전무·배교육 원장 배정 완료',
-        status: '검토중'
-      },
-      {
-        id: 'inq_sample_2',
-        date: '2026-11-07 14:15',
-        name: '이출판 대표',
-        company: '청림인문출판',
-        phone: '010-9876-5432',
-        email: 'ceo@chunglimbook.kr',
-        category: 'AI출판지원 (AI 도서출판 컨설팅)',
-        message: '[AI 도서출판 컨설팅] CEO 자서전 및 인문학 기획도서 하이브리드 4주 출판 솔루션 및 교보문고 ISBN 유통 상담 희망합니다.',
-        memo: '홍보실 신홍보 실장 1차 통화 완료',
-        status: '완료'
-      },
-      {
-        id: 'inq_sample_3',
-        date: '2026-11-07 18:40',
-        name: '박컬처 감독',
-        company: '케이아트미디어',
-        phone: '010-5566-7788',
-        email: 'park@kartmedia.com',
-        category: 'AI영상·뮤직비디오 (AI영상 / 작사·작곡·MV)',
-        message: '[AI 작사·작곡·뮤직비디오 제작] 지자체 문화축제 오프닝 국악 크로스오버 테마곡 및 시네마틱 홍보 뮤직비디오 제작 문의드립니다.',
-        memo: '마케팅팀 마기획 팀장 제안서 발송 예정',
-        status: '접수완료'
-      }
-    ];
+    const SAMPLE_INITIAL_INQUIRIES = [];
 
     function renderSubCategoryPills(catKey) {
       const bar = document.getElementById('subCategoryFilterBar');
@@ -5414,7 +5373,8 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
         }
 
         const savedInq = localStorage.getItem('naia_inquiries_v4');
-        inquiriesData = savedInq ? JSON.parse(savedInq) : SAMPLE_INITIAL_INQUIRIES;
+        const parsedInq = savedInq ? JSON.parse(savedInq) : [];
+        inquiriesData = Array.isArray(parsedInq) ? parsedInq.filter(x => !/^inq_sample_/.test(String(x && x.id || ''))) : [];
 
         const savedTheme = localStorage.getItem('naia_theme_v3');
         if (savedTheme === 'dark') document.body.classList.remove('koist-theme');
@@ -6281,31 +6241,45 @@ function closeArticleModal() {
         });
 
         if (filteredInq.length === 0) {
-          crmTbody.innerHTML = `<tr><td colspan="11" class="text-center py-8 text-slate-500">표시할 고객 상담 데이터가 없습니다.</td></tr>`;
+          crmTbody.innerHTML = `<tr><td colspan="7" class="text-center py-8 text-slate-500">접수된 실제 고객 상담 내역이 아직 없습니다. (0건)</td></tr>`;
         } else {
-          crmTbody.innerHTML = filteredInq.map((inq, rowNum) => `
-            <tr class="hover:bg-emerald-950/20 transition font-sans">
-              <td class="py-2.5 px-3 border-r border-slate-800 text-center font-mono text-slate-400 bg-slate-900/70">${rowNum + 1}</td>
-              <td class="py-2.5 px-3 border-r border-slate-800 font-mono text-[11px] text-slate-300 whitespace-nowrap">${escapeHtml(inq.date)}</td>
-              <td class="py-2.5 px-3 border-r border-slate-800 font-bold text-white whitespace-nowrap">${escapeHtml(inq.name)}</td>
-              <td class="py-2.5 px-3 border-r border-slate-800 text-slate-300 whitespace-nowrap">${escapeHtml(inq.company)}</td>
-              <td class="py-2.5 px-3 border-r border-slate-800 font-mono text-[11px] text-cyan-300 whitespace-nowrap">${escapeHtml(inq.phone)}</td>
-              <td class="py-2.5 px-3 border-r border-slate-800 font-mono text-[11px] text-slate-300 whitespace-nowrap">${escapeHtml(inq.email)}</td>
-              <td class="py-2.5 px-3 border-r border-slate-800 text-amber-300 font-semibold text-[11px]">${escapeHtml(inq.category)}</td>
-              <td class="py-2.5 px-3 border-r border-slate-800 text-slate-200 text-xs leading-snug">${escapeHtml(inq.message)}</td>
-              <td class="py-2.5 px-3 border-r border-slate-800 bg-slate-900/40 text-emerald-300 text-xs focus:bg-slate-800 focus:outline-none" contenteditable="true" onblur="updateCrmMemo(${inq._idx}, this.innerText)" title="클릭하여 엑셀처럼 직접 메모 수정">${escapeHtml(inq.memo || '클릭 후 메모 입력')}</td>
-              <td class="py-2.5 px-3 border-r border-slate-800 text-center whitespace-nowrap">
-                <button onclick="toggleInquiryStatus(${inq._idx})" class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${inq.status === '완료' ? 'bg-emerald-950 text-emerald-300 border border-emerald-500' : 'bg-amber-950 text-amber-300 border border-amber-500'}">
-                  ${escapeHtml(inq.status || '접수완료')}
-                </button>
+          crmTbody.innerHTML = filteredInq.map((inq, rowNum) => {
+            const shortCat = String(inq.category || '').split('(')[0].trim() || '-';
+            const dateParts = String(inq.date || '').split(' ');
+            return `
+            <tr class="hover:bg-emerald-950/20 transition font-sans text-xs">
+              <td class="py-2 px-2 border-r border-slate-800 text-center font-mono text-[10px] text-slate-400 bg-slate-900/50">
+                <div class="font-bold text-slate-300">#${rowNum + 1}</div>
+                <div>${escapeHtml(dateParts[0] || '')}</div>
+                <div class="text-slate-500">${escapeHtml(dateParts[1] || '')}</div>
               </td>
-              <td class="py-2.5 px-3 text-center whitespace-nowrap">
-                <button onclick="deleteCrmRow(${inq._idx})" class="text-slate-500 hover:text-rose-400 transition" title="행 삭제">
-                  <i class="fa-solid fa-trash-can"></i>
-                </button>
+              <td class="py-2 px-2 border-r border-slate-800">
+                <div class="font-bold text-white">${escapeHtml(inq.name)}</div>
+                <div class="text-[11px] text-slate-400 truncate max-w-[110px]" title="${escapeHtml(inq.company)}">${escapeHtml(inq.company || '-')}</div>
               </td>
-            </tr>
-          `).join('');
+              <td class="py-2 px-2 border-r border-slate-800 font-mono text-[11px]">
+                <div class="text-cyan-300">${escapeHtml(inq.phone)}</div>
+                <div class="text-slate-400 truncate max-w-[140px]" title="${escapeHtml(inq.email)}">${escapeHtml(inq.email)}</div>
+              </td>
+              <td class="py-2 px-2 border-r border-slate-800 text-amber-300 font-semibold text-[11px]" title="${escapeHtml(inq.category)}">
+                ${escapeHtml(shortCat)}
+              </td>
+              <td class="py-2 px-2 border-r border-slate-800 text-slate-200 text-xs leading-snug max-w-[240px]">
+                <div class="line-clamp-3 cursor-pointer" title="${escapeHtml(inq.message)}" onclick="alert(this.title)">${escapeHtml(inq.message)}</div>
+              </td>
+              <td class="py-2 px-2 border-r border-slate-800 bg-slate-900/40 text-emerald-300 text-[11px] focus:bg-slate-800 focus:outline-none max-w-[125px]" contenteditable="true" onblur="updateCrmMemo(${inq._idx}, this.innerText)" title="클릭하여 직접 메모 수정">${escapeHtml(inq.memo || '메모 입력')}</td>
+              <td class="py-2 px-2 text-center space-y-1">
+                <div>
+                  <button onclick="toggleInquiryStatus(${inq._idx})" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${inq.status === '완료' ? 'bg-emerald-950 text-emerald-300 border border-emerald-500' : 'bg-amber-950 text-amber-300 border border-amber-500'}">
+                    ${escapeHtml(inq.status || '접수완료')}
+                  </button>
+                </div>
+                <div>
+                  <button onclick="deleteCrmRow(${inq._idx})" class="text-[11px] text-slate-500 hover:text-rose-400 transition" title="삭제">삭제</button>
+                </div>
+              </td>
+            </tr>`;
+          }).join('');
         }
       }
     }
@@ -8872,6 +8846,83 @@ function closeArticleModal() {
     document.addEventListener('DOMContentLoaded', () => {
       applyMenuConfigToDom();
     });
+  
+    // =========================================================================
+    // v6.0.7: 한비서 AI 상담 마우스 커서 추적(위치 이동형) 플로팅 위젯
+    // =========================================================================
+    (function initMouseFollowChatbot() {
+      const dock = document.getElementById('floatingChatDock');
+      const btn = document.getElementById('btnFloatingChat');
+      const win = document.getElementById('chatWindow');
+      if (!dock || !btn) return;
+
+      const isFinePointer = window.matchMedia && window.matchMedia('(pointer: fine)').matches;
+      if (!isFinePointer) return; // 모바일/터치 기기는 우측 하단 유지
+
+      let active = false;
+      let targetX = window.innerWidth - 210;
+      let targetY = window.innerHeight - 80;
+      let curX = targetX;
+      let curY = targetY;
+
+      function isChatOpen() {
+        return win && !win.classList.contains('hidden');
+      }
+
+      function isTypingInForm() {
+        const ae = document.activeElement;
+        if (!ae) return false;
+        const tag = ae.tagName;
+        return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || ae.isContentEditable;
+      }
+
+      function clampPosition(x, y) {
+        const rect = dock.getBoundingClientRect();
+        const w = rect.width || 180;
+        const h = rect.height || 56;
+        const maxX = Math.max(12, window.innerWidth - w - 12);
+        const maxY = Math.max(12, window.innerHeight - h - 12);
+        return {
+          x: Math.min(Math.max(12, x), maxX),
+          y: Math.min(Math.max(12, y), maxY)
+        };
+      }
+
+      document.addEventListener('mousemove', (e) => {
+        if (isChatOpen() || isTypingInForm()) return;
+        active = true;
+        const pos = clampPosition(e.clientX + 26, e.clientY + 26);
+        targetX = pos.x;
+        targetY = pos.y;
+      }, { passive: true });
+
+      function tick() {
+        if (active && !isChatOpen()) {
+          curX += (targetX - curX) * 0.14;
+          curY += (targetY - curY) * 0.14;
+          dock.style.right = 'auto';
+          dock.style.bottom = 'auto';
+          dock.style.left = Math.round(curX) + 'px';
+          dock.style.top = Math.round(curY) + 'px';
+        }
+        requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+
+      // 채팅창이 열릴 때는 화면 안쪽에 깔끔하게 자리 잡도록 보정
+      const _origToggleChat = window.toggleChat;
+      if (typeof _origToggleChat === 'function') {
+        window.toggleChat = function() {
+          _origToggleChat();
+          if (isChatOpen()) {
+            dock.style.left = 'auto';
+            dock.style.top = 'auto';
+            dock.style.right = '24px';
+            dock.style.bottom = '24px';
+          }
+        };
+      }
+    })();
   </script>
 
   <!-- ADMIN LOGIN MODAL -->
