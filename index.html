@@ -441,6 +441,49 @@
     #modalDetails a { color: #1D63DC; text-decoration: underline; }
     #modalDetails img { max-width: 100%; height: auto; border-radius: 12px; }
 
+
+    /* v6.0.0: #inquiryForm high-contrast visibility fix for light & dark themes */
+    #inquiryForm {
+      position: relative;
+      z-index: 10;
+    }
+    #inquiryForm input,
+    #inquiryForm select,
+    #inquiryForm textarea {
+      pointer-events: auto !important;
+      user-select: text !important;
+      opacity: 1 !important;
+    }
+    body.koist-theme #sec-contact #inquiryForm input,
+    body.koist-theme #sec-contact #inquiryForm select,
+    body.koist-theme #sec-contact #inquiryForm textarea {
+      background-color: #FFFFFF !important;
+      color: #0F172A !important;
+      -webkit-text-fill-color: #0F172A !important;
+      border: 1.5px solid #94A3B8 !important;
+    }
+    body.koist-theme #sec-contact #inquiryForm input::placeholder,
+    body.koist-theme #sec-contact #inquiryForm textarea::placeholder {
+      color: #64748B !important;
+      -webkit-text-fill-color: #64748B !important;
+      opacity: 1 !important;
+    }
+    body.koist-theme #sec-contact #inquiryForm select option {
+      background-color: #FFFFFF !important;
+      color: #0F172A !important;
+    }
+    body:not(.koist-theme) #sec-contact #inquiryForm input,
+    body:not(.koist-theme) #sec-contact #inquiryForm select,
+    body:not(.koist-theme) #sec-contact #inquiryForm textarea {
+      background-color: #0F172A !important;
+      color: #F8FAFC !important;
+      -webkit-text-fill-color: #F8FAFC !important;
+      border: 1.5px solid #334155 !important;
+    }
+    body:not(.koist-theme) #sec-contact #inquiryForm select option {
+      background-color: #0F172A !important;
+      color: #F8FAFC !important;
+    }
   </style>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
@@ -461,6 +504,9 @@
         </button>
         <button onclick="openAdminCrmShortcut()" class="px-2.5 py-1 rounded bg-amber-500/30 hover:bg-amber-500/50 text-amber-300 border border-amber-500/40 font-bold transition text-xs flex items-center gap-1">
           <i class="fa-solid fa-file-excel"></i> <span class="hidden sm:inline">상담 엑셀시트</span>
+        </button>
+        <button id="btnMemberAuth" onclick="openMemberAuthModal()" class="px-2.5 py-1 rounded bg-emerald-600/20 hover:bg-emerald-600/40 text-emerald-300 border border-emerald-500/40 font-medium transition text-xs flex items-center gap-1.5">
+          <i class="fa-solid fa-user-check"></i> <span id="memberAuthLabel">로그인 / 회원가입</span>
         </button>
         <button id="btnSwitchView" onclick="switchMainView(currentMainView === 'landing' ? 'admin' : 'landing')" class="px-2.5 py-1 rounded bg-cyan-600/30 hover:bg-cyan-600/50 text-cyan-300 border border-cyan-500/40 font-medium transition text-xs flex items-center gap-1.5">
           <i class="fa-solid fa-sliders"></i> <span id="switchViewLabel">관리자(ADMIN) 전환</span>
@@ -2579,7 +2625,7 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
     </section>
 
     <!-- 8. CONTACT & INQUIRY FORM -->
-    <section id="sec-contact" class="koist-surface hidden py-16 px-4 sm:px-6 lg:px-8 bg-slate-950/60" style="display: none;">
+    <section id="sec-contact" class="koist-surface hidden pt-16 pb-28 sm:pb-20 px-4 sm:px-6 lg:px-8 bg-slate-950/60" style="display: none;">
       <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
         <div class="lg:col-span-5 space-y-6">
           <span class="text-xs font-bold uppercase tracking-wider text-cyan-400">07 // Get In Touch</span>
@@ -2602,7 +2648,7 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
             </div>
             <div class="flex items-center gap-3">
               <i class="fa-solid fa-envelope text-cyan-400"></i>
-              <span id="displayEmail">khkoh220@naver.com (문의: contact@naia.kr)</span>
+              <span id="displayEmail"><a href="mailto:ceo@naia.kr" class="hover:underline font-semibold">ceo@naia.kr</a> · <a href="mailto:contact@naia.kr" class="hover:underline font-semibold">contact@naia.kr</a> (대표연동: <a href="mailto:khkoh220@naver.com" class="hover:underline">khkoh220@naver.com</a>)</span>
             </div>
             <div class="flex items-center gap-3">
               <i class="fa-solid fa-globe text-cyan-400"></i>
@@ -2647,7 +2693,9 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
                   <option value="AI출판지원 (AI 도서출판 컨설팅)">[AI출판지원] AI 도서출판 컨설팅 (ISBN 정식 발간 / 보도자료)</option>
                   <option value="AI영상·뮤직비디오 (AI영상 / 작사·작곡·MV)">[AI영상·뮤직비디오] AI영상 제작 · AI 작사·작곡·뮤직비디오 제작</option>
                   <option value="건강·웰니스 (건강한 삶 / 웰니스)">[건강·웰니스] 건강한 삶 · 웰니스 (시니어 관절 / 모닝 확언·ASMR)</option>
-                  <option value="AI생활문학 (도덕경 / 천자문)">[AI생활문학] 만화·노래로 배우는 도덕경 · 만화로 배우는 천자문</option>
+                  <option value="AI생활문학 (도덕경 / 천자문 / 한국음식)">[AI생활문학] 만화·노래로 배우는 도덕경 · 천자문 · 한국음식</option>
+                  <option value="웹디자인·홈페이지 (반응형 웹 / 웹앱 제작)">[웹디자인·홈페이지] 반응형 공식 홈페이지 · AI 웹앱 · 쇼핑몰 구축</option>
+                  <option value="정보보호 (보안 진단 / 개인정보보호)">[정보보호] 기업·기관 정보보호 컨설팅 · 웹 보안 진단</option>
                   <option value="NAIA소개 및 기타 협력">[NAIA소개] 기타 기관 제휴 및 비즈니스 문의</option>
                 </select>
               </div>
@@ -2712,7 +2760,7 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
             <div class="flex flex-wrap gap-x-4 gap-y-1">
               <span><strong>대표전화:</strong> 02-521-8171</span>
               <span><strong>팩스:</strong> 02-521-8730</span>
-              <span><strong>대표이메일:</strong> <a href="mailto:khkoh220@naver.com" class="text-cyan-400 hover:underline">khkoh220@naver.com</a></span>
+              <span><strong>대표이메일:</strong> <a href="mailto:ceo@naia.kr" class="text-cyan-400 hover:underline">ceo@naia.kr</a> · <a href="mailto:contact@naia.kr" class="text-cyan-400 hover:underline">contact@naia.kr</a> · <a href="mailto:khkoh220@naver.com" class="text-cyan-400 hover:underline">khkoh220@naver.com</a></span>
             </div>
             <div class="flex flex-wrap gap-x-4 gap-y-1">
               <span><strong>발행·편집인:</strong> <span id="landingFooterCeo">고구환 (CEO &amp; Founder, Ninebeat)</span></span>
@@ -2785,6 +2833,12 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
           </button>
           <button onclick="switchAdminTab(this, 'tab-crm')" class="admin-nav-btn w-full px-3 py-2.5 rounded-lg text-left flex items-center gap-2.5 text-slate-300 hover:bg-slate-800 transition" data-tab="tab-crm">
             <i class="fa-solid fa-users-gear w-4 text-center text-emerald-400"></i> 고객 상담 CRM (<span id="adminCrmBadge">0</span>)
+          </button>
+          <button onclick="switchAdminTab(this, 'tab-chatlogs')" class="admin-nav-btn w-full px-3 py-2.5 rounded-lg text-left flex items-center gap-2.5 text-slate-300 hover:bg-slate-800 transition" data-tab="tab-chatlogs">
+            <i class="fa-solid fa-comments w-4 text-center text-cyan-400"></i> 한비서 상담 로그 (<span id="adminChatLogBadge">0</span>)
+          </button>
+          <button onclick="switchAdminTab(this, 'tab-members')" class="admin-nav-btn w-full px-3 py-2.5 rounded-lg text-left flex items-center gap-2.5 text-slate-300 hover:bg-slate-800 transition" data-tab="tab-members">
+            <i class="fa-solid fa-id-card w-4 text-center text-violet-400"></i> 홈페이지 가입자 관리 (<span id="adminMemberBadge">0</span>)
           </button>
           <button onclick="switchAdminTab(this, 'tab-deploy')" class="admin-nav-btn w-full px-3 py-2.5 rounded-lg text-left flex items-center gap-2.5 text-slate-300 hover:bg-slate-800 transition" data-tab="tab-deploy">
             <i class="fa-brands fa-github w-4 text-center text-indigo-400"></i> 도메인 & 배포 관리
@@ -2991,7 +3045,7 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
               </div>
               <div>
                 <label class="block font-medium text-slate-300 mb-1">공식 대표 이메일</label>
-                <input type="text" id="cfgEmail" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-white text-sm" value="khkoh220@naver.com (문의: contact@naia.kr)" />
+                <input type="text" id="cfgEmail" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-white text-sm" value="ceo@naia.kr · contact@naia.kr (대표연동: khkoh220@naver.com)" />
               </div>
             </div>
             <div class="p-4 rounded-xl bg-indigo-950/40 border border-indigo-500/40 space-y-2">
@@ -3282,6 +3336,9 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
                 <p class="text-xs text-slate-400 mt-0.5">고객이 홈페이지에서 상담을 신청하면 아래 엑셀 시트 형태로 실시간 자동 기록되며, 클릭 한 번으로 실제 엑셀 파일(.csv/.xls)로 다운로드됩니다.</p>
               </div>
               <div class="flex flex-wrap items-center gap-2">
+                <button onclick="syncAllFromGasDb(true)" class="px-3.5 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-xs flex items-center gap-1.5 shadow-lg shadow-cyan-600/20 transition">
+                  <i class="fa-solid fa-rotate"></i> 구글 시트 새로고침
+                </button>
                 <button onclick="downloadCrmExcelCsv()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs flex items-center gap-1.5 shadow-lg shadow-emerald-600/25 transition">
                   <i class="fa-solid fa-file-excel"></i> 엑셀(Excel .CSV) 다운로드
                 </button>
@@ -3337,6 +3394,92 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
                   <tbody id="adminCrmTableBody" class="divide-y divide-slate-800 text-slate-200"></tbody>
                 </table>
               </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="tab-chatlogs" class="admin-tab-pane hidden space-y-4">
+          <div class="glass-card p-5 rounded-2xl border-cyan-500/30 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-4">
+              <div>
+                <span class="px-2.5 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 text-[10px] font-bold">
+                  HAN-BISEO CHATBOT LOGS (NAIA_CHAT_LOGS)
+                </span>
+                <h4 class="text-base sm:text-lg font-extrabold text-white mt-1 flex items-center gap-2">
+                  <i class="fa-solid fa-robot text-cyan-400"></i> 한비서 AI 챗봇 실시간 상담 내역
+                </h4>
+                <p class="text-xs text-slate-400 mt-0.5">홈페이지 방문자 및 회원이 한비서 챗봇과 나눈 질문·답변 전체가 구글 시트(NAIA_CHAT_LOGS)에 자동 누적됩니다.</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button onclick="syncAllFromGasDb(true)" class="px-3.5 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-xs flex items-center gap-1.5 transition">
+                  <i class="fa-solid fa-rotate"></i> 구글 시트 새로고침
+                </button>
+                <button onclick="downloadChatLogsCsv()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs flex items-center gap-1.5 transition">
+                  <i class="fa-solid fa-file-excel"></i> 상담 로그 엑셀(.CSV) 다운로드
+                </button>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <input id="chatLogSearchInput" oninput="renderChatLogsTable()" type="text" placeholder="질문/답변/작성자/이메일 검색..." class="w-full sm:w-80 px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-cyan-400" />
+            </div>
+            <div class="overflow-x-auto rounded-xl border border-slate-800">
+              <table class="w-full text-left text-xs">
+                <thead class="bg-slate-900/90 text-cyan-300 border-b border-slate-700">
+                  <tr>
+                    <th class="py-2.5 px-3">일시 (KST)</th>
+                    <th class="py-2.5 px-3">세션</th>
+                    <th class="py-2.5 px-3">구분</th>
+                    <th class="py-2.5 px-3">이용자</th>
+                    <th class="py-2.5 px-3 min-w-[260px]">대화 내용</th>
+                    <th class="py-2.5 px-3">위치</th>
+                  </tr>
+                </thead>
+                <tbody id="adminChatLogsTableBody" class="divide-y divide-slate-800 text-slate-200"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div id="tab-members" class="admin-tab-pane hidden space-y-4">
+          <div class="glass-card p-5 rounded-2xl border-violet-500/30 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-4">
+              <div>
+                <span class="px-2.5 py-0.5 rounded-full bg-violet-500/20 text-violet-300 border border-violet-500/40 text-[10px] font-bold">
+                  MEMBER DIRECTORY (NAIA_MEMBERS)
+                </span>
+                <h4 class="text-base sm:text-lg font-extrabold text-white mt-1 flex items-center gap-2">
+                  <i class="fa-solid fa-id-card text-violet-400"></i> 홈페이지 회원가입자 통합 관리
+                </h4>
+                <p class="text-xs text-slate-400 mt-0.5">홈페이지 가입 회원의 소속·연락처·관심 사업영역 및 계정 상태를 구글 시트(NAIA_MEMBERS)와 실시간 동기화하여 관리합니다.</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button onclick="syncAllFromGasDb(true)" class="px-3.5 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-xs flex items-center gap-1.5 transition">
+                  <i class="fa-solid fa-rotate"></i> 구글 시트 새로고침
+                </button>
+                <button onclick="downloadMembersCsv()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs flex items-center gap-1.5 transition">
+                  <i class="fa-solid fa-file-excel"></i> 가입자 명단(.CSV) 다운로드
+                </button>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <input id="memberSearchInput" oninput="renderMembersTable()" type="text" placeholder="이름/이메일/소속/연락처 검색..." class="w-full sm:w-80 px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-violet-400" />
+            </div>
+            <div class="overflow-x-auto rounded-xl border border-slate-800">
+              <table class="w-full text-left text-xs">
+                <thead class="bg-slate-900/90 text-violet-300 border-b border-slate-700">
+                  <tr>
+                    <th class="py-2.5 px-3">가입일시</th>
+                    <th class="py-2.5 px-3">성함</th>
+                    <th class="py-2.5 px-3">이메일</th>
+                    <th class="py-2.5 px-3">연락처</th>
+                    <th class="py-2.5 px-3">소속/기관</th>
+                    <th class="py-2.5 px-3">관심 사업영역</th>
+                    <th class="py-2.5 px-3 text-center">상태</th>
+                    <th class="py-2.5 px-3 text-center">관리</th>
+                  </tr>
+                </thead>
+                <tbody id="adminMembersTableBody" class="divide-y divide-slate-800 text-slate-200"></tbody>
+              </table>
             </div>
           </div>
         </div>
@@ -3571,6 +3714,72 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
               </div>
             </form>
           </div>
+
+          <!-- v6.0.1: 웨이크업뉴스/기사 개방 원칙 + AI앱모음·실습예제 통합 공개/PIN 매트릭스 + 빠른 앱 추가 -->
+          <div class="p-3.5 rounded-xl bg-emerald-950/40 border border-emerald-500/40 text-xs text-emerald-200 flex items-center gap-2.5">
+            <i class="fa-solid fa-earth-asia text-emerald-400 text-base shrink-0"></i>
+            <span><strong>콘텐츠 개방 원칙:</strong> 웨이크업뉴스 및 모든 글쓰기·기사 형태 콘텐츠는 별도 잠금 없이 <strong>항상 전체 개방(공개)</strong>으로 유지됩니다.</span>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-slate-950/70 border border-slate-800 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h5 class="text-sm font-extrabold text-white flex items-center gap-2">
+                  <i class="fa-solid fa-table-list text-cyan-400"></i> AI앱모음 · AI교육실습 공개/보안(4자리 PIN) 통합 관리
+                </h5>
+                <p class="text-[11px] text-slate-400 mt-0.5">각 앱·실습 항목별로 <strong>누구나 사용(공개)</strong> 또는 <strong>4자리 PIN 잠금</strong>을 버튼 한 번으로 전환하고, 개별 4자리 비밀번호를 지정할 수 있습니다.</p>
+              </div>
+              <button type="button" onclick="saveAndApplyMenuConfig()" class="px-3.5 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-extrabold text-xs transition shadow">
+                <i class="fa-solid fa-cloud-arrow-up mr-1"></i> 변경사항 저장 · 클라우드 동기화
+              </button>
+            </div>
+            <div class="overflow-x-auto rounded-xl border border-slate-800">
+              <table class="w-full text-left text-xs">
+                <thead class="bg-slate-900 text-slate-300 border-b border-slate-800">
+                  <tr>
+                    <th class="py-2 px-3">분류</th>
+                    <th class="py-2 px-3">앱 / 실습명</th>
+                    <th class="py-2 px-3">연결 URL</th>
+                    <th class="py-2 px-3 text-center">접근 권한 (클릭 전환)</th>
+                    <th class="py-2 px-3 text-center">개별 4자리 PIN</th>
+                  </tr>
+                </thead>
+                <tbody id="pinAccessMatrixBody" class="divide-y divide-slate-800 text-slate-200"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <form id="quickAddAiAppForm" onsubmit="handleQuickAddAiApp(event)" class="p-4 rounded-2xl bg-indigo-950/30 border border-indigo-500/40 space-y-3 text-xs">
+            <h5 class="text-sm font-extrabold text-indigo-200 flex items-center gap-2">
+              <i class="fa-solid fa-square-plus text-indigo-400"></i> AI앱모음에 신규 앱 바로 추가 (향후 개발 앱 확장용)
+            </h5>
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
+              <div class="sm:col-span-4">
+                <label class="block text-[11px] text-slate-300 mb-1">앱 이름 *</label>
+                <input id="quickAppLabel" type="text" required placeholder="예: AI 뮤직비디오 2.0 스튜디오" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white" />
+              </div>
+              <div class="sm:col-span-4">
+                <label class="block text-[11px] text-slate-300 mb-1">접속 URL *</label>
+                <input id="quickAppUrl" type="url" required placeholder="https://www.naia.kr/new-app" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-[11px] text-slate-300 mb-1">권한 구분</label>
+                <select id="quickAppAccess" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white">
+                  <option value="public">전체공개</option>
+                  <option value="pin">4자리 PIN</option>
+                </select>
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-[11px] text-slate-300 mb-1">PIN (선택)</label>
+                <input id="quickAppPin" type="text" maxlength="4" pattern="\d{4}" placeholder="3650" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white text-center" />
+              </div>
+            </div>
+            <div class="flex justify-end">
+              <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white font-extrabold text-xs transition shadow">
+                <i class="fa-solid fa-plus mr-1"></i> AI앱모음 서브메뉴에 추가 및 저장
+              </button>
+            </div>
+          </form>
         </div>
 
         <div id="tab-security" class="admin-tab-pane hidden glass-card p-6 rounded-2xl border-slate-800 space-y-5">
@@ -3996,7 +4205,7 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
 
     const DEFAULT_GAS_DB_URL = 'https://script.google.com/macros/s/AKfycbyvNegsYUaf0vEGryHiMXZTKFcWC83sGhYbor1_KlYbu5QzSRutUUYA0YB-nqRSOYo6gg/exec';
     const GAS_DB_STORAGE_KEY = 'naia_gas_db_url';
-    const NAIA_GAS_CODE_TEXT = "// =========================================================================\n// NAIA.KR \uacf5\uc2dd \ud648\ud398\uc774\uc9c0 \ubb34\ub8cc Google Apps Script \ud074\ub77c\uc6b0\ub4dc DB + \ubd84\uc57c\ubcc4 \ucd5c\uc2e0 \ub274\uc2a4 \uc218\uc9d1 (Code.gs v4)\n// [\uc5c5\ub370\uc774\ud2b8 \ubc29\ubc95]\n// 1) 'NAIA DB \ubc30\ud3ec' Apps Script \ud3b8\uc9d1\uae30 Code.gs \uc804\uccb4\ub97c \uc774 \ucf54\ub4dc\ub85c \uad50\uccb4 \ud6c4 \uc800\uc7a5(Ctrl+S)\n// 2) \uc0c1\ub2e8 \ud568\uc218 \ubaa9\ub85d\uc5d0\uc11c [syncDailyWakeupNews] \uc120\ud0dd \ud6c4 [\u25b6 \uc2e4\ud589] 1\ud68c (\uc989\uc2dc \uc218\uc9d1 \ud14c\uc2a4\ud2b8)\n// 3) [setupMidnightNewsTrigger] \uc120\ud0dd \ud6c4 [\u25b6 \uc2e4\ud589] 1\ud68c (\ub9e4\uc77c 00:00 KST \uc790\ub3d9 \uc2e4\ud589)\n// 4) [\ubc30\ud3ec] -> [\ubc30\ud3ec \uad00\ub9ac] -> [\uc6f9 \uc571] \ud56d\ubaa9 \uc5f0\ud544(\uc218\uc815) -> \ubc84\uc804: [\uc0c8 \ubc84\uc804] -> [\ubc30\ud3ec]\n// =========================================================================\n\nconst POSTS_SHEET_NAME = 'NAIA_CMS_POSTS';\nconst CONFIG_SHEET_NAME = 'NAIA_CONFIG';\n\nfunction getOrCreateSheet(name, headers) {\n  const ss = SpreadsheetApp.getActiveSpreadsheet();\n  let sh = ss.getSheetByName(name);\n  if (!sh) {\n    sh = ss.insertSheet(name);\n    if (headers && headers.length) sh.appendRow(headers);\n  }\n  return sh;\n}\n\nfunction jsonOut(obj) {\n  return ContentService\n    .createTextOutput(JSON.stringify(obj))\n    .setMimeType(ContentService.MimeType.JSON);\n}\n\nfunction stripTags(html) {\n  return String(html || '')\n    .replace(/<!\\[CDATA\\[([\\s\\S]*?)\\]\\]>/g, '$1')\n    .replace(/<[^>]+>/g, ' ')\n    .replace(/&nbsp;/g, ' ')\n    .replace(/&quot;/g, '\"')\n    .replace(/&#39;/g, \"'\")\n    .replace(/&amp;/g, '&')\n    .replace(/\\s+/g, ' ')\n    .trim();\n}\n\nfunction classifyWakeupArticle(title, forcedSection) {\n  const txt = (title || '').toLowerCase();\n  if (txt.includes('\ud55c\uad6d\uc74c\uc2dd') || txt.includes('\ub178\ub798\ub85c \uc990\uae30\ub294')) return { category: 'humanities', categoryName: 'AI\uc0dd\ud65c\ubb38\ud559', subCategory: '\ub178\ub798\ub85c \uc990\uae30\ub294 \ud55c\uad6d\uc74c\uc2dd' };\n  if (txt.includes('\ub3c4\ub355\uacbd')) return { category: 'humanities', categoryName: 'AI\uc0dd\ud65c\ubb38\ud559', subCategory: '\ub9cc\ud654\u00b7\ub178\ub798\ub85c \ubc30\uc6b0\ub294 \ub3c4\ub355\uacbd' };\n  if (txt.includes('\ucc9c\uc790\ubb38')) return { category: 'humanities', categoryName: 'AI\uc0dd\ud65c\ubb38\ud559', subCategory: '\ub9cc\ud654\ub85c \ubc30\uc6b0\ub294 \ucc9c\uc790\ubb38' };\n  if (txt.includes('\uc804\ud1b5\uc74c\uc545') || txt.includes('\uc804 \uc138\uacc4 \uc804\ud1b5')) return { category: 'music', categoryName: 'AI\uc601\uc0c1\u00b7\ubba4\uc9c1\ube44\ub514\uc624', subCategory: '\uc778\ub958\uc758 \uc601\ud63c\uc744 \ub2f4\uc740 \uc804 \uc138\uacc4 \uc804\ud1b5\uc74c\uc545' };\n  if (txt.includes('\ubba4\uc9c1') || txt.includes('\uc791\uace1') || txt.includes('\ub178\ub798')) return { category: 'music', categoryName: 'AI\uc601\uc0c1\u00b7\ubba4\uc9c1\ube44\ub514\uc624', subCategory: 'AI \ubba4\uc9c1\uce74\ud398' };\n  if (txt.includes('\ub85c\ud0c0\ub9ac') || txt.includes('\ucd5c\uace0\uc704') || txt.includes('\ud3ec\ub7fc') || txt.includes('\uac15\uc758')) return { category: 'edu', categoryName: 'AI\uad50\uc721\u00b7\ucee8\uc124\ud305', subCategory: 'AI\uad50\uc721\uc9c4\ud589\uc911' };\n  if (txt.includes('\ucd9c\ud310') || txt.includes('\ub3c4\uc11c') || txt.includes('\uc804\uc790\ucc45')) return { category: 'media', categoryName: 'AI\ucd9c\ud310\uc9c0\uc6d0', subCategory: 'AI \ub3c4\uc11c\ucd9c\ud310 \ucee8\uc124\ud305' };\n  if (forcedSection === 'wellness' || txt.includes('\uac74\uac15') || txt.includes('\uc6f0\ub2c8\uc2a4') || txt.includes('\uad00\uc808') || txt.includes('\uc218\uba74')) {\n    return { category: 'wellness', categoryName: '\uac74\uac15\u00b7\uc6f0\ub2c8\uc2a4', subCategory: txt.includes('\uc6f0\ub2c8\uc2a4') ? '\uc6f0\ub2c8\uc2a4' : '\uac74\uac15\ud55c \uc0b6' };\n  }\n  if (forcedSection === 'humanities' || txt.includes('\uc0dd\ud65c\ubb38\ud559') || txt.includes('\ud48d\ub958\uae30\ud589') || txt.includes('\uc2dc\u00b7\uc5d0\uc138\uc774')) {\n    return { category: 'humanities', categoryName: 'AI\uc0dd\ud65c\ubb38\ud559', subCategory: '\ub9cc\ud654\ub85c \ubc30\uc6b0\ub294 \ucc9c\uc790\ubb38' };\n  }\n  if (txt.includes('\uc5d0\uc774\uc804\ud2b8') || txt.includes('\ube0c\ub77c\uc6b0\uc800') || txt.includes('ai\ud37c\uc2a4\ud2b8') || txt.includes('\uc2e0\uae30\uc220')) {\n    return { category: 'trends', categoryName: 'AI\uae30\ud68d\ud2b9\uc9d1', subCategory: 'AI\uc2e0\uae30\uc220\ub3d9\ud5a5' };\n  }\n  return { category: 'trends', categoryName: 'AI\uae30\ud68d\ud2b9\uc9d1', subCategory: 'AI\ud2b8\ub79c\ub4dc' };\n}\n\nfunction extractArticleDetailMeta(articleUrl, fallbackAuthor) {\n  let author = fallbackAuthor || '';\n  let thumbUrl = '';\n  let dateStr = '';\n  try {\n    const res = UrlFetchApp.fetch(articleUrl, { muteHttpExceptions: true });\n    if (res.getResponseCode() === 200) {\n      const html = res.getContentText('UTF-8');\n      const mAuthor = html.match(/([\uac00-\ud7a3a-zA-Z0-9\u00b7\\s]{2,14}\\s*\uae30\uc790)\uc758 \ub2e4\ub978\uae30\uc0ac \ubcf4\uae30/) ||\n                      html.match(/([\uac00-\ud7a3a-zA-Z0-9\u00b7\\s]{2,14}\\s*\uae30\uc790)/) ||\n                      html.match(/name=\"author\"\\s+content=\"([^\"]+)\"/i);\n      if (mAuthor && mAuthor[1]) author = stripTags(mAuthor[1]);\n\n      const mImg = html.match(/property=\"og:image\"\\s+content=\"([^\"]+)\"/i);\n      if (mImg && mImg[1]) thumbUrl = mImg[1].trim();\n\n      const mDate = html.match(/(20\\d{2}[.\\-]\\d{2}[.\\-]\\d{2})/);\n      if (mDate && mDate[1]) dateStr = mDate[1].replace(/-/g, '.');\n    }\n  } catch (e) {}\n\n  if (!author || author === '\uc6e8\uc774\ud06c\uc5c5\ub274\uc2a4') author = '\uace0\uad6c\ud658 \uae30\uc790';\n  return { author: author, thumbUrl: thumbUrl, dateStr: dateStr };\n}\n\nfunction collectFromRss(seenIdx, candidates) {\n  try {\n    const res = UrlFetchApp.fetch('https://www.wakeupnews.co.kr/rss/allArticle.xml', { muteHttpExceptions: true });\n    if (res.getResponseCode() !== 200) return;\n    const xml = res.getContentText('UTF-8');\n    const items = xml.match(/&lt;item&gt;[\\s\\S]*?<\\/item>/gi) || [];\n    for (let i = 0; i < items.length && candidates.length < 30; i++) {\n      const block = items[i];\n      const mLink = block.match(/&lt;link&gt;([\\s\\S]*?)<\\/link>/i);\n      const mTitle = block.match(/&lt;title&gt;([\\s\\S]*?)<\\/title>/i);\n      const mAuthor = block.match(/&lt;author&gt;([\\s\\S]*?)<\\/author>/i);\n      const mCat = block.match(/&lt;category&gt;([\\s\\S]*?)<\\/category>/i);\n      if (!mLink || !mTitle) continue;\n      const url = stripTags(mLink[1]);\n      const mIdx = url.match(/idxno=(\\d+)/);\n      if (!mIdx) continue;\n      const idxno = mIdx[1];\n      const title = stripTags(mTitle[1]);\n      if (!title || seenIdx.has(idxno)) continue;\n      if (title.includes('\uc624\ub298\uc758 \uc6b4\uc138') || title.includes('\uc57c\uad6c') || title.includes('\ub18d\uad6c')) continue;\n      seenIdx.add(idxno);\n      const catText = mCat ? stripTags(mCat[1]) : '';\n      let forced = '';\n      if (catText.includes('\uac74\uac15') || catText.includes('\uc6f0\ub2c8\uc2a4')) forced = 'wellness';\n      else if (catText.includes('\uc0dd\ud65c\ubb38\ud559')) forced = 'humanities';\n      else if (catText.includes('\uae30\ud68d\ud2b9\uc9d1')) forced = 'trends';\n      candidates.push({\n        id: 'wakeup_' + idxno,\n        idxno: idxno,\n        url: 'https://www.wakeupnews.co.kr/news/articleView.html?idxno=' + idxno,\n        title: title,\n        forced: forced,\n        rssAuthor: mAuthor ? stripTags(mAuthor[1]) : ''\n      });\n    }\n  } catch (e) {}\n}\n\nfunction discoverWakeupSectionUrls() {\n  const baseUrl = 'https://www.wakeupnews.co.kr/news/articleList.html?view_type=sm';\n  const targets = [\n    { url: 'https://www.wakeupnews.co.kr/', forced: '' },\n    { url: baseUrl, forced: '' },\n    { url: baseUrl + '&page=2', forced: '' }\n  ];\n  try {\n    const res = UrlFetchApp.fetch(baseUrl, { muteHttpExceptions: true });\n    if (res.getResponseCode() === 200) {\n      const html = res.getContentText('UTF-8');\n      const secMap = [\n        { kw: '\uae30\ud68d\ud2b9\uc9d1', forced: 'trends' },\n        { kw: '\uac74\uac15\u00b7\uc6f0\ub2c8\uc2a4', forced: 'wellness' },\n        { kw: '\uc0dd\ud65c\ubb38\ud559', forced: 'humanities' }\n      ];\n      secMap.forEach(s => {\n        const re = new RegExp('href=\"([^\"]*articleList\\\\.html[^\"]*)\"[^>]*>[\\\\s\\\\S]{0,160}?' + s.kw, 'i');\n        const m = html.match(re);\n        if (m && m[1]) {\n          let u = m[1].replace(/&amp;/g, '&');\n          if (u.startsWith('/')) u = 'https://www.wakeupnews.co.kr' + u;\n          else if (!u.startsWith('http')) u = 'https://www.wakeupnews.co.kr/news/' + u;\n          targets.push({ url: u, forced: s.forced });\n        }\n      });\n    }\n  } catch (e) {}\n  return targets;\n}\n\nfunction syncDailyWakeupNews() {\n  let syncedCount = 0;\n  try {\n    const sh = getOrCreateSheet(POSTS_SHEET_NAME, ['id', 'title', 'category', 'subCategory', 'updated_at', 'data_json']);\n    const existingRows = sh.getDataRange().getValues();\n    const existingIds = new Set(existingRows.slice(1).map(r => String(r[0])));\n\n    const seenIdx = new Set();\n    const candidates = [];\n\n    // 1) Fast RSS scan (up to 30 latest articles)\n    collectFromRss(seenIdx, candidates);\n\n    // 2) Homepage + Section page HTML scan\n    const sectionTargets = discoverWakeupSectionUrls();\n    sectionTargets.forEach(sec => {\n      try {\n        const res = UrlFetchApp.fetch(sec.url, { muteHttpExceptions: true });\n        if (res.getResponseCode() !== 200) return;\n        const html = res.getContentText('UTF-8');\n        const linkRegex = /href=\"([^\"]*articleView\\.html\\?idxno=(\\d+)[^\"]*)\"[^>]*>([\\s\\S]*?)<\\/a>/gi;\n        let match;\n        let perSecCount = 0;\n        while ((match = linkRegex.exec(html)) !== null && perSecCount < 8 && candidates.length < 36) {\n          const idxno = match[2];\n          const rawTitle = stripTags(match[3]);\n          if (!rawTitle || rawTitle.length < 8 || seenIdx.has(idxno)) continue;\n          if (rawTitle.includes('\uc624\ub298\uc758 \uc6b4\uc138') || rawTitle.includes('\uc57c\uad6c') || rawTitle.includes('\ub18d\uad6c')) continue;\n          seenIdx.add(idxno);\n          perSecCount++;\n          candidates.push({\n            id: 'wakeup_' + idxno,\n            idxno: idxno,\n            url: 'https://www.wakeupnews.co.kr/news/articleView.html?idxno=' + idxno,\n            title: rawTitle,\n            forced: sec.forced,\n            rssAuthor: ''\n          });\n        }\n      } catch (e) {}\n    });\n\n    const nowIso = new Date().toISOString();\n    const todayFallback = Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy.MM.dd');\n\n    candidates.forEach(item => {\n      if (existingIds.has(item.id)) return;\n      const meta = extractArticleDetailMeta(item.url, item.rssAuthor);\n      const cls = classifyWakeupArticle(item.title, item.forced);\n      const postObj = {\n        id: item.id,\n        category: cls.category,\n        categoryName: cls.categoryName,\n        subCategory: cls.subCategory,\n        badge: cls.subCategory,\n        title: item.title,\n        desc: item.title + ' \u2014 \uc6e8\uc774\ud06c\uc5c5\ub274\uc2a4 \ucd5c\uc2e0 \uae30\uc0ac \uc6d0\ubb38\uc744 \ud655\uc778\ud558\uc138\uc694.',\n        tags: [cls.categoryName, cls.subCategory, '\uc6e8\uc774\ud06c\uc5c5\ub274\uc2a4'],\n        target: meta.author + ' (' + (meta.dateStr || todayFallback) + ')',\n        highlight: '\uc6d0\ubcf8 \uc791\uc131\uc790: ' + meta.author + ' (KST 00:00 \uc790\ub3d9 \ub3d9\uae30\ud654)',\n        articleRef: '\uc6e8\uc774\ud06c\uc5c5\ub274\uc2a4 \uc6d0\ubb38 (' + meta.author + ')',\n        articleUrl: item.url,\n        externalUrl: item.url,\n        thumbUrl: meta.thumbUrl,\n        author: meta.author,\n        date: meta.dateStr || todayFallback,\n        status: '\ubc1c\ud589\uc644\ub8cc',\n        showOnHome: true,\n        details: '<p>' + item.title + '</p><p><strong>\uc6d0\ubcf8 \uc791\uc131\uc790:</strong> ' + meta.author + '</p><p><a href=\"' + item.url + '\" target=\"_blank\" rel=\"noopener noreferrer\">\uc6e8\uc774\ud06c\uc5c5\ub274\uc2a4 \uc6d0\ubb38 \uc804\uccb4 \ubcf4\uae30 \u2197</a></p>'\n      };\n\n      const rowValues = [postObj.id, postObj.title, postObj.category, postObj.subCategory, nowIso, JSON.stringify(postObj)];\n      sh.appendRow(rowValues);\n      existingIds.add(postObj.id);\n      syncedCount++;\n    });\n  } catch (err) {\n    return { syncedCount: syncedCount, error: String(err) };\n  }\n  return { syncedCount: syncedCount };\n}\n\nfunction setupMidnightNewsTrigger() {\n  ScriptApp.getProjectTriggers().forEach(t => {\n    if (t.getHandlerFunction() === 'syncDailyWakeupNews') ScriptApp.deleteTrigger(t);\n  });\n  ScriptApp.newTrigger('syncDailyWakeupNews')\n    .timeBased()\n    .everyDays(1)\n    .atHour(0)\n    .nearMinute(0)\n    .inTimezone('Asia/Seoul')\n    .create();\n}\n\nfunction doGet(e) {\n  try {\n    let syncRes = null;\n    if (e && e.parameter && e.parameter.action === 'syncNews') {\n      syncRes = syncDailyWakeupNews();\n    }\n    const sh = getOrCreateSheet(POSTS_SHEET_NAME, ['id', 'title', 'category', 'subCategory', 'updated_at', 'data_json']);\n    const rows = sh.getDataRange().getValues();\n    const posts = [];\n    for (let i = 1; i < rows.length; i++) {\n      const raw = rows[i][5];\n      if (!raw) continue;\n      try { posts.push(JSON.parse(raw)); } catch (err) {}\n    }\n\n    const cfgSh = getOrCreateSheet(CONFIG_SHEET_NAME, ['key', 'value_json', 'updated_at']);\n    const cfgRows = cfgSh.getDataRange().getValues();\n    const configs = {};\n    for (let i = 1; i < cfgRows.length; i++) {\n      if (cfgRows[i][0] && cfgRows[i][1]) {\n        try { configs[cfgRows[i][0]] = JSON.parse(cfgRows[i][1]); } catch (err) {}\n      }\n    }\n    return jsonOut({ status: 'ok', posts: posts, configs: configs, count: posts.length, sync: syncRes });\n  } catch (err) {\n    return jsonOut({ status: 'error', message: String(err) });\n  }\n}\n\nfunction doPost(e) {\n  try {\n    const payload = JSON.parse((e && e.postData && e.postData.contents) ? e.postData.contents : '{}');\n    const action = payload.action || 'upsertPost';\n    const nowStr = new Date().toISOString();\n\n    if (action === 'upsertPost' && payload.post && payload.post.id) {\n      const post = payload.post;\n      const sh = getOrCreateSheet(POSTS_SHEET_NAME, ['id', 'title', 'category', 'subCategory', 'updated_at', 'data_json']);\n      const rows = sh.getDataRange().getValues();\n      let foundRow = -1;\n      for (let i = 1; i < rows.length; i++) {\n        if (String(rows[i][0]) === String(post.id)) { foundRow = i + 1; break; }\n      }\n      const rowValues = [post.id, post.title || '', post.category || '', post.subCategory || '', nowStr, JSON.stringify(post)];\n      if (foundRow > 0) sh.getRange(foundRow, 1, 1, 6).setValues([rowValues]);\n      else sh.appendRow(rowValues);\n      return jsonOut({ status: 'ok', action: 'upsertPost', id: post.id });\n    }\n\n    if (action === 'deletePost' && payload.id) {\n      const sh = getOrCreateSheet(POSTS_SHEET_NAME, ['id', 'title', 'category', 'subCategory', 'updated_at', 'data_json']);\n      const rows = sh.getDataRange().getValues();\n      for (let i = rows.length - 1; i >= 1; i--) {\n        if (String(rows[i][0]) === String(payload.id)) sh.deleteRow(i + 1);\n      }\n      return jsonOut({ status: 'ok', action: 'deletePost', id: payload.id });\n    }\n\n    if (action === 'saveConfig' && payload.key) {\n      const cfgSh = getOrCreateSheet(CONFIG_SHEET_NAME, ['key', 'value_json', 'updated_at']);\n      const rows = cfgSh.getDataRange().getValues();\n      let foundRow = -1;\n      for (let i = 1; i < rows.length; i++) {\n        if (String(rows[i][0]) === String(payload.key)) { foundRow = i + 1; break; }\n      }\n      const rowValues = [payload.key, JSON.stringify(payload.value || {}), nowStr];\n      if (foundRow > 0) cfgSh.getRange(foundRow, 1, 1, 3).setValues([rowValues]);\n      else cfgSh.appendRow(rowValues);\n      return jsonOut({ status: 'ok', action: 'saveConfig', key: payload.key });\n    }\n\n    return jsonOut({ status: 'ok', message: 'ping' });\n  } catch (err) {\n    return jsonOut({ status: 'error', message: String(err) });\n  }\n}\n";
+    const NAIA_GAS_CODE_TEXT = "// =========================================================================\n// NAIA.KR \uacf5\uc2dd \ud648\ud398\uc774\uc9c0 \ubb34\ub8cc Google Apps Script \ud074\ub77c\uc6b0\ub4dc DB + \ubd84\uc57c\ubcc4 \ucd5c\uc2e0 \ub274\uc2a4 \uc218\uc9d1 (Code.gs v5.1 - \ub124\uc774\ubc84 \uba54\uc77c \uc2e4\uc2dc\uac04 \uc54c\ub9bc \uc5f0\ub3d9)\n// [\ud3ec\ud568 \uc2dc\ud2b8 5\uc885 - 5TB \uad6c\uae00 \ub4dc\ub77c\uc774\ube0c \uae30\ubc18 \ubb34\uc81c\ud55c \ud655\uc7a5]\n//   1) NAIA_CMS_POSTS   : \uba54\ub274\ubcc4 \uac8c\uc2dc\uae00 / \uce74\ud0c8\ub85c\uadf8 DB\n//   2) NAIA_CONFIG      : \ud648\ud398\uc774\uc9c0 \ud658\uacbd\uc124\uc815\n//   3) NAIA_INQUIRIES   : \ub3c4\uc785 \ubc0f \uc0c1\ub2f4 \uc2e0\uccad \uace0\uac1d DB\n//   4) NAIA_CHAT_LOGS   : \ud55c\ube44\uc11c \ucc57\ubd07 \uc2e4\uc2dc\uac04 \uc0c1\ub2f4 \ub0b4\uc5ed \ub85c\uadf8\n//   5) NAIA_MEMBERS     : \ud648\ud398\uc774\uc9c0 \ud68c\uc6d0\uac00\uc785\uc790 DB\n// [\uc5c5\ub370\uc774\ud2b8 \ubc29\ubc95]\n// 1) 'NAIA DB \ubc30\ud3ec' Apps Script \ud3b8\uc9d1\uae30 Code.gs \uc804\uccb4\ub97c \uc774 \ucf54\ub4dc\ub85c \uad50\uccb4 \ud6c4 \uc800\uc7a5(Ctrl+S)\n// 2) \uc0c1\ub2e8 \ud568\uc218 \ubaa9\ub85d\uc5d0\uc11c [syncDailyWakeupNews] \uc120\ud0dd \ud6c4 [\u25b6 \uc2e4\ud589] 1\ud68c (\uc989\uc2dc \uc218\uc9d1 \ud14c\uc2a4\ud2b8)\n// 3) [setupMidnightNewsTrigger] \uc120\ud0dd \ud6c4 [\u25b6 \uc2e4\ud589] 1\ud68c (\ub9e4\uc77c 00:00 KST \uc790\ub3d9 \uc2e4\ud589)\n// 4) [\ubc30\ud3ec] -> [\ubc30\ud3ec \uad00\ub9ac] -> [\uc6f9 \uc571] \ud56d\ubaa9 \uc5f0\ud544(\uc218\uc815) -> \ubc84\uc804: [\uc0c8 \ubc84\uc804] -> [\ubc30\ud3ec]\n// =========================================================================\n\nconst POSTS_SHEET_NAME = 'NAIA_CMS_POSTS';\nconst CONFIG_SHEET_NAME = 'NAIA_CONFIG';\nconst INQUIRIES_SHEET_NAME = 'NAIA_INQUIRIES';\nconst CHAT_LOGS_SHEET_NAME = 'NAIA_CHAT_LOGS';\nconst MEMBERS_SHEET_NAME = 'NAIA_MEMBERS';\nconst ADMIN_NOTIFY_EMAIL = 'khkoh220@naver.com';\n\nfunction getOrCreateSheet(name, headers) {\n  const ss = SpreadsheetApp.getActiveSpreadsheet();\n  let sh = ss.getSheetByName(name);\n  if (!sh) {\n    sh = ss.insertSheet(name);\n    if (headers && headers.length) sh.appendRow(headers);\n  }\n  return sh;\n}\n\nfunction jsonOut(obj) {\n  return ContentService\n    .createTextOutput(JSON.stringify(obj))\n    .setMimeType(ContentService.MimeType.JSON);\n}\n\nfunction stripTags(html) {\n  return String(html || '')\n    .replace(/<!\\[CDATA\\[([\\s\\S]*?)\\]\\]>/g, '$1')\n    .replace(/<[^>]+>/g, ' ')\n    .replace(/&nbsp;/g, ' ')\n    .replace(/&quot;/g, '\"')\n    .replace(/&#39;/g, \"'\")\n    .replace(/&amp;/g, '&')\n    .replace(/\\s+/g, ' ')\n    .trim();\n}\n\nfunction classifyWakeupArticle(title, forcedSection) {\n  const txt = (title || '').toLowerCase();\n  if (txt.includes('\ud55c\uad6d\uc74c\uc2dd') || txt.includes('\ub178\ub798\ub85c \uc990\uae30\ub294')) return { category: 'humanities', categoryName: 'AI\uc0dd\ud65c\ubb38\ud559', subCategory: '\ub178\ub798\ub85c \uc990\uae30\ub294 \ud55c\uad6d\uc74c\uc2dd' };\n  if (txt.includes('\ub3c4\ub355\uacbd')) return { category: 'humanities', categoryName: 'AI\uc0dd\ud65c\ubb38\ud559', subCategory: '\ub9cc\ud654\u00b7\ub178\ub798\ub85c \ubc30\uc6b0\ub294 \ub3c4\ub355\uacbd' };\n  if (txt.includes('\ucc9c\uc790\ubb38')) return { category: 'humanities', categoryName: 'AI\uc0dd\ud65c\ubb38\ud559', subCategory: '\ub9cc\ud654\ub85c \ubc30\uc6b0\ub294 \ucc9c\uc790\ubb38' };\n  if (txt.includes('\uc804\ud1b5\uc74c\uc545') || txt.includes('\uc804 \uc138\uacc4 \uc804\ud1b5')) return { category: 'music', categoryName: 'AI\uc601\uc0c1\u00b7\ubba4\uc9c1\ube44\ub514\uc624', subCategory: '\uc778\ub958\uc758 \uc601\ud63c\uc744 \ub2f4\uc740 \uc804 \uc138\uacc4 \uc804\ud1b5\uc74c\uc545' };\n  if (txt.includes('\ubba4\uc9c1') || txt.includes('\uc791\uace1') || txt.includes('\ub178\ub798')) return { category: 'music', categoryName: 'AI\uc601\uc0c1\u00b7\ubba4\uc9c1\ube44\ub514\uc624', subCategory: 'AI \ubba4\uc9c1\uce74\ud398' };\n  if (txt.includes('\ub85c\ud0c0\ub9ac') || txt.includes('\ucd5c\uace0\uc704') || txt.includes('\ud3ec\ub7fc') || txt.includes('\uac15\uc758')) return { category: 'edu', categoryName: 'AI\uad50\uc721\u00b7\ucee8\uc124\ud305', subCategory: 'AI\uad50\uc721\uc9c4\ud589\uc911' };\n  if (txt.includes('\ucd9c\ud310') || txt.includes('\ub3c4\uc11c') || txt.includes('\uc804\uc790\ucc45')) return { category: 'media', categoryName: 'AI\ucd9c\ud310\uc9c0\uc6d0', subCategory: 'AI \ub3c4\uc11c\ucd9c\ud310 \ucee8\uc124\ud305' };\n  if (forcedSection === 'wellness' || txt.includes('\uac74\uac15') || txt.includes('\uc6f0\ub2c8\uc2a4') || txt.includes('\uad00\uc808') || txt.includes('\uc218\uba74')) {\n    return { category: 'wellness', categoryName: '\uac74\uac15\u00b7\uc6f0\ub2c8\uc2a4', subCategory: txt.includes('\uc6f0\ub2c8\uc2a4') ? '\uc6f0\ub2c8\uc2a4' : '\uac74\uac15\ud55c \uc0b6' };\n  }\n  if (forcedSection === 'humanities' || txt.includes('\uc0dd\ud65c\ubb38\ud559') || txt.includes('\ud48d\ub958\uae30\ud589') || txt.includes('\uc2dc\u00b7\uc5d0\uc138\uc774')) {\n    return { category: 'humanities', categoryName: 'AI\uc0dd\ud65c\ubb38\ud559', subCategory: '\ub9cc\ud654\ub85c \ubc30\uc6b0\ub294 \ucc9c\uc790\ubb38' };\n  }\n  if (txt.includes('\uc5d0\uc774\uc804\ud2b8') || txt.includes('\ube0c\ub77c\uc6b0\uc800') || txt.includes('ai\ud37c\uc2a4\ud2b8') || txt.includes('\uc2e0\uae30\uc220')) {\n    return { category: 'trends', categoryName: 'AI\uae30\ud68d\ud2b9\uc9d1', subCategory: 'AI\uc2e0\uae30\uc220\ub3d9\ud5a5' };\n  }\n  return { category: 'trends', categoryName: 'AI\uae30\ud68d\ud2b9\uc9d1', subCategory: 'AI\ud2b8\ub79c\ub4dc' };\n}\n\nfunction extractArticleDetailMeta(articleUrl, fallbackAuthor) {\n  let author = fallbackAuthor || '';\n  let thumbUrl = '';\n  let dateStr = '';\n  try {\n    const res = UrlFetchApp.fetch(articleUrl, { muteHttpExceptions: true });\n    if (res.getResponseCode() === 200) {\n      const html = res.getContentText('UTF-8');\n      const mAuthor = html.match(/([\uac00-\ud7a3a-zA-Z0-9\u00b7\\s]{2,14}\\s*\uae30\uc790)\uc758 \ub2e4\ub978\uae30\uc0ac \ubcf4\uae30/) ||\n                      html.match(/([\uac00-\ud7a3a-zA-Z0-9\u00b7\\s]{2,14}\\s*\uae30\uc790)/) ||\n                      html.match(/name=\"author\"\\s+content=\"([^\"]+)\"/i);\n      if (mAuthor && mAuthor[1]) author = stripTags(mAuthor[1]);\n\n      const mImg = html.match(/property=\"og:image\"\\s+content=\"([^\"]+)\"/i);\n      if (mImg && mImg[1]) thumbUrl = mImg[1].trim();\n\n      const mDate = html.match(/(20\\d{2}[.\\-]\\d{2}[.\\-]\\d{2})/);\n      if (mDate && mDate[1]) dateStr = mDate[1].replace(/-/g, '.');\n    }\n  } catch (e) {}\n\n  if (!author || author === '\uc6e8\uc774\ud06c\uc5c5\ub274\uc2a4') author = '\uace0\uad6c\ud658 \uae30\uc790';\n  return { author: author, thumbUrl: thumbUrl, dateStr: dateStr };\n}\n\nfunction collectFromRss(seenIdx, candidates) {\n  try {\n    const res = UrlFetchApp.fetch('https://www.wakeupnews.co.kr/rss/allArticle.xml', { muteHttpExceptions: true });\n    if (res.getResponseCode() !== 200) return;\n    const xml = res.getContentText('UTF-8');\n    const items = xml.match(/<item>[\\s\\S]*?<\\/item>/gi) || [];\n    for (let i = 0; i < items.length && candidates.length < 30; i++) {\n      const block = items[i];\n      const mLink = block.match(/<link>([\\s\\S]*?)<\\/link>/i);\n      const mTitle = block.match(/<title>([\\s\\S]*?)<\\/title>/i);\n      const mAuthor = block.match(/<author>([\\s\\S]*?)<\\/author>/i);\n      const mCat = block.match(/<category>([\\s\\S]*?)<\\/category>/i);\n      if (!mLink || !mTitle) continue;\n      const url = stripTags(mLink[1]);\n      const mIdx = url.match(/idxno=(\\d+)/);\n      if (!mIdx) continue;\n      const idxno = mIdx[1];\n      const title = stripTags(mTitle[1]);\n      if (!title || seenIdx.has(idxno)) continue;\n      if (title.includes('\uc624\ub298\uc758 \uc6b4\uc138') || title.includes('\uc57c\uad6c') || title.includes('\ub18d\uad6c')) continue;\n      seenIdx.add(idxno);\n      const catText = mCat ? stripTags(mCat[1]) : '';\n      let forced = '';\n      if (catText.includes('\uac74\uac15') || catText.includes('\uc6f0\ub2c8\uc2a4')) forced = 'wellness';\n      else if (catText.includes('\uc0dd\ud65c\ubb38\ud559')) forced = 'humanities';\n      else if (catText.includes('\uae30\ud68d\ud2b9\uc9d1')) forced = 'trends';\n      candidates.push({\n        id: 'wakeup_' + idxno,\n        idxno: idxno,\n        url: 'https://www.wakeupnews.co.kr/news/articleView.html?idxno=' + idxno,\n        title: title,\n        forced: forced,\n        rssAuthor: mAuthor ? stripTags(mAuthor[1]) : ''\n      });\n    }\n  } catch (e) {}\n}\n\nfunction discoverWakeupSectionUrls() {\n  const baseUrl = 'https://www.wakeupnews.co.kr/news/articleList.html?view_type=sm';\n  const targets = [\n    { url: 'https://www.wakeupnews.co.kr/', forced: '' },\n    { url: baseUrl, forced: '' },\n    { url: baseUrl + '&page=2', forced: '' }\n  ];\n  try {\n    const res = UrlFetchApp.fetch(baseUrl, { muteHttpExceptions: true });\n    if (res.getResponseCode() === 200) {\n      const html = res.getContentText('UTF-8');\n      const secMap = [\n        { kw: '\uae30\ud68d\ud2b9\uc9d1', forced: 'trends' },\n        { kw: '\uac74\uac15\u00b7\uc6f0\ub2c8\uc2a4', forced: 'wellness' },\n        { kw: '\uc0dd\ud65c\ubb38\ud559', forced: 'humanities' }\n      ];\n      secMap.forEach(s => {\n        const re = new RegExp('href=\"([^\"]*articleList\\\\.html[^\"]*)\"[^>]*>[\\\\s\\\\S]{0,160}?' + s.kw, 'i');\n        const m = html.match(re);\n        if (m && m[1]) {\n          let u = m[1].replace(/&amp;/g, '&');\n          if (u.startsWith('/')) u = 'https://www.wakeupnews.co.kr' + u;\n          else if (!u.startsWith('http')) u = 'https://www.wakeupnews.co.kr/news/' + u;\n          targets.push({ url: u, forced: s.forced });\n        }\n      });\n    }\n  } catch (e) {}\n  return targets;\n}\n\nfunction syncDailyWakeupNews() {\n  let syncedCount = 0;\n  try {\n    const sh = getOrCreateSheet(POSTS_SHEET_NAME, ['id', 'title', 'category', 'subCategory', 'updated_at', 'data_json']);\n    const existingRows = sh.getDataRange().getValues();\n    const existingIds = new Set(existingRows.slice(1).map(r => String(r[0])));\n\n    const seenIdx = new Set();\n    const candidates = [];\n\n    collectFromRss(seenIdx, candidates);\n\n    const sectionTargets = discoverWakeupSectionUrls();\n    sectionTargets.forEach(sec => {\n      try {\n        const res = UrlFetchApp.fetch(sec.url, { muteHttpExceptions: true });\n        if (res.getResponseCode() !== 200) return;\n        const html = res.getContentText('UTF-8');\n        const linkRegex = /href=\"([^\"]*articleView\\.html\\?idxno=(\\d+)[^\"]*)\"[^>]*>([\\s\\S]*?)<\\/a>/gi;\n        let match;\n        let perSecCount = 0;\n        while ((match = linkRegex.exec(html)) !== null && perSecCount < 8 && candidates.length < 36) {\n          const idxno = match[2];\n          const rawTitle = stripTags(match[3]);\n          if (!rawTitle || rawTitle.length < 8 || seenIdx.has(idxno)) continue;\n          if (rawTitle.includes('\uc624\ub298\uc758 \uc6b4\uc138') || rawTitle.includes('\uc57c\uad6c') || rawTitle.includes('\ub18d\uad6c')) continue;\n          seenIdx.add(idxno);\n          perSecCount++;\n          candidates.push({\n            id: 'wakeup_' + idxno,\n            idxno: idxno,\n            url: 'https://www.wakeupnews.co.kr/news/articleView.html?idxno=' + idxno,\n            title: rawTitle,\n            forced: sec.forced,\n            rssAuthor: ''\n          });\n        }\n      } catch (e) {}\n    });\n\n    const nowIso = new Date().toISOString();\n    const todayFallback = Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy.MM.dd');\n\n    candidates.forEach(item => {\n      if (existingIds.has(item.id)) return;\n      const meta = extractArticleDetailMeta(item.url, item.rssAuthor);\n      const cls = classifyWakeupArticle(item.title, item.forced);\n      const postObj = {\n        id: item.id,\n        category: cls.category,\n        categoryName: cls.categoryName,\n        subCategory: cls.subCategory,\n        badge: cls.subCategory,\n        title: item.title,\n        desc: item.title + ' \u2014 \uc6e8\uc774\ud06c\uc5c5\ub274\uc2a4 \ucd5c\uc2e0 \uae30\uc0ac \uc6d0\ubb38\uc744 \ud655\uc778\ud558\uc138\uc694.',\n        tags: [cls.categoryName, cls.subCategory, '\uc6e8\uc774\ud06c\uc5c5\ub274\uc2a4'],\n        target: meta.author + ' (' + (meta.dateStr || todayFallback) + ')',\n        highlight: '\uc6d0\ubcf8 \uc791\uc131\uc790: ' + meta.author + ' (KST 00:00 \uc790\ub3d9 \ub3d9\uae30\ud654)',\n        articleRef: '\uc6e8\uc774\ud06c\uc5c5\ub274\uc2a4 \uc6d0\ubb38 (' + meta.author + ')',\n        articleUrl: item.url,\n        externalUrl: item.url,\n        thumbUrl: meta.thumbUrl,\n        author: meta.author,\n        date: meta.dateStr || todayFallback,\n        status: '\ubc1c\ud589\uc644\ub8cc',\n        showOnHome: true,\n        details: '<p>' + item.title + '</p><p><strong>\uc6d0\ubcf8 \uc791\uc131\uc790:</strong> ' + meta.author + '</p><p><a href=\"' + item.url + '\" target=\"_blank\" rel=\"noopener noreferrer\">\uc6e8\uc774\ud06c\uc5c5\ub274\uc2a4 \uc6d0\ubb38 \uc804\uccb4 \ubcf4\uae30 \u2197</a></p>'\n      };\n\n      const rowValues = [postObj.id, postObj.title, postObj.category, postObj.subCategory, nowIso, JSON.stringify(postObj)];\n      sh.appendRow(rowValues);\n      existingIds.add(postObj.id);\n      syncedCount++;\n    });\n  } catch (err) {\n    return { syncedCount: syncedCount, error: String(err) };\n  }\n  return { syncedCount: syncedCount };\n}\n\nfunction setupMidnightNewsTrigger() {\n  ScriptApp.getProjectTriggers().forEach(t => {\n    if (t.getHandlerFunction() === 'syncDailyWakeupNews') ScriptApp.deleteTrigger(t);\n  });\n  ScriptApp.newTrigger('syncDailyWakeupNews')\n    .timeBased()\n    .everyDays(1)\n    .atHour(0)\n    .nearMinute(0)\n    .inTimezone('Asia/Seoul')\n    .create();\n}\n\nfunction readJsonColumn(sheet, colIdx) {\n  const rows = sheet.getDataRange().getValues();\n  const list = [];\n  for (let i = 1; i < rows.length; i++) {\n    const raw = rows[i][colIdx];\n    if (!raw) continue;\n    try { list.push(JSON.parse(raw)); } catch (err) {}\n  }\n  return list;\n}\n\nfunction doGet(e) {\n  try {\n    let syncRes = null;\n    if (e && e.parameter && e.parameter.action === 'syncNews') {\n      syncRes = syncDailyWakeupNews();\n    }\n\n    const postSh = getOrCreateSheet(POSTS_SHEET_NAME, ['id', 'title', 'category', 'subCategory', 'updated_at', 'data_json']);\n    const posts = readJsonColumn(postSh, 5);\n\n    const cfgSh = getOrCreateSheet(CONFIG_SHEET_NAME, ['key', 'value_json', 'updated_at']);\n    const cfgRows = cfgSh.getDataRange().getValues();\n    const configs = {};\n    for (let i = 1; i < cfgRows.length; i++) {\n      if (cfgRows[i][0] && cfgRows[i][1]) {\n        try { configs[cfgRows[i][0]] = JSON.parse(cfgRows[i][1]); } catch (err) {}\n      }\n    }\n\n    const inqSh = getOrCreateSheet(INQUIRIES_SHEET_NAME, ['id', 'date', 'name', 'company', 'phone', 'email', 'category', 'message', 'memo', 'status', 'updated_at', 'data_json']);\n    const inquiries = readJsonColumn(inqSh, 11);\n\n    const chatSh = getOrCreateSheet(CHAT_LOGS_SHEET_NAME, ['id', 'sessionId', 'timestamp', 'role', 'senderName', 'senderEmail', 'message', 'pageContext', 'data_json']);\n    const chatLogs = readJsonColumn(chatSh, 8);\n\n    const memSh = getOrCreateSheet(MEMBERS_SHEET_NAME, ['id', 'email', 'name', 'company', 'phone', 'interest', 'passwordHash', 'role', 'status', 'joinedAt', 'lastLoginAt', 'data_json']);\n    const members = readJsonColumn(memSh, 11);\n\n    return jsonOut({\n      status: 'ok',\n      posts: posts,\n      configs: configs,\n      inquiries: inquiries,\n      chatLogs: chatLogs,\n      members: members,\n      count: posts.length,\n      sync: syncRes\n    });\n  } catch (err) {\n    return jsonOut({ status: 'error', message: String(err) });\n  }\n}\n\nfunction doPost(e) {\n  try {\n    const payload = JSON.parse((e && e.postData && e.postData.contents) ? e.postData.contents : '{}');\n    const action = payload.action || 'upsertPost';\n    const nowStr = new Date().toISOString();\n\n    if (action === 'upsertPost' && payload.post && payload.post.id) {\n      const post = payload.post;\n      const sh = getOrCreateSheet(POSTS_SHEET_NAME, ['id', 'title', 'category', 'subCategory', 'updated_at', 'data_json']);\n      const rows = sh.getDataRange().getValues();\n      let foundRow = -1;\n      for (let i = 1; i < rows.length; i++) {\n        if (String(rows[i][0]) === String(post.id)) { foundRow = i + 1; break; }\n      }\n      const rowValues = [post.id, post.title || '', post.category || '', post.subCategory || '', nowStr, JSON.stringify(post)];\n      if (foundRow > 0) sh.getRange(foundRow, 1, 1, 6).setValues([rowValues]);\n      else sh.appendRow(rowValues);\n      return jsonOut({ status: 'ok', action: 'upsertPost', id: post.id });\n    }\n\n    if (action === 'deletePost' && payload.id) {\n      const sh = getOrCreateSheet(POSTS_SHEET_NAME, ['id', 'title', 'category', 'subCategory', 'updated_at', 'data_json']);\n      const rows = sh.getDataRange().getValues();\n      for (let i = rows.length - 1; i >= 1; i--) {\n        if (String(rows[i][0]) === String(payload.id)) sh.deleteRow(i + 1);\n      }\n      return jsonOut({ status: 'ok', action: 'deletePost', id: payload.id });\n    }\n\n    if (action === 'saveConfig' && payload.key) {\n      const cfgSh = getOrCreateSheet(CONFIG_SHEET_NAME, ['key', 'value_json', 'updated_at']);\n      const rows = cfgSh.getDataRange().getValues();\n      let foundRow = -1;\n      for (let i = 1; i < rows.length; i++) {\n        if (String(rows[i][0]) === String(payload.key)) { foundRow = i + 1; break; }\n      }\n      const rowValues = [payload.key, JSON.stringify(payload.value || {}), nowStr];\n      if (foundRow > 0) cfgSh.getRange(foundRow, 1, 1, 3).setValues([rowValues]);\n      else cfgSh.appendRow(rowValues);\n      return jsonOut({ status: 'ok', action: 'saveConfig', key: payload.key });\n    }\n\n    if (action === 'upsertInquiry' && payload.inquiry && payload.inquiry.id) {\n      const inq = payload.inquiry;\n      const sh = getOrCreateSheet(INQUIRIES_SHEET_NAME, ['id', 'date', 'name', 'company', 'phone', 'email', 'category', 'message', 'memo', 'status', 'updated_at', 'data_json']);\n      const rows = sh.getDataRange().getValues();\n      let foundRow = -1;\n      for (let i = 1; i < rows.length; i++) {\n        if (String(rows[i][0]) === String(inq.id)) { foundRow = i + 1; break; }\n      }\n      const rowValues = [\n        inq.id, inq.date || '', inq.name || '', inq.company || '',\n        inq.phone || '', inq.email || '', inq.category || '', inq.message || '',\n        inq.memo || '', inq.status || '\uc811\uc218\uc644\ub8cc', nowStr, JSON.stringify(inq)\n      ];\n      if (foundRow > 0) {\n        sh.getRange(foundRow, 1, 1, 12).setValues([rowValues]);\n      } else {\n        sh.appendRow(rowValues);\n        try {\n          MailApp.sendEmail({\n            to: ADMIN_NOTIFY_EMAIL,\n            replyTo: (inq.email && inq.email.includes('@')) ? inq.email : ADMIN_NOTIFY_EMAIL,\n            subject: '[NAIA.KR \uc0c1\ub2f4\uc811\uc218] ' + (inq.name || '\uace0\uac1d') + ' - ' + (inq.category || '\uc77c\ubc18\ubb38\uc758'),\n            body:\n              '\uc5d4\uc778\uacf5\uc9c0\ub2a5\uc5d0\uc774\uc804\ud2b8\uc5f0\uad6c\uc18c(NAIA.KR) \uacf5\uc2dd \ud648\ud398\uc774\uc9c0\uc5d0 \uc2e0\uaddc \uc0c1\ub2f4\uc774 \uc811\uc218\ub418\uc5c8\uc2b5\ub2c8\ub2e4.\\n\\n' +\n              '\u25a0 \uc811\uc218\uc77c\uc2dc: ' + (inq.date || nowStr) + '\\n' +\n              '\u25a0 \uc131\ud568/\ub2f4\ub2f9\uc790: ' + (inq.name || '-') + '\\n' +\n              '\u25a0 \uc18c\uc18d/\uae30\uad00: ' + (inq.company || '-') + '\\n' +\n              '\u25a0 \uc5f0\ub77d\ucc98: ' + (inq.phone || '-') + '\\n' +\n              '\u25a0 \uc774\uba54\uc77c: ' + (inq.email || '-') + '\\n' +\n              '\u25a0 \ud76c\ub9dd \uc0ac\uc5c5\uc601\uc5ed: ' + (inq.category || '-') + '\\n\\n' +\n              '[\ubb38\uc758 \ub0b4\uc6a9]\\n' + (inq.message || '-') + '\\n\\n' +\n              '\u203b \ubcf8 \uba54\uc77c\uc5d0\uc11c [\ub2f5\uc7a5]\uc744 \ub204\ub974\uc2dc\uba74 \uace0\uac1d \uc774\uba54\uc77c(' + (inq.email || '-') + ')\ub85c \ubc14\ub85c \ud68c\uc2e0\ub429\ub2c8\ub2e4.'\n          });\n        } catch (mailErr) {}\n      }\n      return jsonOut({ status: 'ok', action: 'upsertInquiry', id: inq.id });\n    }\n\n    if (action === 'deleteInquiry' && payload.id) {\n      const sh = getOrCreateSheet(INQUIRIES_SHEET_NAME, ['id', 'date', 'name', 'company', 'phone', 'email', 'category', 'message', 'memo', 'status', 'updated_at', 'data_json']);\n      const rows = sh.getDataRange().getValues();\n      for (let i = rows.length - 1; i >= 1; i--) {\n        if (String(rows[i][0]) === String(payload.id)) sh.deleteRow(i + 1);\n      }\n      return jsonOut({ status: 'ok', action: 'deleteInquiry', id: payload.id });\n    }\n\n    if (action === 'appendChatLog' && payload.log && payload.log.id) {\n      const log = payload.log;\n      const sh = getOrCreateSheet(CHAT_LOGS_SHEET_NAME, ['id', 'sessionId', 'timestamp', 'role', 'senderName', 'senderEmail', 'message', 'pageContext', 'data_json']);\n      const rowValues = [\n        log.id, log.sessionId || '', log.timestamp || nowStr, log.role || 'user',\n        log.senderName || '\ube44\ud68c\uc6d0', log.senderEmail || '', log.message || '',\n        log.pageContext || '', JSON.stringify(log)\n      ];\n      sh.appendRow(rowValues);\n      return jsonOut({ status: 'ok', action: 'appendChatLog', id: log.id });\n    }\n\n    if (action === 'upsertMember' && payload.member && payload.member.email) {\n      const mem = payload.member;\n      const sh = getOrCreateSheet(MEMBERS_SHEET_NAME, ['id', 'email', 'name', 'company', 'phone', 'interest', 'passwordHash', 'role', 'status', 'joinedAt', 'lastLoginAt', 'data_json']);\n      const rows = sh.getDataRange().getValues();\n      let foundRow = -1;\n      for (let i = 1; i < rows.length; i++) {\n        if (String(rows[i][0]) === String(mem.id) || String(rows[i][1]).toLowerCase() === String(mem.email).toLowerCase()) {\n          foundRow = i + 1;\n          break;\n        }\n      }\n      if (foundRow > 0 && payload.mode === 'signup') {\n        return jsonOut({ status: 'error', message: '\uc774\ubbf8 \uac00\uc785\ub41c \uc774\uba54\uc77c \uc8fc\uc18c\uc785\ub2c8\ub2e4.' });\n      }\n      const rowValues = [\n        mem.id || ('mem_' + Date.now()), mem.email, mem.name || '', mem.company || '',\n        mem.phone || '', mem.interest || '', mem.passwordHash || '',\n        mem.role || '\uc77c\ubc18\ud68c\uc6d0', mem.status || '\ud65c\uc131', mem.joinedAt || nowStr,\n        mem.lastLoginAt || nowStr, JSON.stringify(mem)\n      ];\n      if (foundRow > 0) {\n        sh.getRange(foundRow, 1, 1, 12).setValues([rowValues]);\n      } else {\n        sh.appendRow(rowValues);\n        if (payload.mode === 'signup') {\n          try {\n            MailApp.sendEmail({\n              to: ADMIN_NOTIFY_EMAIL,\n              replyTo: (mem.email && mem.email.includes('@')) ? mem.email : ADMIN_NOTIFY_EMAIL,\n              subject: '[NAIA.KR \uc2e0\uaddc\ud68c\uc6d0] ' + (mem.name || '\ud68c\uc6d0') + '\ub2d8 \uac00\uc785 \uc644\ub8cc',\n              body:\n                'NAIA.KR \ud648\ud398\uc774\uc9c0\uc5d0 \uc2e0\uaddc \ud68c\uc6d0\uc774 \uac00\uc785\ud588\uc2b5\ub2c8\ub2e4.\\n\\n' +\n                '\u25a0 \uc131\ud568: ' + (mem.name || '-') + '\\n' +\n                '\u25a0 \uc774\uba54\uc77c: ' + (mem.email || '-') + '\\n' +\n                '\u25a0 \uc5f0\ub77d\ucc98: ' + (mem.phone || '-') + '\\n' +\n                '\u25a0 \uc18c\uc18d/\uae30\uad00: ' + (mem.company || '-') + '\\n' +\n                '\u25a0 \uad00\uc2ec \uc0ac\uc5c5\uc601\uc5ed: ' + (mem.interest || '-') + '\\n' +\n                '\u25a0 \uac00\uc785\uc77c\uc2dc: ' + (mem.joinedAt || nowStr)\n            });\n          } catch (mailErr) {}\n        }\n      }\n      return jsonOut({ status: 'ok', action: 'upsertMember', id: rowValues[0] });\n    }\n\n    if (action === 'deleteMember' && payload.id) {\n      const sh = getOrCreateSheet(MEMBERS_SHEET_NAME, ['id', 'email', 'name', 'company', 'phone', 'interest', 'passwordHash', 'role', 'status', 'joinedAt', 'lastLoginAt', 'data_json']);\n      const rows = sh.getDataRange().getValues();\n      for (let i = rows.length - 1; i >= 1; i--) {\n        if (String(rows[i][0]) === String(payload.id)) sh.deleteRow(i + 1);\n      }\n      return jsonOut({ status: 'ok', action: 'deleteMember', id: payload.id });\n    }\n\n    return jsonOut({ status: 'ok', message: 'ping' });\n  } catch (err) {\n    return jsonOut({ status: 'error', message: String(err) });\n  }\n}\n";
 
     function getGasDbUrl() {
       try {
@@ -4037,6 +4246,13 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
         if (data && data.status === 'ok') {
           updateGasDbBadge(true, '클라우드 DB 연결됨');
           mergeCloudPostsIntoCatalog(data.posts || []);
+          if (data.configs && Array.isArray(data.configs.menu_config_v4) && data.configs.menu_config_v4.length) {
+            _menuConfigState = reconcileBuiltInMenuItems(data.configs.menu_config_v4);
+            try { localStorage.setItem(MENU_CONFIG_STORAGE_KEY, JSON.stringify(_menuConfigState)); } catch (e) {}
+            applyMenuConfigToDom();
+            if (typeof renderAdminMenuManager === 'function') renderAdminMenuManager();
+            if (typeof renderPinAccessMatrix === 'function') renderPinAccessMatrix();
+          }
           showToast(`클라우드 DB 연결 성공! (저장된 글 ${data.count || 0}건 동기화)`, 'success');
         } else {
           showToast('연결 응답을 확인해 주세요.', 'error');
@@ -4096,13 +4312,10 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
       const url = getGasDbUrl();
       const inp = document.getElementById('adminGasDbUrlInput');
       if (inp && url) inp.value = url;
+      loadChatLogsAndMembersLocal();
       if (url) {
         updateGasDbBadge(true, '클라우드 DB 연결됨');
-        try {
-          const res = await fetch(url);
-          const data = await res.json();
-          if (data && data.status === 'ok') mergeCloudPostsIntoCatalog(data.posts || []);
-        } catch (e) {}
+        await syncAllFromGasDb(false);
       }
     });
 
@@ -4331,12 +4544,15 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
       if (inquiriesData[idx]) {
         inquiriesData[idx].memo = newMemo.trim();
         saveInquiriesState();
+        postToGasDb({ action: 'upsertInquiry', inquiry: inquiriesData[idx] });
       }
     }
 
     function deleteCrmRow(idx) {
+      const target = inquiriesData[idx];
       inquiriesData.splice(idx, 1);
       saveInquiriesState();
+      if (target && target.id) postToGasDb({ action: 'deleteInquiry', id: target.id });
       renderAdminTables();
       showToast('선택한 상담 행이 삭제되었습니다.');
     }
@@ -4534,10 +4750,15 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
             tabHtml += `<button type="button" onclick="openProtectedEduItem('practice', 'https://www.naia.kr/rotary-3', '국제로타리3650지구 (3강 실습)')" class="px-4 py-3.5 text-xs sm:text-sm whitespace-nowrap transition border-b-2 border-transparent text-amber-700 hover:text-[#1D63DC] font-bold">🔒 AI교육실습 (국제로타리3650지구 3강 ↗)</button>`;
             tabHtml += `<button type="button" onclick="openProtectedEduItem('practice', 'https://www.naia.kr/writing-studio', 'AI 글쓰기 기획과 초고 작성')" class="px-4 py-3.5 text-xs sm:text-sm whitespace-nowrap transition border-b-2 border-transparent text-amber-700 hover:text-[#1D63DC] font-bold">🔒 AI교육실습 (AI 글쓰기 기획과 초고 작성 ↗)</button>`;
           } else if (groupKey === 'edu' && s === 'AI앱모음') {
-            tabHtml += `<button type="button" onclick="openProtectedAiApp('https://www.naia.kr/slide_design/', '슬라이드·인포그래픽 디자인')" class="px-4 py-3.5 text-xs sm:text-sm whitespace-nowrap transition border-b-2 border-transparent text-indigo-700 hover:text-[#1D63DC] font-bold">🔒 AI앱모음 · 슬라이드·인포그래픽 디자인 ↗</button>`;
-            tabHtml += `<button type="button" onclick="openProtectedAiApp('https://www.naia.kr/image-generation/', '아이디어를 이미지로')" class="px-4 py-3.5 text-xs sm:text-sm whitespace-nowrap transition border-b-2 border-transparent text-cyan-700 hover:text-[#1D63DC] font-bold">🔒 AI앱모음 · 아이디어를 이미지로 ↗</button>`;
-            tabHtml += `<button type="button" onclick="runWithMenuPermission('pin', 'AI영상실습', showVideoPracticePage)" class="px-4 py-3.5 text-xs sm:text-sm whitespace-nowrap transition border-b-2 border-transparent text-emerald-700 hover:text-[#1D63DC] font-bold">🔒 AI앱모음 · AI영상실습</button>`;
-            tabHtml += `<a href="https://www.naia.kr/excel-ai-data-analyst" target="_blank" rel="noopener noreferrer" class="px-4 py-3.5 text-xs sm:text-sm whitespace-nowrap transition border-b-2 border-transparent text-sky-700 hover:text-[#1D63DC] font-bold">📊 AI앱모음 · 엑셀 AI 데이터 분석·시각화 실전 (김숙명강사 제공) ↗</a>`;
+            const eduMenu = (typeof _menuConfigState !== 'undefined' && Array.isArray(_menuConfigState)) ? _menuConfigState.find(m => m.key === 'edu') : null;
+            const appsSub = eduMenu && Array.isArray(eduMenu.subs) ? eduMenu.subs.find(sb => sb.key === 'AI앱모음') : null;
+            const appItems = (appsSub && Array.isArray(appsSub.items)) ? appsSub.items : [];
+            appItems.forEach(app => {
+              const icon = app.access === 'pin' ? '🔒' : '🌐';
+              const safeLabel = escapeHtml(app.label);
+              const safeKey = String(app.key || '').replace(/'/g, '');
+              tabHtml += `<button type="button" onclick="launchAiAppByKey('${safeKey}')" class="px-4 py-3.5 text-xs sm:text-sm whitespace-nowrap transition border-b-2 border-transparent text-indigo-700 hover:text-[#1D63DC] font-bold">${icon} AI앱모음 · ${safeLabel}${app.url ? ' ↗' : ''}</button>`;
+            });
           } else {
             const isAct = activeKey === s;
             tabHtml += `<button type="button" onclick="navigateMenuDriven('${groupKey}', '${s}')" class="px-4 py-3.5 text-xs sm:text-sm whitespace-nowrap transition border-b-2 ${isAct ? 'border-[#1D63DC] text-[#1D63DC] font-extrabold' : 'border-transparent text-slate-600 hover:text-[#1D63DC] font-medium'}">${s}</button>`;
@@ -5861,6 +6082,9 @@ function closeArticleModal() {
       }
       container.appendChild(msgDiv);
       container.scrollTop = container.scrollHeight;
+      if (typeof recordChatLogEntry === 'function') {
+        recordChatLogEntry(role, text);
+      }
     }
 
     function generateAiReply(q) {
@@ -5915,11 +6139,11 @@ function closeArticleModal() {
       },
       privacy: {
         title: '<i class="fa-solid fa-shield-halved text-cyan-400"></i> 개인정보처리방침',
-        body: '<p><strong>1. 개인정보 수집 및 이용 목적</strong><br/>엔인공지능에이전트연구소는 AI 솔루션 도입 문의, 교육 상담, 파트너십 제휴 신청 접수 및 회신을 위해 성명, 회사명, 연락처, 이메일 주소를 필수 수집합니다.</p><p><strong>2. 개인정보의 보유 및 이용 기간</strong><br/>수집된 정보는 상담 목적이 완료된 후 원칙적으로 지체 없이 파기하며, 관계 법령에 따라 보존할 필요가 있는 경우 최대 1년간 안전하게 분리 보관합니다.</p><p><strong>3. 개인정보보호책임자</strong><br/>성명: 신홍보 (홍보실장)<br/>연락처: 02-521-8171 | 팩스: 02-521-8730 | 이메일: khkoh220@naver.com</p>'
+        body: '<p><strong>1. 개인정보 수집 및 이용 목적</strong><br/>엔인공지능에이전트연구소는 AI 솔루션 도입 문의, 교육 상담, 파트너십 제휴 신청 접수 및 회신을 위해 성명, 회사명, 연락처, 이메일 주소를 필수 수집합니다.</p><p><strong>2. 개인정보의 보유 및 이용 기간</strong><br/>수집된 정보는 상담 목적이 완료된 후 원칙적으로 지체 없이 파기하며, 관계 법령에 따라 보존할 필요가 있는 경우 최대 1년간 안전하게 분리 보관합니다.</p><p><strong>3. 개인정보보호책임자</strong><br/>성명: 신홍보 (홍보실장)<br/>연락처: 02-521-8171 | 팩스: 02-521-8730 | 이메일: ceo@naia.kr · contact@naia.kr (대표연동: khkoh220@naver.com)</p>'
       },
       youth: {
         title: '<i class="fa-solid fa-child-reaching text-cyan-400"></i> 청소년보호정책',
-        body: '<p>엔인공지능에이전트연구소는 청소년이 유해한 환경으로부터 보호받고 유익한 AI 교육 및 인문학 콘텐츠를 접할 수 있도록 청소년보호법에 의거하여 청소년보호정책을 시행하고 있습니다.</p><p><strong>1. 유해정보 차단 및 예방</strong><br/>연구소의 모든 AI 생성 텍스트, 웹툰, 미디어 콘텐츠는 청소년 유해성 여부를 엄격히 사전 필터링합니다.</p><p><strong>2. 청소년보호책임자</strong><br/>성명: 신홍보 (홍보실장)<br/>직통전화: 02-521-8171 / 이메일: khkoh220@naver.com</p>'
+        body: '<p>엔인공지능에이전트연구소는 청소년이 유해한 환경으로부터 보호받고 유익한 AI 교육 및 인문학 콘텐츠를 접할 수 있도록 청소년보호법에 의거하여 청소년보호정책을 시행하고 있습니다.</p><p><strong>1. 유해정보 차단 및 예방</strong><br/>연구소의 모든 AI 생성 텍스트, 웹툰, 미디어 콘텐츠는 청소년 유해성 여부를 엄격히 사전 필터링합니다.</p><p><strong>2. 청소년보호책임자</strong><br/>성명: 신홍보 (홍보실장)<br/>직통전화: 02-521-8171 / 이메일: ceo@naia.kr · contact@naia.kr (대표연동: khkoh220@naver.com)</p>'
       },
       copyright: {
         title: '<i class="fa-solid fa-copyright text-cyan-400"></i> 저작권보호정책',
@@ -5927,7 +6151,7 @@ function closeArticleModal() {
       },
       email: {
         title: '<i class="fa-solid fa-envelope-circle-check text-cyan-400"></i> 이메일무단수집거부',
-        body: '<p>본 웹사이트에 게시된 이메일 주소(khkoh220@naver.com 등)가 전자우편 수집 프로그램이나 그 밖의 기술적 장치를 이용하여 무단으로 수집되는 것을 거부합니다.</p><p>이를 위반하여 무단 수집할 경우 정보통신망 이용촉진 및 정보보호 등에 관한 법률 제50조의2, 제65조의1 등에 의해 형사처벌될 수 있음을 유념하시기 바랍니다.</p>'
+        body: '<p>본 웹사이트에 게시된 이메일 주소(ceo@naia.kr, contact@naia.kr, khkoh220@naver.com 등)가 전자우편 수집 프로그램이나 그 밖의 기술적 장치를 이용하여 무단으로 수집되는 것을 거부합니다.</p><p>이를 위반하여 무단 수집할 경우 정보통신망 이용촉진 및 정보보호 등에 관한 법률 제50조의2, 제65조의1 등에 의해 형사처벌될 수 있음을 유념하시기 바랍니다.</p>'
       }
     };
 
@@ -6035,6 +6259,7 @@ function closeArticleModal() {
       if (inquiriesData[idx]) {
         inquiriesData[idx].status = inquiriesData[idx].status === '접수완료' ? '완료' : '접수완료';
         saveInquiriesState();
+        postToGasDb({ action: 'upsertInquiry', inquiry: inquiriesData[idx] });
         renderAdminTables();
         showToast('상담 건의 처리 상태가 변경되었습니다.');
       }
@@ -6135,10 +6360,12 @@ function closeArticleModal() {
 
           inquiriesData.unshift(newInquiry);
           saveInquiriesState();
+          postToGasDb({ action: 'upsertInquiry', inquiry: newInquiry });
           renderAdminTables();
 
           inqForm.reset();
-          showToast('상담 신청이 성공적으로 접수되었습니다. 관리자 CRM에 등록되었습니다.', 'success');
+          prefillInquiryFromMember();
+          showToast('상담 신청이 성공적으로 접수되어 관리자 CRM 및 구글 시트 DB에 저장되었습니다.', 'success');
         });
       }
 
@@ -7359,7 +7586,11 @@ function closeArticleModal() {
         localStorage.setItem(MENU_CONFIG_STORAGE_KEY, JSON.stringify(_menuConfigState));
       } catch (e) {}
       applyMenuConfigToDom();
-      showToast('3단계 메뉴·위치·색상·권한 설정이 저장되어 즉시 반영되었습니다.', 'success');
+      if (typeof renderPinAccessMatrix === 'function') renderPinAccessMatrix();
+      if (typeof postToGasDb === 'function') {
+        postToGasDb({ action: 'saveConfig', key: 'menu_config_v4', value: _menuConfigState });
+      }
+      showToast('3단계 메뉴·위치·색상·권한 설정이 저장되어 클라우드 시트와 즉시 동기화되었습니다.', 'success');
     }
 
     function resetMenuConfigToDefault() {
@@ -7547,6 +7778,552 @@ function closeArticleModal() {
 
     document.addEventListener('DOMContentLoaded', renderVideoPracticeCourses);
 
+  
+    // =========================================================================
+    // v6.0.0: Google Sheets 5-Tab Sync + 한비서 상담 로그 + 홈페이지 회원 관리
+    // =========================================================================
+    let chatLogsData = [];
+    let membersData = [];
+    let currentMember = null;
+
+    async function postToGasDb(payload) {
+      const url = getGasDbUrl();
+      if (!url) return null;
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        updateGasDbBadge(true, '클라우드 DB 동기화 완료');
+        return await res.json();
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function getKstNowString() {
+      const d = new Date(Date.now() + 9 * 3600 * 1000);
+      return d.toISOString().slice(0, 19).replace('T', ' ');
+    }
+
+    function getChatSessionId() {
+      let sid = sessionStorage.getItem('naia_chat_session_id');
+      if (!sid) {
+        sid = 'sess_' + Date.now().toString(36);
+        sessionStorage.setItem('naia_chat_session_id', sid);
+      }
+      return sid;
+    }
+
+    function loadChatLogsAndMembersLocal() {
+      try {
+        const savedLogs = localStorage.getItem('naia_chat_logs_v1');
+        chatLogsData = savedLogs ? JSON.parse(savedLogs) : [];
+      } catch (e) { chatLogsData = []; }
+      try {
+        const savedMems = localStorage.getItem('naia_members_v1');
+        membersData = savedMems ? JSON.parse(savedMems) : [];
+      } catch (e) { membersData = []; }
+      try {
+        const curMem = localStorage.getItem('naia_current_member_v1');
+        currentMember = curMem ? JSON.parse(curMem) : null;
+      } catch (e) { currentMember = null; }
+      updateMemberAuthUi();
+      renderChatLogsTable();
+      renderMembersTable();
+    }
+
+    function mergeCloudArrayById(localArr, cloudArr) {
+      if (!Array.isArray(cloudArr) || !cloudArr.length) return localArr;
+      const map = new Map();
+      localArr.forEach(item => { if (item && item.id) map.set(item.id, item); });
+      cloudArr.forEach(item => { if (item && item.id) map.set(item.id, item); });
+      return Array.from(map.values()).sort((a, b) => String(b.date || b.timestamp || b.joinedAt || '').localeCompare(String(a.date || a.timestamp || a.joinedAt || '')));
+    }
+
+    async function syncAllFromGasDb(showFeedback) {
+      const url = getGasDbUrl();
+      if (!url) return;
+      try {
+        const res = await fetch(url);
+        const data = await res.json();
+        if (data && data.status === 'ok') {
+          mergeCloudPostsIntoCatalog(data.posts || []);
+          if (Array.isArray(data.inquiries)) {
+            inquiriesData = mergeCloudArrayById(inquiriesData, data.inquiries);
+            saveInquiriesState();
+          }
+          if (Array.isArray(data.chatLogs)) {
+            chatLogsData = mergeCloudArrayById(chatLogsData, data.chatLogs);
+            try { localStorage.setItem('naia_chat_logs_v1', JSON.stringify(chatLogsData)); } catch (e) {}
+          }
+          if (Array.isArray(data.members)) {
+            membersData = mergeCloudArrayById(membersData, data.members);
+            try { localStorage.setItem('naia_members_v1', JSON.stringify(membersData)); } catch (e) {}
+          }
+          renderAdminTables();
+          renderChatLogsTable();
+          renderMembersTable();
+          updateGasDbBadge(true, '클라우드 DB 연결됨');
+          if (showFeedback) {
+            showToast(`구글 시트 동기화 완료 (상담 ${inquiriesData.length}건 · 로그 ${chatLogsData.length}건 · 회원 ${membersData.length}명)`, 'success');
+          }
+        }
+      } catch (e) {
+        if (showFeedback) showToast('구글 시트 동기화 중 오류가 발생했습니다.', 'error');
+      }
+    }
+
+    function recordChatLogEntry(role, rawHtmlText) {
+      const cleanText = String(rawHtmlText || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+      if (!cleanText) return;
+      const entry = {
+        id: 'chat_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        sessionId: getChatSessionId(),
+        timestamp: getKstNowString(),
+        role: role === 'user' ? '고객질문' : '한비서답변',
+        senderName: currentMember ? currentMember.name : '비회원 방문자',
+        senderEmail: currentMember ? currentMember.email : '',
+        message: cleanText,
+        pageContext: (typeof currentMainView !== 'undefined' ? currentMainView : 'landing')
+      };
+      chatLogsData.unshift(entry);
+      if (chatLogsData.length > 500) chatLogsData = chatLogsData.slice(0, 500);
+      try { localStorage.setItem('naia_chat_logs_v1', JSON.stringify(chatLogsData)); } catch (e) {}
+      renderChatLogsTable();
+      postToGasDb({ action: 'appendChatLog', log: entry });
+    }
+
+    function renderChatLogsTable() {
+      const badge = document.getElementById('adminChatLogBadge');
+      if (badge) badge.textContent = chatLogsData.length;
+      const tbody = document.getElementById('adminChatLogsTableBody');
+      if (!tbody) return;
+      const qEl = document.getElementById('chatLogSearchInput');
+      const q = qEl ? qEl.value.toLowerCase().trim() : '';
+      const filtered = chatLogsData.filter(l => {
+        if (!q) return true;
+        return [l.message, l.senderName, l.senderEmail, l.role, l.sessionId].some(v => String(v || '').toLowerCase().includes(q));
+      });
+      if (!filtered.length) {
+        tbody.innerHTML = '<tr><td colspan="6" class="py-8 text-center text-slate-500">기록된 한비서 상담 로그가 없습니다.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = filtered.map(l => `
+        <tr class="hover:bg-slate-900/60 transition">
+          <td class="py-2.5 px-3 text-slate-400 whitespace-nowrap">${escapeHtml(l.timestamp)}</td>
+          <td class="py-2.5 px-3 font-mono text-[11px] text-slate-500">${escapeHtml(l.sessionId)}</td>
+          <td class="py-2.5 px-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${l.role === '고객질문' ? 'bg-amber-950 text-amber-300 border border-amber-500/40' : 'bg-cyan-950 text-cyan-300 border border-cyan-500/40'}">${escapeHtml(l.role)}</span></td>
+          <td class="py-2.5 px-3 whitespace-nowrap">${escapeHtml(l.senderName || '비회원')}${l.senderEmail ? '<br/><span class="text-[10px] text-slate-500">' + escapeHtml(l.senderEmail) + '</span>' : ''}</td>
+          <td class="py-2.5 px-3 leading-relaxed">${escapeHtml(l.message)}</td>
+          <td class="py-2.5 px-3 text-slate-400">${escapeHtml(l.pageContext || 'landing')}</td>
+        </tr>
+      `).join('');
+    }
+
+    function downloadChatLogsCsv() {
+      const headers = ['일시(KST)', '세션ID', '구분', '이용자', '이메일', '대화내용', '위치'];
+      const rows = chatLogsData.map(l => [l.timestamp, l.sessionId, l.role, l.senderName, l.senderEmail, l.message, l.pageContext]);
+      downloadArrayAsCsv('NAIA_한비서_상담로그_' + new Date().toISOString().slice(0, 10) + '.csv', headers, rows);
+    }
+
+    async function hashMemberPassword(pw) {
+      try {
+        const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('naia_salt_' + pw));
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+      } catch (e) {
+        return btoa(unescape(encodeURIComponent(pw)));
+      }
+    }
+
+    function openMemberAuthModal() {
+      const modal = document.getElementById('memberAuthModal');
+      if (!modal) return;
+      updateMemberAuthUi();
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeMemberAuthModal() {
+      const modal = document.getElementById('memberAuthModal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function switchMemberAuthTab(tab) {
+      const loginForm = document.getElementById('memberLoginForm');
+      const signupForm = document.getElementById('memberSignupForm');
+      const btnL = document.getElementById('tabBtnMemberLogin');
+      const btnS = document.getElementById('tabBtnMemberSignup');
+      if (tab === 'login') {
+        loginForm.classList.remove('hidden');
+        signupForm.classList.add('hidden');
+        btnL.className = 'py-2 rounded-lg text-xs font-bold bg-cyan-500 text-slate-950 transition';
+        btnS.className = 'py-2 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition';
+      } else {
+        loginForm.classList.add('hidden');
+        signupForm.classList.remove('hidden');
+        btnS.className = 'py-2 rounded-lg text-xs font-bold bg-emerald-500 text-slate-950 transition';
+        btnL.className = 'py-2 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition';
+      }
+    }
+
+    function updateMemberAuthUi() {
+      const label = document.getElementById('memberAuthLabel');
+      const signedBox = document.getElementById('memberSignedInBox');
+      const tabsWrap = document.getElementById('memberAuthTabsWrap');
+      if (currentMember) {
+        if (label) label.textContent = currentMember.name + '님';
+        if (signedBox) signedBox.classList.remove('hidden');
+        if (tabsWrap) tabsWrap.classList.add('hidden');
+        const nEl = document.getElementById('signedInMemberName');
+        const mEl = document.getElementById('signedInMemberMeta');
+        if (nEl) nEl.textContent = currentMember.name + ' (' + (currentMember.company || '개인회원') + ')';
+        if (mEl) mEl.textContent = currentMember.email + ' · ' + (currentMember.interest || '일반');
+        prefillInquiryFromMember();
+      } else {
+        if (label) label.textContent = '로그인 / 회원가입';
+        if (signedBox) signedBox.classList.add('hidden');
+        if (tabsWrap) tabsWrap.classList.remove('hidden');
+      }
+    }
+
+    function prefillInquiryFromMember() {
+      if (!currentMember) return;
+      const setIfEmpty = (id, val) => {
+        const el = document.getElementById(id);
+        if (el && !el.value && val) el.value = val;
+      };
+      setIfEmpty('inqName', currentMember.name);
+      setIfEmpty('inqCompany', currentMember.company);
+      setIfEmpty('inqPhone', currentMember.phone);
+      setIfEmpty('inqEmail', currentMember.email);
+    }
+
+    function logoutMember() {
+      currentMember = null;
+      try { localStorage.removeItem('naia_current_member_v1'); } catch (e) {}
+      updateMemberAuthUi();
+      closeMemberAuthModal();
+      showToast('로그아웃되었습니다.', 'info');
+    }
+
+    function renderMembersTable() {
+      const badge = document.getElementById('adminMemberBadge');
+      if (badge) badge.textContent = membersData.length;
+      const tbody = document.getElementById('adminMembersTableBody');
+      if (!tbody) return;
+      const qEl = document.getElementById('memberSearchInput');
+      const q = qEl ? qEl.value.toLowerCase().trim() : '';
+      const filtered = membersData.map((m, idx) => ({ ...m, _idx: idx })).filter(m => {
+        if (!q) return true;
+        return [m.name, m.email, m.company, m.phone, m.interest].some(v => String(v || '').toLowerCase().includes(q));
+      });
+      if (!filtered.length) {
+        tbody.innerHTML = '<tr><td colspan="8" class="py-8 text-center text-slate-500">등록된 홈페이지 가입자가 없습니다.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = filtered.map(m => `
+        <tr class="hover:bg-slate-900/60 transition">
+          <td class="py-2.5 px-3 text-slate-400 whitespace-nowrap">${escapeHtml(m.joinedAt || '-')}</td>
+          <td class="py-2.5 px-3 font-bold text-white whitespace-nowrap">${escapeHtml(m.name)}</td>
+          <td class="py-2.5 px-3 text-cyan-300">${escapeHtml(m.email)}</td>
+          <td class="py-2.5 px-3 whitespace-nowrap">${escapeHtml(m.phone || '-')}</td>
+          <td class="py-2.5 px-3">${escapeHtml(m.company || '-')}</td>
+          <td class="py-2.5 px-3 text-amber-300">${escapeHtml(m.interest || '-')}</td>
+          <td class="py-2.5 px-3 text-center">
+            <button onclick="toggleMemberStatus(${m._idx})" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${m.status === '정지' ? 'bg-rose-950 text-rose-300 border border-rose-500' : 'bg-emerald-950 text-emerald-300 border border-emerald-500'}">${escapeHtml(m.status || '활성')}</button>
+          </td>
+          <td class="py-2.5 px-3 text-center">
+            <button onclick="deleteMemberRow(${m._idx})" class="text-slate-500 hover:text-rose-400 transition"><i class="fa-solid fa-trash"></i></button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function toggleMemberStatus(idx) {
+      if (!membersData[idx]) return;
+      membersData[idx].status = membersData[idx].status === '정지' ? '활성' : '정지';
+      try { localStorage.setItem('naia_members_v1', JSON.stringify(membersData)); } catch (e) {}
+      postToGasDb({ action: 'upsertMember', member: membersData[idx] });
+      renderMembersTable();
+      showToast('회원 상태가 변경되었습니다.', 'info');
+    }
+
+    function deleteMemberRow(idx) {
+      const target = membersData[idx];
+      membersData.splice(idx, 1);
+      try { localStorage.setItem('naia_members_v1', JSON.stringify(membersData)); } catch (e) {}
+      if (target && target.id) postToGasDb({ action: 'deleteMember', id: target.id });
+      renderMembersTable();
+      showToast('회원 계정이 삭제되었습니다.', 'info');
+    }
+
+    function downloadMembersCsv() {
+      const headers = ['가입일시', '성함', '이메일', '연락처', '소속/기관', '관심사업영역', '상태'];
+      const rows = membersData.map(m => [m.joinedAt, m.name, m.email, m.phone, m.company, m.interest, m.status]);
+      downloadArrayAsCsv('NAIA_가입자_명단_' + new Date().toISOString().slice(0, 10) + '.csv', headers, rows);
+    }
+
+    function downloadArrayAsCsv(filename, headers, rows) {
+      const esc = v => '"' + String(v || '').replace(/"/g, '""') + '"';
+      const csv = '\uFEFF' + [headers.map(esc).join(','), ...rows.map(r => r.map(esc).join(','))].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const signupForm = document.getElementById('memberSignupForm');
+      if (signupForm) {
+        signupForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const name = document.getElementById('memRegName').value.trim();
+          const phone = document.getElementById('memRegPhone').value.trim();
+          const email = document.getElementById('memRegEmail').value.trim().toLowerCase();
+          const company = document.getElementById('memRegCompany').value.trim();
+          const interest = document.getElementById('memRegInterest').value;
+          const pw = document.getElementById('memRegPw').value;
+          const pw2 = document.getElementById('memRegPwConfirm').value;
+          if (pw !== pw2) { showToast('비밀번호 확인이 일치하지 않습니다.', 'error'); return; }
+          if (membersData.some(m => String(m.email).toLowerCase() === email)) {
+            showToast('이미 가입된 이메일입니다.', 'error');
+            return;
+          }
+          const pwHash = await hashMemberPassword(pw);
+          const nowStr = getKstNowString();
+          const newMem = {
+            id: 'mem_' + Date.now(),
+            email, name, company, phone, interest,
+            passwordHash: pwHash,
+            role: '일반회원',
+            status: '활성',
+            joinedAt: nowStr,
+            lastLoginAt: nowStr
+          };
+          const gasRes = await postToGasDb({ action: 'upsertMember', member: newMem, mode: 'signup' });
+          if (gasRes && gasRes.status === 'error') {
+            showToast(gasRes.message || '회원가입 처리 중 오류가 발생했습니다.', 'error');
+            return;
+          }
+          membersData.unshift(newMem);
+          currentMember = newMem;
+          try {
+            localStorage.setItem('naia_members_v1', JSON.stringify(membersData));
+            localStorage.setItem('naia_current_member_v1', JSON.stringify(currentMember));
+          } catch (err) {}
+          signupForm.reset();
+          updateMemberAuthUi();
+          renderMembersTable();
+          closeMemberAuthModal();
+          showToast(name + '님, 회원가입이 완료되어 자동 로그인되었습니다.', 'success');
+        });
+      }
+
+      const loginForm = document.getElementById('memberLoginForm');
+      if (loginForm) {
+        loginForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const email = document.getElementById('memLoginEmail').value.trim().toLowerCase();
+          const pw = document.getElementById('memLoginPw').value;
+          const pwHash = await hashMemberPassword(pw);
+          let found = membersData.find(m => String(m.email).toLowerCase() === email && m.passwordHash === pwHash);
+          if (!found) {
+            await syncAllFromGasDb(false);
+            found = membersData.find(m => String(m.email).toLowerCase() === email && m.passwordHash === pwHash);
+          }
+          if (!found) {
+            showToast('이메일 또는 비밀번호가 올바르지 않습니다.', 'error');
+            return;
+          }
+          if (found.status === '정지') {
+            showToast('관리자에 의해 정지된 계정입니다. 문의해 주세요.', 'error');
+            return;
+          }
+          found.lastLoginAt = getKstNowString();
+          currentMember = found;
+          try {
+            localStorage.setItem('naia_members_v1', JSON.stringify(membersData));
+            localStorage.setItem('naia_current_member_v1', JSON.stringify(currentMember));
+          } catch (err) {}
+          postToGasDb({ action: 'upsertMember', member: found });
+          loginForm.reset();
+          updateMemberAuthUi();
+          closeMemberAuthModal();
+          showToast(found.name + '님, 환영합니다!', 'success');
+        });
+      }
+    });
+  
+    // =========================================================================
+    // v6.0.1: AI앱모음 · AI교육실습 통합 공개/PIN 매트릭스 & 빠른 신규 앱 추가
+    // =========================================================================
+    function getEduPracticeAndAppsItems() {
+      if (typeof _menuConfigState === 'undefined' || !Array.isArray(_menuConfigState)) return [];
+      const eduMenu = _menuConfigState.find(m => m.key === 'edu');
+      if (!eduMenu || !Array.isArray(eduMenu.subs)) return [];
+      const list = [];
+      ['AI앱모음', 'AI교육실습'].forEach(subKey => {
+        const sub = eduMenu.subs.find(s => s.key === subKey);
+        if (sub && Array.isArray(sub.items)) {
+          sub.items.forEach((item, idx) => {
+            list.push({ subKey, idx, item });
+          });
+        }
+      });
+      return list;
+    }
+
+    function renderPinAccessMatrix() {
+      const tbody = document.getElementById('pinAccessMatrixBody');
+      if (!tbody) return;
+      const rows = getEduPracticeAndAppsItems();
+      if (!rows.length) {
+        tbody.innerHTML = '<tr><td colspan="5" class="py-6 text-center text-slate-500">표시할 앱 또는 실습 항목이 없습니다.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = rows.map(({ subKey, idx, item }) => {
+        const isPin = item.access === 'pin';
+        const customPin = item.pin || '';
+        const safeSub = subKey.replace(/'/g, '');
+        return `
+          <tr class="hover:bg-slate-900/60 transition">
+            <td class="py-2.5 px-3 whitespace-nowrap">
+              <span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 text-[10px] font-bold">${escapeHtml(subKey)}</span>
+            </td>
+            <td class="py-2.5 px-3 font-bold text-white">${escapeHtml(item.label)}</td>
+            <td class="py-2.5 px-3 text-[11px] text-cyan-300 max-w-[200px] truncate">${escapeHtml(item.url || '내부 섹션')}</td>
+            <td class="py-2.5 px-3 text-center whitespace-nowrap">
+              <button type="button" onclick="togglePinMatrixAccess('${safeSub}', ${idx})"
+                class="px-2.5 py-1 rounded-full text-[11px] font-extrabold transition ${isPin ? 'bg-amber-950 text-amber-300 border border-amber-500/60' : 'bg-emerald-950 text-emerald-300 border border-emerald-500/60'}">
+                ${isPin ? '🔒 4자리 PIN 잠금' : '🌐 누구나 사용(공개)'}
+              </button>
+            </td>
+            <td class="py-2.5 px-3 text-center whitespace-nowrap">
+              <input type="text" maxlength="4" inputmode="numeric" value="${escapeHtml(customPin)}" placeholder="기본(3650)"
+                onchange="updatePinMatrixCode('${safeSub}', ${idx}, this.value)"
+                class="w-24 px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 text-center text-xs text-white font-bold tracking-widest" />
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function togglePinMatrixAccess(subKey, idx) {
+      const eduMenu = _menuConfigState.find(m => m.key === 'edu');
+      const sub = eduMenu && eduMenu.subs ? eduMenu.subs.find(s => s.key === subKey) : null;
+      if (!sub || !sub.items || !sub.items[idx]) return;
+      sub.items[idx].access = sub.items[idx].access === 'pin' ? 'public' : 'pin';
+      saveAndApplyMenuConfig();
+      renderAdminMenuManager();
+    }
+
+    function updatePinMatrixCode(subKey, idx, rawVal) {
+      const val = String(rawVal || '').trim();
+      if (val && !/^\d{4}$/.test(val)) {
+        showToast('비밀번호는 숫자 4자리로 입력해 주세요. (비워두면 기본값 적용)', 'error');
+        renderPinAccessMatrix();
+        return;
+      }
+      const eduMenu = _menuConfigState.find(m => m.key === 'edu');
+      const sub = eduMenu && eduMenu.subs ? eduMenu.subs.find(s => s.key === subKey) : null;
+      if (!sub || !sub.items || !sub.items[idx]) return;
+      sub.items[idx].pin = val;
+      saveAndApplyMenuConfig();
+    }
+
+    function handleQuickAddAiApp(e) {
+      e.preventDefault();
+      const label = document.getElementById('quickAppLabel').value.trim();
+      const url = document.getElementById('quickAppUrl').value.trim();
+      const access = document.getElementById('quickAppAccess').value;
+      const pin = document.getElementById('quickAppPin').value.trim();
+      if (pin && !/^\d{4}$/.test(pin)) {
+        showToast('PIN 비밀번호는 숫자 4자리여야 합니다.', 'error');
+        return;
+      }
+      const eduMenu = _menuConfigState.find(m => m.key === 'edu');
+      const sub = eduMenu && eduMenu.subs ? eduMenu.subs.find(s => s.key === 'AI앱모음') : null;
+      if (!sub) return;
+      if (!Array.isArray(sub.items)) sub.items = [];
+      sub.items.push({
+        key: 'app-custom-' + Date.now(),
+        label,
+        color: '#4338ca',
+        access: access || 'public',
+        pin: pin || '',
+        url,
+        isCustom: true
+      });
+      e.target.reset();
+      saveAndApplyMenuConfig();
+      renderAdminMenuManager();
+      showToast(`'${label}' 앱이 AI앱모음 서브메뉴에 추가되었습니다.`, 'success');
+    }
+
+    function launchAiAppByKey(itemKey) {
+      const rows = getEduPracticeAndAppsItems();
+      const found = rows.find(r => r.item.key === itemKey);
+      if (!found) return;
+      const item = found.item;
+      const runTarget = () => {
+        if (item.key === 'app-video') {
+          showVideoPracticePage();
+        } else if (item.url) {
+          window.open(item.url, '_blank', 'noopener,noreferrer');
+        }
+      };
+      if (item.access !== 'pin') {
+        runTarget();
+        return;
+      }
+      const scope = resolveAiAppScope(item.url, item.label);
+      const activePin = (item.pin && /^\d{4}$/.test(item.pin)) ? item.pin : getEduScopePin(scope);
+      const sessKey = 'naia_unlocked_item_' + item.key;
+      try {
+        if (sessionStorage.getItem(sessKey) === activePin) {
+          runTarget();
+          return;
+        }
+      } catch (e) {}
+      _pendingCustomCallback = () => {
+        try { sessionStorage.setItem(sessKey, activePin); } catch (ex) {}
+        runTarget();
+      };
+      const origGetPin = getEduScopePin;
+      EDU_PIN_META._customItem = { label: item.label, storageKey: '', sessionKey: sessKey };
+      _pendingProtectedScope = '_customItem';
+      _pendingProtectedUrl = '';
+      const modal = document.getElementById('aiAppsPinModal');
+      const titleEl = document.getElementById('aiAppsPinModalTitle');
+      const targetEl = document.getElementById('aiAppsPinTargetName');
+      const inp = document.getElementById('aiAppsPinInput');
+      const err = document.getElementById('aiAppsPinError');
+      if (titleEl) titleEl.textContent = item.label + ' 접속 인증';
+      if (targetEl) targetEl.textContent = item.label;
+      if (inp) inp.value = '';
+      if (err) err.classList.add('hidden');
+      const _prevCustomPin = window._activeCustomItemPin;
+      window._activeCustomItemPin = activePin;
+      if (modal) {
+        modal.classList.remove('hidden');
+        setTimeout(() => inp && inp.focus(), 80);
+      }
+    }
+
+    const _origGetEduScopePin = getEduScopePin;
+    getEduScopePin = function(scope) {
+      if (scope === '_customItem' && window._activeCustomItemPin) return window._activeCustomItemPin;
+      return _origGetEduScopePin(scope);
+    };
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderPinAccessMatrix();
+    });
   </script>
 
   <!-- ADMIN LOGIN MODAL -->
@@ -7655,5 +8432,94 @@ function closeArticleModal() {
     </div>
   </div>
 
+
+  <!-- MEMBER AUTH MODAL (v6.0.0) -->
+  <div id="memberAuthModal" class="fixed inset-0 z-[120] hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+    <div class="w-full max-w-md rounded-2xl bg-slate-900 border border-slate-700 shadow-2xl overflow-hidden text-slate-100">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-800 bg-slate-950/60">
+        <div class="flex items-center gap-2">
+          <i class="fa-solid fa-user-shield text-emerald-400"></i>
+          <h3 class="text-sm font-extrabold text-white">NAIA 회원 로그인 · 회원가입</h3>
+        </div>
+        <button onclick="closeMemberAuthModal()" class="text-slate-400 hover:text-white text-lg leading-none">&times;</button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div id="memberSignedInBox" class="hidden space-y-3 text-center py-2">
+          <div class="w-12 h-12 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center mx-auto text-lg">
+            <i class="fa-solid fa-user-check"></i>
+          </div>
+          <div>
+            <p id="signedInMemberName" class="text-base font-bold text-white"></p>
+            <p id="signedInMemberMeta" class="text-xs text-slate-400 mt-0.5"></p>
+          </div>
+          <button onclick="logoutMember()" class="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs transition">로그아웃</button>
+        </div>
+
+        <div id="memberAuthTabsWrap" class="space-y-4">
+          <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-slate-950 border border-slate-800">
+            <button id="tabBtnMemberLogin" onclick="switchMemberAuthTab('login')" class="py-2 rounded-lg text-xs font-bold bg-cyan-500 text-slate-950 transition">로그인</button>
+            <button id="tabBtnMemberSignup" onclick="switchMemberAuthTab('signup')" class="py-2 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition">회원가입</button>
+          </div>
+
+          <form id="memberLoginForm" class="space-y-3">
+            <div>
+              <label class="block text-xs text-slate-300 mb-1">이메일 주소 *</label>
+              <input id="memLoginEmail" type="email" required placeholder="name@company.com" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-cyan-400" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-300 mb-1">비밀번호 *</label>
+              <input id="memLoginPw" type="password" required placeholder="비밀번호 입력" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-cyan-400" />
+            </div>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 text-slate-950 font-extrabold text-xs shadow-lg transition">로그인하기</button>
+          </form>
+
+          <form id="memberSignupForm" class="hidden space-y-2.5">
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[11px] text-slate-300 mb-1">성함 *</label>
+                <input id="memRegName" type="text" required placeholder="홍길동" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white" />
+              </div>
+              <div>
+                <label class="block text-[11px] text-slate-300 mb-1">연락처 *</label>
+                <input id="memRegPhone" type="tel" required placeholder="010-0000-0000" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-300 mb-1">이메일 주소 *</label>
+              <input id="memRegEmail" type="email" required placeholder="name@company.com" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-300 mb-1">소속 / 기관명</label>
+              <input id="memRegCompany" type="text" placeholder="주식회사 OOO" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-300 mb-1">관심 사업영역</label>
+              <select id="memRegInterest" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white">
+                <option value="AI기획특집">AI기획특집</option>
+                <option value="AI교육·컨설팅">AI교육·컨설팅</option>
+                <option value="AI출판지원">AI출판지원</option>
+                <option value="AI영상·뮤직비디오">AI영상·뮤직비디오</option>
+                <option value="건강·웰니스">건강·웰니스</option>
+                <option value="AI생활문학">AI생활문학</option>
+                <option value="웹디자인·홈페이지">웹디자인·홈페이지</option>
+                <option value="정보보호">정보보호</option>
+              </select>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[11px] text-slate-300 mb-1">비밀번호 (6자 이상) *</label>
+                <input id="memRegPw" type="password" minlength="6" required placeholder="비밀번호" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white" />
+              </div>
+              <div>
+                <label class="block text-[11px] text-slate-300 mb-1">비밀번호 확인 *</label>
+                <input id="memRegPwConfirm" type="password" minlength="6" required placeholder="재입력" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white" />
+              </div>
+            </div>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 text-slate-950 font-extrabold text-xs shadow-lg transition">회원가입 완료하기</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
 </body>
 </html>
