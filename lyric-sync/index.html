@@ -27,6 +27,8 @@
         <span class="hidden sm:inline-block text-xs font-bold text-amber-300">🎬 이미지·MP3·MP4 가사 자동 동기화 스튜디오</span>
       </div>
       <div class="flex items-center gap-2">
+        <button type="button" onclick="saveCurrentToHistory('수동 저장')" class="px-3 py-1.5 rounded-full bg-emerald-600/90 hover:bg-emerald-500 text-white text-xs font-bold transition">💾 현재 작업 저장</button>
+        <button type="button" onclick="scrollToHistory()" class="px-3 py-1.5 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-600 text-cyan-300 text-xs font-bold transition">🕒 작업 히스토리 (<span id="historyCountBadge">0</span>)</button>
         <button type="button" onclick="loadSampleAutumnLetter()" class="px-3 py-1.5 rounded-full bg-indigo-600/80 hover:bg-indigo-500 text-white text-xs font-bold transition">🍂 가을 아침의 연애편지 샘플</button>
         <a href="https://www.naia.kr/" class="px-3.5 py-1.5 rounded-full bg-[#F7A81B] text-[#0A2246] text-xs font-extrabold hover:bg-amber-400 transition">NAIA 홈 ↗</a>
       </div>
@@ -253,6 +255,14 @@
             <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
               <div id="renderProgressBar" class="h-full bg-cyan-400 transition-all" style="width: 0%;"></div>
             </div>
+            <p class="text-[10px] text-slate-400">※ 웹 브라우저 특성상 1배속으로 끝까지 재생하며 녹화한 뒤 PC [다운로드] 폴더에 저장됩니다.</p>
+          </div>
+          <div id="renderResultBox" class="hidden bg-emerald-950/70 border border-emerald-500/50 rounded-xl p-2.5 space-y-1.5">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+              <span class="font-extrabold text-emerald-300">✅ 영상 생성 완료! (PC [다운로드] 폴더 저장됨)</span>
+              <a id="renderManualDownloadLink" href="#" download="synced_music_video.mp4" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold transition">📥 다시 다운로드</a>
+            </div>
+            <div id="renderResultMeta" class="text-[10px] text-slate-300 truncate"></div>
           </div>
         </div>
       </div>
@@ -291,6 +301,23 @@
         </table>
       </div>
     </section>
+
+    <!-- Section 4: Date & Time Work History (IndexedDB) -->
+    <section id="historySection" class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-base font-extrabold text-white">4. 날짜·시간별 작업 히스토리 (<span id="historyCountText">0</span>건)</h2>
+          <p class="text-xs text-slate-400">작업했던 <strong>이미지·MP3/MP4·가사·싱크 시간표·자막 스타일</strong>을 브라우저에 날짜/시간별로 보관해 언제든 불러올 수 있습니다.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="saveCurrentToHistory('수동 저장')" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white transition">💾 지금 상태 저장하기</button>
+          <button type="button" onclick="clearAllHistory()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-rose-700 text-xs font-bold text-slate-300 hover:text-white transition">전체 기록 비우기</button>
+        </div>
+      </div>
+      <div id="historyListBox" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+        <div class="col-span-full py-6 text-center text-xs text-slate-500 border border-dashed border-slate-800 rounded-xl">저장된 작업 히스토리가 없습니다. [💾 지금 상태 저장하기]를 누르거나 자동 싱크/영상 내보내기를 실행하면 자동 기록됩니다.</div>
+      </div>
+    </section>
   </main>
 
   <script>
@@ -304,6 +331,7 @@
     let cues = [];
     let selectedIdx = 0;
     let mediaUrl = '';
+    let currentMediaFile = null;
     let isAudioOnly = false;
     let audioPeaks = [];
     let audioDuration = 0;
@@ -431,7 +459,7 @@
           if (loaded === files.length) { renderImageStrip(); refreshPreviewMode(); }
         };
         img.src = url;
-        imageSlides.push({ name: f.name, url, img });
+        imageSlides.push({ name: f.name, url, img, file: f });
       });
       renderImageStrip();
       refreshPreviewMode();
@@ -506,6 +534,7 @@
 
     async function handleMediaUpload(file) {
       if (!file) return;
+      currentMediaFile = file;
       if (mediaUrl) URL.revokeObjectURL(mediaUrl);
       mediaUrl = URL.createObjectURL(file);
       isAudioOnly = file.type.startsWith('audio/') || /\.(mp3|wav|m4a|ogg)$/i.test(file.name);
@@ -724,6 +753,7 @@
         text
       }));
       renderCueTable();
+      saveCurrentToHistory('자동 싱크');
     }
 
     function renderCueTable() {
@@ -905,6 +935,7 @@
     }
 
     function clearMediaFile() {
+      currentMediaFile = null;
       if (mediaUrl) URL.revokeObjectURL(mediaUrl);
       mediaUrl = '';
       videoEl.removeAttribute('src');
@@ -932,7 +963,7 @@
       const img = new Image();
       img.onload = () => { renderImageStrip(); refreshPreviewMode(); };
       img.src = url;
-      imageSlides[_replaceImgIdx] = { name: file.name, url, img };
+      imageSlides[_replaceImgIdx] = { name: file.name, url, img, file };
       _replaceImgIdx = -1;
       renderImageStrip();
     }
@@ -1082,13 +1113,20 @@
 
     function cancelRender() { cancelRenderFlag = true; }
 
+    let _sharedAudioCtx = null;
+    let _sharedMediaSrc = null;
+    let _sharedAudioDest = null;
+    let _lastExportBlobUrl = '';
+
     async function renderSyncedVideo() {
       if (!videoEl.src || !cues.length) { alert('영상(또는 MP3 음원)과 가사 자막을 먼저 준비해 주세요.'); return; }
       cancelRenderFlag = false;
       const wrap = document.getElementById('renderProgressWrap');
+      const resBox = document.getElementById('renderResultBox');
       const txt = document.getElementById('renderProgressText');
       const bar = document.getElementById('renderProgressBar');
       wrap.classList.remove('hidden');
+      if (resBox) resBox.classList.add('hidden');
 
       const w = videoEl.videoWidth || 1280;
       const h = videoEl.videoHeight || 720;
@@ -1100,12 +1138,15 @@
       const exportFps = Number(document.getElementById('exportFpsSelect')?.value || 30);
       const stream = canvas.captureStream(exportFps);
       try {
-        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        const srcNode = audioCtx.createMediaElementSource(videoEl);
-        const dest = audioCtx.createMediaStreamDestination();
-        srcNode.connect(dest);
-        srcNode.connect(audioCtx.destination);
-        dest.stream.getAudioTracks().forEach(t => stream.addTrack(t));
+        if (!_sharedAudioCtx) {
+          _sharedAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          _sharedMediaSrc = _sharedAudioCtx.createMediaElementSource(videoEl);
+          _sharedAudioDest = _sharedAudioCtx.createMediaStreamDestination();
+          _sharedMediaSrc.connect(_sharedAudioDest);
+          _sharedMediaSrc.connect(_sharedAudioCtx.destination);
+        }
+        if (_sharedAudioCtx.state === 'suspended') await _sharedAudioCtx.resume();
+        _sharedAudioDest.stream.getAudioTracks().forEach(t => stream.addTrack(t));
       } catch (e) {}
 
       const mime = MediaRecorder.isTypeSupported('video/mp4;codecs=avc1') ? 'video/mp4' : 'video/webm;codecs=vp9';
@@ -1118,16 +1159,31 @@
       const fontSz = Math.round((Number(document.getElementById('fontSizeRange').value) / 22) * (h * 0.042));
       const fontFamily = document.getElementById('fontFamilySelect')?.value || "'Noto Sans KR', sans-serif";
       const fontColor = document.getElementById('fontColorInput')?.value || '#FFFFFF';
+      const subBgAlpha = Number(document.getElementById('subBgAlphaRange')?.value ?? 35) / 100;
 
       rec.onstop = () => {
         wrap.classList.add('hidden');
         if (cancelRenderFlag) return;
         const ext = mime.startsWith('video/mp4') ? 'mp4' : 'webm';
+        const now = new Date();
+        const ts = `${now.getFullYear()}${String(now.getMonth()+1).padStart(2,'0')}${String(now.getDate()).padStart(2,'0')}_${String(now.getHours()).padStart(2,'0')}${String(now.getMinutes()).padStart(2,'0')}`;
+        const fname = `synced_music_video_${ts}.${ext}`;
         const blob = new Blob(chunks, { type: mime });
+        if (_lastExportBlobUrl) URL.revokeObjectURL(_lastExportBlobUrl);
+        _lastExportBlobUrl = URL.createObjectURL(blob);
+
+        const link = document.getElementById('renderManualDownloadLink');
+        const meta = document.getElementById('renderResultMeta');
+        if (link) { link.href = _lastExportBlobUrl; link.download = fname; }
+        if (meta) meta.textContent = `파일명: ${fname} (${(blob.size / (1024*1024)).toFixed(1)} MB · ${exportFps}fps)`;
+        if (resBox) resBox.classList.remove('hidden');
+
         const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = `synced_music_video.${ext}`;
+        a.href = _lastExportBlobUrl;
+        a.download = fname;
         a.click();
+
+        saveCurrentToHistory('영상 내보내기 완료');
       };
 
       videoEl.currentTime = 0;
@@ -1178,7 +1234,7 @@
         }
         const pct = Math.min(100, Math.round((t / dur) * 100));
         bar.style.width = pct + '%';
-        txt.textContent = `자막 합성 영상 생성 중 (${exportFps}fps)... ${pct}% (${fmtTime(t)} / ${fmtTime(dur)})`;
+        txt.textContent = `자막 합성 영상 녹화 중 (${exportFps}fps)... ${pct}% (${t.toFixed(1)}초 / ${dur.toFixed(1)}초)`;
         requestAnimationFrame(drawFrame);
       }
       drawFrame();
@@ -1273,6 +1329,185 @@
       if (btn) btn.textContent = cueTableExpanded ? '⤡ 가사표 기본 크기' : '⤢ 가사표 크게 보기';
     }
 
+    // =========================================================
+    // Date & Time Work History Manager (IndexedDB)
+    // =========================================================
+    const HIST_DB_NAME = 'naia_lyric_sync_history_db';
+    const HIST_STORE = 'sessions';
+
+    function openHistoryDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(HIST_DB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(HIST_STORE)) {
+            db.createObjectStore(HIST_STORE, { keyPath: 'id', autoIncrement: true });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function fmtDateTimeKor(d) {
+      const p2 = (n) => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())} ${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}`;
+    }
+
+    async function saveCurrentToHistory(tag = '수동 저장') {
+      const rawLyrics = document.getElementById('rawLyricsInput').value || '';
+      if (!currentMediaFile && !imageSlides.length && !rawLyrics.trim() && !cues.length) {
+        if (tag === '수동 저장') alert('저장할 음원·이미지·가사가 없습니다.');
+        return;
+      }
+      try {
+        const db = await openHistoryDB();
+        const imgEntries = await Promise.all(imageSlides.map(async (s) => {
+          let blob = s.file || null;
+          if (!blob && s.url) {
+            try { blob = await (await fetch(s.url)).blob(); } catch (e) {}
+          }
+          return { name: s.name || 'image.png', blob };
+        }));
+
+        const now = new Date();
+        const entry = {
+          savedAt: now.getTime(),
+          savedLabel: fmtDateTimeKor(now),
+          tag,
+          mediaName: currentMediaFile ? currentMediaFile.name : '음원 미선택',
+          mediaType: currentMediaFile ? currentMediaFile.type : '',
+          mediaBlob: currentMediaFile || null,
+          images: imgEntries,
+          rawLyrics,
+          cues: JSON.parse(JSON.stringify(cues)),
+          settings: {
+            fontFamily: document.getElementById('fontFamilySelect')?.value || "'Noto Sans KR', sans-serif",
+            fontSize: document.getElementById('fontSizeRange')?.value || '22',
+            fontColor: document.getElementById('fontColorInput')?.value || '#FFFFFF',
+            subBgAlpha: document.getElementById('subBgAlphaRange')?.value || '35',
+            maskOn: document.getElementById('maskToggle')?.checked ?? true,
+            maskHeight: document.getElementById('maskHeightRange')?.value || '15',
+            exportFps: document.getElementById('exportFpsSelect')?.value || '30'
+          }
+        };
+
+        const tx = db.transaction(HIST_STORE, 'readwrite');
+        tx.objectStore(HIST_STORE).add(entry);
+        tx.oncomplete = () => { loadHistoryList(); };
+      } catch (e) {
+        console.warn('History save error:', e);
+      }
+    }
+
+    async function loadHistoryList() {
+      try {
+        const db = await openHistoryDB();
+        const tx = db.transaction(HIST_STORE, 'readonly');
+        const req = tx.objectStore(HIST_STORE).getAll();
+        req.onsuccess = () => {
+          const items = (req.result || []).sort((a, b) => b.savedAt - a.savedAt);
+          document.getElementById('historyCountText').textContent = items.length;
+          document.getElementById('historyCountBadge').textContent = items.length;
+          const box = document.getElementById('historyListBox');
+          if (!items.length) {
+            box.innerHTML = '<div class="col-span-full py-6 text-center text-xs text-slate-500 border border-dashed border-slate-800 rounded-xl">저장된 작업 히스토리가 없습니다. [💾 지금 상태 저장하기]를 누르거나 자동 싱크/영상 내보내기를 실행하면 자동 기록됩니다.</div>';
+            return;
+          }
+          box.innerHTML = items.map(item => {
+            const firstImgUrl = item.images?.[0]?.blob ? URL.createObjectURL(item.images[0].blob) : '';
+            return `
+              <div class="bg-slate-950/80 border border-slate-800 hover:border-blue-500/60 rounded-xl p-3 flex flex-col justify-between gap-2.5 transition">
+                <div class="flex items-start gap-2.5">
+                  ${firstImgUrl ? `<img src="${firstImgUrl}" class="w-14 h-14 rounded-lg object-cover border border-slate-700 shrink-0" />` : `<div class="w-14 h-14 rounded-lg bg-slate-900 border border-slate-800 flex items-center justify-center text-xl shrink-0">🎵</div>`}
+                  <div class="min-w-0 flex-1 space-y-0.5">
+                    <div class="flex items-center justify-between gap-1">
+                      <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300">${item.tag || '저장'}</span>
+                      <span class="text-[10px] font-mono text-slate-400">${item.savedLabel}</span>
+                    </div>
+                    <div class="text-xs font-bold text-white truncate" title="${item.mediaName}">${item.mediaName}</div>
+                    <div class="text-[11px] text-slate-400">이미지 ${item.images?.length || 0}장 · 가사 ${item.cues?.length || 0}줄 · ${item.settings?.exportFps || '30'}fps</div>
+                  </div>
+                </div>
+                <div class="flex items-center justify-end gap-1.5 pt-1 border-t border-slate-800/80">
+                  <button type="button" onclick="restoreHistoryEntry(${item.id})" class="flex-1 px-2.5 py-1.5 rounded-lg bg-[#1D63DC] hover:bg-blue-600 text-white text-[11px] font-bold transition">📂 이 작업 불러오기</button>
+                  <button type="button" onclick="deleteHistoryEntry(${item.id})" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-rose-600 text-slate-300 hover:text-white text-[11px] font-bold transition">삭제</button>
+                </div>
+              </div>
+            `;
+          }).join('');
+        };
+      } catch (e) {}
+    }
+
+    async function restoreHistoryEntry(id) {
+      const db = await openHistoryDB();
+      const tx = db.transaction(HIST_STORE, 'readonly');
+      const req = tx.objectStore(HIST_STORE).get(id);
+      req.onsuccess = async () => {
+        const item = req.result;
+        if (!item) return;
+        // Restore settings
+        if (item.settings) {
+          if (document.getElementById('fontFamilySelect')) document.getElementById('fontFamilySelect').value = item.settings.fontFamily;
+          if (document.getElementById('fontSizeRange')) document.getElementById('fontSizeRange').value = item.settings.fontSize;
+          if (document.getElementById('fontColorInput')) document.getElementById('fontColorInput').value = item.settings.fontColor;
+          if (document.getElementById('subBgAlphaRange')) document.getElementById('subBgAlphaRange').value = item.settings.subBgAlpha;
+          if (document.getElementById('maskToggle')) document.getElementById('maskToggle').checked = item.settings.maskOn;
+          if (document.getElementById('maskHeightRange')) document.getElementById('maskHeightRange').value = item.settings.maskHeight;
+          if (document.getElementById('exportFpsSelect')) document.getElementById('exportFpsSelect').value = item.settings.exportFps;
+        }
+        // Restore images
+        clearImages();
+        if (item.images && item.images.length) {
+          let loaded = 0;
+          item.images.forEach(im => {
+            if (!im.blob) return;
+            const url = URL.createObjectURL(im.blob);
+            const img = new Image();
+            img.onload = () => {
+              loaded++;
+              if (loaded === item.images.length) { renderImageStrip(); refreshPreviewMode(); }
+            };
+            img.src = url;
+            imageSlides.push({ name: im.name, url, img, file: im.blob });
+          });
+          renderImageStrip();
+        }
+        // Restore lyrics & cues
+        document.getElementById('rawLyricsInput').value = item.rawLyrics || '';
+        cues = JSON.parse(JSON.stringify(item.cues || []));
+        renderCueTable();
+        updateOverlayStyle();
+        // Restore media file
+        if (item.mediaBlob) {
+          const f = new File([item.mediaBlob], item.mediaName || 'audio.mp3', { type: item.mediaType || 'audio/mpeg' });
+          await handleMediaUpload(f);
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      };
+    }
+
+    async function deleteHistoryEntry(id) {
+      const db = await openHistoryDB();
+      const tx = db.transaction(HIST_STORE, 'readwrite');
+      tx.objectStore(HIST_STORE).delete(id);
+      tx.oncomplete = () => loadHistoryList();
+    }
+
+    async function clearAllHistory() {
+      if (!confirm('저장된 모든 작업 히스토리를 삭제하시겠습니까?')) return;
+      const db = await openHistoryDB();
+      const tx = db.transaction(HIST_STORE, 'readwrite');
+      tx.objectStore(HIST_STORE).clear();
+      tx.oncomplete = () => loadHistoryList();
+    }
+
+    function scrollToHistory() {
+      document.getElementById('historySection')?.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    loadHistoryList();
     updateOverlayStyle();
   </script>
 </body>
