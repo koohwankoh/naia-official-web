@@ -362,7 +362,7 @@
       font-weight: 800 !important;
     }
   
-    /* v5.0.6: AI eBook Player 3D 책넘김(Flip) 애니메이션 & 책등 그림자 */
+    /* v5.0.7: AI eBook Player 3D 책넘김(Flip) 애니메이션 & 책등 그림자 */
     .ebook-stage {
       perspective: 2400px;
     }
@@ -387,7 +387,7 @@
     .ebook-flip-next { animation: flipNextAnim 0.42s cubic-bezier(0.22, 1, 0.36, 1); transform-origin: left center; }
     .ebook-flip-prev { animation: flipPrevAnim 0.42s cubic-bezier(0.22, 1, 0.36, 1); transform-origin: right center; }
   
-    /* v5.0.6: AI영상실습 다크 배경 버튼·배지·프리뷰 흰색 텍스트 가독성 보장 */
+    /* v5.0.7: AI영상실습 다크 배경 버튼·배지·프리뷰 흰색 텍스트 가독성 보장 */
     body.koist-theme #sec-video-practice .bg-\[\#153a63\],
     body.koist-theme #sec-video-practice .bg-\[\#17385e\],
     body.koist-theme #sec-video-practice .bg-\[\#195f9e\],
@@ -622,6 +622,10 @@
                       <span class="flex items-center gap-2 whitespace-nowrap"><i class="fa-solid fa-file-excel text-emerald-600"></i> <span>엑셀 파일 하나로 끝내는 AI 데이터 분석·시각화 실전</span></span>
                       <span class="shrink-0 whitespace-nowrap px-1.5 py-0.5 rounded bg-sky-100 text-[10px] text-sky-700 font-bold">김숙명강사 제공 ↗</span>
                     </a>
+                    <a href="https://www.naia.kr/lyric-sync" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between gap-2.5 px-3 py-2 rounded-xl text-slate-700 hover:text-cyan-700 hover:bg-cyan-50 text-xs font-semibold transition">
+                      <span class="flex items-center gap-2 whitespace-nowrap"><i class="fa-solid fa-sliders text-cyan-600"></i> <span>가사·음원 자동 동기화 스튜디오</span></span>
+                      <span class="shrink-0 whitespace-nowrap px-1.5 py-0.5 rounded bg-cyan-100 text-[10px] text-cyan-700 font-bold">싱크 편집 ↗</span>
+                    </a>
                   </div>
                 </div>
               </div>
@@ -708,6 +712,10 @@
                       <span class="flex items-center gap-2 whitespace-nowrap"><i class="fa-solid fa-earth-asia text-indigo-500"></i> <span>인류의 영혼을 담은 전 세계 전통음악</span></span>
                       <span class="shrink-0 whitespace-nowrap px-1.5 py-0.5 rounded bg-indigo-100 text-[10px] text-indigo-700 font-bold">2선</span>
                     </button>
+                    <a href="https://www.naia.kr/lyric-sync" target="_blank" rel="noopener noreferrer" class="w-full text-left flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-slate-700 hover:text-cyan-700 hover:bg-cyan-50 text-xs font-semibold transition">
+                      <span class="flex items-center gap-2 whitespace-nowrap"><i class="fa-solid fa-sliders text-cyan-600"></i> <span>가사·음원 자동 동기화 스튜디오</span></span>
+                      <span class="shrink-0 whitespace-nowrap px-1.5 py-0.5 rounded bg-cyan-100 text-[10px] text-cyan-700 font-bold">NEW ↗</span>
+                    </a>
                   </div>
                 </div>
               </div>
@@ -912,6 +920,10 @@
                   <span><i class="fa-solid fa-file-excel text-emerald-400 mr-1"></i> 엑셀 파일 하나로 끝내는 AI 데이터 분석·시각화 실전 <span class="text-amber-300">(김숙명강사 제공)</span></span>
                   <i class="fa-solid fa-arrow-up-right-from-square text-[10px] shrink-0"></i>
                 </a>
+                <a href="https://www.naia.kr/lyric-sync" target="_blank" rel="noopener noreferrer" onclick="closeMobileMenu()" class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-[11px] font-bold text-cyan-300 hover:bg-cyan-500/15">
+                  <span><i class="fa-solid fa-sliders text-cyan-400 mr-1"></i> 가사·음원 자동 동기화 스튜디오</span>
+                  <i class="fa-solid fa-arrow-up-right-from-square text-[10px] shrink-0"></i>
+                </a>
               </div>
             </div>
 
@@ -940,6 +952,7 @@
                 <button onclick="navigateMenuDriven('music', 'AI 작사·작곡·뮤직비디오 제작')" class="px-2.5 py-1 rounded-lg bg-slate-950 hover:bg-pink-500/20 border border-slate-700 text-[11px] text-slate-200">· AI 작사·작곡·뮤직비디오 제작</button>
                 <button onclick="showMusicCafePage()" class="px-2.5 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-[11px] text-amber-300 font-bold">· AI 뮤직카페 (생활문학 2선)</button>
                 <button type="button" onclick="showWorldMusicPage()" class="w-full text-left px-2.5 py-1.5 rounded-lg bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-500/40 text-[11px] text-indigo-300 font-bold">· 인류의 영혼을 담은 전 세계 전통음악 (2선)</button>
+                <a href="https://www.naia.kr/lyric-sync" target="_blank" rel="noopener noreferrer" onclick="closeMobileMenu()" class="block w-full text-left px-2.5 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 text-[11px] text-cyan-300 font-bold">· 가사·음원 자동 동기화 스튜디오 ↗</a>
               </div>
             </div>
 
@@ -1032,11 +1045,11 @@
     <!-- 1. HERO SECTION -->
     <section id="sec-hero" class="relative overflow-hidden py-20 lg:py-28 px-4 sm:px-6 lg:px-8 border-b border-slate-800">
       <div class="absolute -top-32 left-1/2 -translate-x-1/2 w-[700px] h-[350px] bg-gradient-to-r from-cyan-500/15 via-blue-600/20 to-purple-600/15 blur-3xl pointer-events-none rounded-full"></div>
-      <!-- 은은한 상단 NA 모노그램 워터마크 배경 (v5.0.6) -->
+      <!-- 은은한 상단 NA 모노그램 워터마크 배경 (v5.0.7) -->
       <div class="pointer-events-none select-none absolute inset-0 overflow-hidden z-0">
         <img src="./assets/na_monogram_bg.png" alt="" aria-hidden="true" class="na-watermark-float absolute left-[52%] top-[52%] w-[520px] sm:w-[680px] lg:w-[780px] max-w-none opacity-[0.06] drop-shadow-xl" />
       </div>
-      <!-- 실시간 Three.js 3D 입체 오브젝트 캔버스 (v5.0.6) -->
+      <!-- 실시간 Three.js 3D 입체 오브젝트 캔버스 (v5.0.7) -->
       <canvas id="hero3dCanvas" class="pointer-events-none absolute inset-0 w-full h-full z-[1] opacity-100"></canvas>
       
       <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center relative z-10">
@@ -1086,7 +1099,7 @@
           </div>
         </div>
 
-        <!-- Hero Graphic (프레임 없는 투명 NA 심볼 & 3D 구형 직접 투과, v5.0.6) -->
+        <!-- Hero Graphic (프레임 없는 투명 NA 심볼 & 3D 구형 직접 투과, v5.0.7) -->
         <div class="lg:col-span-5 flex justify-center">
           <div class="relative max-w-lg w-full text-center space-y-4 py-4">
             <div class="relative w-56 h-36 mx-auto flex items-center justify-center">
@@ -2112,7 +2125,7 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
       </div>
     </section>
 
-    <!-- AI영상 제작 > 동북아공동체재단 전용 섹션 (v5.0.6) -->
+    <!-- AI영상 제작 > 동북아공동체재단 전용 섹션 (v5.0.7) -->
     <section id="sec-video-nea" style="display: none;" class="hidden koist-surface scroll-mt-20 py-14 px-4 sm:px-6 lg:px-8 border-b border-slate-200 bg-[#F8FAFC]">
       <div class="max-w-6xl mx-auto space-y-8">
         <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-slate-200 pb-6">
@@ -2169,7 +2182,7 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
       </div>
     </section>
 
-    <!-- AI 작사·작곡·뮤직비디오 제작 > AI 뮤직카페 전용 섹션 (v5.0.6) -->
+    <!-- AI 작사·작곡·뮤직비디오 제작 > AI 뮤직카페 전용 섹션 (v5.0.7) -->
     <section id="sec-music-cafe" style="display: none;" class="hidden koist-surface scroll-mt-20 py-14 px-4 sm:px-6 lg:px-8 border-b border-slate-200 bg-[#F8FAFC]">
       <div class="max-w-6xl mx-auto space-y-8">
         <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-slate-200 pb-6">
@@ -2227,7 +2240,7 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
       </div>
     </section>
 
-    <!-- AI 작사·작곡·뮤직비디오 제작 > 인류의 영혼을 담은 전 세계 전통음악 전용 섹션 (v5.0.6) -->
+    <!-- AI 작사·작곡·뮤직비디오 제작 > 인류의 영혼을 담은 전 세계 전통음악 전용 섹션 (v5.0.7) -->
     <section id="sec-world-music" style="display: none;" class="hidden koist-surface scroll-mt-20 py-14 px-4 sm:px-6 lg:px-8 border-b border-slate-200 bg-[#F8FAFC]">
       <div class="max-w-6xl mx-auto space-y-8">
         <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-slate-200 pb-6">
@@ -2285,7 +2298,7 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
       </div>
     </section>
 
-    <!-- AI 도서출판 컨설팅 > 만화와 노래로 배우는 노자의 도덕경 전용 섹션 (v5.0.6) -->
+    <!-- AI 도서출판 컨설팅 > 만화와 노래로 배우는 노자의 도덕경 전용 섹션 (v5.0.7) -->
     <section id="sec-pub-tao" style="display: none;" class="hidden koist-surface scroll-mt-20 py-14 px-4 sm:px-6 lg:px-8 border-b border-slate-200 bg-[#F8FAFC]">
       <div class="max-w-6xl mx-auto space-y-8">
         <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-slate-200 pb-6">
@@ -2344,7 +2357,7 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
       </div>
     </section>
 
-    <!-- AI eBook Player > 나만의 PDF 리더기 전용 섹션 (v5.0.6: 양쪽 펼침 책넘김 + 고해상도 확대) -->
+    <!-- AI eBook Player > 나만의 PDF 리더기 전용 섹션 (v5.0.7: 양쪽 펼침 책넘김 + 고해상도 확대) -->
     <section id="sec-ebook-pdf" style="display: none;" class="hidden koist-surface scroll-mt-20 py-12 px-4 sm:px-6 lg:px-8 border-b border-slate-200 bg-[#F8FAFC]">
       <div class="max-w-7xl mx-auto space-y-6">
         <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-slate-200 pb-5">
@@ -2430,7 +2443,7 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
       </div>
     </section>
 
-    <!-- AI앱모음 > AI영상실습 전용 섹션 (v5.0.6: 초보자용 복사·붙여넣기 프롬프트 가이드 + 산출물 프리뷰) -->
+    <!-- AI앱모음 > AI영상실습 전용 섹션 (v5.0.7: 초보자용 복사·붙여넣기 프롬프트 가이드 + 산출물 프리뷰) -->
     <section id="sec-video-practice" style="display: none;" class="hidden koist-surface scroll-mt-20 py-12 px-4 sm:px-6 lg:px-8 border-b border-slate-200 bg-[#F8FAFC]">
       <div class="max-w-6xl mx-auto space-y-6">
         <!-- Header & Flow Link -->
@@ -2713,7 +2726,7 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
         </div>
 
 
-        <!-- WIDE BETA NOTICE BANNER (v5.0.6) -->
+        <!-- WIDE BETA NOTICE BANNER (v5.0.7) -->
         <div class="w-full px-5 py-3.5 rounded-2xl bg-[#0B2545] border border-cyan-400/50 text-center shadow-sm">
           <p class="text-[11.5px] sm:text-xs font-medium lg:whitespace-nowrap overflow-x-auto" style="color: #67e8f9 !important;">
             <i class="fa-solid fa-circle-info mr-1.5" style="color: #67e8f9 !important;"></i>
@@ -3375,7 +3388,7 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
           <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
             <div>
               <h4 class="text-base font-bold text-white flex items-center gap-2">
-                <i class="fa-solid fa-bars-staggered text-cyan-400"></i> 전체 화면 3단계 메뉴·위치·색상·권한 통합 관리 (v5.0.6)
+                <i class="fa-solid fa-bars-staggered text-cyan-400"></i> 전체 화면 3단계 메뉴·위치·색상·권한 통합 관리 (v5.0.7)
               </h4>
               <p class="text-xs text-slate-400 mt-1"><strong>Main Menu · SubMenu · 2nd Submenu</strong>를 한 화면에서 동시에 편집하며, <strong>▲▼(상하) · ◀▶(동일 Layer 좌우 이동)</strong> 버튼으로 위치를 즉시 바꿀 수 있습니다.</p>
             </div>
@@ -6254,7 +6267,7 @@ function closeArticleModal() {
       }
     });
   
-    // v5.0.6: 첫 페이지(#sec-hero) Three.js 실시간 3D 입체 오브젝트 (투명 NA 로고 뒤 선명한 3D 코어 구형 & 궤도)
+    // v5.0.7: 첫 페이지(#sec-hero) Three.js 실시간 3D 입체 오브젝트 (투명 NA 로고 뒤 선명한 3D 코어 구형 & 궤도)
     function initHero3DScene() {
       const canvas = document.getElementById('hero3dCanvas');
       const hero = document.getElementById('sec-hero');
@@ -6401,7 +6414,7 @@ function closeArticleModal() {
     window.addEventListener('load', initHero3DScene);
 
   
-    // v5.0.6: AI교육비밀번호 통합 관리 (AI교육실습 / AI앱모음 개별 4자리 PIN 설정 및 초기화)
+    // v5.0.7: AI교육비밀번호 통합 관리 (AI교육실습 / AI앱모음 개별 4자리 PIN 설정 및 초기화)
     const DEFAULT_EDU_PIN = '3650';
     let _pendingProtectedUrl = '';
     let _pendingProtectedScope = 'apps';
@@ -6595,7 +6608,7 @@ function closeArticleModal() {
       selectEduPinScope('practice');
     });
   
-    // v5.0.6: ADMIN 3단계 메뉴·위치이동·색상·권한 통합 관리 엔진
+    // v5.0.7: ADMIN 3단계 메뉴·위치이동·색상·권한 통합 관리 엔진
     const MENU_CONFIG_STORAGE_KEY = 'naia_menu_config_v41';
     const DEFAULT_MENU_CONFIG_V4 = [
       { key: 'about', label: 'NAIA소개', color: '#ffffff', access: 'public', isCustom: false, subs: [
@@ -6626,7 +6639,8 @@ function closeArticleModal() {
           { key: 'app-slide', label: '슬라이드·인포그래픽 디자인', color: '#4338ca', access: 'pin', url: 'https://www.naia.kr/slide_design/', isCustom: false },
           { key: 'app-image', label: '아이디어를 이미지로', color: '#4338ca', access: 'pin', url: 'https://www.naia.kr/image-generation/', isCustom: false },
           { key: 'app-video', label: 'AI영상실습', color: '#047857', access: 'pin', url: '', isCustom: false },
-          { key: 'app-data-analysis', label: '엑셀 파일 하나로 끝내는 AI 데이터 분석·시각화 실전 (김숙명강사 제공)', color: '#0369a1', access: 'public', url: 'https://www.naia.kr/excel-ai-data-analyst', isCustom: false }
+          { key: 'app-data-analysis', label: '엑셀 파일 하나로 끝내는 AI 데이터 분석·시각화 실전 (김숙명강사 제공)', color: '#0369a1', access: 'public', url: 'https://www.naia.kr/excel-ai-data-analyst', isCustom: false },
+          { key: 'app-lyric-sync', label: '가사·음원 자동 동기화 스튜디오', color: '#0891b2', access: 'public', url: 'https://www.naia.kr/lyric-sync', isCustom: false }
         ]}
       ]},
       { key: 'media', label: 'AI출판지원', color: '#ffffff', access: 'public', isCustom: false, subs: [
@@ -6643,7 +6657,8 @@ function closeArticleModal() {
         ]},
         { key: 'AI 작사·작곡·뮤직비디오 제작', label: 'AI 작사·작곡·뮤직비디오 제작', color: '#334155', access: 'public', url: '', isCustom: false, items: [
           { key: 'ai-music-cafe', label: 'AI 뮤직카페', color: '#334155', access: 'public', url: '', isCustom: false },
-          { key: 'world-music', label: '인류의 영혼을 담은 전 세계 전통음악', color: '#4338ca', access: 'public', url: '', isCustom: false }
+          { key: 'world-music', label: '인류의 영혼을 담은 전 세계 전통음악', color: '#4338ca', access: 'public', url: '', isCustom: false },
+          { key: 'lyric-sync', label: '가사·음원 자동 동기화 스튜디오', color: '#0891b2', access: 'public', url: 'https://www.naia.kr/lyric-sync', isCustom: false }
         ]}
       ]},
       { key: 'wellness', label: '건강·웰니스', color: '#ffffff', access: 'public', isCustom: false, subs: [
@@ -7353,7 +7368,7 @@ function closeArticleModal() {
       try { localStorage.removeItem(MENU_CONFIG_STORAGE_KEY); } catch (e) {}
       renderAdminMenuManager();
       applyMenuConfigToDom();
-      showToast('모든 메뉴 구조·색상·권한이 기본값(v5.0.6)으로 복원되었습니다.', 'success');
+      showToast('모든 메뉴 구조·색상·권한이 기본값(v5.0.7)으로 복원되었습니다.', 'success');
     }
 
     document.addEventListener('DOMContentLoaded', () => {
@@ -7363,7 +7378,7 @@ function closeArticleModal() {
     });
 
   
-    // v5.0.6: AI앱모음 > AI영상실습 초보자용 프롬프트 복사 가이드 & 10초 산출물 프리뷰
+    // v5.0.7: AI앱모음 > AI영상실습 초보자용 프롬프트 복사 가이드 & 10초 산출물 프리뷰
     const VIDEO_PRACTICE_COURSES = [
       {
         title: "브랜드 광고 같은 AI 영상 만들기",
@@ -7609,7 +7624,7 @@ function closeArticleModal() {
   </div>
 
 
-  <!-- AI앱모음 4자리 비밀번호(PIN) 인증 모달 (v5.0.6) -->
+  <!-- AI앱모음 4자리 비밀번호(PIN) 인증 모달 (v5.0.7) -->
   <div id="aiAppsPinModal" class="hidden fixed inset-0 z-[100] bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="w-full max-w-sm rounded-2xl bg-white border border-slate-200 shadow-2xl p-6 space-y-4 text-slate-900">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">

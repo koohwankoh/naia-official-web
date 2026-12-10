@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI 뮤직비디오 가사·음원 자동 동기화 스튜디오 | NAIA</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Noto Sans KR', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; background-color: #0b1120; color: #f8fafc; }
+    .active-row { background-color: rgba(29, 99, 220, 0.25) !important; border-color: #3b82f6 !important; }
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 999px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-[#0b1120] text-slate-100 antialiased">
+  <!-- Sticky Header -->
+  <header class="sticky top-0 z-40 bg-[#0A2246]/95 backdrop-blur border-b border-white/10 shadow-lg">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <a href="https://www.naia.kr/" class="flex items-center gap-2 hover:opacity-90 transition">
+          <span class="px-2.5 py-1 rounded-lg bg-[#1D63DC] text-white text-xs font-black tracking-wider">NAIA</span>
+          <span class="font-extrabold text-sm sm:text-base text-white">엔인공지능에이전트연구소</span>
+        </a>
+        <span class="hidden sm:inline-block text-slate-400">|</span>
+        <span class="hidden sm:inline-block text-xs font-bold text-amber-300">🎬 가사·음원 자동 동기화 스튜디오</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="loadSampleAutumnLetter()" class="px-3 py-1.5 rounded-full bg-indigo-600/80 hover:bg-indigo-500 text-white text-xs font-bold transition">🍂 가을 아침의 연애편지 샘플 불러오기</button>
+        <a href="https://www.naia.kr/" class="px-3.5 py-1.5 rounded-full bg-[#F7A81B] text-[#0A2246] text-xs font-extrabold hover:bg-amber-400 transition">NAIA 홈 ↗</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+    <!-- Top Info & File Drop -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <!-- Media Loader -->
+      <div class="lg:col-span-5 bg-slate-900/90 border border-slate-800 rounded-2xl p-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <h1 class="text-base sm:text-lg font-extrabold text-white">1. MP4 영상 / MP3 음원 불러오기</h1>
+          <span class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold">용량 제한 없음 (PC 직접 처리)</span>
+        </div>
+        <label id="mediaDropZone" class="flex flex-col items-center justify-center border-2 border-dashed border-slate-700 hover:border-blue-500 rounded-xl p-5 cursor-pointer bg-slate-950/60 transition text-center space-y-1.5">
+          <span class="text-2xl">🎞️</span>
+          <span class="text-xs sm:text-sm font-bold text-slate-200">여기를 클릭하거나 MP4 · MP3 파일을 끌어다 놓으세요</span>
+          <span id="loadedMediaName" class="text-xs text-cyan-400 font-semibold">선택된 파일 없음 (대용량 MP4도 즉시 재생)</span>
+          <input type="file" id="mediaFileInput" accept="video/*,audio/*,.mp4,.mp3,.wav,.m4a,.webm" class="hidden" onchange="handleMediaUpload(this.files[0])" />
+        </label>
+
+        <!-- Lyric File / Text Input -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-300">2. 가사 입력 (줄바꿈 구분 · TXT/SRT/LRC 지원)</span>
+            <label class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-amber-300 cursor-pointer transition">
+              📂 SRT/LRC/TXT 열기
+              <input type="file" id="lyricFileInput" accept=".txt,.srt,.lrc" class="hidden" onchange="handleLyricFile(this.files[0])" />
+            </label>
+          </div>
+          <textarea id="rawLyricsInput" rows="5" placeholder="가사를 한 줄씩 입력하거나 붙여넣으세요. (SRT/LRC 파일도 바로 붙여넣기 가능)" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-slate-100 focus:border-blue-500 focus:outline-none leading-relaxed"></textarea>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="autoSyncLyrics()" class="flex-1 px-4 py-2.5 rounded-xl bg-[#1D63DC] hover:bg-blue-600 text-white text-xs font-extrabold shadow transition">
+              ⚡ 오디오 분석 · 가사 자동 싱크 맞추기
+            </button>
+            <button type="button" onclick="parseLyricsOnly()" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition">
+              시간표로 가져오기
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Video Preview + Live Subtitle + Masking Controls -->
+      <div class="lg:col-span-7 bg-slate-900/90 border border-slate-800 rounded-2xl p-5 space-y-4 flex flex-col justify-between">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-base font-extrabold text-white">실시간 미리보기 &amp; 자막 마스킹 설정</h2>
+          <div class="flex items-center gap-2 text-xs">
+            <span id="timeDisplay" class="font-mono font-bold text-cyan-300 bg-slate-950 px-2.5 py-1 rounded-lg border border-slate-800">00:00.0 / 00:00.0</span>
+          </div>
+        </div>
+
+        <!-- Video + Overlay Container -->
+        <div class="relative w-full aspect-video bg-black rounded-xl overflow-hidden border border-slate-800 flex items-center justify-center">
+          <video id="mainVideo" class="w-full h-full object-contain" playsinline></video>
+          <div id="audioOnlyPlaceholder" class="hidden absolute inset-0 flex flex-col items-center justify-center bg-gradient-to-br from-slate-900 to-[#0A2246] text-slate-300 space-y-2 pointer-events-none">
+            <span class="text-4xl">🎵</span>
+            <span class="text-sm font-bold">오디오 전용 모드 (파형·가사 실시간 동기화)</span>
+          </div>
+          <!-- Existing Hardcoded Subtitle Mask Bar -->
+          <div id="maskOverlayBar" class="hidden absolute left-0 right-0 bottom-0 pointer-events-none transition-all" style="height: 15%; background: rgba(0,0,0,0.88);"></div>
+          <!-- New Synced Subtitle -->
+          <div id="liveSubtitleOverlay" class="absolute left-4 right-4 bottom-4 text-center pointer-events-none transition-all">
+            <span id="liveSubtitleText" class="inline-block px-4 py-1.5 rounded-lg bg-black/75 text-white font-bold shadow-lg text-base sm:text-xl leading-snug hidden"></span>
+          </div>
+        </div>
+
+        <!-- Waveform Canvas -->
+        <div class="space-y-1">
+          <canvas id="waveformCanvas" height="54" class="w-full h-[54px] rounded-lg bg-slate-950 border border-slate-800 cursor-pointer" title="파형을 클릭하면 해당 위치로 이동합니다"></canvas>
+          <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
+            <span>💡 파형 클릭 시 즉시 이동 · 단축키: <kbd class="px-1.5 py-0.5 bg-slate-800 rounded text-slate-200">Space</kbd> 재생/정지, <kbd class="px-1.5 py-0.5 bg-slate-800 rounded text-slate-200">S</kbd> 현재 줄 시작 찍기, <kbd class="px-1.5 py-0.5 bg-slate-800 rounded text-slate-200">E</kbd> 끝 찍기</span>
+            <span id="waveformStatus" class="text-emerald-400 font-semibold"></span>
+          </div>
+        </div>
+
+        <!-- Transport & Masking Controls -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-1 border-t border-slate-800">
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="togglePlay()" id="playPauseBtn" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold transition">▶ 재생</button>
+            <button type="button" onclick="seekRelative(-2)" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold">-2초</button>
+            <button type="button" onclick="seekRelative(2)" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold">+2초</button>
+            <button type="button" onclick="stampCurrentRow('start')" class="px-3 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-extrabold transition">⏱ 현재 위치 시작 찍기 (S)</button>
+            <button type="button" onclick="stampCurrentRow('end')" class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold transition">⏹ 끝 찍기 (E)</button>
+          </div>
+          <div class="flex flex-wrap items-center gap-3 text-xs">
+            <label class="inline-flex items-center gap-1.5 cursor-pointer font-bold text-amber-300">
+              <input type="checkbox" id="maskToggle" checked onchange="updateOverlayStyle()" class="w-4 h-4 rounded" />
+              <span>기존 하단 자막 가리기</span>
+            </label>
+            <label class="inline-flex items-center gap-1 text-slate-300">
+              <span>높이</span>
+              <input type="range" id="maskHeightRange" min="8" max="26" value="15" oninput="updateOverlayStyle()" class="w-16 accent-amber-400" />
+            </label>
+            <label class="inline-flex items-center gap-1 text-slate-300">
+              <span>글자</span>
+              <input type="range" id="fontSizeRange" min="16" max="36" value="22" oninput="updateOverlayStyle()" class="w-16 accent-blue-400" />
+            </label>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Global Speed & Offset Calibration + Export Bar -->
+    <section class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+        <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <!-- Global Offset -->
+          <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3.5 space-y-2">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-extrabold text-cyan-300">전체 시작 오프셋 (전주 밀기/당기기)</span>
+              <span id="offsetValLabel" class="font-mono font-bold text-white">0.0초</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <input type="range" id="globalOffsetSlider" min="-20" max="20" step="0.1" value="0" oninput="previewGlobalShift()" class="flex-1 accent-cyan-400" />
+              <button type="button" onclick="applyGlobalShift()" class="px-3 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white text-[11px] font-extrabold">적용</button>
+            </div>
+          </div>
+          <!-- Speed Multiplier -->
+          <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3.5 space-y-2">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-extrabold text-amber-300">전체 가사 속도 배율 (늘리기/줄이기)</span>
+              <span id="speedValLabel" class="font-mono font-bold text-white">1.000x</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <input type="range" id="speedScaleSlider" min="0.800" max="1.200" step="0.005" value="1.000" oninput="previewSpeedScale()" class="flex-1 accent-amber-400" />
+              <button type="button" onclick="applySpeedScale()" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-[11px] font-extrabold">적용</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Export Actions -->
+        <div class="lg:col-span-5 flex flex-wrap items-center justify-end gap-2.5">
+          <button type="button" onclick="exportSRT()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-extrabold text-slate-100 transition">📄 SRT 자막 저장</button>
+          <button type="button" onclick="exportLRC()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-extrabold text-slate-100 transition">🎵 LRC 가사 저장</button>
+          <button type="button" id="renderVideoBtn" onclick="renderSyncedVideo()" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#1D63DC] to-indigo-600 hover:opacity-95 text-white text-xs font-extrabold shadow-lg transition">
+            🎬 싱크 수정 영상 내보내기
+          </button>
+        </div>
+      </div>
+      <div id="renderProgressWrap" class="hidden bg-slate-950 border border-blue-500/40 rounded-xl p-3 space-y-1.5">
+        <div class="flex items-center justify-between text-xs">
+          <span id="renderProgressText" class="font-bold text-cyan-300">영상 렌더링 준비 중...</span>
+          <button type="button" onclick="cancelRender()" class="px-2.5 py-1 rounded bg-rose-600 text-white text-[11px] font-bold">중단</button>
+        </div>
+        <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+          <div id="renderProgressBar" class="h-full bg-cyan-400 transition-all" style="width: 0%;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Cue Table (Partial Manual Editing) -->
+    <section class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-base font-extrabold text-white">3. 구간별 부분 수동 미세 조정 (<span id="cueCount">0</span>줄)</h2>
+          <p class="text-xs text-slate-400">원하는 줄을 클릭한 뒤 <strong>-0.1s / +0.1s</strong> 버튼으로 미세 조정하거나, 재생 중 <strong>S / E</strong> 키로 즉시 싱크를 찍으세요.</p>
+        </div>
+        <button type="button" onclick="addCueRow()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-emerald-300 transition">+ 가사 줄 추가</button>
+      </div>
+      <div class="overflow-x-auto max-h-[460px] overflow-y-auto rounded-xl border border-slate-800">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead class="sticky top-0 bg-slate-950 text-slate-400 border-b border-slate-800 z-10">
+            <tr>
+              <th class="py-2.5 px-3 w-10">#</th>
+              <th class="py-2.5 px-3 w-44">시작 시간 (초)</th>
+              <th class="py-2.5 px-3 w-44">종료 시간 (초)</th>
+              <th class="py-2.5 px-3">가사 내용 (직접 수정 가능)</th>
+              <th class="py-2.5 px-3 w-28 text-right">동작</th>
+            </tr>
+          </thead>
+          <tbody id="cueTableBody" class="divide-y divide-slate-800/80 bg-slate-900/50">
+            <tr><td colspan="5" class="py-8 text-center text-slate-500">가사를 입력하고 [가사 자동 싱크 맞추기]를 누르거나 [가을 아침의 연애편지 샘플 불러오기]를 클릭하세요.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const videoEl = document.getElementById('mainVideo');
+    const audioPlaceholder = document.getElementById('audioOnlyPlaceholder');
+    const waveCanvas = document.getElementById('waveformCanvas');
+    const liveSubText = document.getElementById('liveSubtitleText');
+    const maskBar = document.getElementById('maskOverlayBar');
+
+    let cues = [];
+    let selectedIdx = 0;
+    let mediaUrl = '';
+    let isAudioOnly = false;
+    let audioPeaks = [];
+    let audioDuration = 0;
+    let cancelRenderFlag = false;
+
+    function fmtTime(sec) {
+      if (!isFinite(sec) || sec < 0) sec = 0;
+      const m = Math.floor(sec / 60);
+      const s = (sec % 60).toFixed(1).padStart(4, '0');
+      return `${String(m).padStart(2, '0')}:${s}`;
+    }
+
+    function fmtSrtTime(sec) {
+      if (!isFinite(sec) || sec < 0) sec = 0;
+      const h = Math.floor(sec / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      const s = Math.floor(sec % 60);
+      const ms = Math.round((sec - Math.floor(sec)) * 1000);
+      return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')},${String(ms).padStart(3,'0')}`;
+    }
+
+    function fmtLrcTime(sec) {
+      if (!isFinite(sec) || sec < 0) sec = 0;
+      const m = Math.floor(sec / 60);
+      const s = (sec % 60).toFixed(2).padStart(5, '0');
+      return `[${String(m).padStart(2,'0')}:${s}]`;
+    }
+
+    function updateOverlayStyle() {
+      const maskOn = document.getElementById('maskToggle').checked;
+      const maskH = document.getElementById('maskHeightRange').value;
+      const fontSz = document.getElementById('fontSizeRange').value;
+      maskBar.classList.toggle('hidden', !maskOn);
+      maskBar.style.height = maskH + '%';
+      liveSubText.style.fontSize = fontSz + 'px';
+    }
+
+    async function handleMediaUpload(file) {
+      if (!file) return;
+      if (mediaUrl) URL.revokeObjectURL(mediaUrl);
+      mediaUrl = URL.createObjectURL(file);
+      isAudioOnly = file.type.startsWith('audio/') || /\.(mp3|wav|m4a|ogg)$/i.test(file.name);
+      audioPlaceholder.classList.toggle('hidden', !isAudioOnly);
+      document.getElementById('loadedMediaName').textContent = `✅ ${file.name} (${(file.size / (1024*1024)).toFixed(1)} MB)`;
+      videoEl.src = mediaUrl;
+      videoEl.load();
+      await analyzeAudioWaveform(file);
+    }
+
+    async function analyzeAudioWaveform(file) {
+      const statusEl = document.getElementById('waveformStatus');
+      statusEl.textContent = '오디오 파형 분석 중...';
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const buf = await file.arrayBuffer();
+        const audioBuf = await ctx.decodeAudioData(buf);
+        audioDuration = audioBuf.duration;
+        const ch = audioBuf.getChannelData(0);
+        const bins = 240;
+        const step = Math.floor(ch.length / bins);
+        audioPeaks = [];
+        for (let i = 0; i < bins; i++) {
+          let sum = 0;
+          const start = i * step;
+          for (let j = 0; j < step; j += 16) {
+            sum += Math.abs(ch[start + j] || 0);
+          }
+          audioPeaks.push(sum / Math.max(1, step / 16));
+        }
+        const maxP = Math.max(...audioPeaks, 0.01);
+        audioPeaks = audioPeaks.map(v => v / maxP);
+        drawWaveform();
+        statusEl.textContent = `파형 분석 완료 (${fmtTime(audioDuration)})`;
+        ctx.close();
+      } catch (e) {
+        statusEl.textContent = '영상 로드 완료 (재생 가능)';
+      }
+    }
+
+    function drawWaveform() {
+      const ctx = waveCanvas.getContext('2d');
+      const w = waveCanvas.width = waveCanvas.clientWidth || 700;
+      const h = waveCanvas.height = 54;
+      ctx.clearRect(0, 0, w, h);
+      if (!audioPeaks.length) return;
+      const dur = videoEl.duration || audioDuration || 1;
+      const playRatio = (videoEl.currentTime || 0) / dur;
+      const barW = w / audioPeaks.length;
+      audioPeaks.forEach((p, i) => {
+        const bh = Math.max(3, p * (h - 8));
+        ctx.fillStyle = (i / audioPeaks.length) <= playRatio ? '#38bdf8' : '#334155';
+        ctx.fillRect(i * barW, (h - bh) / 2, Math.max(1, barW - 1), bh);
+      });
+      ctx.fillStyle = '#f59e0b';
+      ctx.fillRect(playRatio * w, 0, 2, h);
+    }
+
+    waveCanvas.addEventListener('click', (e) => {
+      const dur = videoEl.duration || audioDuration;
+      if (!dur) return;
+      const rect = waveCanvas.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      videoEl.currentTime = ratio * dur;
+    });
+
+    function handleLyricFile(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        document.getElementById('rawLyricsInput').value = ev.target.result || '';
+        parseLyricsOnly();
+      };
+      reader.readAsText(file, 'utf-8');
+    }
+
+    function parseSrtTimeStr(str) {
+      const m = str.trim().match(/(\d+):(\d+):(\d+)[,.](\d+)/);
+      if (!m) return 0;
+      return Number(m[1])*3600 + Number(m[2])*60 + Number(m[3]) + Number(m[4])/1000;
+    }
+
+    function parseLyricsOnly() {
+      const raw = document.getElementById('rawLyricsInput').value.trim();
+      if (!raw) return;
+      // Check SRT
+      if (/-->/.test(raw)) {
+        const blocks = raw.split(/\n\s*\n/);
+        const parsed = [];
+        blocks.forEach(b => {
+          const lines = b.split('\n').map(l => l.trim()).filter(Boolean);
+          const arrowIdx = lines.findIndex(l => l.includes('-->'));
+          if (arrowIdx !== -1) {
+            const parts = lines[arrowIdx].split('-->');
+            const text = lines.slice(arrowIdx + 1).join(' ');
+            if (text) parsed.push({ start: parseSrtTimeStr(parts[0]), end: parseSrtTimeStr(parts[1]), text });
+          }
+        });
+        if (parsed.length) { cues = parsed; renderCueTable(); return; }
+      }
+      // Check LRC
+      if (/\[\d+:\d+/.test(raw)) {
+        const parsed = [];
+        raw.split('\n').forEach(line => {
+          const m = line.match(/^\[(\d+):(\d+(?:\.\d+)?)\]\s*(.*)$/);
+          if (m && m[3].trim()) {
+            const start = Number(m[1])*60 + Number(m[2]);
+            parsed.push({ start, end: start + 4.5, text: m[3].trim() });
+          }
+        });
+        for (let i = 0; i < parsed.length - 1; i++) parsed[i].end = Math.min(parsed[i].start + 6, parsed[i+1].start);
+        if (parsed.length) { cues = parsed; renderCueTable(); return; }
+      }
+      // Plain lines
+      const lines = raw.split('\n').map(l => l.trim()).filter(Boolean);
+      const dur = videoEl.duration || audioDuration || lines.length * 5;
+      const intro = 10;
+      const usable = Math.max(10, dur - intro - 4);
+      const step = usable / Math.max(1, lines.length);
+      cues = lines.map((text, i) => ({
+        start: Number((intro + i * step).toFixed(1)),
+        end: Number((intro + (i + 1) * step - 0.1).toFixed(1)),
+        text
+      }));
+      renderCueTable();
+    }
+
+    function autoSyncLyrics() {
+      const raw = document.getElementById('rawLyricsInput').value.trim();
+      if (!raw) { alert('먼저 가사를 입력해 주세요.'); return; }
+      const lines = raw.split('\n').map(l => l.trim()).filter(Boolean).filter(l => !/^\d+$/.test(l) && !/-->/.test(l));
+      const dur = videoEl.duration || audioDuration || (lines.length * 5.2);
+
+      // Detect vocal start & active regions from audioPeaks
+      let startSec = 10.0;
+      let endSec = Math.max(20, dur - 5.0);
+      if (audioPeaks.length) {
+        const binSec = dur / audioPeaks.length;
+        const firstActive = audioPeaks.findIndex(v => v > 0.22);
+        if (firstActive !== -1) startSec = Math.max(2.0, Number((firstActive * binSec).toFixed(1)));
+        let lastActive = audioPeaks.length - 1;
+        while (lastActive > firstActive && audioPeaks[lastActive] < 0.12) lastActive--;
+        endSec = Math.max(startSec + 10, Number(((lastActive + 1) * binSec).toFixed(1)));
+      }
+      const span = endSec - startSec;
+      const step = span / Math.max(1, lines.length);
+      cues = lines.map((text, i) => ({
+        start: Number((startSec + i * step).toFixed(1)),
+        end: Number((startSec + (i + 1) * step - 0.15).toFixed(1)),
+        text
+      }));
+      renderCueTable();
+    }
+
+    function renderCueTable() {
+      const tbody = document.getElementById('cueTableBody');
+      document.getElementById('cueCount').textContent = cues.length;
+      if (!cues.length) {
+        tbody.innerHTML = '<tr><td colspan="5" class="py-8 text-center text-slate-500">가사가 없습니다.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = cues.map((c, i) => `
+        <tr id="cue-row-${i}" onclick="selectCue(${i})" class="border border-transparent cursor-pointer hover:bg-slate-800/60 transition ${i === selectedIdx ? 'active-row' : ''}">
+          <td class="py-2 px-3 font-mono text-slate-400">${i + 1}</td>
+          <td class="py-2 px-3">
+            <div class="flex items-center gap-1">
+              <button type="button" onclick="event.stopPropagation(); nudgeCue(${i}, 'start', -0.1)" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[11px]">-0.1</button>
+              <input type="number" step="0.1" value="${c.start.toFixed(1)}" onchange="updateCueField(${i}, 'start', this.value)" onclick="event.stopPropagation()" class="w-16 bg-slate-950 border border-slate-700 rounded px-1.5 py-1 text-center font-mono text-cyan-300" />
+              <button type="button" onclick="event.stopPropagation(); nudgeCue(${i}, 'start', 0.1)" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[11px]">+0.1</button>
+            </div>
+          </td>
+          <td class="py-2 px-3">
+            <div class="flex items-center gap-1">
+              <button type="button" onclick="event.stopPropagation(); nudgeCue(${i}, 'end', -0.1)" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[11px]">-0.1</button>
+              <input type="number" step="0.1" value="${c.end.toFixed(1)}" onchange="updateCueField(${i}, 'end', this.value)" onclick="event.stopPropagation()" class="w-16 bg-slate-950 border border-slate-700 rounded px-1.5 py-1 text-center font-mono text-amber-300" />
+              <button type="button" onclick="event.stopPropagation(); nudgeCue(${i}, 'end', 0.1)" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[11px]">+0.1</button>
+            </div>
+          </td>
+          <td class="py-2 px-3">
+            <input type="text" value="${c.text.replace(/"/g, '&quot;')}" onchange="updateCueField(${i}, 'text', this.value)" onclick="event.stopPropagation()" class="w-full bg-slate-950/70 border border-slate-700 rounded px-2.5 py-1 text-slate-100" />
+          </td>
+          <td class="py-2 px-3 text-right whitespace-nowrap space-x-1">
+            <button type="button" onclick="event.stopPropagation(); playFromCue(${i})" class="px-2 py-1 rounded bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-bold">▶</button>
+            <button type="button" onclick="event.stopPropagation(); deleteCue(${i})" class="px-2 py-1 rounded bg-rose-700/80 hover:bg-rose-600 text-white text-[11px] font-bold">✕</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function selectCue(idx) {
+      selectedIdx = idx;
+      document.querySelectorAll('#cueTableBody tr').forEach((tr, i) => tr.classList.toggle('active-row', i === idx));
+    }
+
+    function nudgeCue(idx, field, delta) {
+      cues[idx][field] = Math.max(0, Number((cues[idx][field] + delta).toFixed(1)));
+      renderCueTable();
+    }
+
+    function updateCueField(idx, field, val) {
+      if (field === 'text') cues[idx].text = val;
+      else cues[idx][field] = Math.max(0, Number(parseFloat(val || 0).toFixed(1)));
+    }
+
+    function playFromCue(idx) {
+      selectCue(idx);
+      if (videoEl.src) {
+        videoEl.currentTime = cues[idx].start;
+        videoEl.play();
+      }
+    }
+
+    function deleteCue(idx) {
+      cues.splice(idx, 1);
+      if (selectedIdx >= cues.length) selectedIdx = Math.max(0, cues.length - 1);
+      renderCueTable();
+    }
+
+    function addCueRow() {
+      const lastEnd = cues.length ? cues[cues.length - 1].end : 0;
+      cues.push({ start: Number((lastEnd + 0.2).toFixed(1)), end: Number((lastEnd + 4.2).toFixed(1)), text: '새 가사 입력' });
+      renderCueTable();
+    }
+
+    function stampCurrentRow(which) {
+      if (!cues.length || !videoEl.src) return;
+      const t = Number(videoEl.currentTime.toFixed(1));
+      if (which === 'start') {
+        if (selectedIdx > 0 && cues[selectedIdx - 1].end > t) cues[selectedIdx - 1].end = Number(Math.max(0, t - 0.1).toFixed(1));
+        cues[selectedIdx].start = t;
+        if (cues[selectedIdx].end <= t) cues[selectedIdx].end = Number((t + 4.0).toFixed(1));
+      } else {
+        cues[selectedIdx].end = Math.max(cues[selectedIdx].start + 0.5, t);
+        if (selectedIdx < cues.length - 1) selectCue(selectedIdx + 1);
+      }
+      renderCueTable();
+    }
+
+    function previewGlobalShift() {
+      const v = parseFloat(document.getElementById('globalOffsetSlider').value);
+      document.getElementById('offsetValLabel').textContent = (v > 0 ? '+' : '') + v.toFixed(1) + '초';
+    }
+
+    function applyGlobalShift() {
+      const delta = parseFloat(document.getElementById('globalOffsetSlider').value);
+      if (!delta) return;
+      cues.forEach(c => {
+        c.start = Math.max(0, Number((c.start + delta).toFixed(1)));
+        c.end = Math.max(c.start + 0.4, Number((c.end + delta).toFixed(1)));
+      });
+      document.getElementById('globalOffsetSlider').value = 0;
+      previewGlobalShift();
+      renderCueTable();
+    }
+
+    function previewSpeedScale() {
+      const v = parseFloat(document.getElementById('speedScaleSlider').value);
+      document.getElementById('speedValLabel').textContent = v.toFixed(3) + 'x';
+    }
+
+    function applySpeedScale() {
+      const scale = parseFloat(document.getElementById('speedScaleSlider').value);
+      if (!cues.length || scale === 1) return;
+      const anchor = cues[0].start;
+      cues.forEach(c => {
+        c.start = Number((anchor + (c.start - anchor) * scale).toFixed(1));
+        c.end = Math.max(c.start + 0.4, Number((anchor + (c.end - anchor) * scale).toFixed(1)));
+      });
+      document.getElementById('speedScaleSlider').value = 1.000;
+      previewSpeedScale();
+      renderCueTable();
+    }
+
+    function togglePlay() {
+      if (!videoEl.src) { alert('먼저 MP4 영상이나 MP3 음원을 불러와 주세요.'); return; }
+      if (videoEl.paused) videoEl.play();
+      else videoEl.pause();
+    }
+
+    function seekRelative(sec) {
+      if (!videoEl.src) return;
+      videoEl.currentTime = Math.max(0, Math.min(videoEl.duration || 9999, videoEl.currentTime + sec));
+    }
+
+    videoEl.addEventListener('play', () => { document.getElementById('playPauseBtn').textContent = '⏸ 일시정지'; });
+    videoEl.addEventListener('pause', () => { document.getElementById('playPauseBtn').textContent = '▶ 재생'; });
+    videoEl.addEventListener('timeupdate', () => {
+      const t = videoEl.currentTime || 0;
+      const d = videoEl.duration || audioDuration || 0;
+      document.getElementById('timeDisplay').textContent = `${fmtTime(t)} / ${fmtTime(d)}`;
+      const cur = cues.find(c => t >= c.start && t <= c.end);
+      if (cur) {
+        liveSubText.textContent = cur.text;
+        liveSubText.classList.remove('hidden');
+      } else {
+        liveSubText.classList.add('hidden');
+      }
+      drawWaveform();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+      if (e.code === 'Space') { e.preventDefault(); togglePlay(); }
+      else if (e.key === 's' || e.key === 'S') { e.preventDefault(); stampCurrentRow('start'); }
+      else if (e.key === 'e' || e.key === 'E') { e.preventDefault(); stampCurrentRow('end'); }
+    });
+
+    function downloadTextFile(filename, content) {
+      const blob = new Blob(['\uFEFF' + content], { type: 'text/plain;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+    }
+
+    function exportSRT() {
+      if (!cues.length) return;
+      const srt = cues.map((c, i) => `${i + 1}\n${fmtSrtTime(c.start)} --> ${fmtSrtTime(c.end)}\n${c.text}`).join('\n\n');
+      downloadTextFile('synced_lyrics.srt', srt);
+    }
+
+    function exportLRC() {
+      if (!cues.length) return;
+      const lrc = cues.map(c => `${fmtLrcTime(c.start)}${c.text}`).join('\n');
+      downloadTextFile('synced_lyrics.lrc', lrc);
+    }
+
+    function cancelRender() {
+      cancelRenderFlag = true;
+    }
+
+    async function renderSyncedVideo() {
+      if (!videoEl.src || !cues.length) { alert('영상(또는 음원)과 가사 자막을 먼저 준비해 주세요.'); return; }
+      cancelRenderFlag = false;
+      const wrap = document.getElementById('renderProgressWrap');
+      const txt = document.getElementById('renderProgressText');
+      const bar = document.getElementById('renderProgressBar');
+      wrap.classList.remove('hidden');
+
+      const w = videoEl.videoWidth || 1280;
+      const h = videoEl.videoHeight || 720;
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+
+      const stream = canvas.captureStream(30);
+      try {
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const srcNode = audioCtx.createMediaElementSource(videoEl);
+        const dest = audioCtx.createMediaStreamDestination();
+        srcNode.connect(dest);
+        srcNode.connect(audioCtx.destination);
+        dest.stream.getAudioTracks().forEach(t => stream.addTrack(t));
+      } catch (e) {}
+
+      const mime = MediaRecorder.isTypeSupported('video/mp4;codecs=avc1') ? 'video/mp4' : 'video/webm;codecs=vp9';
+      const rec = new MediaRecorder(stream, { mimeType: MediaRecorder.isTypeSupported(mime) ? mime : 'video/webm', videoBitsPerSecond: 4500000 });
+      const chunks = [];
+      rec.ondataavailable = (ev) => { if (ev.data.size > 0) chunks.push(ev.data); };
+
+      const maskOn = document.getElementById('maskToggle').checked;
+      const maskH = Number(document.getElementById('maskHeightRange').value) / 100;
+      const fontSz = Math.round((Number(document.getElementById('fontSizeRange').value) / 22) * (h * 0.042));
+
+      rec.onstop = () => {
+        wrap.classList.add('hidden');
+        if (cancelRenderFlag) return;
+        const ext = mime.startsWith('video/mp4') ? 'mp4' : 'webm';
+        const blob = new Blob(chunks, { type: mime });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `synced_music_video.${ext}`;
+        a.click();
+      };
+
+      videoEl.currentTime = 0;
+      await videoEl.play();
+      rec.start(250);
+
+      const dur = videoEl.duration || audioDuration || 1;
+      function drawFrame() {
+        if (cancelRenderFlag || videoEl.ended) {
+          if (rec.state !== 'inactive') rec.stop();
+          videoEl.pause();
+          return;
+        }
+        if (isAudioOnly) {
+          ctx.fillStyle = '#0A2246';
+          ctx.fillRect(0, 0, w, h);
+        } else {
+          ctx.drawImage(videoEl, 0, 0, w, h);
+        }
+        if (maskOn) {
+          ctx.fillStyle = 'rgba(0,0,0,0.9)';
+          ctx.fillRect(0, h * (1 - maskH), w, h * maskH);
+        }
+        const t = videoEl.currentTime;
+        const cur = cues.find(c => t >= c.start && t <= c.end);
+        if (cur) {
+          ctx.font = `bold ${fontSz}px "Noto Sans KR", sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          const tw = ctx.measureText(cur.text).width;
+          const bx = (w - tw) / 2 - 22;
+          const by = h - Math.max(h * 0.09, fontSz * 1.6);
+          ctx.fillStyle = 'rgba(0,0,0,0.72)';
+          ctx.fillRect(bx, by - fontSz * 0.85, tw + 44, fontSz * 1.7);
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillText(cur.text, w / 2, by);
+        }
+        const pct = Math.min(100, Math.round((t / dur) * 100));
+        bar.style.width = pct + '%';
+        txt.textContent = `자막 합성 영상 생성 중... ${pct}% (${fmtTime(t)} / ${fmtTime(dur)})`;
+        requestAnimationFrame(drawFrame);
+      }
+      drawFrame();
+    }
+
+    function loadSampleAutumnLetter() {
+      const sampleCues = [
+        { start: 13.5, end: 18.0, text: '한가한 초가을 아침 차분한 마음으로' },
+        { start: 18.2, end: 23.8, text: '파란 하늘엔 크레파스로 동화를 적어봅니다' },
+        { start: 24.0, end: 29.5, text: '흰 구름 위에는 백묵으로' },
+        { start: 29.8, end: 36.2, text: '아무도 모르게 보이지 않는 연애편지를 씁니다' },
+        { start: 40.2, end: 45.2, text: '아직은 푸른 초록빛 단풍잎 위에' },
+        { start: 45.5, end: 52.0, text: '빨간 물감으로 짓궂게 사랑을 뿌려볼까요' },
+        { start: 57.5, end: 62.5, text: '아 이 가을 아름다운 산길을 걸으며' },
+        { start: 62.8, end: 69.0, text: '연애편지 쓰듯 그대라는 사랑을 찾고 싶겠지' },
+        { start: 70.0, end: 75.5, text: '가을바람 타고 전해질 내 마음' },
+        { start: 75.8, end: 83.0, text: '어떤 예쁜 그림을 그려볼까요' },
+        { start: 100.5, end: 105.5, text: '여의도 어느 높은 건물 벽면 아래' },
+        { start: 105.8, end: 112.0, text: '두 손 모아 기도하는 마리아님과 나팔꽃' },
+        { start: 113.0, end: 118.5, text: '바람에 흔들리는 작은 꽃잎처럼' },
+        { start: 118.8, end: 126.0, text: '내 맘도 누군가를 애타게 기다리고 있어요' },
+        { start: 127.0, end: 132.5, text: '다가오는 이 가을은 또 어떤 그림을 그릴까' },
+        { start: 132.8, end: 141.0, text: '어떤 다정한 님을 미소 지으며 기다릴까' },
+        { start: 143.0, end: 148.5, text: '아 이 가을 아름다운 산길을 걸으며' },
+        { start: 148.8, end: 155.5, text: '연애편지 쓰듯 그대라는 사랑을 찾고 싶겠지' },
+        { start: 156.5, end: 162.0, text: '가을바람 타고 전해질 내 마음' },
+        { start: 162.3, end: 169.5, text: '어떤 예쁜 그림을 그려볼까요' },
+        { start: 171.0, end: 176.5, text: '간절히 기다리는 눈부신 오늘' },
+        { start: 176.8, end: 184.0, text: '또 희망차게 달려가는 우리의 내일' },
+        { start: 185.0, end: 193.0, text: '언젠가 길 끝에서 멋진 님을 만나겠지요' },
+        { start: 198.5, end: 204.0, text: '아 이 가을 아름다운 산길을 걸으며' },
+        { start: 204.3, end: 211.0, text: '연애편지 쓰듯 그대라는 사랑을 찾고 싶겠지' },
+        { start: 212.0, end: 217.5, text: '나팔꽃처럼 피어날 우리 사랑' },
+        { start: 217.8, end: 226.0, text: '어떤 예쁜 그림을 그려볼까요' }
+      ];
+      cues = sampleCues;
+      document.getElementById('rawLyricsInput').value = sampleCues.map(c => c.text).join('\n');
+      renderCueTable();
+    }
+
+    updateOverlayStyle();
+  </script>
+</body>
+</html>
