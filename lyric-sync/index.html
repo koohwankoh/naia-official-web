@@ -263,12 +263,12 @@
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 class="text-base font-extrabold text-white">3. 구간별 부분 수동 미세 조정 (<span id="cueCount">0</span>줄)</h2>
-          <p class="text-xs text-slate-400">원하는 줄의 <strong>종료 시간(초)</strong>을 수정하면 다음 줄 시작 시간과 뒷부분 전체가 자동으로 이어져 함께 조정됩니다.</p>
+          <p class="text-xs text-slate-400">시작/종료 어느 한쪽을 수정하면 바로 위·아래 줄 시간이 1:1로 맞물리고, 각 가사 초기 길이를 비율 배분해 <strong>최종 종료시간이 음원 길이에 자동 맞춤</strong>됩니다.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-          <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-emerald-950/60 border border-emerald-500/40 text-xs font-bold text-emerald-300 cursor-pointer select-none" title="체크 시 앞 줄의 종료 시간을 수정하면 뒤쪽 가사 전체의 시작/종료 시간이 함께 이동합니다">
+          <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-emerald-950/60 border border-emerald-500/40 text-xs font-bold text-emerald-300 cursor-pointer select-none" title="시작 수정 시 앞줄 종료 동기화, 종료 수정 시 다음줄 시작 동기화 및 최종 음원 길이 맞춤">
             <input type="checkbox" id="rippleSyncCheck" checked class="w-3.5 h-3.5 rounded accent-emerald-400" />
-            <span>🔗 이후 가사 연쇄 이동</span>
+            <span>🔗 앞뒤 연쇄 동기화 · 음원길이 맞춤</span>
           </label>
           <button type="button" id="toggleCueTableBtn" onclick="toggleCueTableSize()" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-bold text-white transition">⤢ 가사표 크게 보기</button>
           <button type="button" onclick="addCueRow()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-emerald-300 transition">+ 가사 줄 추가</button>
@@ -767,34 +767,74 @@
       document.querySelectorAll('#cueTableBody tr').forEach((tr, i) => tr.classList.toggle('active-row', i === idx));
     }
 
-    function applyRippleFromEnd(idx, oldEnd, newEnd) {
+    function ensureOrigDurations() {
+      cues.forEach(c => {
+        if (typeof c.origDur !== 'number' || c.origDur <= 0) {
+          c.origDur = Math.max(0.5, Number((c.end - c.start).toFixed(2)));
+        }
+      });
+    }
+
+    function getTargetFinalEnd() {
+      const mediaDur = videoEl.duration || audioDuration || 0;
+      if (mediaDur > 0) return Number(mediaDur.toFixed(1));
+      return cues.length ? cues[cues.length - 1].end : 0;
+    }
+
+    function redistributeTailCues(fromIdx, anchorTime) {
+      if (fromIdx >= cues.length) return;
+      ensureOrigDurations();
+      const finalEnd = Math.max(anchorTime + (cues.length - fromIdx) * 0.3, getTargetFinalEnd());
+      const avail = Math.max(0.3 * (cues.length - fromIdx), finalEnd - anchorTime);
+      let sumOrig = 0;
+      for (let j = fromIdx; j < cues.length; j++) sumOrig += cues[j].origDur;
+      if (sumOrig <= 0) sumOrig = cues.length - fromIdx;
+
+      let cursor = anchorTime;
+      for (let j = fromIdx; j < cues.length; j++) {
+        cues[j].start = Number(cursor.toFixed(1));
+        if (j === cues.length - 1) {
+          cues[j].end = Number(finalEnd.toFixed(1));
+        } else {
+          const slice = (cues[j].origDur / sumOrig) * avail;
+          cursor = Math.max(cues[j].start + 0.2, cursor + slice);
+          cues[j].end = Number(cursor.toFixed(1));
+        }
+      }
+    }
+
+    function applyLinkedStartEdit(idx, newStart) {
       const ripple = document.getElementById('rippleSyncCheck')?.checked;
-      const clampedEnd = Math.max(Number((cues[idx].start + 0.2).toFixed(1)), newEnd);
-      const delta = Number((clampedEnd - oldEnd).toFixed(1));
+      ensureOrigDurations();
+      let clampedStart = Math.max(0, Number(newStart.toFixed(1)));
+      if (ripple && idx > 0) {
+        const minAllowed = Number((cues[idx - 1].start + 0.2).toFixed(1));
+        if (clampedStart < minAllowed) clampedStart = minAllowed;
+        cues[idx - 1].end = clampedStart;
+      }
+      cues[idx].start = clampedStart;
+      if (ripple) {
+        redistributeTailCues(idx, clampedStart);
+      } else if (cues[idx].end < clampedStart + 0.2) {
+        cues[idx].end = Number((clampedStart + 0.2).toFixed(1));
+      }
+    }
+
+    function applyLinkedEndEdit(idx, newEnd) {
+      const ripple = document.getElementById('rippleSyncCheck')?.checked;
+      ensureOrigDurations();
+      const clampedEnd = Math.max(Number((cues[idx].start + 0.2).toFixed(1)), Number(newEnd.toFixed(1)));
       cues[idx].end = clampedEnd;
-      if (ripple && delta !== 0) {
-        for (let j = idx + 1; j < cues.length; j++) {
-          cues[j].start = Math.max(0, Number((cues[j].start + delta).toFixed(1)));
-          cues[j].end = Math.max(Number((cues[j].start + 0.2).toFixed(1)), Number((cues[j].end + delta).toFixed(1)));
-        }
-        if (idx + 1 < cues.length && cues[idx + 1].start < clampedEnd) {
-          const fix = Number((clampedEnd - cues[idx + 1].start).toFixed(1));
-          for (let j = idx + 1; j < cues.length; j++) {
-            cues[j].start = Number((cues[j].start + fix).toFixed(1));
-            cues[j].end = Number((cues[j].end + fix).toFixed(1));
-          }
-        }
+      if (ripple && idx + 1 < cues.length) {
+        redistributeTailCues(idx + 1, clampedEnd);
       }
     }
 
     function nudgeCue(idx, field, delta) {
       if (field === 'end') {
-        const oldEnd = cues[idx].end;
-        const targetEnd = Math.max(0, Number((oldEnd + delta).toFixed(1)));
-        applyRippleFromEnd(idx, oldEnd, targetEnd);
+        applyLinkedEndEdit(idx, cues[idx].end + delta);
       } else {
-        cues[idx].start = Math.max(0, Number((cues[idx].start + delta).toFixed(1)));
-        if (cues[idx].end < cues[idx].start + 0.2) cues[idx].end = Number((cues[idx].start + 0.2).toFixed(1));
+        applyLinkedStartEdit(idx, cues[idx].start + delta);
       }
       renderCueTable();
       drawWaveform();
@@ -806,14 +846,12 @@
         updateLiveSubtitle(videoEl.paused);
         document.getElementById('rawLyricsInput').value = cues.map(c => c.text).join('\n');
       } else if (field === 'end') {
-        const oldEnd = cues[idx].end;
-        const targetEnd = Math.max(0, Number(parseFloat(val || 0).toFixed(1)));
-        applyRippleFromEnd(idx, oldEnd, targetEnd);
+        applyLinkedEndEdit(idx, parseFloat(val || 0));
         renderCueTable();
         drawWaveform();
       } else {
-        cues[idx].start = Math.max(0, Number(parseFloat(val || 0).toFixed(1)));
-        if (cues[idx].end < cues[idx].start + 0.2) cues[idx].end = Number((cues[idx].start + 0.2).toFixed(1));
+        applyLinkedStartEdit(idx, parseFloat(val || 0));
+        renderCueTable();
         drawWaveform();
       }
     }
@@ -938,16 +976,13 @@
       if (!cues.length || !videoEl.src) return;
       const t = Number(videoEl.currentTime.toFixed(1));
       if (which === 'start') {
-        if (selectedIdx > 0 && cues[selectedIdx - 1].end > t) cues[selectedIdx - 1].end = Number(Math.max(0, t - 0.1).toFixed(1));
-        cues[selectedIdx].start = t;
-        if (cues[selectedIdx].end <= t) cues[selectedIdx].end = Number((t + 4.0).toFixed(1));
+        applyLinkedStartEdit(selectedIdx, t);
       } else {
-        const oldEnd = cues[selectedIdx].end;
-        const targetEnd = Math.max(Number((cues[selectedIdx].start + 0.5).toFixed(1)), t);
-        applyRippleFromEnd(selectedIdx, oldEnd, targetEnd);
+        applyLinkedEndEdit(selectedIdx, t);
         if (selectedIdx < cues.length - 1) selectCue(selectedIdx + 1);
       }
       renderCueTable();
+      drawWaveform();
     }
 
     function previewGlobalShift() {
