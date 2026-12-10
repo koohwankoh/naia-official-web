@@ -33,242 +33,248 @@
     </div>
   </header>
 
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
-    <!-- Top Info & File Drop -->
-    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-      <!-- Media & Images Loader -->
-      <div class="lg:col-span-5 bg-slate-900/90 border border-slate-800 rounded-2xl p-5 space-y-4">
-        <div class="flex items-center justify-between gap-2">
-          <h1 class="text-base sm:text-lg font-extrabold text-white">1. MP3/MP4 · 이미지 · 가사 불러오기</h1>
-          <span class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold shrink-0">클릭·드래그 · 교체 가능</span>
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 space-y-4">
+    <!-- Section 1: Collapsible Media, Images & Lyrics Loader + Global Calibration -->
+    <section class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <h1 class="text-sm sm:text-base font-extrabold text-white">1. MP3/MP4 · 이미지 · 가사 불러오기 및 전체 오프셋</h1>
+          <span class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold">클릭·드래그 · 교체 가능</span>
         </div>
+        <button type="button" id="toggleSetupPanelBtn" onclick="toggleSetupPanel()" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-cyan-300 transition">▲ 입력창 접기 (가사 수정에 집중)</button>
+      </div>
 
-        <!-- MP3 / MP4 Drag&Drop + Button -->
-        <div id="mediaDropZone" ondragover="handleDragOver(event, this)" ondragleave="handleDragLeave(this)" ondrop="handleMediaDrop(event)" class="border-2 border-dashed border-slate-700 hover:border-blue-500 rounded-xl p-3.5 bg-slate-950/60 transition space-y-2">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <label class="cursor-pointer flex items-center gap-2 text-xs font-bold text-slate-200 hover:text-cyan-300">
-              <span class="text-lg">🎞️/🎵</span>
-              <span>PC에서 MP3 · MP4 끌어서 놓기 또는 클릭</span>
-              <input type="file" id="mediaFileInput" accept="video/*,audio/*,.mp4,.mp3,.wav,.m4a,.webm" class="hidden" onchange="handleMediaUpload(this.files[0])" />
-            </label>
-            <div class="flex items-center gap-1.5">
-              <button type="button" onclick="document.getElementById('mediaFileInput').click()" class="px-2.5 py-1 rounded-lg bg-[#1D63DC] hover:bg-blue-600 text-white text-[11px] font-bold transition">📂 MP3/MP4 추가·변경</button>
-              <button type="button" onclick="clearMediaFile()" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-300">제거</button>
+      <div id="setupPanelBody" class="space-y-3">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <!-- Left: MP3/MP4 + Multi-Image -->
+          <div class="lg:col-span-5 space-y-3">
+            <!-- MP3 / MP4 Drag&Drop + Button -->
+            <div id="mediaDropZone" ondragover="handleDragOver(event, this)" ondragleave="handleDragLeave(this)" ondrop="handleMediaDrop(event)" class="border-2 border-dashed border-slate-700 hover:border-blue-500 rounded-xl p-3 bg-slate-950/60 transition space-y-1.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <label class="cursor-pointer flex items-center gap-2 text-xs font-bold text-slate-200 hover:text-cyan-300">
+                  <span class="text-base">🎞️/🎵</span>
+                  <span>MP3 · MP4 끌어서 놓기 또는 클릭</span>
+                  <input type="file" id="mediaFileInput" accept="video/*,audio/*,.mp4,.mp3,.wav,.m4a,.webm" class="hidden" onchange="handleMediaUpload(this.files[0])" />
+                </label>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" onclick="document.getElementById('mediaFileInput').click()" class="px-2.5 py-1 rounded-lg bg-[#1D63DC] hover:bg-blue-600 text-white text-[11px] font-bold transition">📂 MP3/MP4 추가·변경</button>
+                  <button type="button" onclick="clearMediaFile()" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-300">제거</button>
+                </div>
+              </div>
+              <div id="loadedMediaName" class="text-[11px] text-cyan-400 font-semibold truncate">선택된 파일 없음 (어떤 곡이든 즉시 로드)</div>
+            </div>
+
+            <!-- Multi-Image Drag&Drop + Button + Per-image Replace/Reorder -->
+            <div id="imageDropZone" ondragover="handleDragOver(event, this)" ondragleave="handleDragLeave(this)" ondrop="handleImagesDrop(event)" class="bg-slate-950/70 border-2 border-dashed border-slate-800 hover:border-emerald-500 rounded-xl p-3 space-y-1.5 transition">
+              <div class="flex flex-wrap items-center justify-between gap-1.5">
+                <span class="text-xs font-bold text-emerald-300 cursor-pointer" onclick="document.getElementById('imageFilesInput').click()">🖼️ 이미지 (클릭·드래그로 추가/교체)</span>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" onclick="document.getElementById('imageFilesInput').click()" class="px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-[11px] font-bold transition">+ 이미지 추가</button>
+                  <button type="button" onclick="clearImages()" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-300">전체 비우기</button>
+                  <input type="file" id="imageFilesInput" accept="image/*" multiple class="hidden" onchange="handleImageUploads(this.files)" />
+                  <input type="file" id="replaceSingleImageInput" accept="image/*" class="hidden" onchange="handleSingleImageReplace(this.files[0])" />
+                </div>
+              </div>
+              <div id="imageThumbStrip" class="flex items-center gap-2 overflow-x-auto py-1 text-[11px] text-slate-500">
+                PC 폴더에서 이미지를 끌어다 놓거나 [+ 이미지 추가]를 누르세요. (썸네일 클릭 시 개별 교체·순서 이동 가능)
+              </div>
             </div>
           </div>
-          <div id="loadedMediaName" class="text-[11px] text-cyan-400 font-semibold truncate">선택된 파일 없음 (어떤 곡이든 즉시 로드)</div>
-        </div>
 
-        <!-- Multi-Image Drag&Drop + Button + Per-image Replace/Reorder -->
-        <div id="imageDropZone" ondragover="handleDragOver(event, this)" ondragleave="handleDragLeave(this)" ondrop="handleImagesDrop(event)" class="bg-slate-950/70 border-2 border-dashed border-slate-800 hover:border-emerald-500 rounded-xl p-3.5 space-y-2 transition">
-          <div class="flex flex-wrap items-center justify-between gap-1.5">
-            <span class="text-xs font-bold text-emerald-300 cursor-pointer" onclick="document.getElementById('imageFilesInput').click()">🖼️ 이미지 (클릭·드래그로 추가/교체)</span>
-            <div class="flex items-center gap-1.5">
-              <button type="button" onclick="document.getElementById('imageFilesInput').click()" class="px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-[11px] font-bold transition">+ 이미지 추가</button>
-              <button type="button" onclick="clearImages()" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-300">전체 비우기</button>
-              <input type="file" id="imageFilesInput" accept="image/*" multiple class="hidden" onchange="handleImageUploads(this.files)" />
-              <input type="file" id="replaceSingleImageInput" accept="image/*" class="hidden" onchange="handleSingleImageReplace(this.files[0])" />
+          <!-- Right: Lyric File / Text Input -->
+          <div class="lg:col-span-7">
+            <div id="lyricDropZone" ondragover="handleDragOver(event, this)" ondragleave="handleDragLeave(this)" ondrop="handleLyricDrop(event)" class="space-y-2 rounded-xl border border-slate-800 bg-slate-950/50 p-3 h-full flex flex-col justify-between">
+              <div class="flex flex-wrap items-center justify-between gap-1.5">
+                <span class="text-xs font-bold text-slate-200">2. 가사 입력·수정 (TXT/SRT/LRC)</span>
+                <div class="flex flex-wrap items-center gap-1">
+                  <button type="button" onclick="adjustLyricBoxFont(-1)" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-slate-200" title="글자 작게">A-</button>
+                  <button type="button" onclick="adjustLyricBoxFont(1)" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-slate-200" title="글자 크게">A+</button>
+                  <button type="button" id="toggleLyricBoxBtn" onclick="toggleLyricBoxSize()" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-[11px] font-bold text-white transition">⤢ 가사창 확대</button>
+                  <button type="button" onclick="document.getElementById('lyricFileInput').click()" class="px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-[11px] font-bold transition">📂 가사 추가</button>
+                  <input type="file" id="lyricFileInput" accept=".txt,.srt,.lrc" class="hidden" onchange="handleLyricFile(this.files[0])" />
+                </div>
+              </div>
+              <textarea id="rawLyricsInput" rows="5" oninput="handleRawLyricsTyping()" placeholder="여기에 가사를 입력·수정하거나 PC의 TXT/SRT/LRC 파일을 끌어다 놓으세요." class="w-full min-h-[108px] resize-y rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-slate-100 focus:border-blue-500 focus:outline-none leading-relaxed transition-all"></textarea>
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <label class="inline-flex items-center gap-1.5 text-[11px] text-slate-400 cursor-pointer select-none">
+                  <input type="checkbox" id="stripMetaTagsCheck" checked class="w-3.5 h-3.5 rounded accent-blue-500" />
+                  <span><code class="text-amber-300">[Verse]</code> 등 메타태그 자동 제외</span>
+                </label>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <button type="button" onclick="syncModifiedTextToCues()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-emerald-300 transition">✏️ 수정된 가사만 반영</button>
+                  <button type="button" onclick="parseLyricsOnly()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition">시간표로 가져오기</button>
+                  <button type="button" onclick="autoSyncLyrics()" class="px-3.5 py-1.5 rounded-lg bg-[#1D63DC] hover:bg-blue-600 text-white text-xs font-extrabold shadow transition">⚡ 오디오 분석 · 자동 싱크</button>
+                </div>
+              </div>
             </div>
           </div>
-          <div id="imageThumbStrip" class="flex items-center gap-2 overflow-x-auto py-1 text-[11px] text-slate-500">
-            PC 폴더에서 이미지를 끌어다 놓거나 [+ 이미지 추가]를 누르세요. (썸네일 클릭 시 개별 교체·순서 이동 가능)
-          </div>
         </div>
 
-        <!-- Lyric File / Text Input with Drag&Drop + Expand + Live Apply -->
-        <div id="lyricDropZone" ondragover="handleDragOver(event, this)" ondragleave="handleDragLeave(this)" ondrop="handleLyricDrop(event)" class="space-y-2 rounded-xl border border-slate-800 bg-slate-950/50 p-3">
-          <div class="flex flex-wrap items-center justify-between gap-1.5">
-            <span class="text-xs font-bold text-slate-200">2. 가사 입력·수정 (TXT/SRT/LRC)</span>
-            <div class="flex flex-wrap items-center gap-1">
-              <button type="button" onclick="adjustLyricBoxFont(-1)" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-slate-200" title="글자 작게">A-</button>
-              <button type="button" onclick="adjustLyricBoxFont(1)" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-slate-200" title="글자 크게">A+</button>
-              <button type="button" id="toggleLyricBoxBtn" onclick="toggleLyricBoxSize()" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-[11px] font-bold text-white transition">⤢ 가사창 확대</button>
-              <button type="button" onclick="document.getElementById('lyricFileInput').click()" class="px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-[11px] font-bold transition">📂 가사 추가</button>
-              <input type="file" id="lyricFileInput" accept=".txt,.srt,.lrc" class="hidden" onchange="handleLyricFile(this.files[0])" />
-            </div>
+        <!-- Global Offset & Speed Multiplier -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+          <div class="bg-slate-950/70 border border-slate-800 rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-3">
+            <span class="text-xs font-extrabold text-cyan-300 shrink-0">전체 시작 오프셋</span>
+            <input type="range" id="globalOffsetSlider" min="-20" max="20" step="0.1" value="0" oninput="previewGlobalShift()" class="flex-1 accent-cyan-400" />
+            <span id="offsetValLabel" class="font-mono text-xs font-bold text-white w-12 text-right">0.0초</span>
+            <button type="button" onclick="applyGlobalShift()" class="px-2.5 py-1 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white text-[11px] font-extrabold">적용</button>
           </div>
-          <textarea id="rawLyricsInput" rows="7" oninput="handleRawLyricsTyping()" placeholder="여기에 가사를 입력·수정하거나 PC의 TXT/SRT/LRC 파일을 끌어다 놓으세요." class="w-full min-h-[130px] resize-y rounded-xl bg-slate-950 border border-slate-700 px-3 py-2.5 text-sm text-slate-100 focus:border-blue-500 focus:outline-none leading-relaxed transition-all"></textarea>
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <label class="inline-flex items-center gap-1.5 text-[11px] text-slate-400 cursor-pointer select-none">
-              <input type="checkbox" id="stripMetaTagsCheck" checked class="w-3.5 h-3.5 rounded accent-blue-500" />
-              <span><code class="text-amber-300">[Verse]</code> 등 메타태그 자동 제외</span>
-            </label>
-            <button type="button" onclick="syncModifiedTextToCues()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-emerald-300 transition" title="기존 타이밍은 유지한 채 수정한 가사 문구만 반영">✏️ 수정된 가사만 반영</button>
-          </div>
-          <div class="flex flex-wrap gap-2 pt-1">
-            <button type="button" onclick="autoSyncLyrics()" class="flex-1 px-4 py-2.5 rounded-xl bg-[#1D63DC] hover:bg-blue-600 text-white text-xs font-extrabold shadow transition">
-              ⚡ 오디오 분석 · 가사 자동 싱크 맞추기
-            </button>
-            <button type="button" onclick="parseLyricsOnly()" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition">
-              시간표로 가져오기
-            </button>
+          <div class="bg-slate-950/70 border border-slate-800 rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-3">
+            <span class="text-xs font-extrabold text-amber-300 shrink-0">전체 가사 속도 배율</span>
+            <input type="range" id="speedScaleSlider" min="0.800" max="1.200" step="0.005" value="1.000" oninput="previewSpeedScale()" class="flex-1 accent-amber-400" />
+            <span id="speedValLabel" class="font-mono text-xs font-bold text-white w-14 text-right">1.000x</span>
+            <button type="button" onclick="applySpeedScale()" class="px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-[11px] font-extrabold">적용</button>
           </div>
         </div>
       </div>
+    </section>
 
-      <!-- Video / Slideshow Preview + Live Subtitle + Masking Controls -->
-      <div class="lg:col-span-7 bg-slate-900/90 border border-slate-800 rounded-2xl p-5 space-y-4 flex flex-col justify-between">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <h2 class="text-base font-extrabold text-white">실시간 미리보기 &amp; 자막 마스킹 설정</h2>
-          <div class="flex items-center gap-2 text-xs">
-            <span id="modeBadge" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 font-bold">대기 중</span>
-            <span id="timeDisplay" class="font-mono font-bold text-cyan-300 bg-slate-950 px-2.5 py-1 rounded-lg border border-slate-800">0.0초 / 0.0초</span>
-          </div>
+    <!-- Section 2: Sticky Pinned Preview + Waveform + Controls Dock -->
+    <section id="pinnedPreviewDock" class="lg:sticky lg:top-16 z-30 bg-slate-900/95 backdrop-blur border border-blue-500/30 rounded-2xl p-4 shadow-2xl space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <h2 class="text-sm sm:text-base font-extrabold text-white">실시간 미리보기 &amp; 초 단위 파형 싱크</h2>
+          <button type="button" id="pinDockToggleBtn" onclick="togglePinDock()" class="px-2.5 py-0.5 rounded-full bg-blue-600/30 border border-blue-400/50 text-[11px] font-bold text-cyan-200 hover:bg-blue-600/50 transition">📌 상단 화면 고정 ON</button>
         </div>
-
-        <!-- Video / Slideshow + Overlay Container -->
-        <div class="relative w-full aspect-video bg-black rounded-xl overflow-hidden border border-slate-800 flex items-center justify-center">
-          <video id="mainVideo" class="w-full h-full object-contain" playsinline></video>
-          <canvas id="previewSlideCanvas" class="hidden absolute inset-0 w-full h-full object-contain pointer-events-none"></canvas>
-          <div id="audioOnlyPlaceholder" class="hidden absolute inset-0 flex flex-col items-center justify-center bg-gradient-to-br from-slate-900 to-[#0A2246] text-slate-300 space-y-2 pointer-events-none">
-            <span class="text-4xl">🎵</span>
-            <span class="text-sm font-bold">오디오 모드 (좌측에서 이미지를 추가하면 슬라이드쇼가 재생됩니다)</span>
-          </div>
-          <!-- Existing Hardcoded Subtitle Mask Bar -->
-          <div id="maskOverlayBar" class="hidden z-10 absolute left-0 right-0 bottom-0 pointer-events-none transition-all" style="height: 15%; background: rgba(0,0,0,0.88);"></div>
-          <!-- New Synced Subtitle -->
-          <div id="liveSubtitleOverlay" class="z-20 absolute left-4 right-4 bottom-4 text-center pointer-events-none transition-all">
-            <span id="liveSubtitleText" class="inline-block px-4 py-1.5 rounded-lg text-white font-bold text-base sm:text-xl leading-snug hidden" style="background: rgba(0,0,0,0.35); text-shadow: 0 1px 4px rgba(0,0,0,0.9);"></span>
-          </div>
+        <div class="flex items-center gap-2 text-xs">
+          <span id="modeBadge" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 font-bold">대기 중</span>
+          <span id="timeDisplay" class="font-mono font-bold text-cyan-300 bg-slate-950 px-2.5 py-1 rounded-lg border border-slate-800">0.0초 / 0.0초</span>
         </div>
+      </div>
 
-        <!-- Waveform Canvas with Seconds Ruler -->
-        <div class="space-y-1.5">
-          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-            <div class="flex items-center gap-2">
-              <span class="font-bold text-amber-300">📊 초 단위 오디오 파형</span>
-              <span id="waveCurrentSecBadge" class="font-mono font-extrabold text-cyan-300 bg-slate-950 border border-slate-800 px-2 py-0.5 rounded">현재 0.0초</span>
-              <span id="waveformHoverTime" class="font-mono text-[11px] text-slate-400"></span>
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <!-- Left 7 cols: Compact Video/Slideshow + Seconds Waveform -->
+        <div class="lg:col-span-7 space-y-2">
+          <div class="relative w-full aspect-video max-h-[270px] mx-auto bg-black rounded-xl overflow-hidden border border-slate-800 flex items-center justify-center">
+            <video id="mainVideo" class="w-full h-full object-contain" playsinline></video>
+            <canvas id="previewSlideCanvas" class="hidden absolute inset-0 w-full h-full object-contain pointer-events-none"></canvas>
+            <div id="audioOnlyPlaceholder" class="hidden absolute inset-0 flex flex-col items-center justify-center bg-gradient-to-br from-slate-900 to-[#0A2246] text-slate-300 space-y-1.5 pointer-events-none">
+              <span class="text-3xl">🎵</span>
+              <span class="text-xs font-bold">오디오 모드 (위에서 이미지를 추가하면 슬라이드쇼가 재생됩니다)</span>
             </div>
-            <span id="waveformStatus" class="text-[11px] text-emerald-400 font-semibold"></span>
+            <!-- Existing Hardcoded Subtitle Mask Bar -->
+            <div id="maskOverlayBar" class="hidden z-10 absolute left-0 right-0 bottom-0 pointer-events-none transition-all" style="height: 15%; background: rgba(0,0,0,0.88);"></div>
+            <!-- New Synced Subtitle -->
+            <div id="liveSubtitleOverlay" class="z-20 absolute left-4 right-4 bottom-3 text-center pointer-events-none transition-all">
+              <span id="liveSubtitleText" class="inline-block px-4 py-1.5 rounded-lg text-white font-bold text-base sm:text-xl leading-snug hidden" style="background: rgba(0,0,0,0.35); text-shadow: 0 1px 4px rgba(0,0,0,0.9);"></span>
+            </div>
           </div>
-          <canvas id="waveformCanvas" height="76" class="w-full h-[76px] rounded-lg bg-slate-950 border border-slate-800 cursor-pointer" title="파형을 클릭하면 해당 초 위치로 이동합니다"></canvas>
-          <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
-            <span>💡 파형 위 눈금(초)을 보고 클릭해 이동 · <kbd class="px-1.5 py-0.5 bg-slate-800 rounded text-slate-200">Space</kbd> 재생/정지, <kbd class="px-1.5 py-0.5 bg-slate-800 rounded text-slate-200">S</kbd> 시작 찍기, <kbd class="px-1.5 py-0.5 bg-slate-800 rounded text-slate-200">E</kbd> 끝 찍기</span>
+
+          <!-- Waveform Canvas with Seconds Ruler -->
+          <div class="space-y-1">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div class="flex items-center gap-2">
+                <span class="font-bold text-amber-300">📊 초 단위 오디오 파형</span>
+                <span id="waveCurrentSecBadge" class="font-mono font-extrabold text-cyan-300 bg-slate-950 border border-slate-800 px-2 py-0.5 rounded">현재 0.0초</span>
+                <span id="waveformHoverTime" class="font-mono text-[11px] text-slate-400"></span>
+              </div>
+              <span id="waveformStatus" class="text-[11px] text-emerald-400 font-semibold"></span>
+            </div>
+            <canvas id="waveformCanvas" height="76" class="w-full h-[76px] rounded-lg bg-slate-950 border border-slate-800 cursor-pointer" title="파형을 클릭하면 해당 초 위치로 이동합니다"></canvas>
           </div>
         </div>
 
-        <!-- Transport & Masking Controls -->
-        <div class="flex flex-wrap items-center justify-between gap-3 pt-1 border-t border-slate-800">
-          <div class="flex flex-wrap items-center gap-2">
-            <button type="button" onclick="togglePlay()" id="playPauseBtn" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold transition">▶ 재생</button>
+        <!-- Right 5 cols: Transport, Style & Export -->
+        <div class="lg:col-span-5 space-y-3 bg-slate-950/60 border border-slate-800 rounded-xl p-3.5">
+          <!-- Playback & Stamp Buttons -->
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" onclick="togglePlay()" id="playPauseBtn" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold transition">▶ 재생</button>
             <button type="button" onclick="seekRelative(-2)" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold">-2초</button>
             <button type="button" onclick="seekRelative(2)" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold">+2초</button>
-            <button type="button" onclick="stampCurrentRow('start')" class="px-3 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-extrabold transition">⏱ 시작 찍기 (S)</button>
-            <button type="button" onclick="stampCurrentRow('end')" class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold transition">⏹ 끝 찍기 (E)</button>
+            <button type="button" onclick="stampCurrentRow('start')" class="px-2.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-extrabold transition">⏱ 시작(S)</button>
+            <button type="button" onclick="stampCurrentRow('end')" class="px-2.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold transition">⏹ 끝(E)</button>
           </div>
-          <div class="flex flex-wrap items-center gap-3 text-xs">
+
+          <!-- Masking (MP4 only) -->
+          <div class="flex flex-wrap items-center gap-3 text-xs pt-2 border-t border-slate-800/80">
             <label class="inline-flex items-center gap-1.5 cursor-pointer font-bold text-amber-300">
               <input type="checkbox" id="maskToggle" checked onchange="updateOverlayStyle()" class="w-4 h-4 rounded" />
-              <span>기존 자막 가리기</span>
+              <span>기존 자막 가리기 (MP4)</span>
             </label>
             <label class="inline-flex items-center gap-1 text-slate-300">
               <span>높이</span>
               <input type="range" id="maskHeightRange" min="8" max="26" value="15" oninput="updateOverlayStyle()" class="w-16 accent-amber-400" />
             </label>
           </div>
-        </div>
-        <!-- Subtitle Typography & Color Controls -->
-        <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-800/80 text-xs">
-          <div class="flex flex-wrap items-center gap-2">
-            <span class="font-bold text-cyan-300">🔤 자막 스타일</span>
-            <select id="fontFamilySelect" onchange="updateOverlayStyle()" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-xs text-slate-100 focus:border-blue-500 focus:outline-none">
-              <option value="'Noto Sans KR', sans-serif">Noto Sans (기본)</option>
-              <option value="'Nanum Gothic', sans-serif">나눔고딕</option>
-              <option value="'Nanum Myeongjo', serif">나눔명조</option>
-              <option value="'Gowun Batang', serif">고운바탕</option>
-              <option value="'Black Han Sans', sans-serif">검은고딕 (강조)</option>
-              <option value="'Jua', sans-serif">주아체 (둥근)</option>
-              <option value="'Do Hyeon', sans-serif">도현체</option>
-              <option value="'Gothic A1', sans-serif">고딕 A1</option>
+
+          <!-- Subtitle Typography & Color Controls -->
+          <div class="space-y-2 pt-2 border-t border-slate-800/80 text-xs">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="font-bold text-cyan-300">🔤 글꼴</span>
+              <select id="fontFamilySelect" onchange="updateOverlayStyle()" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-xs text-slate-100 focus:border-blue-500 focus:outline-none">
+                <option value="'Noto Sans KR', sans-serif">Noto Sans (기본)</option>
+                <option value="'Nanum Gothic', sans-serif">나눔고딕</option>
+                <option value="'Nanum Myeongjo', serif">나눔명조</option>
+                <option value="'Gowun Batang', serif">고운바탕</option>
+                <option value="'Black Han Sans', sans-serif">검은고딕 (강조)</option>
+                <option value="'Jua', sans-serif">주아체 (둥근)</option>
+                <option value="'Do Hyeon', sans-serif">도현체</option>
+                <option value="'Gothic A1', sans-serif">고딕 A1</option>
+              </select>
+              <label class="inline-flex items-center gap-1 text-slate-300">
+                <span>크기</span>
+                <input type="range" id="fontSizeRange" min="14" max="48" value="22" oninput="updateOverlayStyle()" class="w-16 accent-blue-400" />
+                <span id="fontSizeValLabel" class="font-mono text-cyan-300 w-8">22px</span>
+              </label>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="text-slate-300">색상</span>
+              <input type="color" id="fontColorInput" value="#FFFFFF" oninput="updateOverlayStyle()" class="w-6 h-6 rounded cursor-pointer bg-transparent border border-slate-700 p-0.5" title="자막 색상 선택" />
+              <button type="button" onclick="setFontColor('#FFFFFF')" class="w-4 h-4 rounded-full bg-white border border-slate-500" title="흰색"></button>
+              <button type="button" onclick="setFontColor('#FACC15')" class="w-4 h-4 rounded-full bg-yellow-400 border border-slate-600" title="노랑"></button>
+              <button type="button" onclick="setFontColor('#38BDF8')" class="w-4 h-4 rounded-full bg-sky-400 border border-slate-600" title="하늘"></button>
+              <button type="button" onclick="setFontColor('#4ADE80')" class="w-4 h-4 rounded-full bg-green-400 border border-slate-600" title="연두"></button>
+              <button type="button" onclick="setFontColor('#F472B6')" class="w-4 h-4 rounded-full bg-pink-400 border border-slate-600" title="분홍"></button>
+              <label class="inline-flex items-center gap-1 text-slate-300 ml-1">
+                <span>배경</span>
+                <input type="range" id="subBgAlphaRange" min="0" max="85" value="35" oninput="updateOverlayStyle()" class="w-14 accent-emerald-400" title="자막 배경 투명도 (기본 35%)" />
+                <span id="subBgAlphaLabel" class="font-mono text-emerald-300 w-7">35%</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Export Buttons + FPS -->
+          <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-800/80">
+            <button type="button" onclick="exportSRT()" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-extrabold text-slate-100 transition">📄 SRT</button>
+            <button type="button" onclick="exportLRC()" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-extrabold text-slate-100 transition">🎵 LRC</button>
+            <select id="exportFpsSelect" class="px-2 py-2 rounded-xl bg-slate-950 border border-slate-700 text-[11px] font-bold text-cyan-300 focus:border-blue-500 focus:outline-none" title="내보내기 프레임 수(FPS)">
+              <option value="24">24fps</option>
+              <option value="30" selected>30fps</option>
+              <option value="60">60fps</option>
             </select>
-            <label class="inline-flex items-center gap-1.5 text-slate-300 ml-1">
-              <span>크기</span>
-              <input type="range" id="fontSizeRange" min="14" max="48" value="22" oninput="updateOverlayStyle()" class="w-20 accent-blue-400" />
-              <span id="fontSizeValLabel" class="font-mono text-cyan-300 w-9">22px</span>
-            </label>
+            <button type="button" id="renderVideoBtn" onclick="renderSyncedVideo()" class="flex-1 px-3 py-2 rounded-xl bg-gradient-to-r from-[#1D63DC] to-indigo-600 hover:opacity-95 text-white text-xs font-extrabold shadow-lg transition">
+              🎬 영상 내보내기
+            </button>
           </div>
-          <div class="flex flex-wrap items-center gap-1.5">
-            <span class="text-slate-300">색상</span>
-            <input type="color" id="fontColorInput" value="#FFFFFF" oninput="updateOverlayStyle()" class="w-7 h-7 rounded cursor-pointer bg-transparent border border-slate-700 p-0.5" title="자막 색상 선택" />
-            <button type="button" onclick="setFontColor('#FFFFFF')" class="w-5 h-5 rounded-full bg-white border border-slate-500" title="흰색"></button>
-            <button type="button" onclick="setFontColor('#FACC15')" class="w-5 h-5 rounded-full bg-yellow-400 border border-slate-600" title="노랑"></button>
-            <button type="button" onclick="setFontColor('#38BDF8')" class="w-5 h-5 rounded-full bg-sky-400 border border-slate-600" title="하늘"></button>
-            <button type="button" onclick="setFontColor('#4ADE80')" class="w-5 h-5 rounded-full bg-green-400 border border-slate-600" title="연두"></button>
-            <button type="button" onclick="setFontColor('#F472B6')" class="w-5 h-5 rounded-full bg-pink-400 border border-slate-600" title="분홍"></button>
-            <label class="inline-flex items-center gap-1 text-slate-300 ml-2">
-              <span>배경</span>
-              <input type="range" id="subBgAlphaRange" min="0" max="85" value="35" oninput="updateOverlayStyle()" class="w-14 accent-emerald-400" title="자막 배경 투명도 조절 (기본 35% 반투명)" />
-              <span id="subBgAlphaLabel" class="font-mono text-emerald-300 w-8">35%</span>
-            </label>
+          <div id="renderProgressWrap" class="hidden bg-slate-950 border border-blue-500/40 rounded-xl p-2.5 space-y-1">
+            <div class="flex items-center justify-between text-[11px]">
+              <span id="renderProgressText" class="font-bold text-cyan-300">영상 렌더링 준비 중...</span>
+              <button type="button" onclick="cancelRender()" class="px-2 py-0.5 rounded bg-rose-600 text-white text-[10px] font-bold">중단</button>
+            </div>
+            <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+              <div id="renderProgressBar" class="h-full bg-cyan-400 transition-all" style="width: 0%;"></div>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Global Speed & Offset Calibration + Export Bar -->
-    <section class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 space-y-4">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
-        <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3.5 space-y-2">
-            <div class="flex items-center justify-between text-xs">
-              <span class="font-extrabold text-cyan-300">전체 시작 오프셋 (전주 밀기/당기기)</span>
-              <span id="offsetValLabel" class="font-mono font-bold text-white">0.0초</span>
-            </div>
-            <div class="flex items-center gap-2">
-              <input type="range" id="globalOffsetSlider" min="-20" max="20" step="0.1" value="0" oninput="previewGlobalShift()" class="flex-1 accent-cyan-400" />
-              <button type="button" onclick="applyGlobalShift()" class="px-3 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white text-[11px] font-extrabold">적용</button>
-            </div>
-          </div>
-          <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3.5 space-y-2">
-            <div class="flex items-center justify-between text-xs">
-              <span class="font-extrabold text-amber-300">전체 가사 속도 배율 (늘리기/줄이기)</span>
-              <span id="speedValLabel" class="font-mono font-bold text-white">1.000x</span>
-            </div>
-            <div class="flex items-center gap-2">
-              <input type="range" id="speedScaleSlider" min="0.800" max="1.200" step="0.005" value="1.000" oninput="previewSpeedScale()" class="flex-1 accent-amber-400" />
-              <button type="button" onclick="applySpeedScale()" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-[11px] font-extrabold">적용</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="lg:col-span-5 flex flex-wrap items-center justify-end gap-2.5">
-          <button type="button" onclick="exportSRT()" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-extrabold text-slate-100 transition">📄 SRT 저장</button>
-          <button type="button" onclick="exportLRC()" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-extrabold text-slate-100 transition">🎵 LRC 저장</button>
-          <select id="exportFpsSelect" class="px-2.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs font-bold text-cyan-300 focus:border-blue-500 focus:outline-none" title="내보내기 영상 프레임 수(FPS)">
-            <option value="24">24fps (영화·MV)</option>
-            <option value="30" selected>30fps (표준)</option>
-            <option value="60">60fps (고화질)</option>
-          </select>
-          <button type="button" id="renderVideoBtn" onclick="renderSyncedVideo()" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#1D63DC] to-indigo-600 hover:opacity-95 text-white text-xs font-extrabold shadow-lg transition">
-            🎬 싱크 완성 영상 내보내기
-          </button>
-        </div>
-      </div>
-      <div id="renderProgressWrap" class="hidden bg-slate-950 border border-blue-500/40 rounded-xl p-3 space-y-1.5">
-        <div class="flex items-center justify-between text-xs">
-          <span id="renderProgressText" class="font-bold text-cyan-300">영상 렌더링 준비 중...</span>
-          <button type="button" onclick="cancelRender()" class="px-2.5 py-1 rounded bg-rose-600 text-white text-[11px] font-bold">중단</button>
-        </div>
-        <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
-          <div id="renderProgressBar" class="h-full bg-cyan-400 transition-all" style="width: 0%;"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Cue Table (Partial Manual Editing) -->
-    <section class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 space-y-3">
+    <!-- Section 3: Independent Scrollable Cue Table (Ripple Sync + Partial Manual Editing) -->
+    <section class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 class="text-base font-extrabold text-white">3. 구간별 부분 수동 미세 조정 (<span id="cueCount">0</span>줄)</h2>
-          <p class="text-xs text-slate-400">원하는 줄을 클릭한 뒤 <strong>-0.1s / +0.1s</strong> 버튼으로 미세 조정하거나, 재생 중 <strong>S / E</strong> 키로 즉시 싱크를 찍으세요.</p>
+          <p class="text-xs text-slate-400">원하는 줄의 <strong>종료 시간(초)</strong>을 수정하면 다음 줄 시작 시간과 뒷부분 전체가 자동으로 이어져 함께 조정됩니다.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
+          <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-emerald-950/60 border border-emerald-500/40 text-xs font-bold text-emerald-300 cursor-pointer select-none" title="체크 시 앞 줄의 종료 시간을 수정하면 뒤쪽 가사 전체의 시작/종료 시간이 함께 이동합니다">
+            <input type="checkbox" id="rippleSyncCheck" checked class="w-3.5 h-3.5 rounded accent-emerald-400" />
+            <span>🔗 이후 가사 연쇄 이동</span>
+          </label>
           <button type="button" id="toggleCueTableBtn" onclick="toggleCueTableSize()" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-bold text-white transition">⤢ 가사표 크게 보기</button>
           <button type="button" onclick="addCueRow()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-emerald-300 transition">+ 가사 줄 추가</button>
         </div>
       </div>
-      <div id="cueTableScrollBox" class="overflow-x-auto max-h-[480px] overflow-y-auto rounded-xl border border-slate-800 transition-all">
+      <div id="cueTableScrollBox" class="overflow-x-auto max-h-[420px] overflow-y-auto rounded-xl border border-slate-800 transition-all">
         <table class="w-full text-left border-collapse text-xs">
           <thead class="sticky top-0 bg-slate-950 text-slate-400 border-b border-slate-800 z-10">
             <tr>
@@ -280,7 +286,7 @@
             </tr>
           </thead>
           <tbody id="cueTableBody" class="divide-y divide-slate-800/80 bg-slate-900/50">
-            <tr><td colspan="5" class="py-8 text-center text-slate-500">MP4 또는 (MP3 + 이미지)와 가사를 입력한 뒤 [가사 자동 싱크 맞추기]를 클릭하세요.</td></tr>
+            <tr><td colspan="5" class="py-8 text-center text-slate-500">MP4 또는 (MP3 + 이미지)와 가사를 입력한 뒤 [⚡ 오디오 분석 · 자동 싱크]를 클릭하세요.</td></tr>
           </tbody>
         </table>
       </div>
@@ -761,23 +767,54 @@
       document.querySelectorAll('#cueTableBody tr').forEach((tr, i) => tr.classList.toggle('active-row', i === idx));
     }
 
+    function applyRippleFromEnd(idx, oldEnd, newEnd) {
+      const ripple = document.getElementById('rippleSyncCheck')?.checked;
+      const clampedEnd = Math.max(Number((cues[idx].start + 0.2).toFixed(1)), newEnd);
+      const delta = Number((clampedEnd - oldEnd).toFixed(1));
+      cues[idx].end = clampedEnd;
+      if (ripple && delta !== 0) {
+        for (let j = idx + 1; j < cues.length; j++) {
+          cues[j].start = Math.max(0, Number((cues[j].start + delta).toFixed(1)));
+          cues[j].end = Math.max(Number((cues[j].start + 0.2).toFixed(1)), Number((cues[j].end + delta).toFixed(1)));
+        }
+        if (idx + 1 < cues.length && cues[idx + 1].start < clampedEnd) {
+          const fix = Number((clampedEnd - cues[idx + 1].start).toFixed(1));
+          for (let j = idx + 1; j < cues.length; j++) {
+            cues[j].start = Number((cues[j].start + fix).toFixed(1));
+            cues[j].end = Number((cues[j].end + fix).toFixed(1));
+          }
+        }
+      }
+    }
+
     function nudgeCue(idx, field, delta) {
-      cues[idx][field] = Math.max(0, Number((cues[idx][field] + delta).toFixed(1)));
+      if (field === 'end') {
+        const oldEnd = cues[idx].end;
+        const targetEnd = Math.max(0, Number((oldEnd + delta).toFixed(1)));
+        applyRippleFromEnd(idx, oldEnd, targetEnd);
+      } else {
+        cues[idx].start = Math.max(0, Number((cues[idx].start + delta).toFixed(1)));
+        if (cues[idx].end < cues[idx].start + 0.2) cues[idx].end = Number((cues[idx].start + 0.2).toFixed(1));
+      }
       renderCueTable();
+      drawWaveform();
     }
 
     function updateCueField(idx, field, val) {
       if (field === 'text') {
         cues[idx].text = val;
-        const t = videoEl.currentTime || 0;
-        const cur = cues.find(c => t >= c.start && t <= c.end);
-        if (cur) {
-          liveSubText.textContent = cur.text;
-          liveSubText.classList.remove('hidden');
-        }
+        updateLiveSubtitle(videoEl.paused);
         document.getElementById('rawLyricsInput').value = cues.map(c => c.text).join('\n');
+      } else if (field === 'end') {
+        const oldEnd = cues[idx].end;
+        const targetEnd = Math.max(0, Number(parseFloat(val || 0).toFixed(1)));
+        applyRippleFromEnd(idx, oldEnd, targetEnd);
+        renderCueTable();
+        drawWaveform();
       } else {
-        cues[idx][field] = Math.max(0, Number(parseFloat(val || 0).toFixed(1)));
+        cues[idx].start = Math.max(0, Number(parseFloat(val || 0).toFixed(1)));
+        if (cues[idx].end < cues[idx].start + 0.2) cues[idx].end = Number((cues[idx].start + 0.2).toFixed(1));
+        drawWaveform();
       }
     }
 
@@ -905,7 +942,9 @@
         cues[selectedIdx].start = t;
         if (cues[selectedIdx].end <= t) cues[selectedIdx].end = Number((t + 4.0).toFixed(1));
       } else {
-        cues[selectedIdx].end = Math.max(cues[selectedIdx].start + 0.5, t);
+        const oldEnd = cues[selectedIdx].end;
+        const targetEnd = Math.max(Number((cues[selectedIdx].start + 0.5).toFixed(1)), t);
+        applyRippleFromEnd(selectedIdx, oldEnd, targetEnd);
         if (selectedIdx < cues.length - 1) selectCue(selectedIdx + 1);
       }
       renderCueTable();
@@ -1166,15 +1205,37 @@
       if (ta) ta.style.fontSize = lyricBoxFontPx + 'px';
     }
 
+    let setupPanelOpen = true;
+    let pinDockOn = true;
+
+    function toggleSetupPanel() {
+      setupPanelOpen = !setupPanelOpen;
+      const body = document.getElementById('setupPanelBody');
+      const btn = document.getElementById('toggleSetupPanelBtn');
+      if (body) body.classList.toggle('hidden', !setupPanelOpen);
+      if (btn) btn.textContent = setupPanelOpen ? '▲ 입력창 접기 (가사 수정에 집중)' : '▼ 파일·가사 입력창 펼치기';
+    }
+
+    function togglePinDock() {
+      pinDockOn = !pinDockOn;
+      const dock = document.getElementById('pinnedPreviewDock');
+      const btn = document.getElementById('pinDockToggleBtn');
+      if (dock) {
+        dock.classList.toggle('lg:sticky', pinDockOn);
+        dock.classList.toggle('lg:top-16', pinDockOn);
+      }
+      if (btn) btn.textContent = pinDockOn ? '📌 상단 화면 고정 ON' : '📌 상단 화면 고정 OFF';
+    }
+
     function toggleCueTableSize() {
       cueTableExpanded = !cueTableExpanded;
       const box = document.getElementById('cueTableScrollBox');
       const btn = document.getElementById('toggleCueTableBtn');
       if (box) {
-        box.classList.toggle('max-h-[480px]', !cueTableExpanded);
-        box.classList.toggle('max-h-none', cueTableExpanded);
+        box.classList.toggle('max-h-[420px]', !cueTableExpanded);
+        box.classList.toggle('max-h-[75vh]', cueTableExpanded);
       }
-      if (btn) btn.textContent = cueTableExpanded ? '⤡ 가사표 줄이기' : '⤢ 가사표 크게 보기';
+      if (btn) btn.textContent = cueTableExpanded ? '⤡ 가사표 기본 크기' : '⤢ 가사표 크게 보기';
     }
 
     updateOverlayStyle();
