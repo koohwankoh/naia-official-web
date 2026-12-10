@@ -668,7 +668,7 @@
                       <span class="flex items-center gap-2 whitespace-nowrap"><i class="fa-solid fa-file-excel text-emerald-600"></i> <span>엑셀 파일 하나로 끝내는 AI 데이터 분석·시각화 실전</span></span>
                       <span class="shrink-0 whitespace-nowrap px-1.5 py-0.5 rounded bg-sky-100 text-[10px] text-sky-700 font-bold">김숙명강사 제공 ↗</span>
                     </a>
-                    <a href="https://www.naia.kr/lyric-sync" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between gap-2.5 px-3 py-2 rounded-xl text-slate-700 hover:text-cyan-700 hover:bg-cyan-50 text-xs font-semibold transition">
+                    <a href="https://www.naia.kr/lyric-sync" target="_blank" rel="noopener noreferrer" onclick="return handleMusicVideoNavClick(event)" class="flex items-center justify-between gap-2.5 px-3 py-2 rounded-xl text-slate-700 hover:text-cyan-700 hover:bg-cyan-50 text-xs font-semibold transition">
                       <span class="flex items-center gap-2 whitespace-nowrap"><i class="fa-solid fa-sliders text-cyan-600"></i> <span>가사·음원 자동 동기화 스튜디오</span></span>
                       <span class="shrink-0 whitespace-nowrap px-1.5 py-0.5 rounded bg-cyan-100 text-[10px] text-cyan-700 font-bold">싱크 편집 ↗</span>
                     </a>
@@ -758,7 +758,7 @@
                       <span class="flex items-center gap-2 whitespace-nowrap"><i class="fa-solid fa-earth-asia text-indigo-500"></i> <span>인류의 영혼을 담은 전 세계 전통음악</span></span>
                       <span class="shrink-0 whitespace-nowrap px-1.5 py-0.5 rounded bg-indigo-100 text-[10px] text-indigo-700 font-bold">2선</span>
                     </button>
-                    <a href="https://www.naia.kr/lyric-sync" target="_blank" rel="noopener noreferrer" class="w-full text-left flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-slate-700 hover:text-cyan-700 hover:bg-cyan-50 text-xs font-semibold transition">
+                    <a href="https://www.naia.kr/lyric-sync" target="_blank" rel="noopener noreferrer" onclick="return handleMusicVideoNavClick(event)" class="w-full text-left flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-slate-700 hover:text-cyan-700 hover:bg-cyan-50 text-xs font-semibold transition">
                       <span class="flex items-center gap-2 whitespace-nowrap"><i class="fa-solid fa-sliders text-cyan-600"></i> <span>가사·음원 자동 동기화 스튜디오</span></span>
                       <span class="shrink-0 whitespace-nowrap px-1.5 py-0.5 rounded bg-cyan-100 text-[10px] text-cyan-700 font-bold">NEW ↗</span>
                     </a>
@@ -966,7 +966,7 @@
                   <span><i class="fa-solid fa-file-excel text-emerald-400 mr-1"></i> 엑셀 파일 하나로 끝내는 AI 데이터 분석·시각화 실전 <span class="text-amber-300">(김숙명강사 제공)</span></span>
                   <i class="fa-solid fa-arrow-up-right-from-square text-[10px] shrink-0"></i>
                 </a>
-                <a href="https://www.naia.kr/lyric-sync" target="_blank" rel="noopener noreferrer" onclick="closeMobileMenu()" class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-[11px] font-bold text-cyan-300 hover:bg-cyan-500/15">
+                <a href="https://www.naia.kr/lyric-sync" target="_blank" rel="noopener noreferrer" onclick="return handleMusicVideoNavClick(event)" onclick="closeMobileMenu()" class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-[11px] font-bold text-cyan-300 hover:bg-cyan-500/15">
                   <span><i class="fa-solid fa-sliders text-cyan-400 mr-1"></i> 가사·음원 자동 동기화 스튜디오</span>
                   <i class="fa-solid fa-arrow-up-right-from-square text-[10px] shrink-0"></i>
                 </a>
@@ -998,7 +998,7 @@
                 <button onclick="navigateMenuDriven('music', 'AI 작사·작곡·뮤직비디오 제작')" class="px-2.5 py-1 rounded-lg bg-slate-950 hover:bg-pink-500/20 border border-slate-700 text-[11px] text-slate-200">· AI 작사·작곡·뮤직비디오 제작</button>
                 <button onclick="showMusicCafePage()" class="px-2.5 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-[11px] text-amber-300 font-bold">· AI 뮤직카페 (생활문학 2선)</button>
                 <button type="button" onclick="showWorldMusicPage()" class="w-full text-left px-2.5 py-1.5 rounded-lg bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-500/40 text-[11px] text-indigo-300 font-bold">· 인류의 영혼을 담은 전 세계 전통음악 (2선)</button>
-                <a href="https://www.naia.kr/lyric-sync" target="_blank" rel="noopener noreferrer" onclick="closeMobileMenu()" class="block w-full text-left px-2.5 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 text-[11px] text-cyan-300 font-bold">· 가사·음원 자동 동기화 스튜디오 ↗</a>
+                <a href="https://www.naia.kr/lyric-sync" target="_blank" rel="noopener noreferrer" onclick="return handleMusicVideoNavClick(event)" onclick="closeMobileMenu()" class="block w-full text-left px-2.5 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 text-[11px] text-cyan-300 font-bold">· 가사·음원 자동 동기화 스튜디오 ↗</a>
               </div>
             </div>
 
@@ -3445,12 +3445,12 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-4">
               <div>
                 <span class="px-2.5 py-0.5 rounded-full bg-violet-500/20 text-violet-300 border border-violet-500/40 text-[10px] font-bold">
-                  MEMBER DIRECTORY (NAIA_MEMBERS)
+                  MEMBER APPROVAL &amp; TIER POLICY (NAIA_MEMBERS)
                 </span>
                 <h4 class="text-base sm:text-lg font-extrabold text-white mt-1 flex items-center gap-2">
-                  <i class="fa-solid fa-id-card text-violet-400"></i> 홈페이지 회원가입자 통합 관리
+                  <i class="fa-solid fa-id-card text-violet-400"></i> 홈페이지 가입자 승인 · 등급 · 권한 통합 관리
                 </h4>
-                <p class="text-xs text-slate-400 mt-0.5">홈페이지 가입 회원의 소속·연락처·관심 사업영역 및 계정 상태를 구글 시트(NAIA_MEMBERS)와 실시간 동기화하여 관리합니다.</p>
+                <p class="text-xs text-slate-400 mt-0.5">신규 가입자는 <strong>승인대기</strong>로 접수되며, 관리자 승인 및 등급(일반·수강생·VIP·특별회원) 조정 후 해당 서비스와 글쓰기를 이용할 수 있습니다.</p>
               </div>
               <div class="flex flex-wrap items-center gap-2">
                 <button onclick="syncAllFromGasDb(true)" class="px-3.5 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-xs flex items-center gap-1.5 transition">
@@ -3461,21 +3461,87 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
                 </button>
               </div>
             </div>
+
+            <!-- 등급별 기능 접근 권한 정책 설정 -->
+            <div class="p-4 rounded-xl bg-slate-950/70 border border-slate-800 space-y-3 text-xs">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="font-extrabold text-cyan-300 flex items-center gap-1.5">
+                  <i class="fa-solid fa-layer-group"></i> 등급별 서비스 접근 기준 (관리자 조정 가능 · 웨이크업뉴스/기사는 항상 전체 개방)
+                </span>
+                <button type="button" onclick="saveTierPolicyConfig()" class="px-3 py-1.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-extrabold text-[11px] transition">
+                  <i class="fa-solid fa-floppy-disk mr-1"></i> 등급 정책 저장
+                </button>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+                <div>
+                  <label class="block text-[11px] text-slate-400 mb-1">AI앱모음 (보호앱)</label>
+                  <select id="tierMinApps" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white">
+                    <option value="1">일반회원 이상</option>
+                    <option value="2">수강생(실버) 이상</option>
+                    <option value="3">VIP(골드) 이상</option>
+                    <option value="4">특별회원(플래티넘)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[11px] text-slate-400 mb-1">AI교육실습</label>
+                  <select id="tierMinPractice" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white">
+                    <option value="1">일반회원 이상</option>
+                    <option value="2">수강생(실버) 이상</option>
+                    <option value="3">VIP(골드) 이상</option>
+                    <option value="4">특별회원(플래티넘)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[11px] text-slate-400 mb-1">AI eBook Player</label>
+                  <select id="tierMinEbook" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white">
+                    <option value="1">일반회원 이상</option>
+                    <option value="2">수강생(실버) 이상</option>
+                    <option value="3">VIP(골드) 이상</option>
+                    <option value="4">특별회원(플래티넘)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[11px] text-slate-400 mb-1">뮤직비디오 제작</label>
+                  <select id="tierMinMusicVideo" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white">
+                    <option value="1">일반회원 이상</option>
+                    <option value="2">수강생(실버) 이상</option>
+                    <option value="3">VIP(골드) 이상</option>
+                    <option value="4">특별회원(플래티넘)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[11px] text-slate-400 mb-1">글쓰기 허용 등급</label>
+                  <select id="tierMinWriting" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white">
+                    <option value="1">일반회원 이상</option>
+                    <option value="2">수강생(실버) 이상</option>
+                    <option value="3">VIP(골드) 이상</option>
+                    <option value="4">특별회원(플래티넘)</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
             <div class="flex flex-wrap items-center gap-2">
-              <input id="memberSearchInput" oninput="renderMembersTable()" type="text" placeholder="이름/이메일/소속/연락처 검색..." class="w-full sm:w-80 px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-violet-400" />
+              <input id="memberSearchInput" oninput="renderMembersTable()" type="text" placeholder="이름/이메일/소속/연락처/등급 검색..." class="w-full sm:w-80 px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-violet-400" />
+              <select id="memberStatusFilter" onchange="renderMembersTable()" class="px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white">
+                <option value="all">전체 상태</option>
+                <option value="승인대기">승인대기만 보기</option>
+                <option value="승인완료">승인완료만 보기</option>
+                <option value="정지">정지만 보기</option>
+              </select>
             </div>
             <div class="overflow-x-auto rounded-xl border border-slate-800">
               <table class="w-full text-left text-xs">
                 <thead class="bg-slate-900/90 text-violet-300 border-b border-slate-700">
                   <tr>
                     <th class="py-2.5 px-3">가입일시</th>
-                    <th class="py-2.5 px-3">성함</th>
-                    <th class="py-2.5 px-3">이메일</th>
-                    <th class="py-2.5 px-3">연락처</th>
-                    <th class="py-2.5 px-3">소속/기관</th>
-                    <th class="py-2.5 px-3">관심 사업영역</th>
-                    <th class="py-2.5 px-3 text-center">상태</th>
-                    <th class="py-2.5 px-3 text-center">관리</th>
+                    <th class="py-2.5 px-3">성함 / 소속</th>
+                    <th class="py-2.5 px-3">이메일 / 연락처</th>
+                    <th class="py-2.5 px-3">관심 분야</th>
+                    <th class="py-2.5 px-3 text-center">회원 등급</th>
+                    <th class="py-2.5 px-3 text-center">글쓰기</th>
+                    <th class="py-2.5 px-3 text-center">승인 상태</th>
+                    <th class="py-2.5 px-3 text-center">수정 / 삭제</th>
                   </tr>
                 </thead>
                 <tbody id="adminMembersTableBody" class="divide-y divide-slate-800 text-slate-200"></tbody>
@@ -4203,9 +4269,9 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
       }
     });
 
-    const DEFAULT_GAS_DB_URL = 'https://script.google.com/macros/s/AKfycbyvNegsYUaf0vEGryHiMXZTKFcWC83sGhYbor1_KlYbu5QzSRutUUYA0YB-nqRSOYo6gg/exec';
+    const DEFAULT_GAS_DB_URL = 'https://script.google.com/macros/s/AKfycbxGOzkl-0wNQtJ7P2-UZCk30P0NuT9oqWwFGZwhfXLQ_UTbV8Oq573aw6z1NL7CVnzLSw/exec';
     const GAS_DB_STORAGE_KEY = 'naia_gas_db_url';
-    const NAIA_GAS_CODE_TEXT = "// =========================================================================\n// NAIA.KR \uacf5\uc2dd \ud648\ud398\uc774\uc9c0 \ubb34\ub8cc Google Apps Script \ud074\ub77c\uc6b0\ub4dc DB + \ubd84\uc57c\ubcc4 \ucd5c\uc2e0 \ub274\uc2a4 \uc218\uc9d1 (Code.gs v5.1 - \ub124\uc774\ubc84 \uba54\uc77c \uc2e4\uc2dc\uac04 \uc54c\ub9bc \uc5f0\ub3d9)\n// [\ud3ec\ud568 \uc2dc\ud2b8 5\uc885 - 5TB \uad6c\uae00 \ub4dc\ub77c\uc774\ube0c \uae30\ubc18 \ubb34\uc81c\ud55c \ud655\uc7a5]\n//   1) NAIA_CMS_POSTS   : \uba54\ub274\ubcc4 \uac8c\uc2dc\uae00 / \uce74\ud0c8\ub85c\uadf8 DB\n//   2) NAIA_CONFIG      : \ud648\ud398\uc774\uc9c0 \ud658\uacbd\uc124\uc815\n//   3) NAIA_INQUIRIES   : \ub3c4\uc785 \ubc0f \uc0c1\ub2f4 \uc2e0\uccad \uace0\uac1d DB\n//   4) NAIA_CHAT_LOGS   : \ud55c\ube44\uc11c \ucc57\ubd07 \uc2e4\uc2dc\uac04 \uc0c1\ub2f4 \ub0b4\uc5ed \ub85c\uadf8\n//   5) NAIA_MEMBERS     : \ud648\ud398\uc774\uc9c0 \ud68c\uc6d0\uac00\uc785\uc790 DB\n// [\uc5c5\ub370\uc774\ud2b8 \ubc29\ubc95]\n// 1) 'NAIA DB \ubc30\ud3ec' Apps Script \ud3b8\uc9d1\uae30 Code.gs \uc804\uccb4\ub97c \uc774 \ucf54\ub4dc\ub85c \uad50\uccb4 \ud6c4 \uc800\uc7a5(Ctrl+S)\n// 2) \uc0c1\ub2e8 \ud568\uc218 \ubaa9\ub85d\uc5d0\uc11c [syncDailyWakeupNews] \uc120\ud0dd \ud6c4 [\u25b6 \uc2e4\ud589] 1\ud68c (\uc989\uc2dc \uc218\uc9d1 \ud14c\uc2a4\ud2b8)\n// 3) [setupMidnightNewsTrigger] \uc120\ud0dd \ud6c4 [\u25b6 \uc2e4\ud589] 1\ud68c (\ub9e4\uc77c 00:00 KST \uc790\ub3d9 \uc2e4\ud589)\n// 4) [\ubc30\ud3ec] -> [\ubc30\ud3ec \uad00\ub9ac] -> [\uc6f9 \uc571] \ud56d\ubaa9 \uc5f0\ud544(\uc218\uc815) -> \ubc84\uc804: [\uc0c8 \ubc84\uc804] -> [\ubc30\ud3ec]\n// =========================================================================\n\nconst POSTS_SHEET_NAME = 'NAIA_CMS_POSTS';\nconst CONFIG_SHEET_NAME = 'NAIA_CONFIG';\nconst INQUIRIES_SHEET_NAME = 'NAIA_INQUIRIES';\nconst CHAT_LOGS_SHEET_NAME = 'NAIA_CHAT_LOGS';\nconst MEMBERS_SHEET_NAME = 'NAIA_MEMBERS';\nconst ADMIN_NOTIFY_EMAIL = 'khkoh220@naver.com';\n\nfunction getOrCreateSheet(name, headers) {\n  const ss = SpreadsheetApp.getActiveSpreadsheet();\n  let sh = ss.getSheetByName(name);\n  if (!sh) {\n    sh = ss.insertSheet(name);\n    if (headers && headers.length) sh.appendRow(headers);\n  }\n  return sh;\n}\n\nfunction jsonOut(obj) {\n  return ContentService\n    .createTextOutput(JSON.stringify(obj))\n    .setMimeType(ContentService.MimeType.JSON);\n}\n\nfunction stripTags(html) {\n  return String(html || '')\n    .replace(/<!\\[CDATA\\[([\\s\\S]*?)\\]\\]>/g, '$1')\n    .replace(/<[^>]+>/g, ' ')\n    .replace(/&nbsp;/g, ' ')\n    .replace(/&quot;/g, '\"')\n    .replace(/&#39;/g, \"'\")\n    .replace(/&amp;/g, '&')\n    .replace(/\\s+/g, ' ')\n    .trim();\n}\n\nfunction classifyWakeupArticle(title, forcedSection) {\n  const txt = (title || '').toLowerCase();\n  if (txt.includes('\ud55c\uad6d\uc74c\uc2dd') || txt.includes('\ub178\ub798\ub85c \uc990\uae30\ub294')) return { category: 'humanities', categoryName: 'AI\uc0dd\ud65c\ubb38\ud559', subCategory: '\ub178\ub798\ub85c \uc990\uae30\ub294 \ud55c\uad6d\uc74c\uc2dd' };\n  if (txt.includes('\ub3c4\ub355\uacbd')) return { category: 'humanities', categoryName: 'AI\uc0dd\ud65c\ubb38\ud559', subCategory: '\ub9cc\ud654\u00b7\ub178\ub798\ub85c \ubc30\uc6b0\ub294 \ub3c4\ub355\uacbd' };\n  if (txt.includes('\ucc9c\uc790\ubb38')) return { category: 'humanities', categoryName: 'AI\uc0dd\ud65c\ubb38\ud559', subCategory: '\ub9cc\ud654\ub85c \ubc30\uc6b0\ub294 \ucc9c\uc790\ubb38' };\n  if (txt.includes('\uc804\ud1b5\uc74c\uc545') || txt.includes('\uc804 \uc138\uacc4 \uc804\ud1b5')) return { category: 'music', categoryName: 'AI\uc601\uc0c1\u00b7\ubba4\uc9c1\ube44\ub514\uc624', subCategory: '\uc778\ub958\uc758 \uc601\ud63c\uc744 \ub2f4\uc740 \uc804 \uc138\uacc4 \uc804\ud1b5\uc74c\uc545' };\n  if (txt.includes('\ubba4\uc9c1') || txt.includes('\uc791\uace1') || txt.includes('\ub178\ub798')) return { category: 'music', categoryName: 'AI\uc601\uc0c1\u00b7\ubba4\uc9c1\ube44\ub514\uc624', subCategory: 'AI \ubba4\uc9c1\uce74\ud398' };\n  if (txt.includes('\ub85c\ud0c0\ub9ac') || txt.includes('\ucd5c\uace0\uc704') || txt.includes('\ud3ec\ub7fc') || txt.includes('\uac15\uc758')) return { category: 'edu', categoryName: 'AI\uad50\uc721\u00b7\ucee8\uc124\ud305', subCategory: 'AI\uad50\uc721\uc9c4\ud589\uc911' };\n  if (txt.includes('\ucd9c\ud310') || txt.includes('\ub3c4\uc11c') || txt.includes('\uc804\uc790\ucc45')) return { category: 'media', categoryName: 'AI\ucd9c\ud310\uc9c0\uc6d0', subCategory: 'AI \ub3c4\uc11c\ucd9c\ud310 \ucee8\uc124\ud305' };\n  if (forcedSection === 'wellness' || txt.includes('\uac74\uac15') || txt.includes('\uc6f0\ub2c8\uc2a4') || txt.includes('\uad00\uc808') || txt.includes('\uc218\uba74')) {\n    return { category: 'wellness', categoryName: '\uac74\uac15\u00b7\uc6f0\ub2c8\uc2a4', subCategory: txt.includes('\uc6f0\ub2c8\uc2a4') ? '\uc6f0\ub2c8\uc2a4' : '\uac74\uac15\ud55c \uc0b6' };\n  }\n  if (forcedSection === 'humanities' || txt.includes('\uc0dd\ud65c\ubb38\ud559') || txt.includes('\ud48d\ub958\uae30\ud589') || txt.includes('\uc2dc\u00b7\uc5d0\uc138\uc774')) {\n    return { category: 'humanities', categoryName: 'AI\uc0dd\ud65c\ubb38\ud559', subCategory: '\ub9cc\ud654\ub85c \ubc30\uc6b0\ub294 \ucc9c\uc790\ubb38' };\n  }\n  if (txt.includes('\uc5d0\uc774\uc804\ud2b8') || txt.includes('\ube0c\ub77c\uc6b0\uc800') || txt.includes('ai\ud37c\uc2a4\ud2b8') || txt.includes('\uc2e0\uae30\uc220')) {\n    return { category: 'trends', categoryName: 'AI\uae30\ud68d\ud2b9\uc9d1', subCategory: 'AI\uc2e0\uae30\uc220\ub3d9\ud5a5' };\n  }\n  return { category: 'trends', categoryName: 'AI\uae30\ud68d\ud2b9\uc9d1', subCategory: 'AI\ud2b8\ub79c\ub4dc' };\n}\n\nfunction extractArticleDetailMeta(articleUrl, fallbackAuthor) {\n  let author = fallbackAuthor || '';\n  let thumbUrl = '';\n  let dateStr = '';\n  try {\n    const res = UrlFetchApp.fetch(articleUrl, { muteHttpExceptions: true });\n    if (res.getResponseCode() === 200) {\n      const html = res.getContentText('UTF-8');\n      const mAuthor = html.match(/([\uac00-\ud7a3a-zA-Z0-9\u00b7\\s]{2,14}\\s*\uae30\uc790)\uc758 \ub2e4\ub978\uae30\uc0ac \ubcf4\uae30/) ||\n                      html.match(/([\uac00-\ud7a3a-zA-Z0-9\u00b7\\s]{2,14}\\s*\uae30\uc790)/) ||\n                      html.match(/name=\"author\"\\s+content=\"([^\"]+)\"/i);\n      if (mAuthor && mAuthor[1]) author = stripTags(mAuthor[1]);\n\n      const mImg = html.match(/property=\"og:image\"\\s+content=\"([^\"]+)\"/i);\n      if (mImg && mImg[1]) thumbUrl = mImg[1].trim();\n\n      const mDate = html.match(/(20\\d{2}[.\\-]\\d{2}[.\\-]\\d{2})/);\n      if (mDate && mDate[1]) dateStr = mDate[1].replace(/-/g, '.');\n    }\n  } catch (e) {}\n\n  if (!author || author === '\uc6e8\uc774\ud06c\uc5c5\ub274\uc2a4') author = '\uace0\uad6c\ud658 \uae30\uc790';\n  return { author: author, thumbUrl: thumbUrl, dateStr: dateStr };\n}\n\nfunction collectFromRss(seenIdx, candidates) {\n  try {\n    const res = UrlFetchApp.fetch('https://www.wakeupnews.co.kr/rss/allArticle.xml', { muteHttpExceptions: true });\n    if (res.getResponseCode() !== 200) return;\n    const xml = res.getContentText('UTF-8');\n    const items = xml.match(/<item>[\\s\\S]*?<\\/item>/gi) || [];\n    for (let i = 0; i < items.length && candidates.length < 30; i++) {\n      const block = items[i];\n      const mLink = block.match(/<link>([\\s\\S]*?)<\\/link>/i);\n      const mTitle = block.match(/<title>([\\s\\S]*?)<\\/title>/i);\n      const mAuthor = block.match(/<author>([\\s\\S]*?)<\\/author>/i);\n      const mCat = block.match(/<category>([\\s\\S]*?)<\\/category>/i);\n      if (!mLink || !mTitle) continue;\n      const url = stripTags(mLink[1]);\n      const mIdx = url.match(/idxno=(\\d+)/);\n      if (!mIdx) continue;\n      const idxno = mIdx[1];\n      const title = stripTags(mTitle[1]);\n      if (!title || seenIdx.has(idxno)) continue;\n      if (title.includes('\uc624\ub298\uc758 \uc6b4\uc138') || title.includes('\uc57c\uad6c') || title.includes('\ub18d\uad6c')) continue;\n      seenIdx.add(idxno);\n      const catText = mCat ? stripTags(mCat[1]) : '';\n      let forced = '';\n      if (catText.includes('\uac74\uac15') || catText.includes('\uc6f0\ub2c8\uc2a4')) forced = 'wellness';\n      else if (catText.includes('\uc0dd\ud65c\ubb38\ud559')) forced = 'humanities';\n      else if (catText.includes('\uae30\ud68d\ud2b9\uc9d1')) forced = 'trends';\n      candidates.push({\n        id: 'wakeup_' + idxno,\n        idxno: idxno,\n        url: 'https://www.wakeupnews.co.kr/news/articleView.html?idxno=' + idxno,\n        title: title,\n        forced: forced,\n        rssAuthor: mAuthor ? stripTags(mAuthor[1]) : ''\n      });\n    }\n  } catch (e) {}\n}\n\nfunction discoverWakeupSectionUrls() {\n  const baseUrl = 'https://www.wakeupnews.co.kr/news/articleList.html?view_type=sm';\n  const targets = [\n    { url: 'https://www.wakeupnews.co.kr/', forced: '' },\n    { url: baseUrl, forced: '' },\n    { url: baseUrl + '&page=2', forced: '' }\n  ];\n  try {\n    const res = UrlFetchApp.fetch(baseUrl, { muteHttpExceptions: true });\n    if (res.getResponseCode() === 200) {\n      const html = res.getContentText('UTF-8');\n      const secMap = [\n        { kw: '\uae30\ud68d\ud2b9\uc9d1', forced: 'trends' },\n        { kw: '\uac74\uac15\u00b7\uc6f0\ub2c8\uc2a4', forced: 'wellness' },\n        { kw: '\uc0dd\ud65c\ubb38\ud559', forced: 'humanities' }\n      ];\n      secMap.forEach(s => {\n        const re = new RegExp('href=\"([^\"]*articleList\\\\.html[^\"]*)\"[^>]*>[\\\\s\\\\S]{0,160}?' + s.kw, 'i');\n        const m = html.match(re);\n        if (m && m[1]) {\n          let u = m[1].replace(/&amp;/g, '&');\n          if (u.startsWith('/')) u = 'https://www.wakeupnews.co.kr' + u;\n          else if (!u.startsWith('http')) u = 'https://www.wakeupnews.co.kr/news/' + u;\n          targets.push({ url: u, forced: s.forced });\n        }\n      });\n    }\n  } catch (e) {}\n  return targets;\n}\n\nfunction syncDailyWakeupNews() {\n  let syncedCount = 0;\n  try {\n    const sh = getOrCreateSheet(POSTS_SHEET_NAME, ['id', 'title', 'category', 'subCategory', 'updated_at', 'data_json']);\n    const existingRows = sh.getDataRange().getValues();\n    const existingIds = new Set(existingRows.slice(1).map(r => String(r[0])));\n\n    const seenIdx = new Set();\n    const candidates = [];\n\n    collectFromRss(seenIdx, candidates);\n\n    const sectionTargets = discoverWakeupSectionUrls();\n    sectionTargets.forEach(sec => {\n      try {\n        const res = UrlFetchApp.fetch(sec.url, { muteHttpExceptions: true });\n        if (res.getResponseCode() !== 200) return;\n        const html = res.getContentText('UTF-8');\n        const linkRegex = /href=\"([^\"]*articleView\\.html\\?idxno=(\\d+)[^\"]*)\"[^>]*>([\\s\\S]*?)<\\/a>/gi;\n        let match;\n        let perSecCount = 0;\n        while ((match = linkRegex.exec(html)) !== null && perSecCount < 8 && candidates.length < 36) {\n          const idxno = match[2];\n          const rawTitle = stripTags(match[3]);\n          if (!rawTitle || rawTitle.length < 8 || seenIdx.has(idxno)) continue;\n          if (rawTitle.includes('\uc624\ub298\uc758 \uc6b4\uc138') || rawTitle.includes('\uc57c\uad6c') || rawTitle.includes('\ub18d\uad6c')) continue;\n          seenIdx.add(idxno);\n          perSecCount++;\n          candidates.push({\n            id: 'wakeup_' + idxno,\n            idxno: idxno,\n            url: 'https://www.wakeupnews.co.kr/news/articleView.html?idxno=' + idxno,\n            title: rawTitle,\n            forced: sec.forced,\n            rssAuthor: ''\n          });\n        }\n      } catch (e) {}\n    });\n\n    const nowIso = new Date().toISOString();\n    const todayFallback = Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy.MM.dd');\n\n    candidates.forEach(item => {\n      if (existingIds.has(item.id)) return;\n      const meta = extractArticleDetailMeta(item.url, item.rssAuthor);\n      const cls = classifyWakeupArticle(item.title, item.forced);\n      const postObj = {\n        id: item.id,\n        category: cls.category,\n        categoryName: cls.categoryName,\n        subCategory: cls.subCategory,\n        badge: cls.subCategory,\n        title: item.title,\n        desc: item.title + ' \u2014 \uc6e8\uc774\ud06c\uc5c5\ub274\uc2a4 \ucd5c\uc2e0 \uae30\uc0ac \uc6d0\ubb38\uc744 \ud655\uc778\ud558\uc138\uc694.',\n        tags: [cls.categoryName, cls.subCategory, '\uc6e8\uc774\ud06c\uc5c5\ub274\uc2a4'],\n        target: meta.author + ' (' + (meta.dateStr || todayFallback) + ')',\n        highlight: '\uc6d0\ubcf8 \uc791\uc131\uc790: ' + meta.author + ' (KST 00:00 \uc790\ub3d9 \ub3d9\uae30\ud654)',\n        articleRef: '\uc6e8\uc774\ud06c\uc5c5\ub274\uc2a4 \uc6d0\ubb38 (' + meta.author + ')',\n        articleUrl: item.url,\n        externalUrl: item.url,\n        thumbUrl: meta.thumbUrl,\n        author: meta.author,\n        date: meta.dateStr || todayFallback,\n        status: '\ubc1c\ud589\uc644\ub8cc',\n        showOnHome: true,\n        details: '<p>' + item.title + '</p><p><strong>\uc6d0\ubcf8 \uc791\uc131\uc790:</strong> ' + meta.author + '</p><p><a href=\"' + item.url + '\" target=\"_blank\" rel=\"noopener noreferrer\">\uc6e8\uc774\ud06c\uc5c5\ub274\uc2a4 \uc6d0\ubb38 \uc804\uccb4 \ubcf4\uae30 \u2197</a></p>'\n      };\n\n      const rowValues = [postObj.id, postObj.title, postObj.category, postObj.subCategory, nowIso, JSON.stringify(postObj)];\n      sh.appendRow(rowValues);\n      existingIds.add(postObj.id);\n      syncedCount++;\n    });\n  } catch (err) {\n    return { syncedCount: syncedCount, error: String(err) };\n  }\n  return { syncedCount: syncedCount };\n}\n\nfunction setupMidnightNewsTrigger() {\n  ScriptApp.getProjectTriggers().forEach(t => {\n    if (t.getHandlerFunction() === 'syncDailyWakeupNews') ScriptApp.deleteTrigger(t);\n  });\n  ScriptApp.newTrigger('syncDailyWakeupNews')\n    .timeBased()\n    .everyDays(1)\n    .atHour(0)\n    .nearMinute(0)\n    .inTimezone('Asia/Seoul')\n    .create();\n}\n\nfunction readJsonColumn(sheet, colIdx) {\n  const rows = sheet.getDataRange().getValues();\n  const list = [];\n  for (let i = 1; i < rows.length; i++) {\n    const raw = rows[i][colIdx];\n    if (!raw) continue;\n    try { list.push(JSON.parse(raw)); } catch (err) {}\n  }\n  return list;\n}\n\nfunction doGet(e) {\n  try {\n    let syncRes = null;\n    if (e && e.parameter && e.parameter.action === 'syncNews') {\n      syncRes = syncDailyWakeupNews();\n    }\n\n    const postSh = getOrCreateSheet(POSTS_SHEET_NAME, ['id', 'title', 'category', 'subCategory', 'updated_at', 'data_json']);\n    const posts = readJsonColumn(postSh, 5);\n\n    const cfgSh = getOrCreateSheet(CONFIG_SHEET_NAME, ['key', 'value_json', 'updated_at']);\n    const cfgRows = cfgSh.getDataRange().getValues();\n    const configs = {};\n    for (let i = 1; i < cfgRows.length; i++) {\n      if (cfgRows[i][0] && cfgRows[i][1]) {\n        try { configs[cfgRows[i][0]] = JSON.parse(cfgRows[i][1]); } catch (err) {}\n      }\n    }\n\n    const inqSh = getOrCreateSheet(INQUIRIES_SHEET_NAME, ['id', 'date', 'name', 'company', 'phone', 'email', 'category', 'message', 'memo', 'status', 'updated_at', 'data_json']);\n    const inquiries = readJsonColumn(inqSh, 11);\n\n    const chatSh = getOrCreateSheet(CHAT_LOGS_SHEET_NAME, ['id', 'sessionId', 'timestamp', 'role', 'senderName', 'senderEmail', 'message', 'pageContext', 'data_json']);\n    const chatLogs = readJsonColumn(chatSh, 8);\n\n    const memSh = getOrCreateSheet(MEMBERS_SHEET_NAME, ['id', 'email', 'name', 'company', 'phone', 'interest', 'passwordHash', 'role', 'status', 'joinedAt', 'lastLoginAt', 'data_json']);\n    const members = readJsonColumn(memSh, 11);\n\n    return jsonOut({\n      status: 'ok',\n      posts: posts,\n      configs: configs,\n      inquiries: inquiries,\n      chatLogs: chatLogs,\n      members: members,\n      count: posts.length,\n      sync: syncRes\n    });\n  } catch (err) {\n    return jsonOut({ status: 'error', message: String(err) });\n  }\n}\n\nfunction doPost(e) {\n  try {\n    const payload = JSON.parse((e && e.postData && e.postData.contents) ? e.postData.contents : '{}');\n    const action = payload.action || 'upsertPost';\n    const nowStr = new Date().toISOString();\n\n    if (action === 'upsertPost' && payload.post && payload.post.id) {\n      const post = payload.post;\n      const sh = getOrCreateSheet(POSTS_SHEET_NAME, ['id', 'title', 'category', 'subCategory', 'updated_at', 'data_json']);\n      const rows = sh.getDataRange().getValues();\n      let foundRow = -1;\n      for (let i = 1; i < rows.length; i++) {\n        if (String(rows[i][0]) === String(post.id)) { foundRow = i + 1; break; }\n      }\n      const rowValues = [post.id, post.title || '', post.category || '', post.subCategory || '', nowStr, JSON.stringify(post)];\n      if (foundRow > 0) sh.getRange(foundRow, 1, 1, 6).setValues([rowValues]);\n      else sh.appendRow(rowValues);\n      return jsonOut({ status: 'ok', action: 'upsertPost', id: post.id });\n    }\n\n    if (action === 'deletePost' && payload.id) {\n      const sh = getOrCreateSheet(POSTS_SHEET_NAME, ['id', 'title', 'category', 'subCategory', 'updated_at', 'data_json']);\n      const rows = sh.getDataRange().getValues();\n      for (let i = rows.length - 1; i >= 1; i--) {\n        if (String(rows[i][0]) === String(payload.id)) sh.deleteRow(i + 1);\n      }\n      return jsonOut({ status: 'ok', action: 'deletePost', id: payload.id });\n    }\n\n    if (action === 'saveConfig' && payload.key) {\n      const cfgSh = getOrCreateSheet(CONFIG_SHEET_NAME, ['key', 'value_json', 'updated_at']);\n      const rows = cfgSh.getDataRange().getValues();\n      let foundRow = -1;\n      for (let i = 1; i < rows.length; i++) {\n        if (String(rows[i][0]) === String(payload.key)) { foundRow = i + 1; break; }\n      }\n      const rowValues = [payload.key, JSON.stringify(payload.value || {}), nowStr];\n      if (foundRow > 0) cfgSh.getRange(foundRow, 1, 1, 3).setValues([rowValues]);\n      else cfgSh.appendRow(rowValues);\n      return jsonOut({ status: 'ok', action: 'saveConfig', key: payload.key });\n    }\n\n    if (action === 'upsertInquiry' && payload.inquiry && payload.inquiry.id) {\n      const inq = payload.inquiry;\n      const sh = getOrCreateSheet(INQUIRIES_SHEET_NAME, ['id', 'date', 'name', 'company', 'phone', 'email', 'category', 'message', 'memo', 'status', 'updated_at', 'data_json']);\n      const rows = sh.getDataRange().getValues();\n      let foundRow = -1;\n      for (let i = 1; i < rows.length; i++) {\n        if (String(rows[i][0]) === String(inq.id)) { foundRow = i + 1; break; }\n      }\n      const rowValues = [\n        inq.id, inq.date || '', inq.name || '', inq.company || '',\n        inq.phone || '', inq.email || '', inq.category || '', inq.message || '',\n        inq.memo || '', inq.status || '\uc811\uc218\uc644\ub8cc', nowStr, JSON.stringify(inq)\n      ];\n      if (foundRow > 0) {\n        sh.getRange(foundRow, 1, 1, 12).setValues([rowValues]);\n      } else {\n        sh.appendRow(rowValues);\n        try {\n          MailApp.sendEmail({\n            to: ADMIN_NOTIFY_EMAIL,\n            replyTo: (inq.email && inq.email.includes('@')) ? inq.email : ADMIN_NOTIFY_EMAIL,\n            subject: '[NAIA.KR \uc0c1\ub2f4\uc811\uc218] ' + (inq.name || '\uace0\uac1d') + ' - ' + (inq.category || '\uc77c\ubc18\ubb38\uc758'),\n            body:\n              '\uc5d4\uc778\uacf5\uc9c0\ub2a5\uc5d0\uc774\uc804\ud2b8\uc5f0\uad6c\uc18c(NAIA.KR) \uacf5\uc2dd \ud648\ud398\uc774\uc9c0\uc5d0 \uc2e0\uaddc \uc0c1\ub2f4\uc774 \uc811\uc218\ub418\uc5c8\uc2b5\ub2c8\ub2e4.\\n\\n' +\n              '\u25a0 \uc811\uc218\uc77c\uc2dc: ' + (inq.date || nowStr) + '\\n' +\n              '\u25a0 \uc131\ud568/\ub2f4\ub2f9\uc790: ' + (inq.name || '-') + '\\n' +\n              '\u25a0 \uc18c\uc18d/\uae30\uad00: ' + (inq.company || '-') + '\\n' +\n              '\u25a0 \uc5f0\ub77d\ucc98: ' + (inq.phone || '-') + '\\n' +\n              '\u25a0 \uc774\uba54\uc77c: ' + (inq.email || '-') + '\\n' +\n              '\u25a0 \ud76c\ub9dd \uc0ac\uc5c5\uc601\uc5ed: ' + (inq.category || '-') + '\\n\\n' +\n              '[\ubb38\uc758 \ub0b4\uc6a9]\\n' + (inq.message || '-') + '\\n\\n' +\n              '\u203b \ubcf8 \uba54\uc77c\uc5d0\uc11c [\ub2f5\uc7a5]\uc744 \ub204\ub974\uc2dc\uba74 \uace0\uac1d \uc774\uba54\uc77c(' + (inq.email || '-') + ')\ub85c \ubc14\ub85c \ud68c\uc2e0\ub429\ub2c8\ub2e4.'\n          });\n        } catch (mailErr) {}\n      }\n      return jsonOut({ status: 'ok', action: 'upsertInquiry', id: inq.id });\n    }\n\n    if (action === 'deleteInquiry' && payload.id) {\n      const sh = getOrCreateSheet(INQUIRIES_SHEET_NAME, ['id', 'date', 'name', 'company', 'phone', 'email', 'category', 'message', 'memo', 'status', 'updated_at', 'data_json']);\n      const rows = sh.getDataRange().getValues();\n      for (let i = rows.length - 1; i >= 1; i--) {\n        if (String(rows[i][0]) === String(payload.id)) sh.deleteRow(i + 1);\n      }\n      return jsonOut({ status: 'ok', action: 'deleteInquiry', id: payload.id });\n    }\n\n    if (action === 'appendChatLog' && payload.log && payload.log.id) {\n      const log = payload.log;\n      const sh = getOrCreateSheet(CHAT_LOGS_SHEET_NAME, ['id', 'sessionId', 'timestamp', 'role', 'senderName', 'senderEmail', 'message', 'pageContext', 'data_json']);\n      const rowValues = [\n        log.id, log.sessionId || '', log.timestamp || nowStr, log.role || 'user',\n        log.senderName || '\ube44\ud68c\uc6d0', log.senderEmail || '', log.message || '',\n        log.pageContext || '', JSON.stringify(log)\n      ];\n      sh.appendRow(rowValues);\n      return jsonOut({ status: 'ok', action: 'appendChatLog', id: log.id });\n    }\n\n    if (action === 'upsertMember' && payload.member && payload.member.email) {\n      const mem = payload.member;\n      const sh = getOrCreateSheet(MEMBERS_SHEET_NAME, ['id', 'email', 'name', 'company', 'phone', 'interest', 'passwordHash', 'role', 'status', 'joinedAt', 'lastLoginAt', 'data_json']);\n      const rows = sh.getDataRange().getValues();\n      let foundRow = -1;\n      for (let i = 1; i < rows.length; i++) {\n        if (String(rows[i][0]) === String(mem.id) || String(rows[i][1]).toLowerCase() === String(mem.email).toLowerCase()) {\n          foundRow = i + 1;\n          break;\n        }\n      }\n      if (foundRow > 0 && payload.mode === 'signup') {\n        return jsonOut({ status: 'error', message: '\uc774\ubbf8 \uac00\uc785\ub41c \uc774\uba54\uc77c \uc8fc\uc18c\uc785\ub2c8\ub2e4.' });\n      }\n      const rowValues = [\n        mem.id || ('mem_' + Date.now()), mem.email, mem.name || '', mem.company || '',\n        mem.phone || '', mem.interest || '', mem.passwordHash || '',\n        mem.role || '\uc77c\ubc18\ud68c\uc6d0', mem.status || '\ud65c\uc131', mem.joinedAt || nowStr,\n        mem.lastLoginAt || nowStr, JSON.stringify(mem)\n      ];\n      if (foundRow > 0) {\n        sh.getRange(foundRow, 1, 1, 12).setValues([rowValues]);\n      } else {\n        sh.appendRow(rowValues);\n        if (payload.mode === 'signup') {\n          try {\n            MailApp.sendEmail({\n              to: ADMIN_NOTIFY_EMAIL,\n              replyTo: (mem.email && mem.email.includes('@')) ? mem.email : ADMIN_NOTIFY_EMAIL,\n              subject: '[NAIA.KR \uc2e0\uaddc\ud68c\uc6d0] ' + (mem.name || '\ud68c\uc6d0') + '\ub2d8 \uac00\uc785 \uc644\ub8cc',\n              body:\n                'NAIA.KR \ud648\ud398\uc774\uc9c0\uc5d0 \uc2e0\uaddc \ud68c\uc6d0\uc774 \uac00\uc785\ud588\uc2b5\ub2c8\ub2e4.\\n\\n' +\n                '\u25a0 \uc131\ud568: ' + (mem.name || '-') + '\\n' +\n                '\u25a0 \uc774\uba54\uc77c: ' + (mem.email || '-') + '\\n' +\n                '\u25a0 \uc5f0\ub77d\ucc98: ' + (mem.phone || '-') + '\\n' +\n                '\u25a0 \uc18c\uc18d/\uae30\uad00: ' + (mem.company || '-') + '\\n' +\n                '\u25a0 \uad00\uc2ec \uc0ac\uc5c5\uc601\uc5ed: ' + (mem.interest || '-') + '\\n' +\n                '\u25a0 \uac00\uc785\uc77c\uc2dc: ' + (mem.joinedAt || nowStr)\n            });\n          } catch (mailErr) {}\n        }\n      }\n      return jsonOut({ status: 'ok', action: 'upsertMember', id: rowValues[0] });\n    }\n\n    if (action === 'deleteMember' && payload.id) {\n      const sh = getOrCreateSheet(MEMBERS_SHEET_NAME, ['id', 'email', 'name', 'company', 'phone', 'interest', 'passwordHash', 'role', 'status', 'joinedAt', 'lastLoginAt', 'data_json']);\n      const rows = sh.getDataRange().getValues();\n      for (let i = rows.length - 1; i >= 1; i--) {\n        if (String(rows[i][0]) === String(payload.id)) sh.deleteRow(i + 1);\n      }\n      return jsonOut({ status: 'ok', action: 'deleteMember', id: payload.id });\n    }\n\n    return jsonOut({ status: 'ok', message: 'ping' });\n  } catch (err) {\n    return jsonOut({ status: 'error', message: String(err) });\n  }\n}\n";
+    const NAIA_GAS_CODE_TEXT = "// =========================================================================\n// NAIA.KR \uacf5\uc2dd \ud648\ud398\uc774\uc9c0 \ubb34\ub8cc Google Apps Script \ud074\ub77c\uc6b0\ub4dc DB + \ubd84\uc57c\ubcc4 \ucd5c\uc2e0 \ub274\uc2a4 \uc218\uc9d1 (Code.gs v5.2 - \ud68c\uc6d0\uac00\uc785 \uc2b9\uc778\uc81c/\ub4f1\uae09\uc81c/\uba54\uc77c \uc54c\ub9bc \uc5f0\ub3d9)\n// [\ud3ec\ud568 \uc2dc\ud2b8 5\uc885 - 5TB \uad6c\uae00 \ub4dc\ub77c\uc774\ube0c \uae30\ubc18 \ubb34\uc81c\ud55c \ud655\uc7a5]\n//   1) NAIA_CMS_POSTS   : \uba54\ub274\ubcc4 \uac8c\uc2dc\uae00 / \uce74\ud0c8\ub85c\uadf8 DB\n//   2) NAIA_CONFIG      : \ud648\ud398\uc774\uc9c0 \ud658\uacbd\uc124\uc815\n//   3) NAIA_INQUIRIES   : \ub3c4\uc785 \ubc0f \uc0c1\ub2f4 \uc2e0\uccad \uace0\uac1d DB\n//   4) NAIA_CHAT_LOGS   : \ud55c\ube44\uc11c \ucc57\ubd07 \uc2e4\uc2dc\uac04 \uc0c1\ub2f4 \ub0b4\uc5ed \ub85c\uadf8\n//   5) NAIA_MEMBERS     : \ud648\ud398\uc774\uc9c0 \ud68c\uc6d0\uac00\uc785\uc790 DB\n// [\uc5c5\ub370\uc774\ud2b8 \ubc29\ubc95]\n// 1) 'NAIA DB \ubc30\ud3ec' Apps Script \ud3b8\uc9d1\uae30 Code.gs \uc804\uccb4\ub97c \uc774 \ucf54\ub4dc\ub85c \uad50\uccb4 \ud6c4 \uc800\uc7a5(Ctrl+S)\n// 2) \uc0c1\ub2e8 \ud568\uc218 \ubaa9\ub85d\uc5d0\uc11c [syncDailyWakeupNews] \uc120\ud0dd \ud6c4 [\u25b6 \uc2e4\ud589] 1\ud68c (\uc989\uc2dc \uc218\uc9d1 \ud14c\uc2a4\ud2b8)\n// 3) [setupMidnightNewsTrigger] \uc120\ud0dd \ud6c4 [\u25b6 \uc2e4\ud589] 1\ud68c (\ub9e4\uc77c 00:00 KST \uc790\ub3d9 \uc2e4\ud589)\n// 4) [\ubc30\ud3ec] -> [\ubc30\ud3ec \uad00\ub9ac] -> [\uc6f9 \uc571] \ud56d\ubaa9 \uc5f0\ud544(\uc218\uc815) -> \ubc84\uc804: [\uc0c8 \ubc84\uc804] -> [\ubc30\ud3ec]\n// =========================================================================\n\nconst POSTS_SHEET_NAME = 'NAIA_CMS_POSTS';\nconst CONFIG_SHEET_NAME = 'NAIA_CONFIG';\nconst INQUIRIES_SHEET_NAME = 'NAIA_INQUIRIES';\nconst CHAT_LOGS_SHEET_NAME = 'NAIA_CHAT_LOGS';\nconst MEMBERS_SHEET_NAME = 'NAIA_MEMBERS';\nconst ADMIN_NOTIFY_EMAIL = 'khkoh220@naver.com';\n\nfunction getOrCreateSheet(name, headers) {\n  const ss = SpreadsheetApp.getActiveSpreadsheet();\n  let sh = ss.getSheetByName(name);\n  if (!sh) {\n    sh = ss.insertSheet(name);\n    if (headers && headers.length) sh.appendRow(headers);\n  }\n  return sh;\n}\n\nfunction jsonOut(obj) {\n  return ContentService\n    .createTextOutput(JSON.stringify(obj))\n    .setMimeType(ContentService.MimeType.JSON);\n}\n\nfunction stripTags(html) {\n  return String(html || '')\n    .replace(/<!\\[CDATA\\[([\\s\\S]*?)\\]\\]>/g, '$1')\n    .replace(/<[^>]+>/g, ' ')\n    .replace(/&nbsp;/g, ' ')\n    .replace(/&quot;/g, '\"')\n    .replace(/&#39;/g, \"'\")\n    .replace(/&amp;/g, '&')\n    .replace(/\\s+/g, ' ')\n    .trim();\n}\n\nfunction classifyWakeupArticle(title, forcedSection) {\n  const txt = (title || '').toLowerCase();\n  if (txt.includes('\ud55c\uad6d\uc74c\uc2dd') || txt.includes('\ub178\ub798\ub85c \uc990\uae30\ub294')) return { category: 'humanities', categoryName: 'AI\uc0dd\ud65c\ubb38\ud559', subCategory: '\ub178\ub798\ub85c \uc990\uae30\ub294 \ud55c\uad6d\uc74c\uc2dd' };\n  if (txt.includes('\ub3c4\ub355\uacbd')) return { category: 'humanities', categoryName: 'AI\uc0dd\ud65c\ubb38\ud559', subCategory: '\ub9cc\ud654\u00b7\ub178\ub798\ub85c \ubc30\uc6b0\ub294 \ub3c4\ub355\uacbd' };\n  if (txt.includes('\ucc9c\uc790\ubb38')) return { category: 'humanities', categoryName: 'AI\uc0dd\ud65c\ubb38\ud559', subCategory: '\ub9cc\ud654\ub85c \ubc30\uc6b0\ub294 \ucc9c\uc790\ubb38' };\n  if (txt.includes('\uc804\ud1b5\uc74c\uc545') || txt.includes('\uc804 \uc138\uacc4 \uc804\ud1b5')) return { category: 'music', categoryName: 'AI\uc601\uc0c1\u00b7\ubba4\uc9c1\ube44\ub514\uc624', subCategory: '\uc778\ub958\uc758 \uc601\ud63c\uc744 \ub2f4\uc740 \uc804 \uc138\uacc4 \uc804\ud1b5\uc74c\uc545' };\n  if (txt.includes('\ubba4\uc9c1') || txt.includes('\uc791\uace1') || txt.includes('\ub178\ub798')) return { category: 'music', categoryName: 'AI\uc601\uc0c1\u00b7\ubba4\uc9c1\ube44\ub514\uc624', subCategory: 'AI \ubba4\uc9c1\uce74\ud398' };\n  if (txt.includes('\ub85c\ud0c0\ub9ac') || txt.includes('\ucd5c\uace0\uc704') || txt.includes('\ud3ec\ub7fc') || txt.includes('\uac15\uc758')) return { category: 'edu', categoryName: 'AI\uad50\uc721\u00b7\ucee8\uc124\ud305', subCategory: 'AI\uad50\uc721\uc9c4\ud589\uc911' };\n  if (txt.includes('\ucd9c\ud310') || txt.includes('\ub3c4\uc11c') || txt.includes('\uc804\uc790\ucc45')) return { category: 'media', categoryName: 'AI\ucd9c\ud310\uc9c0\uc6d0', subCategory: 'AI \ub3c4\uc11c\ucd9c\ud310 \ucee8\uc124\ud305' };\n  if (forcedSection === 'wellness' || txt.includes('\uac74\uac15') || txt.includes('\uc6f0\ub2c8\uc2a4') || txt.includes('\uad00\uc808') || txt.includes('\uc218\uba74')) {\n    return { category: 'wellness', categoryName: '\uac74\uac15\u00b7\uc6f0\ub2c8\uc2a4', subCategory: txt.includes('\uc6f0\ub2c8\uc2a4') ? '\uc6f0\ub2c8\uc2a4' : '\uac74\uac15\ud55c \uc0b6' };\n  }\n  if (forcedSection === 'humanities' || txt.includes('\uc0dd\ud65c\ubb38\ud559') || txt.includes('\ud48d\ub958\uae30\ud589') || txt.includes('\uc2dc\u00b7\uc5d0\uc138\uc774')) {\n    return { category: 'humanities', categoryName: 'AI\uc0dd\ud65c\ubb38\ud559', subCategory: '\ub9cc\ud654\ub85c \ubc30\uc6b0\ub294 \ucc9c\uc790\ubb38' };\n  }\n  if (txt.includes('\uc5d0\uc774\uc804\ud2b8') || txt.includes('\ube0c\ub77c\uc6b0\uc800') || txt.includes('ai\ud37c\uc2a4\ud2b8') || txt.includes('\uc2e0\uae30\uc220')) {\n    return { category: 'trends', categoryName: 'AI\uae30\ud68d\ud2b9\uc9d1', subCategory: 'AI\uc2e0\uae30\uc220\ub3d9\ud5a5' };\n  }\n  return { category: 'trends', categoryName: 'AI\uae30\ud68d\ud2b9\uc9d1', subCategory: 'AI\ud2b8\ub79c\ub4dc' };\n}\n\nfunction extractArticleDetailMeta(articleUrl, fallbackAuthor) {\n  let author = fallbackAuthor || '';\n  let thumbUrl = '';\n  let dateStr = '';\n  try {\n    const res = UrlFetchApp.fetch(articleUrl, { muteHttpExceptions: true });\n    if (res.getResponseCode() === 200) {\n      const html = res.getContentText('UTF-8');\n      const mAuthor = html.match(/([\uac00-\ud7a3a-zA-Z0-9\u00b7\\s]{2,14}\\s*\uae30\uc790)\uc758 \ub2e4\ub978\uae30\uc0ac \ubcf4\uae30/) ||\n                      html.match(/([\uac00-\ud7a3a-zA-Z0-9\u00b7\\s]{2,14}\\s*\uae30\uc790)/) ||\n                      html.match(/name=\"author\"\\s+content=\"([^\"]+)\"/i);\n      if (mAuthor && mAuthor[1]) author = stripTags(mAuthor[1]);\n\n      const mImg = html.match(/property=\"og:image\"\\s+content=\"([^\"]+)\"/i);\n      if (mImg && mImg[1]) thumbUrl = mImg[1].trim();\n\n      const mDate = html.match(/(20\\d{2}[.\\-]\\d{2}[.\\-]\\d{2})/);\n      if (mDate && mDate[1]) dateStr = mDate[1].replace(/-/g, '.');\n    }\n  } catch (e) {}\n\n  if (!author || author === '\uc6e8\uc774\ud06c\uc5c5\ub274\uc2a4') author = '\uace0\uad6c\ud658 \uae30\uc790';\n  return { author: author, thumbUrl: thumbUrl, dateStr: dateStr };\n}\n\nfunction collectFromRss(seenIdx, candidates) {\n  try {\n    const res = UrlFetchApp.fetch('https://www.wakeupnews.co.kr/rss/allArticle.xml', { muteHttpExceptions: true });\n    if (res.getResponseCode() !== 200) return;\n    const xml = res.getContentText('UTF-8');\n    const items = xml.match(/<item>[\\s\\S]*?<\\/item>/gi) || [];\n    for (let i = 0; i < items.length && candidates.length < 30; i++) {\n      const block = items[i];\n      const mLink = block.match(/<link>([\\s\\S]*?)<\\/link>/i);\n      const mTitle = block.match(/<title>([\\s\\S]*?)<\\/title>/i);\n      const mAuthor = block.match(/<author>([\\s\\S]*?)<\\/author>/i);\n      const mCat = block.match(/<category>([\\s\\S]*?)<\\/category>/i);\n      if (!mLink || !mTitle) continue;\n      const url = stripTags(mLink[1]);\n      const mIdx = url.match(/idxno=(\\d+)/);\n      if (!mIdx) continue;\n      const idxno = mIdx[1];\n      const title = stripTags(mTitle[1]);\n      if (!title || seenIdx.has(idxno)) continue;\n      if (title.includes('\uc624\ub298\uc758 \uc6b4\uc138') || title.includes('\uc57c\uad6c') || title.includes('\ub18d\uad6c')) continue;\n      seenIdx.add(idxno);\n      const catText = mCat ? stripTags(mCat[1]) : '';\n      let forced = '';\n      if (catText.includes('\uac74\uac15') || catText.includes('\uc6f0\ub2c8\uc2a4')) forced = 'wellness';\n      else if (catText.includes('\uc0dd\ud65c\ubb38\ud559')) forced = 'humanities';\n      else if (catText.includes('\uae30\ud68d\ud2b9\uc9d1')) forced = 'trends';\n      candidates.push({\n        id: 'wakeup_' + idxno,\n        idxno: idxno,\n        url: 'https://www.wakeupnews.co.kr/news/articleView.html?idxno=' + idxno,\n        title: title,\n        forced: forced,\n        rssAuthor: mAuthor ? stripTags(mAuthor[1]) : ''\n      });\n    }\n  } catch (e) {}\n}\n\nfunction discoverWakeupSectionUrls() {\n  const baseUrl = 'https://www.wakeupnews.co.kr/news/articleList.html?view_type=sm';\n  const targets = [\n    { url: 'https://www.wakeupnews.co.kr/', forced: '' },\n    { url: baseUrl, forced: '' },\n    { url: baseUrl + '&page=2', forced: '' }\n  ];\n  try {\n    const res = UrlFetchApp.fetch(baseUrl, { muteHttpExceptions: true });\n    if (res.getResponseCode() === 200) {\n      const html = res.getContentText('UTF-8');\n      const secMap = [\n        { kw: '\uae30\ud68d\ud2b9\uc9d1', forced: 'trends' },\n        { kw: '\uac74\uac15\u00b7\uc6f0\ub2c8\uc2a4', forced: 'wellness' },\n        { kw: '\uc0dd\ud65c\ubb38\ud559', forced: 'humanities' }\n      ];\n      secMap.forEach(s => {\n        const re = new RegExp('href=\"([^\"]*articleList\\\\.html[^\"]*)\"[^>]*>[\\\\s\\\\S]{0,160}?' + s.kw, 'i');\n        const m = html.match(re);\n        if (m && m[1]) {\n          let u = m[1].replace(/&amp;/g, '&');\n          if (u.startsWith('/')) u = 'https://www.wakeupnews.co.kr' + u;\n          else if (!u.startsWith('http')) u = 'https://www.wakeupnews.co.kr/news/' + u;\n          targets.push({ url: u, forced: s.forced });\n        }\n      });\n    }\n  } catch (e) {}\n  return targets;\n}\n\nfunction syncDailyWakeupNews() {\n  let syncedCount = 0;\n  try {\n    const sh = getOrCreateSheet(POSTS_SHEET_NAME, ['id', 'title', 'category', 'subCategory', 'updated_at', 'data_json']);\n    const existingRows = sh.getDataRange().getValues();\n    const existingIds = new Set(existingRows.slice(1).map(r => String(r[0])));\n\n    const seenIdx = new Set();\n    const candidates = [];\n\n    collectFromRss(seenIdx, candidates);\n\n    const sectionTargets = discoverWakeupSectionUrls();\n    sectionTargets.forEach(sec => {\n      try {\n        const res = UrlFetchApp.fetch(sec.url, { muteHttpExceptions: true });\n        if (res.getResponseCode() !== 200) return;\n        const html = res.getContentText('UTF-8');\n        const linkRegex = /href=\"([^\"]*articleView\\.html\\?idxno=(\\d+)[^\"]*)\"[^>]*>([\\s\\S]*?)<\\/a>/gi;\n        let match;\n        let perSecCount = 0;\n        while ((match = linkRegex.exec(html)) !== null && perSecCount < 8 && candidates.length < 36) {\n          const idxno = match[2];\n          const rawTitle = stripTags(match[3]);\n          if (!rawTitle || rawTitle.length < 8 || seenIdx.has(idxno)) continue;\n          if (rawTitle.includes('\uc624\ub298\uc758 \uc6b4\uc138') || rawTitle.includes('\uc57c\uad6c') || rawTitle.includes('\ub18d\uad6c')) continue;\n          seenIdx.add(idxno);\n          perSecCount++;\n          candidates.push({\n            id: 'wakeup_' + idxno,\n            idxno: idxno,\n            url: 'https://www.wakeupnews.co.kr/news/articleView.html?idxno=' + idxno,\n            title: rawTitle,\n            forced: sec.forced,\n            rssAuthor: ''\n          });\n        }\n      } catch (e) {}\n    });\n\n    const nowIso = new Date().toISOString();\n    const todayFallback = Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy.MM.dd');\n\n    candidates.forEach(item => {\n      if (existingIds.has(item.id)) return;\n      const meta = extractArticleDetailMeta(item.url, item.rssAuthor);\n      const cls = classifyWakeupArticle(item.title, item.forced);\n      const postObj = {\n        id: item.id,\n        category: cls.category,\n        categoryName: cls.categoryName,\n        subCategory: cls.subCategory,\n        badge: cls.subCategory,\n        title: item.title,\n        desc: item.title + ' \u2014 \uc6e8\uc774\ud06c\uc5c5\ub274\uc2a4 \ucd5c\uc2e0 \uae30\uc0ac \uc6d0\ubb38\uc744 \ud655\uc778\ud558\uc138\uc694.',\n        tags: [cls.categoryName, cls.subCategory, '\uc6e8\uc774\ud06c\uc5c5\ub274\uc2a4'],\n        target: meta.author + ' (' + (meta.dateStr || todayFallback) + ')',\n        highlight: '\uc6d0\ubcf8 \uc791\uc131\uc790: ' + meta.author + ' (KST 00:00 \uc790\ub3d9 \ub3d9\uae30\ud654)',\n        articleRef: '\uc6e8\uc774\ud06c\uc5c5\ub274\uc2a4 \uc6d0\ubb38 (' + meta.author + ')',\n        articleUrl: item.url,\n        externalUrl: item.url,\n        thumbUrl: meta.thumbUrl,\n        author: meta.author,\n        date: meta.dateStr || todayFallback,\n        status: '\ubc1c\ud589\uc644\ub8cc',\n        showOnHome: true,\n        details: '<p>' + item.title + '</p><p><strong>\uc6d0\ubcf8 \uc791\uc131\uc790:</strong> ' + meta.author + '</p><p><a href=\"' + item.url + '\" target=\"_blank\" rel=\"noopener noreferrer\">\uc6e8\uc774\ud06c\uc5c5\ub274\uc2a4 \uc6d0\ubb38 \uc804\uccb4 \ubcf4\uae30 \u2197</a></p>'\n      };\n\n      const rowValues = [postObj.id, postObj.title, postObj.category, postObj.subCategory, nowIso, JSON.stringify(postObj)];\n      sh.appendRow(rowValues);\n      existingIds.add(postObj.id);\n      syncedCount++;\n    });\n  } catch (err) {\n    return { syncedCount: syncedCount, error: String(err) };\n  }\n  return { syncedCount: syncedCount };\n}\n\nfunction setupMidnightNewsTrigger() {\n  ScriptApp.getProjectTriggers().forEach(t => {\n    if (t.getHandlerFunction() === 'syncDailyWakeupNews') ScriptApp.deleteTrigger(t);\n  });\n  ScriptApp.newTrigger('syncDailyWakeupNews')\n    .timeBased()\n    .everyDays(1)\n    .atHour(0)\n    .nearMinute(0)\n    .inTimezone('Asia/Seoul')\n    .create();\n}\n\nfunction readJsonColumn(sheet, colIdx) {\n  const rows = sheet.getDataRange().getValues();\n  const list = [];\n  for (let i = 1; i < rows.length; i++) {\n    const raw = rows[i][colIdx];\n    if (!raw) continue;\n    try { list.push(JSON.parse(raw)); } catch (err) {}\n  }\n  return list;\n}\n\nfunction doGet(e) {\n  try {\n    let syncRes = null;\n    if (e && e.parameter && e.parameter.action === 'syncNews') {\n      syncRes = syncDailyWakeupNews();\n    }\n\n    const postSh = getOrCreateSheet(POSTS_SHEET_NAME, ['id', 'title', 'category', 'subCategory', 'updated_at', 'data_json']);\n    const posts = readJsonColumn(postSh, 5);\n\n    const cfgSh = getOrCreateSheet(CONFIG_SHEET_NAME, ['key', 'value_json', 'updated_at']);\n    const cfgRows = cfgSh.getDataRange().getValues();\n    const configs = {};\n    for (let i = 1; i < cfgRows.length; i++) {\n      if (cfgRows[i][0] && cfgRows[i][1]) {\n        try { configs[cfgRows[i][0]] = JSON.parse(cfgRows[i][1]); } catch (err) {}\n      }\n    }\n\n    const inqSh = getOrCreateSheet(INQUIRIES_SHEET_NAME, ['id', 'date', 'name', 'company', 'phone', 'email', 'category', 'message', 'memo', 'status', 'updated_at', 'data_json']);\n    const inquiries = readJsonColumn(inqSh, 11);\n\n    const chatSh = getOrCreateSheet(CHAT_LOGS_SHEET_NAME, ['id', 'sessionId', 'timestamp', 'role', 'senderName', 'senderEmail', 'message', 'pageContext', 'data_json']);\n    const chatLogs = readJsonColumn(chatSh, 8);\n\n    const memSh = getOrCreateSheet(MEMBERS_SHEET_NAME, ['id', 'email', 'name', 'company', 'phone', 'interest', 'passwordHash', 'role', 'status', 'joinedAt', 'lastLoginAt', 'data_json']);\n    const members = readJsonColumn(memSh, 11);\n\n    return jsonOut({\n      status: 'ok',\n      posts: posts,\n      configs: configs,\n      inquiries: inquiries,\n      chatLogs: chatLogs,\n      members: members,\n      count: posts.length,\n      sync: syncRes\n    });\n  } catch (err) {\n    return jsonOut({ status: 'error', message: String(err) });\n  }\n}\n\nfunction doPost(e) {\n  try {\n    const payload = JSON.parse((e && e.postData && e.postData.contents) ? e.postData.contents : '{}');\n    const action = payload.action || 'upsertPost';\n    const nowStr = new Date().toISOString();\n\n    if (action === 'upsertPost' && payload.post && payload.post.id) {\n      const post = payload.post;\n      const sh = getOrCreateSheet(POSTS_SHEET_NAME, ['id', 'title', 'category', 'subCategory', 'updated_at', 'data_json']);\n      const rows = sh.getDataRange().getValues();\n      let foundRow = -1;\n      for (let i = 1; i < rows.length; i++) {\n        if (String(rows[i][0]) === String(post.id)) { foundRow = i + 1; break; }\n      }\n      const rowValues = [post.id, post.title || '', post.category || '', post.subCategory || '', nowStr, JSON.stringify(post)];\n      if (foundRow > 0) sh.getRange(foundRow, 1, 1, 6).setValues([rowValues]);\n      else sh.appendRow(rowValues);\n      return jsonOut({ status: 'ok', action: 'upsertPost', id: post.id });\n    }\n\n    if (action === 'deletePost' && payload.id) {\n      const sh = getOrCreateSheet(POSTS_SHEET_NAME, ['id', 'title', 'category', 'subCategory', 'updated_at', 'data_json']);\n      const rows = sh.getDataRange().getValues();\n      for (let i = rows.length - 1; i >= 1; i--) {\n        if (String(rows[i][0]) === String(payload.id)) sh.deleteRow(i + 1);\n      }\n      return jsonOut({ status: 'ok', action: 'deletePost', id: payload.id });\n    }\n\n    if (action === 'saveConfig' && payload.key) {\n      const cfgSh = getOrCreateSheet(CONFIG_SHEET_NAME, ['key', 'value_json', 'updated_at']);\n      const rows = cfgSh.getDataRange().getValues();\n      let foundRow = -1;\n      for (let i = 1; i < rows.length; i++) {\n        if (String(rows[i][0]) === String(payload.key)) { foundRow = i + 1; break; }\n      }\n      const rowValues = [payload.key, JSON.stringify(payload.value || {}), nowStr];\n      if (foundRow > 0) cfgSh.getRange(foundRow, 1, 1, 3).setValues([rowValues]);\n      else cfgSh.appendRow(rowValues);\n      return jsonOut({ status: 'ok', action: 'saveConfig', key: payload.key });\n    }\n\n    if (action === 'upsertInquiry' && payload.inquiry && payload.inquiry.id) {\n      const inq = payload.inquiry;\n      const sh = getOrCreateSheet(INQUIRIES_SHEET_NAME, ['id', 'date', 'name', 'company', 'phone', 'email', 'category', 'message', 'memo', 'status', 'updated_at', 'data_json']);\n      const rows = sh.getDataRange().getValues();\n      let foundRow = -1;\n      for (let i = 1; i < rows.length; i++) {\n        if (String(rows[i][0]) === String(inq.id)) { foundRow = i + 1; break; }\n      }\n      const rowValues = [\n        inq.id, inq.date || '', inq.name || '', inq.company || '',\n        inq.phone || '', inq.email || '', inq.category || '', inq.message || '',\n        inq.memo || '', inq.status || '\uc811\uc218\uc644\ub8cc', nowStr, JSON.stringify(inq)\n      ];\n      if (foundRow > 0) {\n        sh.getRange(foundRow, 1, 1, 12).setValues([rowValues]);\n      } else {\n        sh.appendRow(rowValues);\n        try {\n          MailApp.sendEmail({\n            to: ADMIN_NOTIFY_EMAIL,\n            replyTo: (inq.email && inq.email.includes('@')) ? inq.email : ADMIN_NOTIFY_EMAIL,\n            subject: '[NAIA.KR \uc0c1\ub2f4\uc811\uc218] ' + (inq.name || '\uace0\uac1d') + ' - ' + (inq.category || '\uc77c\ubc18\ubb38\uc758'),\n            body:\n              '\uc5d4\uc778\uacf5\uc9c0\ub2a5\uc5d0\uc774\uc804\ud2b8\uc5f0\uad6c\uc18c(NAIA.KR) \uacf5\uc2dd \ud648\ud398\uc774\uc9c0\uc5d0 \uc2e0\uaddc \uc0c1\ub2f4\uc774 \uc811\uc218\ub418\uc5c8\uc2b5\ub2c8\ub2e4.\\n\\n' +\n              '\u25a0 \uc811\uc218\uc77c\uc2dc: ' + (inq.date || nowStr) + '\\n' +\n              '\u25a0 \uc131\ud568/\ub2f4\ub2f9\uc790: ' + (inq.name || '-') + '\\n' +\n              '\u25a0 \uc18c\uc18d/\uae30\uad00: ' + (inq.company || '-') + '\\n' +\n              '\u25a0 \uc5f0\ub77d\ucc98: ' + (inq.phone || '-') + '\\n' +\n              '\u25a0 \uc774\uba54\uc77c: ' + (inq.email || '-') + '\\n' +\n              '\u25a0 \ud76c\ub9dd \uc0ac\uc5c5\uc601\uc5ed: ' + (inq.category || '-') + '\\n\\n' +\n              '[\ubb38\uc758 \ub0b4\uc6a9]\\n' + (inq.message || '-') + '\\n\\n' +\n              '\u203b \ubcf8 \uba54\uc77c\uc5d0\uc11c [\ub2f5\uc7a5]\uc744 \ub204\ub974\uc2dc\uba74 \uace0\uac1d \uc774\uba54\uc77c(' + (inq.email || '-') + ')\ub85c \ubc14\ub85c \ud68c\uc2e0\ub429\ub2c8\ub2e4.'\n          });\n        } catch (mailErr) {}\n      }\n      return jsonOut({ status: 'ok', action: 'upsertInquiry', id: inq.id });\n    }\n\n    if (action === 'deleteInquiry' && payload.id) {\n      const sh = getOrCreateSheet(INQUIRIES_SHEET_NAME, ['id', 'date', 'name', 'company', 'phone', 'email', 'category', 'message', 'memo', 'status', 'updated_at', 'data_json']);\n      const rows = sh.getDataRange().getValues();\n      for (let i = rows.length - 1; i >= 1; i--) {\n        if (String(rows[i][0]) === String(payload.id)) sh.deleteRow(i + 1);\n      }\n      return jsonOut({ status: 'ok', action: 'deleteInquiry', id: payload.id });\n    }\n\n    if (action === 'appendChatLog' && payload.log && payload.log.id) {\n      const log = payload.log;\n      const sh = getOrCreateSheet(CHAT_LOGS_SHEET_NAME, ['id', 'sessionId', 'timestamp', 'role', 'senderName', 'senderEmail', 'message', 'pageContext', 'data_json']);\n      const rowValues = [\n        log.id, log.sessionId || '', log.timestamp || nowStr, log.role || 'user',\n        log.senderName || '\ube44\ud68c\uc6d0', log.senderEmail || '', log.message || '',\n        log.pageContext || '', JSON.stringify(log)\n      ];\n      sh.appendRow(rowValues);\n      return jsonOut({ status: 'ok', action: 'appendChatLog', id: log.id });\n    }\n\n    if (action === 'upsertMember' && payload.member && payload.member.email) {\n      const mem = payload.member;\n      const sh = getOrCreateSheet(MEMBERS_SHEET_NAME, ['id', 'email', 'name', 'company', 'phone', 'interest', 'passwordHash', 'role', 'status', 'joinedAt', 'lastLoginAt', 'data_json']);\n      const rows = sh.getDataRange().getValues();\n      let foundRow = -1;\n      for (let i = 1; i < rows.length; i++) {\n        if (String(rows[i][0]) === String(mem.id) || String(rows[i][1]).toLowerCase() === String(mem.email).toLowerCase()) {\n          foundRow = i + 1;\n          break;\n        }\n      }\n      if (foundRow > 0 && payload.mode === 'signup') {\n        return jsonOut({ status: 'error', message: '\uc774\ubbf8 \uac00\uc785\ub41c \uc774\uba54\uc77c \uc8fc\uc18c\uc785\ub2c8\ub2e4.' });\n      }\n      const rowValues = [\n        mem.id || ('mem_' + Date.now()), mem.email, mem.name || '', mem.company || '',\n        mem.phone || '', mem.interest || '', mem.passwordHash || '',\n        mem.tier || mem.role || '\uc77c\ubc18\ud68c\uc6d0', mem.status || '\uc2b9\uc778\ub300\uae30', mem.joinedAt || nowStr,\n        mem.lastLoginAt || nowStr, JSON.stringify(mem)\n      ];\n      if (foundRow > 0) {\n        sh.getRange(foundRow, 1, 1, 12).setValues([rowValues]);\n      } else {\n        sh.appendRow(rowValues);\n        if (payload.mode === 'signup') {\n          try {\n            MailApp.sendEmail({\n              to: ADMIN_NOTIFY_EMAIL,\n              replyTo: (mem.email && mem.email.includes('@')) ? mem.email : ADMIN_NOTIFY_EMAIL,\n              subject: '[NAIA.KR \ud68c\uc6d0\uac00\uc785 \uc2b9\uc778\uc694\uccad] ' + (mem.name || '\ud68c\uc6d0') + '\ub2d8 (' + (mem.tier || '\uc77c\ubc18\ud68c\uc6d0') + ')',\n              body:\n                'NAIA.KR \ud648\ud398\uc774\uc9c0\uc5d0 \uc2e0\uaddc \ud68c\uc6d0\uac00\uc785 \uc2b9\uc778 \uc694\uccad\uc774 \uc811\uc218\ub418\uc5c8\uc2b5\ub2c8\ub2e4. \uad00\ub9ac\uc790 \ud398\uc774\uc9c0\uc5d0\uc11c \uc2b9\uc778 \ubc0f \ub4f1\uae09\uc744 \uc124\uc815\ud574 \uc8fc\uc138\uc694.\\n\\n' +\n                '\u25a0 \uc131\ud568: ' + (mem.name || '-') + '\\n' +\n                '\u25a0 \uc774\uba54\uc77c: ' + (mem.email || '-') + '\\n' +\n                '\u25a0 \uc5f0\ub77d\ucc98: ' + (mem.phone || '-') + '\\n' +\n                '\u25a0 \uc18c\uc18d/\uae30\uad00: ' + (mem.company || '-') + '\\n' +\n                '\u25a0 \uad00\uc2ec \uc0ac\uc5c5\uc601\uc5ed: ' + (mem.interest || '-') + '\\n' +\n                '\u25a0 \uac00\uc785\uc77c\uc2dc: ' + (mem.joinedAt || nowStr)\n            });\n          } catch (mailErr) {}\n        }\n      }\n      return jsonOut({ status: 'ok', action: 'upsertMember', id: rowValues[0] });\n    }\n\n    if (action === 'deleteMember' && payload.id) {\n      const sh = getOrCreateSheet(MEMBERS_SHEET_NAME, ['id', 'email', 'name', 'company', 'phone', 'interest', 'passwordHash', 'role', 'status', 'joinedAt', 'lastLoginAt', 'data_json']);\n      const rows = sh.getDataRange().getValues();\n      for (let i = rows.length - 1; i >= 1; i--) {\n        if (String(rows[i][0]) === String(payload.id)) sh.deleteRow(i + 1);\n      }\n      return jsonOut({ status: 'ok', action: 'deleteMember', id: payload.id });\n    }\n\n    return jsonOut({ status: 'ok', message: 'ping' });\n  } catch (err) {\n    return jsonOut({ status: 'error', message: String(err) });\n  }\n}\n";
 
     function getGasDbUrl() {
       try {
@@ -5004,6 +5070,7 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
 
     function showPdfReaderPage(e) {
       if (e) e.preventDefault();
+      if (typeof checkMemberFeatureAccess === 'function' && !checkMemberFeatureAccess('ebook', 'AI eBook Player · 나만의 PDF 리더기')) return;
       closeMobileMenu();
       if (currentMainView !== 'landing') switchMainView('landing');
       document.querySelectorAll('.top-nav-item').forEach(navBtn => {
@@ -8324,6 +8391,487 @@ function closeArticleModal() {
     document.addEventListener('DOMContentLoaded', () => {
       renderPinAccessMatrix();
     });
+  
+    // =========================================================================
+    // v6.0.3: 회원가입 승인제 · 등급별 차별화 · 관리자 수정/삭제/등급조정
+    // =========================================================================
+    const MEMBER_TIER_LEVELS = {
+      '일반회원': 1,
+      '수강생(실버)': 2,
+      'VIP(골드)': 3,
+      '특별회원(플래티넘)': 4
+    };
+    const TIER_POLICY_STORAGE_KEY = 'naia_tier_policy_v1';
+    let _tierPolicy = { apps: 3, practice: 2, ebook: 2, musicvideo: 3, writing: 3 };
+
+    function loadTierPolicy() {
+      try {
+        const raw = localStorage.getItem(TIER_POLICY_STORAGE_KEY);
+        if (raw) _tierPolicy = Object.assign({}, _tierPolicy, JSON.parse(raw));
+      } catch (e) {}
+      const setSel = (id, val) => { const el = document.getElementById(id); if (el) el.value = String(val); };
+      setSel('tierMinApps', _tierPolicy.apps);
+      setSel('tierMinPractice', _tierPolicy.practice);
+      setSel('tierMinEbook', _tierPolicy.ebook);
+      setSel('tierMinMusicVideo', _tierPolicy.musicvideo);
+      setSel('tierMinWriting', _tierPolicy.writing);
+    }
+
+    function saveTierPolicyConfig() {
+      const getVal = (id, defVal) => {
+        const el = document.getElementById(id);
+        return el ? Number(el.value) || defVal : defVal;
+      };
+      _tierPolicy = {
+        apps: getVal('tierMinApps', 3),
+        practice: getVal('tierMinPractice', 2),
+        ebook: getVal('tierMinEbook', 2),
+        musicvideo: getVal('tierMinMusicVideo', 3),
+        writing: getVal('tierMinWriting', 3)
+      };
+      try { localStorage.setItem(TIER_POLICY_STORAGE_KEY, JSON.stringify(_tierPolicy)); } catch (e) {}
+      if (typeof postToGasDb === 'function') {
+        postToGasDb({ action: 'saveConfig', key: 'tier_policy_v1', value: _tierPolicy });
+      }
+      showToast('등급별 서비스 접근 권한 정책이 저장되어 즉시 반영되었습니다.', 'success');
+    }
+
+    function getMemberLevel(mem) {
+      if (!mem) return 0;
+      return MEMBER_TIER_LEVELS[mem.tier || '일반회원'] || 1;
+    }
+
+    function isMemberApproved(mem) {
+      if (!mem) return false;
+      return mem.status === '승인완료' || mem.status === '활성';
+    }
+
+    function checkMemberFeatureAccess(featureKey, featureLabel) {
+      if (typeof currentMainView !== 'undefined' && currentMainView === 'admin') return true;
+      const minLvl = Number(_tierPolicy[featureKey] || 2);
+      if (minLvl <= 1 && isMemberApproved(currentMember)) return true;
+
+      if (isMemberApproved(currentMember)) {
+        const curLvl = getMemberLevel(currentMember);
+        if (featureKey === 'writing' && (currentMember.canWrite === true || currentMember.canWrite === 'true')) return true;
+        if (curLvl >= minLvl) return true;
+        const reqName = Object.keys(MEMBER_TIER_LEVELS).find(k => MEMBER_TIER_LEVELS[k] === minLvl) || '상위 등급';
+        showToast(`[${featureLabel}] 기능은 '${reqName}' 이상 등급 회원 전용입니다. (현재: ${currentMember.tier || '일반회원'})`, 'error');
+        return false;
+      }
+
+      showToast(`[${featureLabel}] 이용을 위해 승인된 회원 로그인이 필요합니다.`, 'info');
+      openMemberAuthModal();
+      return false;
+    }
+
+    function handleMusicVideoNavClick(ev) {
+      if (!checkMemberFeatureAccess('musicvideo', '뮤직비디오 제작 (가사·음원 동기화 스튜디오)')) {
+        if (ev) ev.preventDefault();
+        return false;
+      }
+      return true;
+    }
+
+    // Override launchAiAppByKey & openProtectedEduItem to honor approved member tiers + writing gate
+    const _v601LaunchAiAppByKey = launchAiAppByKey;
+    launchAiAppByKey = function(itemKey) {
+      const rows = getEduPracticeAndAppsItems();
+      const found = rows.find(r => r.item.key === itemKey);
+      if (found && found.item) {
+        const item = found.item;
+        if (item.key === 'app-lyric-sync') {
+          if (!checkMemberFeatureAccess('musicvideo', item.label)) return;
+        } else if (item.access === 'pin' && isMemberApproved(currentMember) && getMemberLevel(currentMember) >= Number(_tierPolicy.apps || 3)) {
+          if (item.key === 'app-video') showVideoPracticePage();
+          else if (item.url) window.open(item.url, '_blank', 'noopener,noreferrer');
+          return;
+        }
+      }
+      _v601LaunchAiAppByKey(itemKey);
+    };
+
+    const _v601OpenProtectedEduItem = openProtectedEduItem;
+    openProtectedEduItem = function(scope, url, itemName) {
+      if (String(url || '').includes('writing-studio') || String(itemName || '').includes('글쓰기')) {
+        if (isMemberApproved(currentMember)) {
+          if (currentMember.canWrite === true || currentMember.canWrite === 'true' || getMemberLevel(currentMember) >= Number(_tierPolicy.writing || 3)) {
+            if (url) window.open(url, '_blank', 'noopener,noreferrer');
+            return;
+          }
+          showToast('글쓰기 기능은 허용된 회원 등급만 이용 가능합니다. (관리자 승인 필요)', 'error');
+          return;
+        }
+      }
+      if (scope === 'practice' && isMemberApproved(currentMember) && getMemberLevel(currentMember) >= Number(_tierPolicy.practice || 2)) {
+        if (url) window.open(url, '_blank', 'noopener,noreferrer');
+        return;
+      }
+      _v601OpenProtectedEduItem(scope, url, itemName);
+    };
+
+    // Upgrade updateMemberAuthUi to show tier badge & writing status
+    updateMemberAuthUi = function() {
+      const label = document.getElementById('memberAuthLabel');
+      const signedBox = document.getElementById('memberSignedInBox');
+      const tabsWrap = document.getElementById('memberAuthTabsWrap');
+      if (currentMember) {
+        const tierTxt = currentMember.tier || '일반회원';
+        if (label) label.textContent = `${currentMember.name}님 (${tierTxt})`;
+        if (signedBox) signedBox.classList.remove('hidden');
+        if (tabsWrap) tabsWrap.classList.add('hidden');
+        const nEl = document.getElementById('signedInMemberName');
+        const mEl = document.getElementById('signedInMemberMeta');
+        const writeBadge = (currentMember.canWrite === true || currentMember.canWrite === 'true' || getMemberLevel(currentMember) >= Number(_tierPolicy.writing || 3)) ? '글쓰기 허용' : '글쓰기 제한';
+        if (nEl) nEl.textContent = `${currentMember.name} (${currentMember.company || '개인회원'})`;
+        if (mEl) mEl.textContent = `${currentMember.email} · 등급: ${tierTxt} · ${writeBadge}`;
+        prefillInquiryFromMember();
+      } else {
+        if (label) label.textContent = '로그인 / 회원가입';
+        if (signedBox) signedBox.classList.add('hidden');
+        if (tabsWrap) tabsWrap.classList.remove('hidden');
+      }
+    };
+
+    // Upgrade renderMembersTable with Tier, Writing, Approval Status, Edit & Delete
+    renderMembersTable = function() {
+      const badge = document.getElementById('adminMemberBadge');
+      if (badge) badge.textContent = membersData.length;
+      const tbody = document.getElementById('adminMembersTableBody');
+      if (!tbody) return;
+      const qEl = document.getElementById('memberSearchInput');
+      const fEl = document.getElementById('memberStatusFilter');
+      const q = qEl ? qEl.value.toLowerCase().trim() : '';
+      const fStatus = fEl ? fEl.value : 'all';
+
+      const filtered = membersData.map((m, idx) => ({ ...m, _idx: idx })).filter(m => {
+        const normStatus = (m.status === '활성') ? '승인완료' : (m.status || '승인대기');
+        if (fStatus !== 'all' && normStatus !== fStatus) return false;
+        if (!q) return true;
+        return [m.name, m.email, m.company, m.phone, m.interest, m.tier].some(v => String(v || '').toLowerCase().includes(q));
+      });
+      if (!filtered.length) {
+        tbody.innerHTML = '<tr><td colspan="8" class="py-8 text-center text-slate-500">조건에 맞는 홈페이지 가입자가 없습니다.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = filtered.map(m => {
+        const normStatus = (m.status === '활성') ? '승인완료' : (m.status || '승인대기');
+        const tier = m.tier || '일반회원';
+        const canWrite = m.canWrite === true || m.canWrite === 'true';
+        const statusCls = normStatus === '승인완료'
+          ? 'bg-emerald-950 text-emerald-300 border-emerald-500'
+          : (normStatus === '정지' ? 'bg-rose-950 text-rose-300 border-rose-500' : 'bg-amber-950 text-amber-300 border-amber-500');
+        return `
+          <tr class="hover:bg-slate-900/60 transition">
+            <td class="py-2.5 px-3 text-slate-400 whitespace-nowrap">${escapeHtml(m.joinedAt || '-')}</td>
+            <td class="py-2.5 px-3">
+              <div class="font-bold text-white">${escapeHtml(m.name)}</div>
+              <div class="text-[11px] text-slate-400">${escapeHtml(m.company || '-')}</div>
+            </td>
+            <td class="py-2.5 px-3">
+              <div class="text-cyan-300">${escapeHtml(m.email)}</div>
+              <div class="text-[11px] text-slate-400">${escapeHtml(m.phone || '-')}</div>
+            </td>
+            <td class="py-2.5 px-3 text-amber-300">${escapeHtml(m.interest || '-')}</td>
+            <td class="py-2.5 px-3 text-center whitespace-nowrap">
+              <select onchange="changeMemberTier(${m._idx}, this.value)" class="px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 text-[11px] text-white font-bold">
+                <option value="일반회원" ${tier === '일반회원' ? 'selected' : ''}>일반회원</option>
+                <option value="수강생(실버)" ${tier === '수강생(실버)' ? 'selected' : ''}>수강생(실버)</option>
+                <option value="VIP(골드)" ${tier === 'VIP(골드)' ? 'selected' : ''}>VIP(골드)</option>
+                <option value="특별회원(플래티넘)" ${tier === '특별회원(플래티넘)' ? 'selected' : ''}>특별회원(플래티넘)</option>
+              </select>
+            </td>
+            <td class="py-2.5 px-3 text-center whitespace-nowrap">
+              <button type="button" onclick="toggleMemberCanWrite(${m._idx})" class="px-2.5 py-1 rounded-full text-[10px] font-bold border ${canWrite ? 'bg-cyan-950 text-cyan-300 border-cyan-500' : 'bg-slate-900 text-slate-400 border-slate-700'}">
+                ${canWrite ? '글쓰기 허용' : '제한'}
+              </button>
+            </td>
+            <td class="py-2.5 px-3 text-center whitespace-nowrap">
+              <button type="button" onclick="cycleMemberStatus(${m._idx})" class="px-2.5 py-1 rounded-full text-[10px] font-extrabold border ${statusCls}">
+                ${escapeHtml(normStatus)}
+              </button>
+            </td>
+            <td class="py-2.5 px-3 text-center whitespace-nowrap space-x-1.5">
+              <button type="button" onclick="openMemberEditModal(${m._idx})" class="px-2 py-1 rounded bg-violet-950/70 hover:bg-violet-600 text-violet-300 hover:text-white transition text-[11px]">수정</button>
+              <button type="button" onclick="confirmDeleteMemberRow(${m._idx})" class="px-2 py-1 rounded bg-rose-950/60 hover:bg-rose-600 text-rose-300 hover:text-white transition text-[11px]">삭제</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    };
+
+    function saveMembersLocalAndCloud(memObj) {
+      try { localStorage.setItem('naia_members_v1', JSON.stringify(membersData)); } catch (e) {}
+      if (currentMember && memObj && currentMember.id === memObj.id) {
+        currentMember = memObj;
+        try { localStorage.setItem('naia_current_member_v1', JSON.stringify(currentMember)); } catch (e) {}
+        updateMemberAuthUi();
+      }
+      if (memObj) postToGasDb({ action: 'upsertMember', member: memObj });
+      renderMembersTable();
+    }
+
+    function changeMemberTier(idx, newTier) {
+      if (!membersData[idx]) return;
+      membersData[idx].tier = newTier;
+      if (MEMBER_TIER_LEVELS[newTier] >= Number(_tierPolicy.writing || 3)) {
+        membersData[idx].canWrite = true;
+      }
+      saveMembersLocalAndCloud(membersData[idx]);
+      showToast(`${membersData[idx].name}님의 등급이 '${newTier}'(으)로 변경되었습니다.`, 'success');
+    }
+
+    function toggleMemberCanWrite(idx) {
+      if (!membersData[idx]) return;
+      membersData[idx].canWrite = !(membersData[idx].canWrite === true || membersData[idx].canWrite === 'true');
+      saveMembersLocalAndCloud(membersData[idx]);
+      showToast(`${membersData[idx].name}님의 글쓰기 권한이 변경되었습니다.`, 'info');
+    }
+
+    function cycleMemberStatus(idx) {
+      if (!membersData[idx]) return;
+      const cur = (membersData[idx].status === '활성') ? '승인완료' : (membersData[idx].status || '승인대기');
+      const next = cur === '승인대기' ? '승인완료' : (cur === '승인완료' ? '정지' : '승인대기');
+      membersData[idx].status = next;
+      saveMembersLocalAndCloud(membersData[idx]);
+      showToast(`${membersData[idx].name}님 상태가 '${next}'(으)로 변경되었습니다.`, 'success');
+    }
+
+    function openMemberEditModal(idx) {
+      const m = membersData[idx];
+      if (!m) return;
+      document.getElementById('editMemIdx').value = String(idx);
+      document.getElementById('editMemName').value = m.name || '';
+      document.getElementById('editMemPhone').value = m.phone || '';
+      document.getElementById('editMemEmail').value = m.email || '';
+      document.getElementById('editMemCompany').value = m.company || '';
+      document.getElementById('editMemTier').value = m.tier || '일반회원';
+      document.getElementById('editMemStatus').value = (m.status === '활성') ? '승인완료' : (m.status || '승인대기');
+      document.getElementById('editMemCanWrite').value = (m.canWrite === true || m.canWrite === 'true') ? 'true' : 'false';
+      document.getElementById('editMemInterest').value = m.interest || '';
+      document.getElementById('editMemMemo').value = m.memo || '';
+      const modal = document.getElementById('memberEditModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeMemberEditModal() {
+      const modal = document.getElementById('memberEditModal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function saveMemberEditForm(e) {
+      e.preventDefault();
+      const idx = Number(document.getElementById('editMemIdx').value);
+      if (!membersData[idx]) return;
+      membersData[idx].name = document.getElementById('editMemName').value.trim();
+      membersData[idx].phone = document.getElementById('editMemPhone').value.trim();
+      membersData[idx].email = document.getElementById('editMemEmail').value.trim().toLowerCase();
+      membersData[idx].company = document.getElementById('editMemCompany').value.trim();
+      membersData[idx].tier = document.getElementById('editMemTier').value;
+      membersData[idx].status = document.getElementById('editMemStatus').value;
+      membersData[idx].canWrite = document.getElementById('editMemCanWrite').value === 'true';
+      membersData[idx].interest = document.getElementById('editMemInterest').value.trim();
+      membersData[idx].memo = document.getElementById('editMemMemo').value.trim();
+      saveMembersLocalAndCloud(membersData[idx]);
+      closeMemberEditModal();
+      showToast('가입자 정보가 수정되어 구글 시트에 동기화되었습니다.', 'success');
+    }
+
+    function confirmDeleteMemberRow(idx) {
+      const m = membersData[idx];
+      if (!m) return;
+      if (!confirm(`${m.name} (${m.email}) 회원 계정을 삭제하시겠습니까?`)) return;
+      deleteMemberRow(idx);
+    }
+
+    // Replace signup & login behavior on DOMContentLoaded (approval required)
+    document.addEventListener('DOMContentLoaded', () => {
+      loadTierPolicy();
+
+      const oldSignup = document.getElementById('memberSignupForm');
+      if (oldSignup) {
+        const cloneS = oldSignup.cloneNode(true);
+        oldSignup.parentNode.replaceChild(cloneS, oldSignup);
+        cloneS.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const name = document.getElementById('memRegName').value.trim();
+          const phone = document.getElementById('memRegPhone').value.trim();
+          const email = document.getElementById('memRegEmail').value.trim().toLowerCase();
+          const company = document.getElementById('memRegCompany').value.trim();
+          const interest = document.getElementById('memRegInterest').value;
+          const pw = document.getElementById('memRegPw').value;
+          const pw2 = document.getElementById('memRegPwConfirm').value;
+          if (pw !== pw2) { showToast('비밀번호 확인이 일치하지 않습니다.', 'error'); return; }
+          if (membersData.some(m => String(m.email).toLowerCase() === email)) {
+            showToast('이미 가입 신청된 이메일입니다.', 'error');
+            return;
+          }
+          const pwHash = await hashMemberPassword(pw);
+          const nowStr = getKstNowString();
+          const newMem = {
+            id: 'mem_' + Date.now(),
+            email, name, company, phone, interest,
+            passwordHash: pwHash,
+            tier: '일반회원',
+            canWrite: false,
+            status: '승인대기',
+            joinedAt: nowStr,
+            lastLoginAt: ''
+          };
+          const gasRes = await postToGasDb({ action: 'upsertMember', member: newMem, mode: 'signup' });
+          if (gasRes && gasRes.status === 'error') {
+            showToast(gasRes.message || '회원가입 처리 중 오류가 발생했습니다.', 'error');
+            return;
+          }
+          membersData.unshift(newMem);
+          try { localStorage.setItem('naia_members_v1', JSON.stringify(membersData)); } catch (err) {}
+          cloneS.reset();
+          renderMembersTable();
+          closeMemberAuthModal();
+          showToast(name + '님, 가입 신청이 접수되었습니다. 관리자 승인 완료 후 로그인하실 수 있습니다.', 'success');
+        });
+      }
+
+      const oldLogin = document.getElementById('memberLoginForm');
+      if (oldLogin) {
+        const cloneL = oldLogin.cloneNode(true);
+        oldLogin.parentNode.replaceChild(cloneL, oldLogin);
+        cloneL.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const email = document.getElementById('memLoginEmail').value.trim().toLowerCase();
+          const pw = document.getElementById('memLoginPw').value;
+          const pwHash = await hashMemberPassword(pw);
+          let found = membersData.find(m => String(m.email).toLowerCase() === email && m.passwordHash === pwHash);
+          if (!found) {
+            await syncAllFromGasDb(false);
+            found = membersData.find(m => String(m.email).toLowerCase() === email && m.passwordHash === pwHash);
+          }
+          if (!found) {
+            showToast('이메일 또는 비밀번호가 올바르지 않습니다.', 'error');
+            return;
+          }
+          if (found.status === '승인대기') {
+            showToast('관리자 승인 대기 중인 계정입니다. 승인 완료 후 로그인해 주세요.', 'info');
+            return;
+          }
+          if (found.status === '정지') {
+            showToast('관리자에 의해 정지된 계정입니다. 문의해 주세요.', 'error');
+            return;
+          }
+          found.lastLoginAt = getKstNowString();
+          currentMember = found;
+          try {
+            localStorage.setItem('naia_members_v1', JSON.stringify(membersData));
+            localStorage.setItem('naia_current_member_v1', JSON.stringify(currentMember));
+          } catch (err) {}
+          postToGasDb({ action: 'upsertMember', member: found });
+          cloneL.reset();
+          updateMemberAuthUi();
+          closeMemberAuthModal();
+          showToast(`${found.name}님 (${found.tier || '일반회원'}), 환영합니다!`, 'success');
+        });
+      }
+    });
+  
+    // =========================================================================
+    // v6.0.4: 관리자 메뉴·권한·색상 저장 시 데스크톱/모바일/서브바 100% 즉시 동기화
+    // =========================================================================
+    const _v604OrigApplyMenuConfig = applyMenuConfigToDom;
+    applyMenuConfigToDom = function() {
+      _v604OrigApplyMenuConfig();
+
+      // 1) Sync built-in 3rd-level nodes (label, color, lock badge, onclick, href)
+      if (typeof _menuConfigState !== 'undefined' && Array.isArray(_menuConfigState)) {
+        _menuConfigState.forEach(menu => {
+          (menu.subs || []).forEach(sub => {
+            (sub.items || []).forEach(it => {
+              const iNode = BUILTIN_MENU_NODES.items[it.key];
+              if (!iNode) return;
+              const labelEl = iNode.querySelector('span > span') || iNode.querySelector('span');
+              if (labelEl) {
+                labelEl.textContent = it.label;
+                if (it.color && it.color.toLowerCase() !== '#334155') {
+                  labelEl.style.setProperty('color', it.color, 'important');
+                } else {
+                  labelEl.style.removeProperty('color');
+                }
+              }
+              if (it.url && iNode.tagName === 'A') {
+                iNode.setAttribute('href', it.url);
+              }
+              // Lock indicator badge
+              let lockSpan = iNode.querySelector('.naia-dynamic-lock');
+              if (it.access === 'pin') {
+                if (!lockSpan) {
+                  lockSpan = document.createElement('span');
+                  lockSpan.className = 'naia-dynamic-lock text-[10px] ml-1';
+                  iNode.appendChild(lockSpan);
+                }
+                lockSpan.textContent = '🔒';
+              } else if (lockSpan) {
+                lockSpan.remove();
+              }
+              // Bind live launcher for AI앱모음 / AI교육실습 items
+              if (sub.key === 'AI앱모음' || sub.key === 'AI교육실습') {
+                iNode.onclick = function(ev) {
+                  if (ev) ev.preventDefault();
+                  launchAiAppByKey(it.key);
+                  return false;
+                };
+              }
+            });
+          });
+        });
+
+        // 2) Sync Mobile Menu (#mobileEduAppsSub)
+        const eduMenu = _menuConfigState.find(m => m.key === 'edu');
+        const appsSub = eduMenu && eduMenu.subs ? eduMenu.subs.find(s => s.key === 'AI앱모음') : null;
+        const mobApps = document.getElementById('mobileEduAppsSub');
+        if (mobApps && appsSub && Array.isArray(appsSub.items)) {
+          mobApps.innerHTML = appsSub.items.map(it => {
+            const safeKey = String(it.key || '').replace(/'/g, '');
+            const lockIcon = it.access === 'pin' ? '🔒 ' : '';
+            const colorStyle = (it.color && it.color.toLowerCase() !== '#334155') ? `style="color:${escapeHtml(it.color)}"` : '';
+            return `<button type="button" onclick="closeMobileMenu(); launchAiAppByKey('${safeKey}')" ${colorStyle} class="w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-[11px] font-bold text-cyan-300 hover:bg-cyan-500/15 text-left">
+              <span>${lockIcon}${escapeHtml(it.label)}</span>
+              <span>↗</span>
+            </button>`;
+          }).join('');
+        }
+      }
+
+      // 3) Refresh subpage bar if currently open
+      if (window._lastSubpageArgs && typeof renderKoistSubpageBar === 'function') {
+        const [g, a, t] = window._lastSubpageArgs;
+        if (g) renderKoistSubpageBar(g, a, t);
+      }
+    };
+
+    if (typeof renderKoistSubpageBar === 'function') {
+      const _v604OrigSubBar = renderKoistSubpageBar;
+      renderKoistSubpageBar = function(groupKey, activeKey, titleText) {
+        window._lastSubpageArgs = groupKey ? [groupKey, activeKey, titleText] : null;
+        return _v604OrigSubBar(groupKey, activeKey, titleText);
+      };
+    }
+
+    if (typeof switchMainView === 'function') {
+      const _v604OrigSwitchView = switchMainView;
+      switchMainView = function(view) {
+        const res = _v604OrigSwitchView(view);
+        if (view === 'landing') {
+          applyMenuConfigToDom();
+        }
+        return res;
+      };
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      applyMenuConfigToDom();
+    });
   </script>
 
   <!-- ADMIN LOGIN MODAL -->
@@ -8432,6 +8980,79 @@ function closeArticleModal() {
     </div>
   </div>
 
+
+    <!-- MEMBER EDIT MODAL (v6.0.3) -->
+  <div id="memberEditModal" class="fixed inset-0 z-[130] hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+    <div class="w-full max-w-lg rounded-2xl bg-slate-900 border border-slate-700 shadow-2xl overflow-hidden text-slate-100">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-800 bg-slate-950/60">
+        <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
+          <i class="fa-solid fa-user-pen text-violet-400"></i> 가입자 정보 및 등급·권한 수정
+        </h3>
+        <button onclick="closeMemberEditModal()" class="text-slate-400 hover:text-white text-lg leading-none">&times;</button>
+      </div>
+      <form id="memberEditForm" onsubmit="saveMemberEditForm(event)" class="p-5 space-y-3 text-xs">
+        <input type="hidden" id="editMemIdx" />
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-slate-300 mb-1">성함 *</label>
+            <input id="editMemName" type="text" required class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white" />
+          </div>
+          <div>
+            <label class="block text-slate-300 mb-1">연락처</label>
+            <input id="editMemPhone" type="tel" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-slate-300 mb-1">이메일 *</label>
+            <input id="editMemEmail" type="email" required class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white" />
+          </div>
+          <div>
+            <label class="block text-slate-300 mb-1">소속 / 기관명</label>
+            <input id="editMemCompany" type="text" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white" />
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label class="block text-slate-300 mb-1">회원 등급</label>
+            <select id="editMemTier" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white">
+              <option value="일반회원">일반회원</option>
+              <option value="수강생(실버)">수강생(실버)</option>
+              <option value="VIP(골드)">VIP(골드)</option>
+              <option value="특별회원(플래티넘)">특별회원(플래티넘)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-slate-300 mb-1">승인 상태</label>
+            <select id="editMemStatus" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white">
+              <option value="승인대기">승인대기</option>
+              <option value="승인완료">승인완료</option>
+              <option value="정지">정지</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-slate-300 mb-1">글쓰기 권한</label>
+            <select id="editMemCanWrite" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white">
+              <option value="false">제한</option>
+              <option value="true">허용</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-slate-300 mb-1">관심 사업영역</label>
+          <input id="editMemInterest" type="text" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white" />
+        </div>
+        <div>
+          <label class="block text-slate-300 mb-1">관리자 메모</label>
+          <input id="editMemMemo" type="text" placeholder="기수, 결제/수강 이력, 특이사항 등" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeMemberEditModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold">취소</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-violet-500 hover:bg-violet-400 text-white font-extrabold">저장 및 시트 동기화</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <!-- MEMBER AUTH MODAL (v6.0.0) -->
   <div id="memberAuthModal" class="fixed inset-0 z-[120] hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
