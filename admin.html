@@ -484,6 +484,35 @@
       background-color: #0F172A !important;
       color: #F8FAFC !important;
     }
+
+    /* v6.0.11: 한비서 AI 상담 창 마우스 크기 조절 + 우측 스크롤바 스타일 */
+    #chatWindow {
+      resize: both !important;
+      min-width: 330px;
+      min-height: 360px;
+      max-width: 92vw;
+      max-height: 85vh;
+      position: relative;
+    }
+    #chatMessages {
+      overflow-y: auto !important;
+      scrollbar-width: thin;
+      scrollbar-color: #06b6d4 #0f172a;
+    }
+    #chatMessages::-webkit-scrollbar {
+      width: 7px;
+    }
+    #chatMessages::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.7);
+      border-radius: 9999px;
+    }
+    #chatMessages::-webkit-scrollbar-thumb {
+      background: rgba(6, 182, 212, 0.7);
+      border-radius: 9999px;
+    }
+    #chatMessages::-webkit-scrollbar-thumb:hover {
+      background: rgba(34, 211, 238, 0.95);
+    }
   </style>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
@@ -3952,9 +3981,14 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
             <p class="text-[10px] text-cyan-300">엔인공지능에이전트연구소 24/7 실시간 상담</p>
           </div>
         </div>
-        <button class="text-slate-400 hover:text-white" onclick="toggleChat()">
-          <i class="fa-solid fa-xmark text-lg"></i>
-        </button>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="toggleChatWindowExpand()" title="상담 창 크게/기본 보기" class="text-slate-300 hover:text-cyan-300 text-xs px-2 py-1 rounded-lg bg-slate-800/80 border border-slate-700 transition">
+            <i id="chatExpandIcon" class="fa-solid fa-up-right-and-down-left-from-center"></i>
+          </button>
+          <button type="button" class="text-slate-400 hover:text-white" onclick="toggleChat()" title="닫기">
+            <i class="fa-solid fa-xmark text-lg"></i>
+          </button>
+        </div>
       </div>
 
       <div id="chatMessages" class="flex-1 p-4 overflow-y-auto space-y-3 text-xs">
@@ -3984,6 +4018,29 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
         </button>
       </div>
 
+      <!-- v6.0.11: 상담 내용 파일 형식별 저장 바 + 우측 하단 리사이즈 핸들 -->
+      <div class="px-3 py-1.5 border-t border-slate-800 bg-slate-950/90 flex items-center justify-between gap-2 text-[11px]">
+        <div class="flex items-center gap-1.5">
+          <span class="text-slate-400 shrink-0">저장 형식:</span>
+          <select id="chatExportFormat" class="px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 text-cyan-300 font-bold text-[11px] focus:outline-none">
+            <option value="txt">TXT (.txt)</option>
+            <option value="docx">Word (.docx)</option>
+            <option value="pdf">PDF (인쇄/저장)</option>
+            <option value="md">Markdown (.md)</option>
+          </select>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button type="button" onclick="exportChatTranscript()" class="px-2.5 py-1 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/35 text-cyan-300 border border-cyan-500/40 font-bold transition flex items-center gap-1">
+            <i class="fa-solid fa-download"></i> 응답 저장
+          </button>
+        </div>
+      </div>
+      <div id="chatResizeHandleTL" title="마우스로 드래그하여 창 크기 조절" class="hidden sm:flex items-center justify-center w-4 h-4 absolute top-1 left-1 cursor-nwse-resize text-cyan-400/70 hover:text-cyan-300 z-20 text-[10px]">
+        <i class="fa-solid fa-up-left-and-down-right-to-center"></i>
+      </div>
+      <div id="chatResizeHandleBR" title="마우스로 드래그하여 창 크기 조절" class="flex items-center justify-center w-4 h-4 absolute bottom-0.5 right-0.5 cursor-nwse-resize text-cyan-400/70 hover:text-cyan-300 z-20 text-[10px]">
+        ◢
+      </div>
       <form id="chatForm" class="p-3 border-t border-slate-800 bg-slate-950 flex items-center gap-2">
         <input type="text" id="chatInput" placeholder="한비서에게 질문을 입력하세요..." class="flex-1 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-cyan-400" />
         <button type="submit" class="p-2 w-9 h-9 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 flex items-center justify-center font-bold transition">
@@ -9143,6 +9200,220 @@ function closeArticleModal() {
         });
       }
     });
+  
+    // =========================================================================
+    // v6.0.11: 한비서 AI 상담 창 마우스 리사이즈 + TXT/DOCX/PDF/MD 파일 저장
+    // =========================================================================
+    function toggleChatWindowExpand() {
+      const win = document.getElementById('chatWindow');
+      const icon = document.getElementById('chatExpandIcon');
+      if (!win) return;
+      const isExpanded = win.dataset.expanded === 'true';
+      if (!isExpanded) {
+        win.dataset.prevW = win.style.width || '';
+        win.dataset.prevH = win.style.height || '';
+        win.style.width = Math.min(720, window.innerWidth - 32) + 'px';
+        win.style.height = Math.min(680, window.innerHeight - 110) + 'px';
+        win.dataset.expanded = 'true';
+        if (icon) icon.className = 'fa-solid fa-down-left-and-up-right-to-center';
+      } else {
+        win.style.width = win.dataset.prevW || '';
+        win.style.height = win.dataset.prevH || '';
+        win.dataset.expanded = 'false';
+        if (icon) icon.className = 'fa-solid fa-up-right-and-down-left-from-center';
+      }
+    }
+
+    (function initChatWindowMouseResize() {
+      const win = document.getElementById('chatWindow');
+      const hTL = document.getElementById('chatResizeHandleTL');
+      const hBR = document.getElementById('chatResizeHandleBR');
+      if (!win) return;
+
+      function attachResize(handle, dirX, dirY) {
+        if (!handle) return;
+        let active = false, sx = 0, sy = 0, sw = 0, sh = 0;
+        handle.addEventListener('mousedown', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          const rect = win.getBoundingClientRect();
+          active = true;
+          sx = e.clientX;
+          sy = e.clientY;
+          sw = rect.width;
+          sh = rect.height;
+        });
+        document.addEventListener('mousemove', (e) => {
+          if (!active) return;
+          const dx = (e.clientX - sx) * dirX;
+          const dy = (e.clientY - sy) * dirY;
+          const nw = Math.min(Math.max(330, sw + dx), window.innerWidth - 24);
+          const nh = Math.min(Math.max(360, sh + dy), window.innerHeight - 96);
+          win.style.width = Math.round(nw) + 'px';
+          win.style.height = Math.round(nh) + 'px';
+        });
+        document.addEventListener('mouseup', () => { active = false; });
+      }
+      attachResize(hTL, -1, -1);
+      attachResize(hBR, 1, 1);
+    })();
+
+    function collectChatMessagesForExport() {
+      const container = document.getElementById('chatMessages');
+      if (!container) return [];
+      const items = [];
+      Array.from(container.children).forEach(row => {
+        const isUser = row.classList.contains('justify-end');
+        const txt = String(row.innerText || '').replace(/\s+\n/g, '\n').trim();
+        if (txt) items.push({ role: isUser ? '질문(고객)' : '답변(한비서 AI)', text: txt });
+      });
+      return items;
+    }
+
+    function crc32Bytes(bytes) {
+      let crc = 0xFFFFFFFF;
+      for (let i = 0; i < bytes.length; i++) {
+        crc ^= bytes[i];
+        for (let j = 0; j < 8; j++) {
+          crc = (crc >>> 1) ^ (crc & 1 ? 0xEDB88320 : 0);
+        }
+      }
+      return (crc ^ 0xFFFFFFFF) >>> 0;
+    }
+
+    function buildSimpleZipBlob(entries, mimeType) {
+      const enc = new TextEncoder();
+      const localParts = [];
+      const centralParts = [];
+      let offset = 0;
+
+      entries.forEach(ent => {
+        const nameBytes = enc.encode(ent.name);
+        const dataBytes = enc.encode(ent.content);
+        const crc = crc32Bytes(dataBytes);
+
+        const lh = new Uint8Array(30 + nameBytes.length);
+        const lv = new DataView(lh.buffer);
+        lv.setUint32(0, 0x04034b50, true);
+        lv.setUint16(4, 20, true);
+        lv.setUint16(8, 0, true);
+        lv.setUint32(14, crc, true);
+        lv.setUint32(18, dataBytes.length, true);
+        lv.setUint32(22, dataBytes.length, true);
+        lv.setUint16(26, nameBytes.length, true);
+        lh.set(nameBytes, 30);
+        localParts.push(lh, dataBytes);
+
+        const cd = new Uint8Array(46 + nameBytes.length);
+        const cv = new DataView(cd.buffer);
+        cv.setUint32(0, 0x02014b50, true);
+        cv.setUint16(4, 20, true);
+        cv.setUint16(6, 20, true);
+        cv.setUint16(10, 0, true);
+        cv.setUint32(16, crc, true);
+        cv.setUint32(20, dataBytes.length, true);
+        cv.setUint32(24, dataBytes.length, true);
+        cv.setUint16(28, nameBytes.length, true);
+        cv.setUint32(42, offset, true);
+        cd.set(nameBytes, 46);
+        centralParts.push(cd);
+
+        offset += lh.length + dataBytes.length;
+      });
+
+      let cdSize = 0;
+      centralParts.forEach(p => { cdSize += p.length; });
+      const eocd = new Uint8Array(22);
+      const ev = new DataView(eocd.buffer);
+      ev.setUint32(0, 0x06054b50, true);
+      ev.setUint16(8, entries.length, true);
+      ev.setUint16(10, entries.length, true);
+      ev.setUint32(12, cdSize, true);
+      ev.setUint32(16, offset, true);
+
+      return new Blob([...localParts, ...centralParts, eocd], { type: mimeType });
+    }
+
+    function xmlEsc(s) {
+      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function exportChatTranscript() {
+      const fmtEl = document.getElementById('chatExportFormat');
+      const fmt = fmtEl ? fmtEl.value : 'txt';
+      const msgs = collectChatMessagesForExport();
+      if (!msgs.length) {
+        showToast('저장할 상담 내용이 없습니다.', 'info');
+        return;
+      }
+      const nowStamp = getKstNowString().replace(/[: ]/g, '-').slice(0, 16);
+      const baseName = 'NAIA_한비서_AI상담_' + nowStamp;
+
+      if (fmt === 'txt' || fmt === 'md') {
+        const header = fmt === 'md'
+          ? `# 엔인공지능에이전트연구소(NAIA) 한비서 AI 상담 기록\n- 저장일시: ${getKstNowString()} KST\n\n`
+          : `[엔인공지능에이전트연구소(NAIA) 한비서 AI 상담 기록]\n저장일시: ${getKstNowString()} KST\n========================================\n\n`;
+        const body = msgs.map(m => fmt === 'md'
+          ? `### ${m.role}\n${m.text}\n`
+          : `[${m.role}]\n${m.text}\n----------------------------------------`
+        ).join('\n\n');
+        const blob = new Blob(['\uFEFF' + header + body], { type: 'text/plain;charset=utf-8' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `${baseName}.${fmt}`;
+        a.click();
+        showToast(`${fmt.toUpperCase()} 파일로 저장되었습니다.`, 'success');
+        return;
+      }
+
+      if (fmt === 'docx') {
+        const paragraphs = [
+          `<w:p><w:r><w:rPr><w:b/><w:sz w:val="28"/></w:rPr><w:t>${xmlEsc('엔인공지능에이전트연구소(NAIA) 한비서 AI 상담 기록')}</w:t></w:r></w:p>`,
+          `<w:p><w:r><w:t>${xmlEsc('저장일시: ' + getKstNowString() + ' KST')}</w:t></w:r></w:p>`,
+          `<w:p><w:r><w:t></w:t></w:r></w:p>`
+        ];
+        msgs.forEach(m => {
+          paragraphs.push(`<w:p><w:r><w:rPr><w:b/></w:rPr><w:t>${xmlEsc('[' + m.role + ']')}</w:t></w:r></w:p>`);
+          String(m.text || '').split(/\n+/).forEach(line => {
+            paragraphs.push(`<w:p><w:r><w:t>${xmlEsc(line)}</w:t></w:r></w:p>`);
+          });
+          paragraphs.push(`<w:p><w:r><w:t></w:t></w:r></w:p>`);
+        });
+        const docXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${paragraphs.join('')}<w:sectPr/></w:body></w:document>`;
+        const contentTypes = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>`;
+        const rels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`;
+        const blob = buildSimpleZipBlob([
+          { name: '[Content_Types].xml', content: contentTypes },
+          { name: '_rels/.rels', content: rels },
+          { name: 'word/document.xml', content: docXml }
+        ], 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `${baseName}.docx`;
+        a.click();
+        showToast('Word(.docx) 문서로 저장되었습니다.', 'success');
+        return;
+      }
+
+      if (fmt === 'pdf') {
+        const w = window.open('', '_blank', 'width=820,height=900');
+        if (!w) { showToast('팝업 차단을 해제한 뒤 다시 시도해 주세요.', 'error'); return; }
+        const itemsHtml = msgs.map(m => `
+          <div style="margin-bottom:14px;padding:12px 14px;border-radius:10px;border:1px solid #cbd5e1;background:${m.role.includes('질문') ? '#eff6ff' : '#f8fafc'};">
+            <div style="font-weight:700;font-size:12px;color:#0369a1;margin-bottom:4px;">${escapeHtml(m.role)}</div>
+            <div style="font-size:13px;line-height:1.6;white-space:pre-wrap;color:#0f172a;">${escapeHtml(m.text)}</div>
+          </div>
+        `).join('');
+        w.document.write(`<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><title>${baseName}</title></head><body style="font-family:'Noto Sans KR',sans-serif;padding:28px;color:#0f172a;">
+          <h2 style="margin:0 0 6px 0;">엔인공지능에이전트연구소(NAIA) 한비서 AI 상담 기록</h2>
+          <p style="margin:0 0 18px 0;font-size:12px;color:#64748b;">저장일시: ${escapeHtml(getKstNowString())} KST</p>
+          ${itemsHtml}
+          <script>window.onload=function(){setTimeout(function(){window.print();},250);};<\/script>
+        </body></html>`);
+        w.document.close();
+        showToast('인쇄 창에서 [PDF로 저장]을 선택해 저장하세요.', 'info');
+      }
+    }
   </script>
 
   <!-- ADMIN LOGIN MODAL -->
