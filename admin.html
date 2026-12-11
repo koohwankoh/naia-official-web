@@ -4272,7 +4272,13 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
           updateGasDbBadge(true, '클라우드 DB 연결됨');
           mergeCloudPostsIntoCatalog(data.posts || []);
           if (data.configs && Array.isArray(data.configs.menu_config_v4) && data.configs.menu_config_v4.length) {
-            _menuConfigState = reconcileBuiltInMenuItems(data.configs.menu_config_v4);
+            const localTs = Number(localStorage.getItem('naia_menu_config_updated_at') || '0');
+            const cloudTs = Number((data.configs && data.configs.menu_config_updated_at) || '0');
+            if (!localTs || cloudTs >= localTs) {
+              reconcileBuiltInMenuItems(data.configs.menu_config_v4);
+              _menuConfigState = data.configs.menu_config_v4;
+              if (cloudTs) localStorage.setItem('naia_menu_config_updated_at', String(cloudTs));
+            }
             try { localStorage.setItem(MENU_CONFIG_STORAGE_KEY, JSON.stringify(_menuConfigState)); } catch (e) {}
             applyMenuConfigToDom();
             if (typeof renderAdminMenuManager === 'function') renderAdminMenuManager();
@@ -7138,7 +7144,7 @@ function closeArticleModal() {
                 let subNode = !sub.isCustom ? BUILTIN_MENU_NODES.subs[sub.key] : null;
                 if (subNode) {
                   dropdown.appendChild(subNode); // Moves exact 2nd-level node + its attached action!
-                  const targetEl = subNode.tagName === 'BUTTON' ? subNode : subNode.querySelector('button');
+                  const targetEl = (subNode.tagName === 'BUTTON' || subNode.tagName === 'A') ? subNode : (subNode.querySelector('button') || subNode.querySelector('a'));
                   if (targetEl) {
                     const spans = targetEl.querySelectorAll('span');
                     const textSpan = spans.length > 1 ? spans[spans.length - 1] : spans[0];
@@ -8949,6 +8955,169 @@ function closeArticleModal() {
         };
       }
     })();
+  
+    // =========================================================================
+    // v6.0.9: 이름·이메일 로그인 + 3/6개월 비번 변경 안내 + 글쓰기 작성자 자동입력 + 메뉴 즉시반영 강화
+    // =========================================================================
+    function getMemberPwDaysElapsed(mem) {
+      if (!mem) return 0;
+      const base = mem.passwordUpdatedAt || mem.joinedAt || '';
+      const t = Date.parse(String(base).replace(' ', 'T'));
+      if (isNaN(t)) return 0;
+      return Math.max(0, Math.floor((Date.now() - t) / 86400000));
+    }
+
+    function toggleMemberPwChangeBox(forceOpen) {
+      const f = document.getElementById('memberPwChangeForm');
+      if (!f) return;
+      if (forceOpen === true) f.classList.remove('hidden');
+      else f.classList.toggle('hidden');
+    }
+
+    async function handleMemberPwChange(e) {
+      e.preventDefault();
+      if (!currentMember) return;
+      const oldPw = document.getElementById('memOldPw').value;
+      const newPw = document.getElementById('memNewPw').value;
+      const newPw2 = document.getElementById('memNewPwConfirm').value;
+      if (newPw !== newPw2) { showToast('새 비밀번호 확인이 일치하지 않습니다.', 'error'); return; }
+      const oldHash = await hashMemberPassword(oldPw);
+      if (oldHash !== currentMember.passwordHash) { showToast('현재 비밀번호가 올바르지 않습니다.', 'error'); return; }
+      const newHash = await hashMemberPassword(newPw);
+      const nowStr = getKstNowString();
+      currentMember.passwordHash = newHash;
+      currentMember.passwordUpdatedAt = nowStr;
+      const idx = membersData.findIndex(m => m.id === currentMember.id);
+      if (idx >= 0) membersData[idx] = currentMember;
+      saveMembersLocalAndCloud(currentMember);
+      e.target.reset();
+      toggleMemberPwChangeBox(false);
+      updateMemberAuthUi();
+      showToast('비밀번호가 성공적으로 변경되었습니다.', 'success');
+    }
+
+    const _v609OrigUpdateMemberAuthUi = updateMemberAuthUi;
+    updateMemberAuthUi = function() {
+      _v609OrigUpdateMemberAuthUi();
+      const noticeEl = document.getElementById('signedInPwPolicyNotice');
+      if (noticeEl && currentMember) {
+        const days = getMemberPwDaysElapsed(currentMember);
+        if (days >= 180) {
+          noticeEl.textContent = `비밀번호 변경 후 ${days}일(6개월 이상)이 경과했습니다. 보안을 위해 새 비밀번호로 변경해 주세요.`;
+          noticeEl.classList.remove('hidden');
+        } else if (days >= 90) {
+          noticeEl.textContent = `비밀번호 사용 ${days}일(3개월 이상)이 지났습니다. 원하시면 지금 새 비밀번호로 변경하실 수 있습니다. (6개월마다 변경 권장)`;
+          noticeEl.classList.remove('hidden');
+        } else {
+          noticeEl.classList.add('hidden');
+        }
+      }
+      prefillCmsAuthorFromMember();
+    };
+
+    function prefillCmsAuthorFromMember() {
+      if (!currentMember || !isMemberApproved(currentMember)) return;
+      const canWrite = currentMember.canWrite === true || currentMember.canWrite === 'true' || getMemberLevel(currentMember) >= Number(_tierPolicy.writing || 3);
+      if (!canWrite) return;
+      const authorInp = document.getElementById('cmsAuthor');
+      const emailInp = document.getElementById('cmsAuthorEmail');
+      if (authorInp) {
+        authorInp.value = currentMember.company ? `${currentMember.name} (${currentMember.company})` : currentMember.name;
+      }
+      if (emailInp && currentMember.email) {
+        emailInp.value = currentMember.email;
+      }
+    }
+
+    if (typeof switchAdminTab === 'function') {
+      const _v609OrigSwitchTab = switchAdminTab;
+      switchAdminTab = function(btn, tabId) {
+        _v609OrigSwitchTab(btn, tabId);
+        if (tabId === 'tab-editor') prefillCmsAuthorFromMember();
+      };
+    }
+
+    if (typeof openAdminEditorShortcut === 'function') {
+      const _v609OrigOpenEditor = openAdminEditorShortcut;
+      openAdminEditorShortcut = function() {
+        _v609OrigOpenEditor();
+        prefillCmsAuthorFromMember();
+      };
+    }
+
+    // Wrap saveAndApplyMenuConfig to flush active inputs & store timestamp
+    const _v609OrigSaveMenu = saveAndApplyMenuConfig;
+    saveAndApplyMenuConfig = function() {
+      if (document.activeElement && typeof document.activeElement.blur === 'function') {
+        document.activeElement.blur();
+      }
+      const ts = Date.now();
+      try { localStorage.setItem('naia_menu_config_updated_at', String(ts)); } catch (e) {}
+      _v609OrigSaveMenu();
+      if (typeof postToGasDb === 'function') {
+        postToGasDb({ action: 'saveConfig', key: 'menu_config_updated_at', value: ts });
+      }
+    };
+
+    // Replace login & signup listeners to support Name or Email + passwordUpdatedAt + 3/6 month prompt
+    document.addEventListener('DOMContentLoaded', () => {
+      prefillCmsAuthorFromMember();
+
+      const loginForm = document.getElementById('memberLoginForm');
+      if (loginForm) {
+        const cloneL = loginForm.cloneNode(true);
+        loginForm.parentNode.replaceChild(cloneL, loginForm);
+        cloneL.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const ident = document.getElementById('memLoginEmail').value.trim().toLowerCase();
+          const pw = document.getElementById('memLoginPw').value;
+          const pwHash = await hashMemberPassword(pw);
+          const matchFn = (m) => (
+            (String(m.email || '').trim().toLowerCase() === ident || String(m.name || '').trim().toLowerCase() === ident) &&
+            m.passwordHash === pwHash
+          );
+          let found = membersData.find(matchFn);
+          if (!found) {
+            await syncAllFromGasDb(false);
+            found = membersData.find(matchFn);
+          }
+          if (!found) {
+            showToast('성함(또는 이메일) 또는 비밀번호가 올바르지 않습니다.', 'error');
+            return;
+          }
+          if (found.status === '승인대기') {
+            showToast('관리자 승인 대기 중인 계정입니다. 승인 완료 후 로그인해 주세요.', 'info');
+            return;
+          }
+          if (found.status === '정지') {
+            showToast('관리자에 의해 정지된 계정입니다. 문의해 주세요.', 'error');
+            return;
+          }
+          if (!found.passwordUpdatedAt) found.passwordUpdatedAt = found.joinedAt || getKstNowString();
+          found.lastLoginAt = getKstNowString();
+          currentMember = found;
+          try {
+            localStorage.setItem('naia_members_v1', JSON.stringify(membersData));
+            localStorage.setItem('naia_current_member_v1', JSON.stringify(currentMember));
+          } catch (err) {}
+          postToGasDb({ action: 'upsertMember', member: found });
+          cloneL.reset();
+          updateMemberAuthUi();
+
+          const days = getMemberPwDaysElapsed(found);
+          if (days >= 180) {
+            toggleMemberPwChangeBox(true);
+            showToast('비밀번호 변경 후 6개월이 지났습니다. 새 비밀번호로 변경해 주세요.', 'info');
+          } else if (days >= 90) {
+            toggleMemberPwChangeBox(true);
+            showToast('비밀번호 사용 3개월이 지났습니다. 필요 시 새 비밀번호로 변경하실 수 있습니다.', 'info');
+          } else {
+            closeMemberAuthModal();
+            showToast(`${found.name}님 (${found.tier || '일반회원'}), 환영합니다! (비밀번호는 3개월 이후 변경 가능·6개월마다 개정 권장)`, 'success');
+          }
+        });
+      }
+    });
   </script>
 
   <!-- ADMIN LOGIN MODAL -->
@@ -9149,8 +9318,19 @@ function closeArticleModal() {
           <div>
             <p id="signedInMemberName" class="text-base font-bold text-white"></p>
             <p id="signedInMemberMeta" class="text-xs text-slate-400 mt-0.5"></p>
+            <p id="signedInPwPolicyNotice" class="hidden mt-2 p-2.5 rounded-xl bg-amber-950/60 border border-amber-500/50 text-amber-200 text-[11px] leading-relaxed"></p>
           </div>
-          <button onclick="logoutMember()" class="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs transition">로그아웃</button>
+          <div class="flex gap-2">
+            <button type="button" onclick="toggleMemberPwChangeBox()" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 font-bold text-xs transition">비밀번호 변경</button>
+            <button type="button" onclick="logoutMember()" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs transition">로그아웃</button>
+          </div>
+          <form id="memberPwChangeForm" onsubmit="handleMemberPwChange(event)" class="hidden text-left space-y-2.5 pt-2 border-t border-slate-800">
+            <p class="text-[11px] text-slate-400">보안을 위해 3개월 이후 변경 가능, 6개월마다 1회 변경을 권장합니다.</p>
+            <input id="memOldPw" type="password" required placeholder="현재 비밀번호" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white" />
+            <input id="memNewPw" type="password" minlength="6" required placeholder="새 비밀번호 (6자 이상)" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white" />
+            <input id="memNewPwConfirm" type="password" minlength="6" required placeholder="새 비밀번호 확인" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white" />
+            <button type="submit" class="w-full py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-extrabold text-xs">새 비밀번호 저장하기</button>
+          </form>
         </div>
 
         <div id="memberAuthTabsWrap" class="space-y-4">
@@ -9161,8 +9341,8 @@ function closeArticleModal() {
 
           <form id="memberLoginForm" class="space-y-3">
             <div>
-              <label class="block text-xs text-slate-300 mb-1">이메일 주소 *</label>
-              <input id="memLoginEmail" type="email" required placeholder="name@company.com" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-cyan-400" />
+              <label class="block text-xs text-slate-300 mb-1">성함 또는 이메일 주소 *</label>
+              <input id="memLoginEmail" type="text" required placeholder="홍길동 또는 name@company.com" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-cyan-400" />
             </div>
             <div>
               <label class="block text-xs text-slate-300 mb-1">비밀번호 *</label>
