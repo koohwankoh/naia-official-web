@@ -8916,18 +8916,19 @@ function closeArticleModal() {
     });
   
     // =========================================================================
-    // v6.0.10: 한비서 AI 상담 — 최초 1회 마우스 위치 이동 + 이후 자유 드래그 이동형
+    // v6.0.13: 한비서 AI 상담 — 10초 주기 우측하단↔좌측하단 왕복 + 임의 위치 드래그 고정
     // =========================================================================
-    (function initOneTimeFollowAndDragChatbot() {
+    (function initAutoPatrolAndDragChatbot() {
       const dock = document.getElementById('floatingChatDock');
       const btn = document.getElementById('btnFloatingChat');
       const win = document.getElementById('chatWindow');
       if (!dock || !btn) return;
 
       btn.style.cursor = 'grab';
-      btn.title = '클릭: 한비서 AI 상담 열기 / 드래그: 원하는 위치로 이동';
+      btn.title = '클릭: 한비서 AI 상담 열기 / 드래그: 원하는 위치에 고정 이동';
 
-      let didInitialFollow = false;
+      let userPinned = false;
+      let atLeftCorner = false;
       let isDragging = false;
       let dragMoved = false;
       let startX = 0, startY = 0;
@@ -8945,48 +8946,73 @@ function closeArticleModal() {
         };
       }
 
+      function syncDockAlignment(x) {
+        const rect = dock.getBoundingClientRect();
+        const centerX = x + (rect.width || 180) / 2;
+        if (centerX < window.innerWidth / 2) {
+          dock.classList.remove('items-end');
+          dock.classList.add('items-start');
+        } else {
+          dock.classList.remove('items-start');
+          dock.classList.add('items-end');
+        }
+      }
+
       function setDockPos(x, y, smooth) {
-        dock.style.transition = smooth ? 'left 0.45s cubic-bezier(0.22, 1, 0.36, 1), top 0.45s cubic-bezier(0.22, 1, 0.36, 1)' : 'none';
+        if (smooth && !dock.style.left) {
+          const cur = dock.getBoundingClientRect();
+          dock.style.transition = 'none';
+          dock.style.right = 'auto';
+          dock.style.bottom = 'auto';
+          dock.style.left = Math.round(cur.left) + 'px';
+          dock.style.top = Math.round(cur.top) + 'px';
+          void dock.offsetWidth;
+        }
+        dock.style.transition = smooth ? 'left 0.85s cubic-bezier(0.22, 1, 0.36, 1), top 0.85s cubic-bezier(0.22, 1, 0.36, 1)' : 'none';
         dock.style.right = 'auto';
         dock.style.bottom = 'auto';
         dock.style.left = Math.round(x) + 'px';
         dock.style.top = Math.round(y) + 'px';
+        syncDockAlignment(x);
       }
 
-      // 1) 처음 딱 1번만 마우스 위치 근처로 따라옴
-      function onFirstMouseMove(e) {
-        if (didInitialFollow || isDragging) return;
-        didInitialFollow = true;
-        document.removeEventListener('mousemove', onFirstMouseMove);
+      // 1) 약 10초 주기로 우측 하단 <-> 좌측 하단 여백 위치로 자동 왕복 (사용자가 이동시키면 즉시 중단)
+      const patrolTimer = setInterval(() => {
+        if (userPinned || isDragging) return;
         if (win && !win.classList.contains('hidden')) return;
+        atLeftCorner = !atLeftCorner;
         const rect = dock.getBoundingClientRect();
         const w = rect.width || 180;
         const h = rect.height || 56;
-        const rawX = (e.clientX + 48 + w + 12 <= window.innerWidth) ? (e.clientX + 48) : (e.clientX - w - 48);
-        const rawY = (e.clientY + 48 + h + 12 <= window.innerHeight) ? (e.clientY + 48) : (e.clientY - h - 48);
-        const pos = clampToViewport(rawX, rawY);
-        setDockPos(pos.x, pos.y, true);
-      }
-      document.addEventListener('mousemove', onFirstMouseMove, { passive: true });
+        const targetX = atLeftCorner ? 24 : Math.max(24, window.innerWidth - w - 24);
+        const targetY = Math.max(24, window.innerHeight - h - 24);
+        setDockPos(targetX, targetY, true);
+      }, 10000);
 
-      // 2) 이후에는 사용자가 버튼(또는 열린 창 헤더)을 드래그해 임의 위치로 자유 이동
+      // 2) 사용자가 마우스(또는 터치)로 드래그해 임의 위치로 이동 시 그 자리에 계속 고정
       function beginDrag(clientX, clientY) {
         const rect = dock.getBoundingClientRect();
         isDragging = true;
         dragMoved = false;
-        didInitialFollow = true;
         startX = clientX;
         startY = clientY;
         startLeft = rect.left;
         startTop = rect.top;
         btn.style.cursor = 'grabbing';
+        document.body.style.userSelect = 'none';
       }
 
       function moveDrag(clientX, clientY) {
         if (!isDragging) return;
         const dx = clientX - startX;
         const dy = clientY - startY;
-        if (Math.abs(dx) > 5 || Math.abs(dy) > 5) dragMoved = true;
+        if (Math.abs(dx) > 5 || Math.abs(dy) > 5) {
+          dragMoved = true;
+          if (!userPinned) {
+            userPinned = true;
+            clearInterval(patrolTimer);
+          }
+        }
         if (!dragMoved) return;
         const pos = clampToViewport(startLeft + dx, startTop + dy);
         setDockPos(pos.x, pos.y, false);
@@ -8996,6 +9022,7 @@ function closeArticleModal() {
         if (!isDragging) return;
         isDragging = false;
         btn.style.cursor = 'grab';
+        document.body.style.userSelect = '';
         if (dragMoved) {
           window._suppressNextChatToggle = true;
           setTimeout(() => { window._suppressNextChatToggle = false; }, 120);
@@ -9025,7 +9052,18 @@ function closeArticleModal() {
           if (e.button !== 0) return;
           beginDrag(e.clientX, e.clientY);
         });
+        chatHeader.addEventListener('touchstart', (e) => {
+          if (e.target.closest('button, [data-chat-resize]')) return;
+          if (e.touches && e.touches[0]) beginDrag(e.touches[0].clientX, e.touches[0].clientY);
+        }, { passive: true });
       }
+
+      window.addEventListener('resize', () => {
+        if (!dock.style.left) return;
+        const rect = dock.getBoundingClientRect();
+        const pos = clampToViewport(rect.left, rect.top);
+        setDockPos(pos.x, pos.y, false);
+      });
 
       const _origToggleChat = window.toggleChat;
       if (typeof _origToggleChat === 'function') {
