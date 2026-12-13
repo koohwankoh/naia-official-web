@@ -9,6 +9,11 @@
   <style>
     body { font-family: 'Noto Sans KR', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; background-color: #0b1120; color: #f8fafc; }
     .active-row { background-color: rgba(29, 99, 220, 0.25) !important; border-color: #3b82f6 !important; }
+    .playing-row {
+      background: linear-gradient(90deg, rgba(6, 182, 212, 0.28) 0%, rgba(29, 99, 220, 0.22) 100%) !important;
+      box-shadow: inset 4px 0 0 #22d3ee, 0 0 18px rgba(34, 211, 238, 0.35) !important;
+      border-color: rgba(34, 211, 238, 0.7) !important;
+    }
     ::-webkit-scrollbar { width: 7px; height: 7px; }
     ::-webkit-scrollbar-track { background: #0f172a; }
     ::-webkit-scrollbar-thumb { background: #334155; border-radius: 999px; }
@@ -325,6 +330,10 @@
           <p class="text-xs text-slate-400">시작/종료 어느 한쪽을 수정하면 바로 위·아래 줄 시간이 1:1로 맞물리고, 각 가사 초기 길이를 비율 배분해 <strong>최종 종료시간이 음원 길이에 자동 맞춤</strong>됩니다.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
+          <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-cyan-950/60 border border-cyan-500/40 text-xs font-bold text-cyan-300 cursor-pointer select-none" title="음악 재생 시 현재 노래 구간에 맞춰 Shadow 커서와 가사표 화면이 자동으로 따라갑니다">
+            <input type="checkbox" id="autoFollowPlayCheck" checked class="w-3.5 h-3.5 rounded accent-cyan-400" />
+            <span>🎯 재생 구간 따라가기</span>
+          </label>
           <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-emerald-950/60 border border-emerald-500/40 text-xs font-bold text-emerald-300 cursor-pointer select-none" title="시작 수정 시 앞줄 종료 동기화, 종료 수정 시 다음줄 시작 동기화 및 최종 음원 길이 맞춤">
             <input type="checkbox" id="rippleSyncCheck" checked class="w-3.5 h-3.5 rounded accent-emerald-400" />
             <span>🔗 앞뒤 연쇄 동기화 · 음원길이 맞춤</span>
@@ -379,6 +388,7 @@
 
     let cues = [];
     let selectedIdx = 0;
+    let playingIdx = -1;
     let mediaUrl = '';
     let currentMediaFile = null;
     let isAudioOnly = false;
@@ -694,7 +704,7 @@
         cues.forEach((c, idx) => {
           const x1 = (c.start / dur) * w;
           const x2 = (c.end / dur) * w;
-          ctx.fillStyle = idx === selectedIdx ? 'rgba(245, 158, 11, 0.22)' : 'rgba(56, 189, 248, 0.09)';
+          ctx.fillStyle = idx === playingIdx ? 'rgba(34, 211, 238, 0.28)' : (idx === selectedIdx ? 'rgba(245, 158, 11, 0.22)' : 'rgba(56, 189, 248, 0.08)');
           ctx.fillRect(x1, rulerH, Math.max(1, x2 - x1), h - rulerH);
         });
 
@@ -859,13 +869,14 @@
         return;
       }
       tbody.innerHTML = cues.map((c, i) => `
-        <tr id="cue-row-${i}" onclick="selectCue(${i})" class="border border-transparent cursor-pointer hover:bg-slate-800/60 transition ${i === selectedIdx ? 'active-row' : ''}">
-          <td class="py-2 px-3 font-mono text-slate-400">${i + 1}</td>
+        <tr id="cue-row-${i}" onclick="selectCue(${i})" class="border border-transparent cursor-pointer hover:bg-slate-800/60 transition ${i === playingIdx ? 'playing-row' : ''} ${i === selectedIdx ? 'active-row' : ''}">
+          <td class="py-2 px-3 font-mono ${i === playingIdx ? 'text-cyan-300 font-extrabold' : 'text-slate-400'}">${i === playingIdx ? '▶ ' : ''}${i + 1}</td>
           <td class="py-2 px-3">
             <div class="flex items-center gap-1">
               <button type="button" onclick="event.stopPropagation(); nudgeCue(${i}, 'start', -0.1)" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[11px]">-0.1</button>
               <input type="number" step="0.1" value="${c.start.toFixed(1)}" onchange="updateCueField(${i}, 'start', this.value)" onclick="event.stopPropagation()" class="w-16 bg-slate-950 border border-slate-700 rounded px-1.5 py-1 text-center font-mono text-cyan-300" />
               <button type="button" onclick="event.stopPropagation(); nudgeCue(${i}, 'start', 0.1)" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[11px]">+0.1</button>
+              <button type="button" onclick="event.stopPropagation(); selectCue(${i}); stampCurrentRow('start')" class="px-1.5 py-0.5 rounded bg-amber-600/80 hover:bg-amber-500 text-white text-[10px] font-bold" title="현재 재생 시간에 시작 맞추기">⏱</button>
             </div>
           </td>
           <td class="py-2 px-3">
@@ -873,14 +884,15 @@
               <button type="button" onclick="event.stopPropagation(); nudgeCue(${i}, 'end', -0.1)" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[11px]">-0.1</button>
               <input type="number" step="0.1" value="${c.end.toFixed(1)}" onchange="updateCueField(${i}, 'end', this.value)" onclick="event.stopPropagation()" class="w-16 bg-slate-950 border border-slate-700 rounded px-1.5 py-1 text-center font-mono text-amber-300" />
               <button type="button" onclick="event.stopPropagation(); nudgeCue(${i}, 'end', 0.1)" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[11px]">+0.1</button>
+              <button type="button" onclick="event.stopPropagation(); selectCue(${i}); stampCurrentRow('end')" class="px-1.5 py-0.5 rounded bg-indigo-600/80 hover:bg-indigo-500 text-white text-[10px] font-bold" title="현재 재생 시간에 끝 맞추기">⏹</button>
             </div>
           </td>
           <td class="py-2 px-3">
-            <input type="text" value="${c.text.replace(/"/g, '&quot;')}" oninput="updateCueField(${i}, 'text', this.value)" onclick="event.stopPropagation()" class="w-full bg-slate-950/70 border border-slate-700 rounded px-2.5 py-1 text-slate-100" />
+            <input type="text" value="${c.text.replace(/"/g, '&quot;')}" oninput="updateCueField(${i}, 'text', this.value)" onclick="event.stopPropagation(); selectCue(${i})" class="w-full bg-slate-950/70 border border-slate-700 rounded px-2.5 py-1 text-slate-100 focus:border-cyan-400 focus:outline-none" />
           </td>
           <td class="py-2 px-3 text-right whitespace-nowrap space-x-1">
-            <button type="button" onclick="event.stopPropagation(); playFromCue(${i})" class="px-2 py-1 rounded bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-bold">▶</button>
-            <button type="button" onclick="event.stopPropagation(); deleteCue(${i})" class="px-2 py-1 rounded bg-rose-700/80 hover:bg-rose-600 text-white text-[11px] font-bold">✕</button>
+            <button type="button" onclick="event.stopPropagation(); playFromCue(${i})" class="px-2 py-1 rounded bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-bold" title="이 구간부터 재생">▶</button>
+            <button type="button" onclick="event.stopPropagation(); deleteCue(${i})" class="px-2 py-1 rounded bg-rose-700/80 hover:bg-rose-600 text-white text-[11px] font-bold" title="삭제">✕</button>
           </td>
         </tr>
       `).join('');
@@ -1164,6 +1176,45 @@
 
     videoEl.addEventListener('play', () => { document.getElementById('playPauseBtn').textContent = '⏸ 일시정지'; });
     videoEl.addEventListener('pause', () => { document.getElementById('playPauseBtn').textContent = '▶ 재생'; });
+    function syncPlayingCueCursor(t) {
+      if (!cues.length) { playingIdx = -1; return; }
+      let idx = cues.findIndex(c => t >= c.start && t <= c.end);
+      if (idx === -1) {
+        // 구간 사이 공백일 경우 직전 또는 다음 구간 중 가까운 쪽 유지
+        for (let i = cues.length - 1; i >= 0; i--) {
+          if (t >= cues[i].start) { idx = i; break; }
+        }
+      }
+      if (idx === playingIdx) return;
+      playingIdx = idx;
+
+      const isEditingRow = document.activeElement && document.activeElement.closest('#cueTableBody');
+      if (idx !== -1 && !isEditingRow) {
+        selectedIdx = idx;
+      }
+
+      const rows = document.querySelectorAll('#cueTableBody tr');
+      rows.forEach((tr, i) => {
+        tr.classList.toggle('playing-row', i === playingIdx);
+        if (!isEditingRow) tr.classList.toggle('active-row', i === selectedIdx);
+        const numCell = tr.firstElementChild;
+        if (numCell) {
+          numCell.textContent = (i === playingIdx ? '▶ ' : '') + (i + 1);
+          numCell.className = 'py-2 px-3 font-mono ' + (i === playingIdx ? 'text-cyan-300 font-extrabold' : 'text-slate-400');
+        }
+      });
+
+      const autoFollow = document.getElementById('autoFollowPlayCheck')?.checked;
+      if (autoFollow && playingIdx !== -1 && !isEditingRow) {
+        const box = document.getElementById('cueTableScrollBox');
+        const activeTr = document.getElementById('cue-row-' + playingIdx);
+        if (box && activeTr) {
+          const targetTop = activeTr.offsetTop - (box.clientHeight / 2) + (activeTr.offsetHeight / 2);
+          box.scrollTo({ top: Math.max(0, targetTop), behavior: 'smooth' });
+        }
+      }
+    }
+
     function syncPreviewAtCurrentTime() {
       const t = videoEl.currentTime || 0;
       const d = videoEl.duration || audioDuration || 0;
@@ -1171,6 +1222,7 @@
       const badge = document.getElementById('waveCurrentSecBadge');
       if (badge) badge.textContent = `현재 ${t.toFixed(1)}초`;
       if (isAudioOnly && imageSlides.length) drawSlideshowFrame(previewSlideCanvas, t, d || 1);
+      syncPlayingCueCursor(t);
       updateLiveSubtitle(false);
       drawWaveform();
     }
