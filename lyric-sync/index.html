@@ -359,6 +359,12 @@
             <input type="checkbox" id="rippleSyncCheck" checked class="w-3.5 h-3.5 rounded accent-emerald-400" />
             <span>🔗 앞뒤 연쇄 동기화 · 음원길이 맞춤</span>
           </label>
+          <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-amber-950/60 border border-amber-500/40 text-xs">
+            <span class="text-amber-200 font-bold whitespace-nowrap">⏱ 동일 길이</span>
+            <input type="number" id="uniformCueDurationInput" value="10" min="0.5" max="600" step="0.5" class="w-16 px-1.5 py-0.5 rounded-lg bg-slate-950 border border-amber-500/50 text-center text-white font-bold text-xs focus:outline-none focus:border-amber-300" title="모든 구간에 동일하게 적용할 길이(초)" />
+            <span class="text-amber-300 text-[11px]">초</span>
+            <button type="button" onclick="applyUniformCueDuration()" class="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-[11px] whitespace-nowrap transition">적용</button>
+          </div>
           <button type="button" id="toggleCueTableBtn" onclick="toggleCueTableSize()" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-bold text-white transition">⤢ 가사표 크게 보기</button>
           <button type="button" onclick="addCueRow()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-emerald-300 transition">+ 가사 줄 추가</button>
         </div>
@@ -2239,6 +2245,62 @@
       window.removeEventListener('mouseup', stopImageBoxDrag);
       window.removeEventListener('touchmove', onImageBoxDragMove);
       window.removeEventListener('touchend', stopImageBoxDrag);
+    }
+  </script>
+
+  <script>
+    function applyUniformCueDuration() {
+      if (!Array.isArray(cues) || !cues.length) {
+        alert('먼저 가사·나레이션을 입력해 주세요.');
+        return;
+      }
+      const inp = document.getElementById('uniformCueDurationInput');
+      const sec = parseFloat(inp ? inp.value : '');
+      if (!isFinite(sec) || sec <= 0) {
+        alert('0보다 큰 시간(초)을 입력해 주세요. 예: 10 또는 8.5');
+        if (inp) inp.focus();
+        return;
+      }
+      const totalMediaDur = (typeof videoEl !== 'undefined' && videoEl && isFinite(videoEl.duration) && videoEl.duration > 0)
+        ? videoEl.duration
+        : ((typeof audioDuration !== 'undefined' && isFinite(audioDuration) && audioDuration > 0) ? audioDuration : 0);
+
+      const n = cues.length;
+      for (let i = 0; i < n; i++) {
+        const start = Number((i * sec).toFixed(2));
+        if (i < n - 1) {
+          cues[i].start = start;
+          cues[i].end = Number(((i + 1) * sec).toFixed(2));
+        } else {
+          // 마지막 구간: MP3/MP4 총 길이가 있으면 남은 시간으로 자동 설정
+          cues[i].start = start;
+          if (totalMediaDur > 0 && totalMediaDur > start) {
+            cues[i].end = Number(totalMediaDur.toFixed(2));
+          } else {
+            cues[i].end = Number((start + sec).toFixed(2));
+          }
+        }
+      }
+
+      if (typeof renderCueTable === 'function') renderCueTable();
+      if (typeof drawWaveform === 'function') drawWaveform();
+      if (typeof videoEl !== 'undefined' && videoEl) {
+        const t = videoEl.currentTime || 0;
+        const cur = cues.find(c => t >= c.start && t <= c.end);
+        if (typeof liveSubText !== 'undefined' && liveSubText) {
+          if (cur) { liveSubText.textContent = cur.text; liveSubText.classList.remove('hidden'); }
+        }
+      }
+
+      const lastCue = cues[n - 1];
+      const lastLen = Number((lastCue.end - lastCue.start).toFixed(2));
+      const msg = (totalMediaDur > 0 && totalMediaDur > lastCue.start)
+        ? `앞의 ${n - 1}개 구간을 각 ${sec}초로 통일했고, 마지막(${n}번) 구간은 남은 음원 길이(${lastCue.start}s ~ ${lastCue.end}s, ${lastLen}초)로 설정했습니다.`
+        : (totalMediaDur > 0 && totalMediaDur <= lastCue.start)
+          ? `앞의 ${n - 1}개 구간이 총 ${lastCue.start}초로 음원 길이(${totalMediaDur.toFixed(1)}초)를 초과합니다. 구간 길이를 조금 줄여서 다시 적용해 보세요.`
+          : `전체 ${n}개 구간을 각 ${sec}초로 설정했습니다. (MP3/MP4를 불러오면 마지막 구간이 남은 음원 길이에 자동 맞춰집니다.)`;
+      if (typeof showStatus === 'function') showStatus(msg, 'ok');
+      else alert(msg);
     }
   </script>
 </body>
