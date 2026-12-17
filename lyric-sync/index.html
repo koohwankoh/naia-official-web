@@ -36,6 +36,7 @@
         <button type="button" onclick="scrollToHistory()" class="px-3 py-1.5 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-600 text-cyan-300 text-xs font-bold transition">🕒 작업 히스토리 (<span id="historyCountBadge">0</span>)</button>
         <button type="button" onclick="loadSampleAutumnLetter()" class="px-3 py-1.5 rounded-full bg-indigo-600/80 hover:bg-indigo-500 text-white text-xs font-bold transition">🍂 가을 아침의 연애편지 샘플</button>
         <a href="https://www.naia.kr/" class="px-3.5 py-1.5 rounded-full bg-[#F7A81B] text-[#0A2246] text-xs font-extrabold hover:bg-amber-400 transition">NAIA 홈 ↗</a>
+        <span class="ml-1 text-[10px] font-medium text-slate-400/60 select-none whitespace-nowrap">version 7.1.16</span>
       </div>
     </div>
   </header>
@@ -369,32 +370,37 @@
           <button type="button" onclick="addCueRow()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-emerald-300 transition">+ 가사 줄 추가</button>
         </div>
       </div>
-      <!-- TTS 음성 나레이션 변환 · 컷별 자막 동기화 패널 (무료 브라우저 내장 Web Speech API 테스트 버전) -->
-      <div id="ttsNarrationPanel" class="rounded-xl bg-slate-950/80 border border-fuchsia-500/40 p-3.5 space-y-3">
+      <!-- TTS 음성 나레이션 변환 · BGM/TTS 음량 믹싱 · MP4 합성 스튜디오 (v7.0.16) -->
+      <div id="ttsNarrationPanel" class="rounded-xl bg-slate-950/85 border border-fuchsia-500/45 p-3.5 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex flex-wrap items-center gap-2">
-            <span class="text-xs font-extrabold text-fuchsia-300">🎙️ 자막 → TTS 음성 나레이션 · 컷별 동기화</span>
-            <span class="px-2 py-0.5 rounded-full bg-fuchsia-950/80 border border-fuchsia-500/40 text-[10px] font-bold text-fuchsia-200">무료 테스트 · API 키 불필요</span>
+            <span class="text-xs font-extrabold text-fuchsia-300">🎙️ 자막 → TTS 음성 나레이션 · BGM/TTS 믹싱 · MP4 합성</span>
+            <span class="px-2 py-0.5 rounded-full bg-fuchsia-950/80 border border-fuchsia-500/40 text-[10px] font-bold text-fuchsia-200">version 7.1.16</span>
           </div>
           <span id="ttsStatusLabel" class="text-[11px] font-bold text-slate-400">대기 중</span>
         </div>
 
+        <!-- TTS Engine & Voice Row -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 items-end text-xs">
-          <!-- 남/녀 선택 -->
+          <div class="lg:col-span-2">
+            <label class="block text-[11px] text-slate-400 mb-1">음성 엔진</label>
+            <select id="ttsEngineSelect" onchange="onTtsEngineChange()" class="w-full px-2 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white font-bold">
+              <option value="browser">브라우저 내장 (무료 테스트)</option>
+              <option value="openai">OpenAI TTS (MP4 합성 가능)</option>
+            </select>
+          </div>
           <div class="lg:col-span-2">
             <label class="block text-[11px] text-slate-400 mb-1">남 / 녀 선택</label>
-            <select id="ttsGenderSelect" onchange="populateTtsVoices()" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white font-bold">
+            <select id="ttsGenderSelect" onchange="populateTtsVoices()" class="w-full px-2 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white font-bold">
               <option value="all">전체 목소리</option>
               <option value="female">여성 (Female)</option>
               <option value="male">남성 (Male)</option>
             </select>
           </div>
-          <!-- 성우 선택 -->
           <div class="lg:col-span-4">
-            <label class="block text-[11px] text-slate-400 mb-1">성우(보이스) 선택</label>
-            <select id="ttsVoiceSelect" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white"></select>
+            <label class="block text-[11px] text-slate-400 mb-1">성우(보이스) 다중 선택</label>
+            <select id="ttsVoiceSelect" class="w-full px-2 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white"></select>
           </div>
-          <!-- 속도 조절 -->
           <div class="lg:col-span-2">
             <label class="flex items-center justify-between text-[11px] text-slate-400 mb-1">
               <span>속도</span>
@@ -402,7 +408,6 @@
             </label>
             <input type="range" id="ttsRateRange" min="0.5" max="2.0" step="0.05" value="1.0" oninput="document.getElementById('ttsRateLabel').textContent = Number(this.value).toFixed(2) + 'x'" class="w-full accent-cyan-400" />
           </div>
-          <!-- 억양(피치) 조절 -->
           <div class="lg:col-span-2">
             <label class="flex items-center justify-between text-[11px] text-slate-400 mb-1">
               <span>억양(톤)</span>
@@ -410,16 +415,47 @@
             </label>
             <input type="range" id="ttsPitchRange" min="0.5" max="1.8" step="0.05" value="1.0" oninput="document.getElementById('ttsPitchLabel').textContent = Number(this.value).toFixed(2)" class="w-full accent-amber-400" />
           </div>
-          <!-- 음량 조절 -->
-          <div class="lg:col-span-2">
-            <label class="flex items-center justify-between text-[11px] text-slate-400 mb-1">
-              <span>음량</span>
-              <strong id="ttsVolLabel" class="text-emerald-300">100%</strong>
+        </div>
+
+        <!-- OpenAI API Key Row (shown only when OpenAI TTS is selected) -->
+        <div id="openaiTtsKeyRow" class="hidden flex flex-wrap items-center gap-2 p-2.5 rounded-lg bg-indigo-950/50 border border-indigo-500/40 text-xs">
+          <span class="text-indigo-200 font-bold whitespace-nowrap">🔑 OpenAI API Key</span>
+          <input type="password" id="openaiTtsApiKeyInput" placeholder="sk-... (브라우저에만 저장 · 외부 전송 없음)" class="flex-1 min-w-[200px] px-2.5 py-1.5 rounded-lg bg-slate-950 border border-indigo-500/40 text-white text-xs" />
+          <button type="button" onclick="saveOpenAiTtsKey()" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-bold">저장</button>
+          <button type="button" onclick="generateMixedTtsTrackFromOpenAi()" class="px-3 py-1.5 rounded-lg bg-gradient-to-r from-fuchsia-600 to-cyan-600 hover:opacity-95 text-white text-[11px] font-extrabold shadow">✨ 전체 자막 → MP4 합성용 TTS 오디오 생성</button>
+        </div>
+
+        <!-- BGM vs TTS Volume Mixer (applies to BOTH Preview Playback & Final MP4 Export!) -->
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5 p-2.5 rounded-lg bg-slate-900/90 border border-slate-800 items-center text-xs">
+          <div class="md:col-span-4">
+            <label class="flex items-center justify-between text-[11px] text-cyan-200 font-bold mb-1">
+              <span>🎵 배경음악(MP3/MP4) 크기</span>
+              <strong id="bgmMixVolLabel" class="text-cyan-300">35%</strong>
             </label>
-            <input type="range" id="ttsVolRange" min="0" max="1" step="0.05" value="1.0" oninput="document.getElementById('ttsVolLabel').textContent = Math.round(Number(this.value) * 100) + '%'" class="w-full accent-emerald-400" />
+            <input type="range" id="bgmMixVolRange" min="0" max="200" step="5" value="35" oninput="applyMixerVolumes()" class="w-full accent-cyan-400" />
+          </div>
+          <div class="md:col-span-4">
+            <label class="flex items-center justify-between text-[11px] text-fuchsia-200 font-bold mb-1">
+              <span>🎙️ TTS 나레이션 음성 크기</span>
+              <strong id="ttsMixVolLabel" class="text-fuchsia-300">100%</strong>
+            </label>
+            <input type="range" id="ttsMixVolRange" min="0" max="200" step="5" value="100" oninput="applyMixerVolumes()" class="w-full accent-fuchsia-400" />
+          </div>
+          <div class="md:col-span-4 flex flex-wrap items-center justify-end gap-1.5">
+            <button type="button" onclick="document.getElementById('ttsAudioUploadInput').click()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[11px] font-bold text-emerald-300 transition" title="Vrew/타입캐스트 등에서 만든 TTS MP3·WAV를 직접 올려 배경음악과 합성합니다">📂 TTS 음성파일(MP3/WAV) 직접 첨부</button>
+            <input type="file" id="ttsAudioUploadInput" accept="audio/*,.mp3,.wav,.m4a,.ogg" class="hidden" onchange="handleUploadedTtsAudio(this.files[0])" />
+            <button type="button" id="btnClearTtsTrack" onclick="clearTtsMixedTrack()" class="hidden px-2 py-1.5 rounded-lg bg-rose-950/70 hover:bg-rose-900 border border-rose-500/40 text-[11px] text-rose-200 font-bold">TTS 트랙 제거</button>
+            <a id="btnDownloadTtsWav" href="#" download="naia_tts_narration.wav" class="hidden px-2 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-[11px] text-white font-bold">⬇ TTS 저장</a>
+          </div>
+          <div id="ttsMixedTrackStatus" class="md:col-span-12 text-[11px] text-slate-400 border-t border-slate-800 pt-1.5">
+            현재 합성용 TTS 오디오 트랙: <strong class="text-slate-300">미연결</strong> — OpenAI TTS로 생성하거나 보유하신 TTS MP3/WAV 파일을 첨부하면, 배경음악과 섞여 미리보기 재생 및 최종 MP4 내보내기에 함께 합성됩니다.
           </div>
         </div>
 
+        <!-- Hidden Audio Element for Synced TTS Track -->
+        <audio id="ttsMixedAudioEl" preload="auto" class="hidden"></audio>
+
+        <!-- Action Buttons -->
         <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-800/80">
           <div class="flex flex-wrap items-center gap-1.5">
             <button type="button" onclick="ttsTestFirstCue()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 text-[11px] font-bold transition">
@@ -431,6 +467,9 @@
             <button type="button" onclick="ttsPlayAllCuesSynced(true)" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-extrabold shadow transition" title="실제 성우 낭독 시간을 측정해 각 컷의 시작·종료 시간을 자막표에 자동 기록합니다">
               ⏱ 낭독 길이로 각 컷 시간 자동 기록
             </button>
+            <button type="button" onclick="previewMixedBgmAndTts()" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-extrabold shadow transition" title="배경음악(MP3/MP4)과 합성된 TTS 음성을 설정한 음량 비율로 동시 재생합니다">
+              ▶ 배경음악 + TTS 동시 재생 미리듣기
+            </button>
             <button type="button" onclick="stopTtsNarration()" class="px-2.5 py-1.5 rounded-lg bg-rose-900/80 hover:bg-rose-800 border border-rose-500/50 text-rose-100 text-[11px] font-bold transition">
               ⏹ 정지
             </button>
@@ -441,7 +480,7 @@
           </label>
         </div>
         <p class="text-[10px] text-slate-400 leading-relaxed">
-          ※ 현재는 무료 브라우저 내장 음성 엔진(Web Speech API) 테스트 버전입니다. Chrome/MS Edge에서 가장 다양한 한국어 성우(예: Microsoft SunHi, InJoon, Google 한국의 등)를 선택할 수 있으며, <strong>[⏱ 낭독 길이로 각 컷 시간 자동 기록]</strong>을 실행하면 각 컷의 실제 발화 시간대로 아래 자막 시간표가 자동 맞춰집니다. (테스트 후 MP3/WAV 파일 저장이 필요하시면 Cloud/OpenAI/ElevenLabs API 연동을 추가할 수 있습니다.)
+          ※ 브라우저 내장 음성(Web Speech API)은 보안 정책상 MP4 파일로 직접 녹음할 수 없습니다. <strong>최종 MP4 파일에 가사 + 배경음악 + TTS 음성을 모두 합체</strong>하려면 <strong>[OpenAI TTS]</strong>로 오디오 트랙을 생성하시거나, <strong>[📂 TTS 음성파일(MP3/WAV) 직접 첨부]</strong>로 TTS 음원을 연결한 뒤 영상 내보내기를 실행해 주세요. (배경음악·TTS 음량 슬라이더 비율이 미리보기와 최종 MP4에 그대로 반영됩니다.)
         </p>
       </div>
 
@@ -1495,11 +1534,22 @@
       try {
         if (!_sharedAudioCtx) {
           _sharedAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
-          _sharedMediaSrc = _sharedAudioCtx.createMediaElementSource(videoEl);
           _sharedAudioDest = _sharedAudioCtx.createMediaStreamDestination();
-          _sharedMediaSrc.connect(_sharedAudioDest);
-          _sharedMediaSrc.connect(_sharedAudioCtx.destination);
+          _sharedMediaSrc = _sharedAudioCtx.createMediaElementSource(videoEl);
+          window._sharedBgmGain = _sharedAudioCtx.createGain();
+          _sharedMediaSrc.connect(window._sharedBgmGain);
+          window._sharedBgmGain.connect(_sharedAudioDest);
+          window._sharedBgmGain.connect(_sharedAudioCtx.destination);
         }
+        const ttsEl = document.getElementById('ttsMixedAudioEl');
+        if (ttsEl && ttsEl.src && !window._sharedTtsSrc) {
+          window._sharedTtsSrc = _sharedAudioCtx.createMediaElementSource(ttsEl);
+          window._sharedTtsGain = _sharedAudioCtx.createGain();
+          window._sharedTtsSrc.connect(window._sharedTtsGain);
+          window._sharedTtsGain.connect(_sharedAudioDest);
+          window._sharedTtsGain.connect(_sharedAudioCtx.destination);
+        }
+        if (typeof applyMixerVolumes === 'function') applyMixerVolumes();
         if (_sharedAudioCtx.state === 'suspended') await _sharedAudioCtx.resume();
         _sharedAudioDest.stream.getAudioTracks().forEach(t => stream.addTrack(t));
       } catch (e) {}
@@ -1546,6 +1596,10 @@
       };
 
       videoEl.currentTime = 0;
+      const _ttsElForRender = document.getElementById('ttsMixedAudioEl');
+      if (_ttsElForRender && _ttsElForRender.src) {
+        try { _ttsElForRender.currentTime = 0; _ttsElForRender.play().catch(()=>{}); } catch (e) {}
+      }
       await videoEl.play();
       rec.start(250);
 
@@ -1554,6 +1608,8 @@
         if (cancelRenderFlag || videoEl.ended) {
           if (rec.state !== 'inactive') rec.stop();
           videoEl.pause();
+          const _ttsElStop = document.getElementById('ttsMixedAudioEl');
+          if (_ttsElStop) { try { _ttsElStop.pause(); } catch (e) {} }
           return;
         }
         const t = videoEl.currentTime;
@@ -2384,6 +2440,37 @@
     let _ttsVoicesCache = [];
     let _ttsRunning = false;
     let _ttsRunId = 0;
+    let _ttsMixedBlobUrl = '';
+
+    const OPENAI_TTS_VOICES = [
+      { id: 'nova', name: 'Nova (밝고 자연스러운 여성)', gender: 'female' },
+      { id: 'shimmer', name: 'Shimmer (차분하고 따뜻한 여성)', gender: 'female' },
+      { id: 'coral', name: 'Coral (감정 표현이 풍부한 여성)', gender: 'female' },
+      { id: 'sage', name: 'Sage (신뢰감 있는 내레이션 여성)', gender: 'female' },
+      { id: 'alloy', name: 'Alloy (균형 잡힌 중성·여성풍)', gender: 'female' },
+      { id: 'onyx', name: 'Onyx (묵직한 다큐 내레이션 남성)', gender: 'male' },
+      { id: 'echo', name: 'Echo (깔끔하고 또렷한 남성)', gender: 'male' },
+      { id: 'fable', name: 'Fable (스토리텔링 감성 남성)', gender: 'male' },
+      { id: 'ash', name: 'Ash (차분하고 안정적인 남성)', gender: 'male' },
+      { id: 'verse', name: 'Verse (부드러운 라디오톤 남성)', gender: 'male' }
+    ];
+
+    function onTtsEngineChange() {
+      const eng = document.getElementById('ttsEngineSelect')?.value || 'browser';
+      const keyRow = document.getElementById('openaiTtsKeyRow');
+      if (keyRow) keyRow.classList.toggle('hidden', eng !== 'openai');
+      const savedKey = localStorage.getItem('naia_openai_tts_key') || '';
+      const keyInp = document.getElementById('openaiTtsApiKeyInput');
+      if (keyInp && savedKey && !keyInp.value) keyInp.value = savedKey;
+      populateTtsVoices();
+    }
+
+    function saveOpenAiTtsKey() {
+      const val = (document.getElementById('openaiTtsApiKeyInput')?.value || '').trim();
+      if (!val) { alert('OpenAI API Key(sk-...)를 입력해 주세요.'); return; }
+      try { localStorage.setItem('naia_openai_tts_key', val); } catch (e) {}
+      setTtsStatus('OpenAI API Key 저장 완료 (이 브라우저에만 보관)', 'ok');
+    }
 
     function guessVoiceGender(v) {
       const s = ((v.name || '') + ' ' + (v.voiceURI || '')).toLowerCase();
@@ -2393,17 +2480,25 @@
     }
 
     function populateTtsVoices() {
+      const eng = document.getElementById('ttsEngineSelect')?.value || 'browser';
       const sel = document.getElementById('ttsVoiceSelect');
       const gSel = document.getElementById('ttsGenderSelect');
-      if (!sel || !('speechSynthesis' in window)) {
-        if (sel) sel.innerHTML = '<option value="">이 브라우저는 TTS를 지원하지 않습니다</option>';
+      if (!sel) return;
+      const genderFilter = gSel ? gSel.value : 'all';
+
+      if (eng === 'openai') {
+        const list = OPENAI_TTS_VOICES.filter(v => genderFilter === 'all' || v.gender === genderFilter);
+        sel.innerHTML = list.map(v => `<option value="${v.id}">${v.gender === 'female' ? '👩' : '👨'} ${v.name}</option>`).join('');
+        return;
+      }
+
+      if (!('speechSynthesis' in window)) {
+        sel.innerHTML = '<option value="">이 브라우저는 TTS를 지원하지 않습니다</option>';
         return;
       }
       const allVoices = window.speechSynthesis.getVoices() || [];
       if (allVoices.length) _ttsVoicesCache = allVoices;
-      const genderFilter = gSel ? gSel.value : 'all';
 
-      // Prioritize Korean voices first, then others
       let list = _ttsVoicesCache.slice().sort((a, b) => {
         const ak = /^ko/i.test(a.lang || '') ? 0 : 1;
         const bk = /^ko/i.test(b.lang || '') ? 0 : 1;
@@ -2430,6 +2525,180 @@
         return `<option value="${escapeHtml(v.voiceURI)}">${koTag}${escapeHtml(v.name)}${gTag} (${escapeHtml(v.lang)})</option>`;
       }).join('');
       if (prevVal && list.some(v => v.voiceURI === prevVal)) sel.value = prevVal;
+    }
+
+    function applyMixerVolumes() {
+      const bgmPct = Number(document.getElementById('bgmMixVolRange')?.value ?? 35);
+      const ttsPct = Number(document.getElementById('ttsMixVolRange')?.value ?? 100);
+      const bgmLbl = document.getElementById('bgmMixVolLabel');
+      const ttsLbl = document.getElementById('ttsMixVolLabel');
+      if (bgmLbl) bgmLbl.textContent = bgmPct + '%';
+      if (ttsLbl) ttsLbl.textContent = ttsPct + '%';
+
+      const bgmGainVal = Math.max(0, Math.min(2, bgmPct / 100));
+      const ttsGainVal = Math.max(0, Math.min(2, ttsPct / 100));
+
+      if (window._sharedBgmGain) {
+        try { window._sharedBgmGain.gain.value = bgmGainVal; } catch (e) {}
+      } else if (typeof videoEl !== 'undefined' && videoEl) {
+        try { videoEl.volume = Math.min(1, bgmGainVal); } catch (e) {}
+      }
+      const ttsEl = document.getElementById('ttsMixedAudioEl');
+      if (window._sharedTtsGain) {
+        try { window._sharedTtsGain.gain.value = ttsGainVal; } catch (e) {}
+      } else if (ttsEl) {
+        try { ttsEl.volume = Math.min(1, ttsGainVal); } catch (e) {}
+      }
+    }
+
+    function updateTtsMixedTrackUi(label, showDownload) {
+      const st = document.getElementById('ttsMixedTrackStatus');
+      const clr = document.getElementById('btnClearTtsTrack');
+      const dl = document.getElementById('btnDownloadTtsWav');
+      if (st) st.innerHTML = label;
+      if (clr) clr.classList.toggle('hidden', !_ttsMixedBlobUrl);
+      if (dl) {
+        dl.classList.toggle('hidden', !(_ttsMixedBlobUrl && showDownload));
+        if (_ttsMixedBlobUrl) dl.href = _ttsMixedBlobUrl;
+      }
+    }
+
+    function handleUploadedTtsAudio(file) {
+      if (!file) return;
+      if (_ttsMixedBlobUrl) URL.revokeObjectURL(_ttsMixedBlobUrl);
+      _ttsMixedBlobUrl = URL.createObjectURL(file);
+      const ttsEl = document.getElementById('ttsMixedAudioEl');
+      if (ttsEl) { ttsEl.src = _ttsMixedBlobUrl; ttsEl.load(); }
+      applyMixerVolumes();
+      updateTtsMixedTrackUi(
+        `현재 합성용 TTS 오디오 트랙: <strong class="text-emerald-300">✅ ${escapeHtml(file.name)} (${(file.size/1024/1024).toFixed(2)} MB)</strong> — 미리보기·MP4 내보내기 시 배경음악과 혼합 합성됩니다.`,
+        false
+      );
+      setTtsStatus('TTS 음성 파일 연결 완료 (BGM과 혼합 합성 준비됨)', 'ok');
+    }
+
+    function clearTtsMixedTrack() {
+      const ttsEl = document.getElementById('ttsMixedAudioEl');
+      if (ttsEl) { try { ttsEl.pause(); } catch (e) {} ttsEl.removeAttribute('src'); ttsEl.load(); }
+      if (_ttsMixedBlobUrl) { URL.revokeObjectURL(_ttsMixedBlobUrl); _ttsMixedBlobUrl = ''; }
+      updateTtsMixedTrackUi(
+        '현재 합성용 TTS 오디오 트랙: <strong class="text-slate-300">미연결</strong> — OpenAI TTS로 생성하거나 보유하신 TTS MP3/WAV 파일을 첨부하면, 배경음악과 섞여 미리보기 재생 및 최종 MP4 내보내기에 함께 합성됩니다.',
+        false
+      );
+      setTtsStatus('TTS 트랙 제거됨', 'idle');
+    }
+
+    function audioBufferToWavBlob(buffer) {
+      const numOfChan = buffer.numberOfChannels;
+      const length = buffer.length * numOfChan * 2 + 44;
+      const out = new ArrayBuffer(length);
+      const view = new DataView(out);
+      const writeStr = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
+      let pos = 0;
+      writeStr(0, 'RIFF'); view.setUint32(4, length - 8, true); writeStr(8, 'WAVE');
+      writeStr(12, 'fmt '); view.setUint32(16, 16, true); view.setUint16(20, 1, true);
+      view.setUint16(22, numOfChan, true); view.setUint32(24, buffer.sampleRate, true);
+      view.setUint32(28, buffer.sampleRate * 2 * numOfChan, true);
+      view.setUint16(32, numOfChan * 2, true); view.setUint16(34, 16, true);
+      writeStr(36, 'data'); view.setUint32(40, length - 44, true);
+      pos = 44;
+      const channels = [];
+      for (let i = 0; i < numOfChan; i++) channels.push(buffer.getChannelData(i));
+      let offset = 0;
+      while (pos < length) {
+        for (let i = 0; i < numOfChan; i++) {
+          let s = Math.max(-1, Math.min(1, channels[i][offset]));
+          view.setInt16(pos, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+          pos += 2;
+        }
+        offset++;
+      }
+      return new Blob([out], { type: 'audio/wav' });
+    }
+
+    async function generateMixedTtsTrackFromOpenAi() {
+      const key = (document.getElementById('openaiTtsApiKeyInput')?.value || localStorage.getItem('naia_openai_tts_key') || '').trim();
+      if (!key) { alert('먼저 OpenAI API Key(sk-...)를 입력해 주세요.'); return; }
+      if (!Array.isArray(cues) || !cues.length) { alert('먼저 가사·나레이션 자막을 입력해 주세요.'); return; }
+      const voice = document.getElementById('ttsVoiceSelect')?.value || 'nova';
+      const speed = Math.max(0.25, Math.min(4.0, parseFloat(document.getElementById('ttsRateRange')?.value || '1.0')));
+
+      setTtsStatus(`OpenAI TTS (${voice}) 생성 준비 중...`, 'active');
+      const ac = new (window.AudioContext || window.webkitAudioContext)();
+      const decoded = [];
+      let totalDur = (typeof videoEl !== 'undefined' && videoEl && isFinite(videoEl.duration) && videoEl.duration > 0) ? videoEl.duration : 0;
+
+      try {
+        for (let i = 0; i < cues.length; i++) {
+          const text = String(cues[i].text || '').trim();
+          if (!text) continue;
+          setTtsStatus(`OpenAI TTS 음성 생성 중... (${i + 1}/${cues.length} 컷)`, 'active');
+          const res = await fetch('https://api.openai.com/v1/audio/speech', {
+            method: 'POST',
+            headers: {
+              'Authorization': 'Bearer ' + key,
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ model: 'tts-1', input: text, voice: voice, speed: speed, response_format: 'mp3' })
+          });
+          if (!res.ok) {
+            const errTxt = await res.text();
+            throw new Error(`OpenAI TTS 오류 (${res.status}): ${errTxt.slice(0, 120)}`);
+          }
+          const arr = await res.arrayBuffer();
+          const buf = await ac.decodeAudioData(arr);
+          const startSec = Math.max(0, Number(cues[i].start || 0));
+          decoded.push({ startSec, buf });
+          totalDur = Math.max(totalDur, startSec + buf.duration + 0.5);
+        }
+
+        const sampleRate = 24000;
+        const offline = new OfflineAudioContext(1, Math.ceil(Math.max(1, totalDur) * sampleRate), sampleRate);
+        decoded.forEach(({ startSec, buf }) => {
+          const src = offline.createBufferSource();
+          src.buffer = buf;
+          src.connect(offline.destination);
+          src.start(startSec);
+        });
+        const rendered = await offline.startRendering();
+        const wavBlob = audioBufferToWavBlob(rendered);
+        if (_ttsMixedBlobUrl) URL.revokeObjectURL(_ttsMixedBlobUrl);
+        _ttsMixedBlobUrl = URL.createObjectURL(wavBlob);
+        const ttsEl = document.getElementById('ttsMixedAudioEl');
+        if (ttsEl) { ttsEl.src = _ttsMixedBlobUrl; ttsEl.load(); }
+        applyMixerVolumes();
+        updateTtsMixedTrackUi(
+          `현재 합성용 TTS 오디오 트랙: <strong class="text-emerald-300">✅ OpenAI TTS (${voice}) 생성 완료 (${(wavBlob.size/1024/1024).toFixed(2)} MB · ${decoded.length}컷 동기화)</strong>`,
+          true
+        );
+        setTtsStatus('MP4 합성용 TTS 오디오 생성 완료! 이제 [동시 재생] 또는 [MP4 내보내기]가 가능합니다.', 'ok');
+      } catch (err) {
+        console.error(err);
+        alert(String(err.message || err));
+        setTtsStatus('TTS 생성 실패 (API 키·네트워크 확인)', 'idle');
+      } finally {
+        try { ac.close(); } catch (e) {}
+      }
+    }
+
+    function previewMixedBgmAndTts() {
+      const ttsEl = document.getElementById('ttsMixedAudioEl');
+      if (!videoEl.src && !(ttsEl && ttsEl.src)) {
+        alert('먼저 MP3/MP4 배경음악 또는 TTS 음성 파일을 불러와 주세요.');
+        return;
+      }
+      applyMixerVolumes();
+      if (videoEl.src) {
+        videoEl.currentTime = 0;
+        videoEl.play().catch(() => {});
+      }
+      if (ttsEl && ttsEl.src) {
+        ttsEl.currentTime = 0;
+        ttsEl.play().catch(() => {});
+        setTtsStatus('배경음악 + TTS 음성 동시 재생 중 (음량 슬라이더 실시간 조절 가능)', 'active');
+      } else {
+        setTtsStatus('배경음악만 재생 중 (합성용 TTS 트랙을 생성하거나 첨부해 주세요)', 'active');
+      }
     }
 
     function getSelectedTtsVoice() {
@@ -2503,7 +2772,7 @@
         else u.lang = 'ko-KR';
         u.rate = parseFloat(document.getElementById('ttsRateRange')?.value || '1.0');
         u.pitch = parseFloat(document.getElementById('ttsPitchRange')?.value || '1.0');
-        u.volume = parseFloat(document.getElementById('ttsVolRange')?.value || '1.0');
+        u.volume = Math.min(1, parseFloat(document.getElementById('ttsMixVolRange')?.value || '100') / 100);
 
         const t0 = performance.now();
         let settled = false;
@@ -2527,17 +2796,42 @@
       _ttsRunId++;
       _ttsRunning = false;
       try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
+      try {
+        const ttsEl = document.getElementById('ttsMixedAudioEl');
+        if (ttsEl) ttsEl.pause();
+        if (videoEl) videoEl.pause();
+      } catch (e) {}
       highlightCueRowForTts(-1);
       setTtsStatus('정지됨', 'idle');
     }
 
     async function ttsTestFirstCue() {
-      if (!('speechSynthesis' in window)) {
-        alert('현재 브라우저는 TTS(Web Speech API)를 지원하지 않습니다. Chrome 또는 MS Edge를 사용해 주세요.');
+      if (!Array.isArray(cues) || !cues.length) { alert('먼저 가사·나레이션 자막을 입력해 주세요.'); return; }
+      const eng = document.getElementById('ttsEngineSelect')?.value || 'browser';
+      if (eng === 'openai') {
+        const key = (document.getElementById('openaiTtsApiKeyInput')?.value || localStorage.getItem('naia_openai_tts_key') || '').trim();
+        if (!key) { alert('OpenAI API Key(sk-...)를 입력해 주세요.'); return; }
+        const voice = document.getElementById('ttsVoiceSelect')?.value || 'nova';
+        const speed = Math.max(0.25, Math.min(4.0, parseFloat(document.getElementById('ttsRateRange')?.value || '1.0')));
+        setTtsStatus(`OpenAI TTS (${voice}) 1줄 미리듣기 생성 중...`, 'active');
+        const res = await fetch('https://api.openai.com/v1/audio/speech', {
+          method: 'POST',
+          headers: { 'Authorization': 'Bearer ' + key, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ model: 'tts-1', input: String(cues[0].text || ''), voice, speed, response_format: 'mp3' })
+        });
+        if (!res.ok) { alert('OpenAI TTS 요청 실패 (' + res.status + ')'); return; }
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const a = new Audio(url);
+        a.volume = Math.min(1, Number(document.getElementById('ttsMixVolRange')?.value ?? 100) / 100);
+        a.onended = () => { URL.revokeObjectURL(url); setTtsStatus('1줄 미리듣기 완료', 'ok'); };
+        highlightCueRowForTts(0);
+        showTtsCutVisual(0, String(cues[0].text || ''));
+        a.play();
         return;
       }
-      if (!Array.isArray(cues) || !cues.length) {
-        alert('먼저 가사·나레이션 자막을 입력해 주세요.');
+      if (!('speechSynthesis' in window)) {
+        alert('현재 브라우저는 TTS(Web Speech API)를 지원하지 않습니다. Chrome 또는 MS Edge를 사용해 주세요.');
         return;
       }
       stopTtsNarration();
@@ -2600,12 +2894,36 @@
       }
     }
 
+    // Keep TTS audio element in sync whenever user plays/pauses/seeks the main video/audio preview
+    if (typeof videoEl !== 'undefined' && videoEl) {
+      videoEl.addEventListener('play', () => {
+        const ttsEl = document.getElementById('ttsMixedAudioEl');
+        if (ttsEl && ttsEl.src) {
+          try {
+            if (Math.abs(ttsEl.currentTime - videoEl.currentTime) > 0.25) ttsEl.currentTime = videoEl.currentTime;
+            ttsEl.play().catch(() => {});
+          } catch (e) {}
+        }
+      });
+      videoEl.addEventListener('pause', () => {
+        const ttsEl = document.getElementById('ttsMixedAudioEl');
+        if (ttsEl) { try { ttsEl.pause(); } catch (e) {} }
+      });
+      videoEl.addEventListener('seeked', () => {
+        const ttsEl = document.getElementById('ttsMixedAudioEl');
+        if (ttsEl && ttsEl.src) {
+          try { ttsEl.currentTime = videoEl.currentTime; } catch (e) {}
+        }
+      });
+    }
+
     if ('speechSynthesis' in window) {
       populateTtsVoices();
       window.speechSynthesis.onvoiceschanged = populateTtsVoices;
       setTimeout(populateTtsVoices, 400);
       setTimeout(populateTtsVoices, 1200);
     }
+    applyMixerVolumes();
   </script>
 </body>
 </html>
