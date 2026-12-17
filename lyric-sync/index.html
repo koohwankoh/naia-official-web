@@ -71,19 +71,34 @@
               <div id="loadedMediaName" class="text-[11px] text-cyan-400 font-semibold truncate">선택된 파일 없음 (어떤 곡이든 즉시 로드)</div>
             </div>
 
-            <!-- Multi-Image Drag&Drop + Button + Per-image Replace/Reorder -->
-            <div id="imageDropZone" ondragover="handleDragOver(event, this)" ondragleave="handleDragLeave(this)" ondrop="handleImagesDrop(event)" class="bg-slate-950/70 border-2 border-dashed border-slate-800 hover:border-emerald-500 rounded-xl p-3 space-y-1.5 transition">
+            <!-- Multi-Image Drag&Drop + CapCut-style Resizable Grid + Order Mode -->
+            <div id="imageDropZone" ondragover="handleDragOver(event, this)" ondragleave="handleDragLeave(this)" ondrop="handleImagesDrop(event)" class="bg-slate-950/70 border-2 border-dashed border-slate-800 hover:border-emerald-500 rounded-xl p-3 space-y-2 transition-colors">
               <div class="flex flex-wrap items-center justify-between gap-1.5">
-                <span class="text-xs font-bold text-emerald-300 cursor-pointer" onclick="document.getElementById('imageFilesInput').click()">🖼️ 이미지 (클릭·드래그로 추가/교체)</span>
-                <div class="flex items-center gap-1.5">
+                <span class="text-xs font-bold text-emerald-300 cursor-pointer" onclick="document.getElementById('imageFilesInput').click()">🖼️ 이미지 타임라인 (CapCut형 · 개별 추가/교체/삭제)</span>
+                <div class="flex flex-wrap items-center gap-1.5">
                   <button type="button" onclick="document.getElementById('imageFilesInput').click()" class="px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-[11px] font-bold transition">+ 이미지 추가</button>
                   <button type="button" onclick="clearImages()" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-300">전체 비우기</button>
                   <input type="file" id="imageFilesInput" accept="image/*" multiple class="hidden" onchange="handleImageUploads(this.files)" />
                   <input type="file" id="replaceSingleImageInput" accept="image/*" class="hidden" onchange="handleSingleImageReplace(this.files[0])" />
+                  <input type="file" id="insertSingleImageInput" accept="image/*" class="hidden" onchange="handleSingleImageInsert(this.files[0])" />
                 </div>
               </div>
-              <div id="imageThumbStrip" class="flex items-center gap-2 overflow-x-auto py-1 text-[11px] text-slate-500">
-                PC 폴더에서 이미지를 끌어다 놓거나 [+ 이미지 추가]를 누르세요. (썸네일 클릭 시 개별 교체·순서 이동 가능)
+              <!-- Playback Order Mode: Sequential vs Random -->
+              <div class="flex flex-wrap items-center justify-between gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-900/90 border border-slate-800 text-[11px]">
+                <span class="text-slate-300 font-bold">🎬 비디오 재생 순서:</span>
+                <div class="flex flex-wrap items-center gap-1">
+                  <button type="button" id="btnImgOrderSeq" onclick="setImagePlayOrderMode('sequential')" class="px-2.5 py-1 rounded-md bg-blue-600 text-white font-extrabold transition">1️⃣ 번호 순서대로</button>
+                  <button type="button" id="btnImgOrderRnd" onclick="setImagePlayOrderMode('random')" class="px-2.5 py-1 rounded-md bg-slate-800 text-slate-300 hover:bg-slate-700 font-bold transition">🎲 랜덤 순서</button>
+                  <button type="button" id="btnImgReshuffle" onclick="reshuffleImageOrder()" class="hidden px-2 py-1 rounded-md bg-purple-700 hover:bg-purple-600 text-white font-bold transition" title="랜덤 순서를 다시 섞습니다">🔀 다시 섞기</button>
+                </div>
+              </div>
+              <div class="flex flex-col">
+                <div id="imageThumbStrip" style="height: 132px;" class="flex flex-wrap items-start content-start gap-2 overflow-y-auto min-h-[108px] max-h-[75vh] p-2 rounded-t-xl bg-slate-950/90 border border-slate-800 text-[11px] text-slate-500">
+                  PC 폴더에서 이미지를 끌어다 놓거나 [+ 이미지 추가]를 누르세요. (썸네일 클릭 시 개별 교체·순서 이동·삽입·삭제 가능)
+                </div>
+                <div id="imageStripResizeHandle" onmousedown="startImageBoxDrag(event)" ontouchstart="startImageBoxDrag(event)" class="h-3.5 rounded-b-xl bg-slate-900 hover:bg-emerald-900/60 border-x border-b border-slate-700 flex items-center justify-center cursor-ns-resize select-none transition-colors" title="마우스로 위·아래 드래그하여 이미지 창 높이를 조절하세요">
+                  <span class="text-[9px] tracking-widest text-slate-400 font-bold">⋯ ⋯ 마우스로 위·아래 드래그하여 이미지 창 높이 조절 ⋯ ⋯</span>
+                </div>
               </div>
             </div>
           </div>
@@ -557,31 +572,109 @@
       refreshPreviewMode();
     }
 
+    let imagePlayOrderMode = 'sequential'; // 'sequential' | 'random'
+    let _imageRandomIndices = [];
+    let _insertImageAfterIdx = -1;
+
+    function rebuildImageRandomOrder() {
+      const arr = imageSlides.map((_, i) => i);
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
+      }
+      _imageRandomIndices = arr;
+    }
+
+    function getOrderedImageSlides() {
+      if (imagePlayOrderMode !== 'random' || !imageSlides.length) return imageSlides;
+      if (_imageRandomIndices.length !== imageSlides.length) rebuildImageRandomOrder();
+      return _imageRandomIndices.map(i => imageSlides[i]).filter(Boolean);
+    }
+
+    function setImagePlayOrderMode(mode) {
+      imagePlayOrderMode = (mode === 'random') ? 'random' : 'sequential';
+      if (imagePlayOrderMode === 'random') rebuildImageRandomOrder();
+      const bSeq = document.getElementById('btnImgOrderSeq');
+      const bRnd = document.getElementById('btnImgOrderRnd');
+      const bShuf = document.getElementById('btnImgReshuffle');
+      if (bSeq) bSeq.className = imagePlayOrderMode === 'sequential'
+        ? 'px-2.5 py-1 rounded-md bg-blue-600 text-white font-extrabold transition'
+        : 'px-2.5 py-1 rounded-md bg-slate-800 text-slate-300 hover:bg-slate-700 font-bold transition';
+      if (bRnd) bRnd.className = imagePlayOrderMode === 'random'
+        ? 'px-2.5 py-1 rounded-md bg-purple-600 text-white font-extrabold transition'
+        : 'px-2.5 py-1 rounded-md bg-slate-800 text-slate-300 hover:bg-slate-700 font-bold transition';
+      if (bShuf) bShuf.classList.toggle('hidden', imagePlayOrderMode !== 'random');
+      renderImageStrip();
+      refreshPreviewMode();
+    }
+
+    function reshuffleImageOrder() {
+      if (!imageSlides.length) return;
+      rebuildImageRandomOrder();
+      renderImageStrip();
+      refreshPreviewMode();
+    }
+
+    function triggerInsertImageAfter(idx) {
+      _insertImageAfterIdx = idx;
+      const inp = document.getElementById('insertSingleImageInput');
+      if (inp) { inp.value = ''; inp.click(); }
+    }
+
+    function handleSingleImageInsert(file) {
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        if (imagePlayOrderMode === 'random') rebuildImageRandomOrder();
+        renderImageStrip();
+        refreshPreviewMode();
+      };
+      img.src = url;
+      const insertAt = (_insertImageAfterIdx >= 0 && _insertImageAfterIdx < imageSlides.length) ? _insertImageAfterIdx + 1 : imageSlides.length;
+      imageSlides.splice(insertAt, 0, { name: file.name, url, img, file });
+      _insertImageAfterIdx = -1;
+      if (imagePlayOrderMode === 'random') rebuildImageRandomOrder();
+      renderImageStrip();
+      refreshPreviewMode();
+    }
+
     function clearImages() {
       imageSlides.forEach(s => URL.revokeObjectURL(s.url));
       imageSlides = [];
+      _imageRandomIndices = [];
       renderImageStrip();
       refreshPreviewMode();
     }
 
     function renderImageStrip() {
       const strip = document.getElementById('imageThumbStrip');
+      if (!strip) return;
       if (!imageSlides.length) {
-        strip.innerHTML = 'PC 폴더에서 이미지를 끌어다 놓거나 [+ 이미지 추가]를 누르세요. (썸네일 클릭 시 개별 교체·순서 이동 가능)';
+        strip.innerHTML = 'PC 폴더에서 이미지를 끌어다 놓거나 [+ 이미지 추가]를 누르세요. (썸네일 클릭 시 개별 교체·순서 이동·삽입·삭제 가능)';
         return;
       }
-      strip.innerHTML = imageSlides.map((s, idx) => `
-        <div class="relative shrink-0 w-20 rounded-lg overflow-hidden border border-slate-700 bg-slate-900 group">
-          <img src="${s.url}" onclick="triggerReplaceImage(${idx})" class="w-full h-12 object-cover cursor-pointer hover:opacity-80" title="${s.name} (클릭해 이미지 교체)" />
-          <span class="absolute top-0 left-0 px-1 bg-black/75 text-[9px] font-bold text-white">${idx+1}</span>
-          <div class="flex items-center justify-between bg-slate-950 px-1 py-0.5 text-[9px]">
-            <button type="button" onclick="moveImageSlide(${idx}, -1)" class="text-slate-300 hover:text-white" title="앞으로">◀</button>
-            <button type="button" onclick="triggerReplaceImage(${idx})" class="text-cyan-300 hover:text-white" title="교체">🔄</button>
-            <button type="button" onclick="removeImageSlide(${idx})" class="text-rose-400 hover:text-white" title="삭제">✕</button>
-            <button type="button" onclick="moveImageSlide(${idx}, 1)" class="text-slate-300 hover:text-white" title="뒤로">▶</button>
+      if (imagePlayOrderMode === 'random' && _imageRandomIndices.length !== imageSlides.length) {
+        rebuildImageRandomOrder();
+      }
+      strip.innerHTML = imageSlides.map((s, idx) => {
+        const rndPos = imagePlayOrderMode === 'random' ? (_imageRandomIndices.indexOf(idx) + 1) : 0;
+        return `
+        <div class="relative shrink-0 w-[104px] rounded-xl overflow-hidden border border-slate-700 hover:border-emerald-400 bg-slate-900 group transition-colors shadow">
+          <img src="${s.url}" onclick="triggerReplaceImage(${idx})" class="w-full h-16 object-cover cursor-pointer hover:opacity-85" title="${s.name} (클릭해 이미지 교체)" />
+          <span class="absolute top-1 left-1 px-1.5 py-0.5 rounded bg-black/80 text-[10px] font-extrabold text-white">${idx+1}</span>
+          ${rndPos ? `<span class="absolute top-1 right-1 px-1 py-0.5 rounded bg-purple-700/90 text-[9px] font-bold text-white" title="랜덤 재생 순서">🎲${rndPos}</span>` : ''}
+          <div class="px-1.5 py-0.5 text-[9px] text-slate-300 truncate bg-slate-950/90" title="${s.name}">${s.name}</div>
+          <div class="flex items-center justify-between bg-slate-950 px-1 py-1 text-[10px] border-t border-slate-800">
+            <button type="button" onclick="moveImageSlide(${idx}, -1)" class="text-slate-300 hover:text-white px-0.5" title="앞으로 이동">◀</button>
+            <button type="button" onclick="triggerInsertImageAfter(${idx})" class="text-emerald-400 hover:text-emerald-200 px-0.5 font-bold" title="이 뒤에 이미지 추가">＋</button>
+            <button type="button" onclick="triggerReplaceImage(${idx})" class="text-cyan-300 hover:text-white px-0.5" title="개별 교체">🔄</button>
+            <button type="button" onclick="removeImageSlide(${idx})" class="text-rose-400 hover:text-rose-200 px-0.5 font-bold" title="개별 삭제">✕</button>
+            <button type="button" onclick="moveImageSlide(${idx}, 1)" class="text-slate-300 hover:text-white px-0.5" title="뒤로 이동">▶</button>
           </div>
         </div>
-      `).join('');
+      `;
+      }).join('');
     }
 
     function updateImageLayoutLabel() {
@@ -642,7 +735,9 @@
       ctx.fillStyle = '#000000';
       ctx.fillRect(0, 0, w, h);
 
-      const n = imageSlides.length;
+      const ordered = (typeof getOrderedImageSlides === 'function') ? getOrderedImageSlides() : imageSlides;
+      const n = ordered.length;
+      if (!n) return;
       const slideDur = Math.max(1, dur / n);
       const fadeSec = Math.min(2.0, slideDur * 0.25);
       const idx = Math.min(n - 1, Math.floor(t / slideDur));
@@ -651,11 +746,11 @@
 
       ctx.save();
       ctx.globalAlpha = 1;
-      drawCoverImage(ctx, imageSlides[idx].img, w, h, progress, idx % 2 === 0 ? 1 : -1);
+      drawCoverImage(ctx, ordered[idx].img, w, h, progress, idx % 2 === 0 ? 1 : -1);
       if (idx < n - 1 && localT > slideDur - fadeSec) {
         const alpha = Math.min(1, (localT - (slideDur - fadeSec)) / fadeSec);
         ctx.globalAlpha = alpha;
-        drawCoverImage(ctx, imageSlides[idx + 1].img, w, h, 0, (idx + 1) % 2 === 0 ? 1 : -1);
+        drawCoverImage(ctx, ordered[idx + 1].img, w, h, 0, (idx + 1) % 2 === 0 ? 1 : -1);
       }
       ctx.restore();
     }
@@ -2106,6 +2201,44 @@
       } else if (typeof parseLyricsOnly === 'function') {
         parseLyricsOnly();
       }
+    }
+  </script>
+
+  <script>
+    let _imgDragActive = false;
+    let _imgDragStartY = 0;
+    let _imgDragStartH = 0;
+
+    function startImageBoxDrag(e) {
+      const strip = document.getElementById('imageThumbStrip');
+      if (!strip) return;
+      _imgDragActive = true;
+      _imgDragStartY = (e.touches && e.touches[0]) ? e.touches[0].clientY : e.clientY;
+      _imgDragStartH = strip.getBoundingClientRect().height;
+      document.body.style.userSelect = 'none';
+      window.addEventListener('mousemove', onImageBoxDragMove);
+      window.addEventListener('mouseup', stopImageBoxDrag);
+      window.addEventListener('touchmove', onImageBoxDragMove, { passive: false });
+      window.addEventListener('touchend', stopImageBoxDrag);
+    }
+
+    function onImageBoxDragMove(e) {
+      if (!_imgDragActive) return;
+      if (e.cancelable) e.preventDefault();
+      const strip = document.getElementById('imageThumbStrip');
+      if (!strip) return;
+      const clientY = (e.touches && e.touches[0]) ? e.touches[0].clientY : e.clientY;
+      const nextH = Math.max(108, Math.min(window.innerHeight * 0.75, _imgDragStartH + (clientY - _imgDragStartY)));
+      strip.style.height = nextH + 'px';
+    }
+
+    function stopImageBoxDrag() {
+      _imgDragActive = false;
+      document.body.style.userSelect = '';
+      window.removeEventListener('mousemove', onImageBoxDragMove);
+      window.removeEventListener('mouseup', stopImageBoxDrag);
+      window.removeEventListener('touchmove', onImageBoxDragMove);
+      window.removeEventListener('touchend', stopImageBoxDrag);
     }
   </script>
 </body>
