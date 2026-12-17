@@ -102,13 +102,19 @@
                   <input type="file" id="lyricFileInput" accept=".txt,.srt,.lrc" class="hidden" onchange="handleLyricFile(this.files[0])" />
                 </div>
               </div>
-              <textarea id="rawLyricsInput" rows="5" oninput="handleRawLyricsTyping()" placeholder="여기에 가사를 입력·수정하거나 PC의 TXT/SRT/LRC 파일을 끌어다 놓으세요." class="w-full min-h-[108px] resize-y rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-slate-100 focus:border-blue-500 focus:outline-none leading-relaxed transition-all"></textarea>
+              <div class="flex flex-col">
+                <textarea id="rawLyricsInput" rows="6" oninput="handleRawLyricsTyping()" placeholder="여기에 가사·나레이션을 입력·수정하거나 PC의 TXT/SRT/LRC 파일을 끌어다 놓으세요." class="w-full min-h-[120px] max-h-[82vh] resize-y rounded-t-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-slate-100 focus:border-blue-500 focus:outline-none leading-relaxed transition-colors"></textarea>
+                <div id="lyricResizeHandle" onmousedown="startLyricBoxDrag(event)" ontouchstart="startLyricBoxDrag(event)" class="h-3.5 rounded-b-xl bg-slate-900 hover:bg-blue-900/60 border-x border-b border-slate-700 flex items-center justify-center cursor-ns-resize select-none transition-colors" title="마우스로 위·아래 드래그하여 가사 입력창 높이를 조절하세요">
+                  <span class="text-[9px] tracking-widest text-slate-400 font-bold">⋯ ⋯ 마우스로 위·아래 드래그하여 높이 조절 ⋯ ⋯</span>
+                </div>
+              </div>
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <label class="inline-flex items-center gap-1.5 text-[11px] text-slate-400 cursor-pointer select-none">
-                  <input type="checkbox" id="stripMetaTagsCheck" checked class="w-3.5 h-3.5 rounded accent-blue-500" />
-                  <span><code class="text-amber-300">[Verse]</code> 등 메타태그 자동 제외</span>
+                  <input type="checkbox" id="stripMetaTagsCheck" checked onchange="syncModifiedTextToCues(true)" class="w-3.5 h-3.5 rounded accent-blue-500" />
+                  <span><code class="text-amber-300">[Verse]</code> · <code class="text-amber-300">[컷 1 | 0:00~0:10]</code> 자동 제외</span>
                 </label>
                 <div class="flex flex-wrap items-center gap-1.5">
+                  <button type="button" onclick="openPureTextExtractModal()" class="px-2.5 py-1.5 rounded-lg bg-purple-900/80 hover:bg-purple-800 border border-purple-500/50 text-[11px] font-bold text-purple-100 transition" title="대괄호 [메타태그] 및 [컷 1 | 0:00~0:10] 등을 삭제하고 순수 가사·대사만 추출합니다">🧹 순수 텍스트만 추출</button>
                   <button type="button" onclick="syncModifiedTextToCues()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-emerald-300 transition">✏️ 수정된 가사만 반영</button>
                   <button type="button" onclick="parseLyricsOnly()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition">시간표로 가져오기</button>
                   <button type="button" onclick="autoSyncLyrics()" class="px-3.5 py-1.5 rounded-lg bg-[#1D63DC] hover:bg-blue-600 text-white text-xs font-extrabold shadow transition">⚡ 오디오 분석 · 자동 싱크</button>
@@ -482,13 +488,30 @@
     }
 
     let _rawTypingTimer = null;
+    function stripBracketTagsFromText(text) {
+      return String(text || '')
+        .split('\n')
+        .map(line => {
+          // Remove all [ ... ] metadata & cut/timecode tags such as [Verse 1], [Chorus], [컷 1 | 0:00~0:10], [00:12.5]
+          const cleaned = line
+            .replace(/\[[^\]]*\]/g, '')
+            .replace(/^[\s\-·•]+(?=\S)/, (m) => m.includes('-') || m.includes('·') || m.includes('•') ? m : '')
+            .replace(/\s{2,}/g, ' ')
+            .trim();
+          return cleaned;
+        })
+        .filter(Boolean)
+        .join('\n');
+    }
+
     function handleRawLyricsTyping() {
       clearTimeout(_rawTypingTimer);
       _rawTypingTimer = setTimeout(() => {
         const raw = document.getElementById('rawLyricsInput').value.trim();
         if (!raw) return;
         if (!cues.length) parseLyricsOnly();
-      }, 300);
+        else syncModifiedTextToCues(true);
+      }, 280);
     }
 
     function refreshPreviewMode() {
@@ -995,11 +1018,14 @@
       }
     }
 
-    function syncModifiedTextToCues() {
+    function syncModifiedTextToCues(silent) {
       const raw = document.getElementById('rawLyricsInput').value.trim();
       if (!raw) return;
       const stripMeta = document.getElementById('stripMetaTagsCheck')?.checked;
-      const lines = raw.split('\n').map(l => l.trim()).filter(Boolean).filter(l => !stripMeta || !/^\[.*\]$/.test(l));
+      const lines = raw
+        .split('\n')
+        .map(l => stripMeta ? l.replace(/\[[^\]]*\]/g, '').replace(/\s{2,}/g, ' ').trim() : l.trim())
+        .filter(Boolean);
       if (!cues.length) { parseLyricsOnly(); return; }
       const minLen = Math.min(cues.length, lines.length);
       for (let i = 0; i < minLen; i++) cues[i].text = lines[i];
@@ -1016,6 +1042,7 @@
       const t = videoEl.currentTime || 0;
       const cur = cues.find(c => t >= c.start && t <= c.end);
       if (cur) { liveSubText.textContent = cur.text; liveSubText.classList.remove('hidden'); }
+      if (!silent && typeof showStatus === 'function') showStatus('수정된 텍스트가 [3. 구간별 부분 수동 미세 조정]에도 반영되었습니다.', 'ok');
     }
 
     function handleDragOver(e, el) {
@@ -1960,6 +1987,125 @@
         }
       }
       applyExtractedCues(segs, '무료 보컬 구간 분할');
+    }
+  </script>
+
+  <!-- 순수 가사 · 나레이션 텍스트 추출 확인 모달 -->
+  <div id="pureTextExtractModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+    <div class="w-full max-w-lg rounded-2xl bg-slate-900 border border-purple-500/50 shadow-2xl p-5 space-y-4 text-slate-100">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h3 class="text-sm font-extrabold text-purple-200 flex items-center gap-2">🧹 순수 가사 · 나레이션 텍스트만 추출</h3>
+        <button type="button" onclick="closePureTextExtractModal()" class="text-slate-400 hover:text-white text-lg leading-none">&times;</button>
+      </div>
+      <div class="text-xs text-slate-300 leading-relaxed space-y-2">
+        <p><code class="text-amber-300">[Verse]</code>, <code class="text-amber-300">[Chorus]</code> 등 메타태그와 <code class="text-amber-300">[컷 1 | 0:00~0:10]</code> 같은 나레이션 컷·시간 태그를 모두 삭제하고 <strong>순수 가사·대사 텍스트만 추출</strong>하여 적용하시겠습니까?</p>
+        <p id="pureExtractSelectionInfo" class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 text-[11px] text-cyan-300"></p>
+        <p class="text-[11px] text-emerald-300">※ 추출 적용 즉시 <strong>[3. 구간별 부분 수동 미세 조정]</strong> 표의 자막 텍스트도 함께 자동 갱신됩니다.</p>
+      </div>
+      <div class="flex flex-col sm:flex-row gap-2 pt-1">
+        <button type="button" id="btnExtractSelectedOnly" onclick="applyPureTextExtraction('selection')" class="flex-1 py-2.5 px-3 rounded-xl bg-cyan-600 hover:bg-cyan-500 disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold text-xs transition">
+          ✂️ 드래그(선택) 영역만 추출
+        </button>
+        <button type="button" onclick="applyPureTextExtraction('all')" class="flex-1 py-2.5 px-3 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-extrabold text-xs transition">
+          ✨ 전체 텍스트 추출 적용
+        </button>
+        <button type="button" onclick="closePureTextExtractModal()" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs transition">
+          취소
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let _lyricDragActive = false;
+    let _lyricDragStartY = 0;
+    let _lyricDragStartH = 0;
+
+    function startLyricBoxDrag(e) {
+      const ta = document.getElementById('rawLyricsInput');
+      if (!ta) return;
+      _lyricDragActive = true;
+      _lyricDragStartY = (e.touches && e.touches[0]) ? e.touches[0].clientY : e.clientY;
+      _lyricDragStartH = ta.getBoundingClientRect().height;
+      document.body.style.userSelect = 'none';
+      window.addEventListener('mousemove', onLyricBoxDragMove);
+      window.addEventListener('mouseup', stopLyricBoxDrag);
+      window.addEventListener('touchmove', onLyricBoxDragMove, { passive: false });
+      window.addEventListener('touchend', stopLyricBoxDrag);
+    }
+
+    function onLyricBoxDragMove(e) {
+      if (!_lyricDragActive) return;
+      if (e.cancelable) e.preventDefault();
+      const ta = document.getElementById('rawLyricsInput');
+      if (!ta) return;
+      const clientY = (e.touches && e.touches[0]) ? e.touches[0].clientY : e.clientY;
+      const nextH = Math.max(120, Math.min(window.innerHeight * 0.82, _lyricDragStartH + (clientY - _lyricDragStartY)));
+      ta.style.height = nextH + 'px';
+    }
+
+    function stopLyricBoxDrag() {
+      _lyricDragActive = false;
+      document.body.style.userSelect = '';
+      window.removeEventListener('mousemove', onLyricBoxDragMove);
+      window.removeEventListener('mouseup', stopLyricBoxDrag);
+      window.removeEventListener('touchmove', onLyricBoxDragMove);
+      window.removeEventListener('touchend', stopLyricBoxDrag);
+    }
+
+    function openPureTextExtractModal() {
+      const ta = document.getElementById('rawLyricsInput');
+      if (!ta || !ta.value.trim()) {
+        alert('먼저 가사 또는 나레이션 텍스트를 입력해 주세요.');
+        return;
+      }
+      const start = ta.selectionStart || 0;
+      const end = ta.selectionEnd || 0;
+      const hasSel = end > start;
+      const infoEl = document.getElementById('pureExtractSelectionInfo');
+      const selBtn = document.getElementById('btnExtractSelectedOnly');
+      if (selBtn) selBtn.disabled = !hasSel;
+      if (infoEl) {
+        if (hasSel) {
+          const selText = ta.value.slice(start, end);
+          const tagMatches = selText.match(/\[[^\]]*\]/g) || [];
+          infoEl.textContent = `마우스로 드래그한 선택 영역(${selText.length}자)에서 대괄호 태그 ${tagMatches.length}건을 감지했습니다. 선택 영역만 변환하거나 전체 텍스트를 변환할 수 있습니다.`;
+        } else {
+          const tagMatches = ta.value.match(/\[[^\]]*\]/g) || [];
+          infoEl.textContent = `현재 전체 텍스트(${ta.value.length}자)에서 대괄호 태그 ${tagMatches.length}건을 감지했습니다. (일부만 변환하려면 창에서 마우스로 드래그한 뒤 이 버튼을 눌러 주세요.)`;
+        }
+      }
+      const modal = document.getElementById('pureTextExtractModal');
+      if (modal) modal.classList.remove('hidden');
+    }
+
+    function closePureTextExtractModal() {
+      const modal = document.getElementById('pureTextExtractModal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function applyPureTextExtraction(mode) {
+      const ta = document.getElementById('rawLyricsInput');
+      if (!ta) return;
+      const start = ta.selectionStart || 0;
+      const end = ta.selectionEnd || 0;
+      if (mode === 'selection' && end > start) {
+        const before = ta.value.slice(0, start);
+        const selected = ta.value.slice(start, end);
+        const after = ta.value.slice(end);
+        const cleanedSel = stripBracketTagsFromText(selected);
+        ta.value = before + cleanedSel + after;
+        ta.focus();
+        ta.setSelectionRange(start, start + cleanedSel.length);
+      } else {
+        ta.value = stripBracketTagsFromText(ta.value);
+      }
+      closePureTextExtractModal();
+      if (typeof cues !== 'undefined' && Array.isArray(cues) && cues.length > 0) {
+        syncModifiedTextToCues(true);
+      } else if (typeof parseLyricsOnly === 'function') {
+        parseLyricsOnly();
+      }
     }
   </script>
 </body>
