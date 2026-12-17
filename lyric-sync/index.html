@@ -36,7 +36,7 @@
         <button type="button" onclick="scrollToHistory()" class="px-3 py-1.5 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-600 text-cyan-300 text-xs font-bold transition">🕒 작업 히스토리 (<span id="historyCountBadge">0</span>)</button>
         <button type="button" onclick="loadSampleAutumnLetter()" class="px-3 py-1.5 rounded-full bg-indigo-600/80 hover:bg-indigo-500 text-white text-xs font-bold transition">🍂 가을 아침의 연애편지 샘플</button>
         <a href="https://www.naia.kr/" class="px-3.5 py-1.5 rounded-full bg-[#F7A81B] text-[#0A2246] text-xs font-extrabold hover:bg-amber-400 transition">NAIA 홈 ↗</a>
-        <span class="ml-1 text-[10px] font-medium text-slate-400/60 select-none whitespace-nowrap">version 7.1.17</span>
+        <span class="ml-1 text-[10px] font-medium text-slate-400/60 select-none whitespace-nowrap">version 7.1.18</span>
       </div>
     </div>
   </header>
@@ -375,7 +375,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex flex-wrap items-center gap-2">
             <span class="text-xs font-extrabold text-fuchsia-300">🎙️ 자막 → TTS 음성 나레이션 · BGM/TTS 믹싱 · MP4 합성</span>
-            <span class="px-2 py-0.5 rounded-full bg-fuchsia-950/80 border border-fuchsia-500/40 text-[10px] font-bold text-fuchsia-200">version 7.1.17</span>
+            <span class="px-2 py-0.5 rounded-full bg-fuchsia-950/80 border border-fuchsia-500/40 text-[10px] font-bold text-fuchsia-200">version 7.1.18</span>
           </div>
           <span id="ttsStatusLabel" class="text-[11px] font-bold text-slate-400">대기 중</span>
         </div>
@@ -385,8 +385,8 @@
           <div class="lg:col-span-2">
             <label class="block text-[11px] text-slate-400 mb-1">음성 엔진</label>
             <select id="ttsEngineSelect" onchange="onTtsEngineChange()" class="w-full px-2 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white font-bold">
-              <option value="browser">브라우저 내장 (무료 테스트)</option>
-              <option value="openai">OpenAI TTS (MP4 합성 가능)</option>
+              <option value="browser" selected>브라우저 내장 (무료 · API키 불필요)</option>
+              <option value="openai">OpenAI TTS (추후 업그레이드 · API키 필요)</option>
             </select>
           </div>
           <div class="lg:col-span-2">
@@ -2514,7 +2514,10 @@
       const pitchEl = document.getElementById('ttsPitchRange');
       const bgmEl = document.getElementById('bgmMixVolRange');
       const ttsEl = document.getElementById('ttsMixVolRange');
-      if (engEl && (s.engine === 'browser' || s.engine === 'openai')) engEl.value = s.engine;
+      const _savedOpenAiKey = (localStorage.getItem('naia_openai_tts_key') || '').trim();
+      if (engEl) {
+        engEl.value = (s.engine === 'openai' && _savedOpenAiKey) ? 'openai' : 'browser';
+      }
       if (gEl && ['all', 'female', 'male'].includes(s.gender)) gEl.value = s.gender;
       if (rateEl && isFinite(s.rate)) {
         rateEl.value = String(s.rate);
@@ -2612,7 +2615,7 @@
           list = koVoices.length ? koVoices : sorted;
           _ttsMalePitchFallback = true;
           if (hintEl) {
-            hintEl.textContent = '⚠ 현재 브라우저는 한국어 남성 성우가 없어 낮은 남성 톤(피치 자동 보정)을 적용합니다. 자연스러운 남성 성우는 MS Edge(InJoon/Hyunsu) 또는 OpenAI TTS를 권장합니다.';
+            hintEl.textContent = '💡 API 키 없이 바로 쓸 수 있는 무료 남성 톤 보정 프리셋(라디오톤·다큐톤·표준·감성)이 자동 적용되었습니다. 향후 더 자연스러운 음질이 필요하시면 MS Edge 또는 OpenAI TTS로 업그레이드하실 수 있습니다.';
             hintEl.classList.remove('hidden');
           }
         } else {
@@ -2627,15 +2630,26 @@
         sel.innerHTML = '<option value="">기본 시스템 성우</option>';
         return;
       }
-      sel.innerHTML = list.map(v => {
-        const g = guessVoiceGender(v);
-        const gTag = _ttsMalePitchFallback
-          ? ' [남성 톤 보정]'
-          : (g === 'female' ? ' [여성]' : (g === 'male' ? ' [남성]' : ''));
-        const koTag = /^ko/i.test(v.lang || '') ? '🇰🇷 ' : '';
-        return `<option value="${escapeHtml(v.voiceURI)}">${koTag}${escapeHtml(v.name)}${gTag} (${escapeHtml(v.lang)})</option>`;
-      }).join('');
-      if (desiredVal && list.some(v => v.voiceURI === desiredVal)) {
+      if (_ttsMalePitchFallback && list.length) {
+        const baseV = list[0];
+        const vUri = escapeHtml(baseV.voiceURI);
+        const malePresets = [
+          { key: `${baseV.voiceURI}::male_radio`, label: `👨 부드러운 라디오톤 남성 (무료 · 톤 보정)`, pm: '0.72', rm: '0.96' },
+          { key: `${baseV.voiceURI}::male_doc`, label: `👨 묵직한 다큐 내레이션 남성 (무료 · 저음)`, pm: '0.60', rm: '0.93' },
+          { key: `${baseV.voiceURI}::male_clear`, label: `👨 깔끔하고 또렷한 남성 (무료 · 표준)`, pm: '0.78', rm: '1.02' },
+          { key: `${baseV.voiceURI}::male_story`, label: `👨 스토리텔링 감성 남성 (무료 · 중저음)`, pm: '0.68', rm: '0.95' }
+        ];
+        sel.innerHTML = malePresets.map(p => `<option value="${escapeHtml(p.key)}" data-pitch-mul="${p.pm}" data-rate-mul="${p.rm}">${p.label}</option>`).join('');
+      } else {
+        sel.innerHTML = list.map(v => {
+          const g = guessVoiceGender(v);
+          const gTag = g === 'female' ? ' [여성]' : (g === 'male' ? ' [남성]' : '');
+          const koTag = /^ko/i.test(v.lang || '') ? '🇰🇷 ' : '';
+          return `<option value="${escapeHtml(v.voiceURI)}" data-pitch-mul="1" data-rate-mul="1">${koTag}${escapeHtml(v.name)}${gTag} (${escapeHtml(v.lang)})</option>`;
+        }).join('');
+      }
+      const hasExact = Array.from(sel.options).some(o => o.value === desiredVal);
+      if (desiredVal && hasExact) {
         sel.value = desiredVal;
       } else {
         sel.selectedIndex = 0;
@@ -2797,25 +2811,70 @@
       }
     }
 
+    let _liveSpeakTimer = null;
+
     function stopLiveCueTtsFollower() {
       _lastSpokenCueIdx = -1;
+      if (_liveSpeakTimer) { clearTimeout(_liveSpeakTimer); _liveSpeakTimer = null; }
       try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
+    }
+
+    function getSelectedPresetPitchMul() {
+      const sel = document.getElementById('ttsVoiceSelect');
+      const opt = sel && sel.selectedOptions ? sel.selectedOptions[0] : null;
+      const pm = opt ? parseFloat(opt.getAttribute('data-pitch-mul') || '1') : 1;
+      return isFinite(pm) ? pm : 1;
+    }
+
+    function getSelectedPresetRateMul() {
+      const sel = document.getElementById('ttsVoiceSelect');
+      const opt = sel && sel.selectedOptions ? sel.selectedOptions[0] : null;
+      const rm = opt ? parseFloat(opt.getAttribute('data-rate-mul') || '1') : 1;
+      return isFinite(rm) ? rm : 1;
     }
 
     function speakLiveCueAtIndex(idx) {
       if (!('speechSynthesis' in window) || !cues[idx]) return;
       const text = String(cues[idx].text || '').trim();
       if (!text) return;
+
+      if (_liveSpeakTimer) { clearTimeout(_liveSpeakTimer); _liveSpeakTimer = null; }
       try { window.speechSynthesis.cancel(); } catch (e) {}
-      const u = new SpeechSynthesisUtterance(text);
-      const voice = getSelectedTtsVoice();
-      if (voice) { u.voice = voice; u.lang = voice.lang || 'ko-KR'; }
-      else u.lang = 'ko-KR';
-      u.rate = parseFloat(document.getElementById('ttsRateRange')?.value || '1.0');
-      const basePitch = parseFloat(document.getElementById('ttsPitchRange')?.value || '1.0');
-      u.pitch = getEffectivePitch(basePitch);
-      u.volume = Math.min(1, parseFloat(document.getElementById('ttsMixVolRange')?.value || '100') / 100);
-      try { window.speechSynthesis.speak(u); } catch (e) {}
+
+      // Chrome infamous bug fix: short delay + resume() after cancel() so speech is NEVER silently dropped
+      _liveSpeakTimer = setTimeout(() => {
+        _liveSpeakTimer = null;
+        if (videoEl && videoEl.paused && !window._liveExportTtsActive) return;
+        const u = new SpeechSynthesisUtterance(text);
+        const voice = getSelectedTtsVoice();
+        if (voice) { u.voice = voice; u.lang = voice.lang || 'ko-KR'; }
+        else { u.lang = 'ko-KR'; }
+        const baseRate = parseFloat(document.getElementById('ttsRateRange')?.value || '1.0');
+        const basePitch = parseFloat(document.getElementById('ttsPitchRange')?.value || '1.0');
+        u.rate = Math.max(0.5, Math.min(2.0, baseRate * getSelectedPresetRateMul()));
+        u.pitch = getEffectivePitch(basePitch);
+        const ttsPct = parseFloat(document.getElementById('ttsMixVolRange')?.value ?? '100');
+        u.volume = Math.max(0, Math.min(1, ttsPct / 100));
+        u.onstart = () => {
+          setTtsStatus(`🎙️ ${idx + 1}번 컷 성우 동시 출력 중...`, 'active');
+        };
+        u.onerror = () => {
+          // Retry once without explicit voice object if browser rejected voiceURI
+          try {
+            const retry = new SpeechSynthesisUtterance(text);
+            retry.lang = 'ko-KR';
+            retry.rate = u.rate;
+            retry.pitch = u.pitch;
+            retry.volume = u.volume;
+            window.speechSynthesis.resume();
+            window.speechSynthesis.speak(retry);
+          } catch (e2) {}
+        };
+        try {
+          window.speechSynthesis.resume();
+          window.speechSynthesis.speak(u);
+        } catch (e) {}
+      }, 60);
     }
 
     function checkLiveCueTtsSync(t) {
@@ -2824,7 +2883,9 @@
       if (ttsEl && ttsEl.src) return; // Mixed MP3/WAV track handles audio directly
       if (!_liveTtsEnabledDuringPlayback && !window._liveExportTtsActive) return;
       if (!Array.isArray(cues) || !cues.length) return;
-      const idx = cues.findIndex(c => t >= c.start && t <= c.end);
+      let idx = cues.findIndex(c => t >= c.start && t <= c.end);
+      // If slightly before cue 0 (e.g. t=0.0, cue0.start=0.1), still start smoothly with cue 0
+      if (idx === -1 && t >= 0 && t <= Math.max(0.5, cues[0].start)) idx = 0;
       if (idx === -1) return;
       if (idx === _lastSpokenCueIdx) return;
       _lastSpokenCueIdx = idx;
@@ -2833,35 +2894,53 @@
 
     function getEffectivePitch(basePitch) {
       const gender = document.getElementById('ttsGenderSelect')?.value || 'all';
+      const presetMul = getSelectedPresetPitchMul();
+      const val = basePitch * presetMul;
       if (gender === 'male' && _ttsMalePitchFallback) {
-        return Math.max(0.5, Math.min(0.76, basePitch * 0.72));
+        return Math.max(0.5, Math.min(0.82, val));
       }
-      return basePitch;
+      return Math.max(0.5, Math.min(1.8, val));
     }
 
     function previewMixedBgmAndTts() {
       const ttsEl = document.getElementById('ttsMixedAudioEl');
+      if (!cues.length && document.getElementById('rawLyricsInput')?.value.trim()) {
+        autoSyncLyrics();
+      }
       if (!videoEl.src && !(ttsEl && ttsEl.src) && !cues.length) {
-        alert('먼저 MP3/MP4 배경음악 또는 TTS 음성 파일을 불러와 주세요.');
+        alert('먼저 MP3/MP4 배경음악 또는 자막/TTS 음성 파일을 불러와 주세요.');
         return;
       }
       if (typeof saveTtsSettings === 'function') saveTtsSettings(false);
       stopLiveCueTtsFollower();
       _liveTtsEnabledDuringPlayback = true;
       applyMixerVolumes();
-      if (videoEl.src) {
-        videoEl.currentTime = 0;
-        videoEl.play().catch(() => {});
-      }
       if (ttsEl && ttsEl.src) {
+        if (videoEl.src) {
+          videoEl.currentTime = 0;
+          videoEl.play().catch(() => {});
+        }
         ttsEl.currentTime = 0;
         ttsEl.play().catch(() => {});
         setTtsStatus('배경음악 + 합성 TTS 음성 동시 재생 중 (음량 슬라이더 실시간 조절 가능)', 'active');
       } else if (cues.length && 'speechSynthesis' in window) {
-        setTtsStatus('배경음악 + 브라우저 성우 실시간 동시 재생 중 (MP4 저장용 합성은 OpenAI TTS/파일 첨부 권장)', 'active');
-        setTimeout(() => checkLiveCueTtsSync(videoEl.currentTime || 0), 80);
-      } else {
-        setTtsStatus('배경음악만 재생 중 (자막을 입력하거나 TTS 트랙을 첨부해 주세요)', 'active');
+        if (videoEl.src) {
+          videoEl.currentTime = 0;
+          // Play event will trigger checkLiveCueTtsSync(0) cleanly without double-cancel!
+          videoEl.play().catch(() => {
+            _lastSpokenCueIdx = 0;
+            speakLiveCueAtIndex(0);
+          });
+        } else {
+          // Even without BGM, play cue 0 aloud immediately
+          _lastSpokenCueIdx = 0;
+          speakLiveCueAtIndex(0);
+        }
+        setTtsStatus('배경음악 + 무료 브라우저 성우 동시 재생 시작...', 'active');
+      } else if (videoEl.src) {
+        videoEl.currentTime = 0;
+        videoEl.play().catch(() => {});
+        setTtsStatus('배경음악만 재생 중 (자막을 먼저 입력해 주세요)', 'active');
       }
     }
 
@@ -2871,7 +2950,8 @@
       const sel = document.getElementById('ttsVoiceSelect');
       const uri = sel ? sel.value : '';
       if (uri) {
-        const matched = _ttsVoicesCache.find(v => v.voiceURI === uri);
+        const baseUri = String(uri).split('::')[0];
+        const matched = _ttsVoicesCache.find(v => v.voiceURI === baseUri);
         if (matched) return matched;
       }
       return _ttsVoicesCache.find(v => /^ko/i.test(v.lang || '')) || _ttsVoicesCache[0] || null;
@@ -2954,7 +3034,10 @@
         u.onend = done;
         u.onerror = done;
         try {
-          window.speechSynthesis.speak(u);
+          window.speechSynthesis.resume();
+          setTimeout(() => {
+            try { window.speechSynthesis.resume(); window.speechSynthesis.speak(u); } catch (e2) { done(); }
+          }, 40);
         } catch (e) {
           done();
         }
