@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI 글쓰기 기획과 초고 작성 — 프롬프트 실습 | NAIA.KR</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800;900&display=swap');
+    body { font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif; background: #F8FAFC; color: #0F172A; }
+    .ws-ph {
+      display: inline;
+      padding: 1px 6px;
+      border-radius: 6px;
+      background: #dbeafe;
+      color: #1e40af;
+      font-weight: 700;
+      border-bottom: 2px dashed #2563eb;
+      outline: none;
+    }
+    .ws-ph:focus {
+      background: #bfdbfe;
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.35);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- Top Bar -->
+  <header class="bg-[#1D63DC] text-white shadow-md">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <span class="px-2.5 py-1 rounded-lg bg-white/15 font-extrabold text-xs tracking-wider">NAIA.KR</span>
+        <span class="font-extrabold text-sm sm:text-base">AI교육실습 · AI 글쓰기 기획과 초고 작성 (/writing-studio)</span>
+      </div>
+      <a href="https://www.naia.kr/" class="px-3.5 py-1.5 rounded-xl bg-[#0B1F3A] hover:bg-blue-950 text-white text-xs font-bold transition">← 메인 홈페이지</a>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 py-10 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-6xl mx-auto space-y-6">
+      <!-- Intro & Safety Notice -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <div class="text-xs font-extrabold text-[#1D63DC] uppercase tracking-widest mb-1">AI WRITING STUDIO // AI교육실습 · 2강 실습 가이드</div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900">AI 글쓰기 기획과 초고 작성 — 프롬프트 7종 모음</h1>
+            <p class="text-sm text-slate-600 mt-1">① 단계 펼치기 → ② 파란색 <code class="px-1.5 py-0.5 rounded bg-blue-50 text-blue-800 font-bold">(괄호)</code> 안을 내 이야기로 수정 → ③ <strong>복사</strong> 클릭 후 AI에 바로 붙여넣으세요.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="toggleAllWritingSteps(true)" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">모두 펼치기</button>
+            <button type="button" onclick="toggleAllWritingSteps(false)" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">모두 접기</button>
+          </div>
+        </div>
+
+        <div class="p-4 rounded-xl bg-amber-50 border border-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="text-xs text-amber-950 space-y-1">
+            <div class="font-extrabold">🛡️ 개인 이야기 안전 수칙 (실습 전 꼭 확인하세요)</div>
+            <div>실명·회사명·주소·연락처 등 식별 정보는 빼고(예: "김 과장", "그 회사"), <strong>임시 채팅(대화 기록 미보관)</strong> 사용을 권장합니다.</div>
+          </div>
+          <div class="flex flex-wrap gap-2 shrink-0">
+            <a href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl bg-[#0B1F3A] text-white text-xs font-bold hover:bg-blue-900 transition">ChatGPT 열기 ↗</a>
+            <a href="https://gemini.google.com/" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl bg-[#1E40AF] text-white text-xs font-bold hover:bg-blue-800 transition">Gemini 열기 ↗</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Courses Root -->
+      <div id="writingCoursesRoot" class="space-y-6"></div>
+
+      <!-- Deliverable & Pre-Publish Checklist -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-5">
+        <div class="border-b border-slate-100 pb-3">
+          <div class="text-xs font-extrabold text-emerald-600 uppercase tracking-widest">EXPECTED DELIVERABLES &amp; CHECKLIST // 오늘의 완성 산출물 &amp; 출간 전 점검</div>
+          <h2 class="text-xl font-extrabold text-slate-900 mt-1">실습 5단계를 완료하면 완성되는 결과물</h2>
+          <p class="text-xs text-slate-600 mt-1">재료는 내 기억 · 정리는 AI가 · 마무리는 다시 내가 합니다. 아래 체크리스트를 클릭하며 원고를 점검해 보세요.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+            <span class="px-2.5 py-0.5 rounded-full bg-[#0B1F3A] text-white text-[11px] font-bold">산출물 01 · 글감 5개</span>
+            <h3 class="font-extrabold text-slate-900 text-sm pt-1">내 인생에서 꺼낸 이야기 후보</h3>
+            <p class="text-xs text-slate-600">오늘 쓸 1개를 고르고, 나머지 4개는 실습 5에서 한 권의 책 목차로 재활용합니다.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+            <span class="px-2.5 py-0.5 rounded-full bg-[#0D2B52] text-white text-[11px] font-bold">산출물 02 · 에세이 1편</span>
+            <h3 class="font-extrabold text-slate-900 text-sm pt-1">AI 인터뷰 → 1,000자 초고 → 퇴고·윤문</h3>
+            <p class="text-xs text-slate-600">장소·사람·대사·감정이 살아 있는 나만의 1,000자 에세이 1편을 완성합니다.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+            <span class="px-2.5 py-0.5 rounded-full bg-[#1E40AF] text-white text-[11px] font-bold">산출물 03 · 책 한 권 설계</span>
+            <h3 class="font-extrabold text-slate-900 text-sm pt-1">제목 후보 · 목차 · 저자 소개 · 소개글</h3>
+            <p class="text-xs text-slate-600">시간순/주제순/메시지순 목차와 뒷표지 소개글 3종, 사실 기반 저자 소개를 완성합니다.</p>
+          </div>
+        </div>
+
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+          <div class="font-extrabold text-slate-900 text-sm">📋 출간 전 점검 여덟 가지 (클릭하여 체크)</div>
+          <div id="writingChecklist" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
+            <label class="flex items-center gap-2 p-2.5 rounded-lg bg-white border border-slate-200 cursor-pointer hover:border-blue-400"><input type="checkbox" class="rounded text-blue-600" /> <span><strong>내 경험:</strong> 장마다 내 장면 1개 이상</span></label>
+            <label class="flex items-center gap-2 p-2.5 rounded-lg bg-white border border-slate-200 cursor-pointer hover:border-blue-400"><input type="checkbox" class="rounded text-blue-600" /> <span><strong>사실 확인:</strong> 숫자·날짜·인물 확인</span></label>
+            <label class="flex items-center gap-2 p-2.5 rounded-lg bg-white border border-slate-200 cursor-pointer hover:border-blue-400"><input type="checkbox" class="rounded text-blue-600" /> <span><strong>지어낸 문장:</strong> 기억에 없는 문장 0</span></label>
+            <label class="flex items-center gap-2 p-2.5 rounded-lg bg-white border border-slate-200 cursor-pointer hover:border-blue-400"><input type="checkbox" class="rounded text-blue-600" /> <span><strong>등장인물 동의:</strong> 실명·사생활 확인</span></label>
+            <label class="flex items-center gap-2 p-2.5 rounded-lg bg-white border border-slate-200 cursor-pointer hover:border-blue-400"><input type="checkbox" class="rounded text-blue-600" /> <span><strong>차례:</strong> 쪽번호 = 실제 장 시작 쪽</span></label>
+            <label class="flex items-center gap-2 p-2.5 rounded-lg bg-white border border-slate-200 cursor-pointer hover:border-blue-400"><input type="checkbox" class="rounded text-blue-600" /> <span><strong>표지:</strong> 제목·부제·저자명 오탈자</span></label>
+            <label class="flex items-center gap-2 p-2.5 rounded-lg bg-white border border-slate-200 cursor-pointer hover:border-blue-400"><input type="checkbox" class="rounded text-blue-600" /> <span><strong>판권면:</strong> 지은이·펴낸곳·ISBN</span></label>
+            <label class="flex items-center gap-2 p-2.5 rounded-lg bg-white border border-slate-200 cursor-pointer hover:border-blue-400"><input type="checkbox" class="rounded text-blue-600" /> <span><strong>저작권:</strong> 사진·인용·글꼴 범위</span></label>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    function escapeHtml(str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    const WRITING_PRACTICE_COURSES = [
+  {
+    "title": "1교시 · AI 활용 글쓰기 기획 및 초고 작성",
+    "subtitle": "실습 1~3 · 글감 찾기 → AI 인터뷰 → 1,000자 에세이 초고 (프롬프트 1~3)",
+    "headerBg": "#0B1F3A",
+    "steps": [
+      {
+        "title": "실습 1 · 프롬프트 1/7: 글감 5개 제안받기 (8분)",
+        "tip": "괄호 안만 내 이야기로 수정 · 5개 중 1개 고르고 나머지 4개는 실습 5에서 재활용하세요.",
+        "prompt": "나는 (나이대·하는 일·살아온 곳 등을 두세 줄로) 사람이야.\n내 경험을 바탕으로 짧은 에세이를 쓰려고 해.\n아래 주제를 참고해서 내가 쓸 수 있을 만한 글감 5개를 한 줄씩 제안해줘.\n주제: 가장 기억에 남는 순간 / 나를 변화시킨 사람 / 처음 도전한 경험 / 실패했지만 지금은 웃을 수 있는 이야기 / 어린 시절 / 가족 / 꼭 기록하고 싶은 순간"
+      },
+      {
+        "title": "실습 2 · 프롬프트 2/7: AI 인터뷰로 기억 꺼내기 (12분)",
+        "tip": "핵심: \"바로 글을 작성하지 말고\" + \"질문은 한 번에 하나만\" · 답이 막히면 \"예시를 들어서 다시 물어봐줘\" 입력",
+        "prompt": "내가 고른 글감은 \"(선택한 글감)\"이야.\n바로 글을 작성하지 말고, 먼저 나의 기억을 구체적으로 떠올릴 수 있도록 인터뷰해줘.\n질문은 반드시 한 번에 하나만 하고, 내 답을 기다린 뒤 다음 질문을 해줘.\n당시 장소, 사람, 상황, 감정, 기억에 남는 말, 내가 배운 점 순서로 자연스럽게 물어봐줘."
+      },
+      {
+        "title": "실습 3 · 프롬프트 3/7: 1,000자 에세이 초고 (6분)",
+        "tip": "핵심: \"내가 말하지 않은 사실은 지어내지 말아줘\" · 초고를 소리 내어 읽고 지어낸 문장은 삭제하세요.",
+        "prompt": "지금까지 내가 답변한 내용을 바탕으로 나의 경험과 감정을 살린 1,000자 정도의 에세이를 작성해줘.\n지나치게 문학적으로 꾸미지 말고 내가 직접 이야기하는 것처럼 자연스럽게 작성해줘.\n내가 말하지 않은 사실은 지어내지 말아줘."
+      }
+    ]
+  },
+  {
+    "title": "2교시 · AI 윤문·퇴고 및 내 책 한 권 설계",
+    "subtitle": "실습 4~5 · 고칠 곳만 짚어 퇴고 → 내 말투 살린 윤문 → 제목·목차·저자 소개 (프롬프트 4~7)",
+    "headerBg": "#0D2B52",
+    "steps": [
+      {
+        "title": "실습 4 · 프롬프트 4/7: 고칠 곳만 짚어 퇴고 (10분)",
+        "tip": "핵심: 고칠 위치 + 넣을 내용 콕 짚기 · \"나머지는 그대로 유지해줘\"가 없으면 글 전체를 다시 씁니다.",
+        "prompt": "이 글의 (셋째 문단)에 \"(당시 들었던 말)\"을 넣고, 마지막에 지금 내가 그 일을 어떻게 생각하는지 두 문장으로 덧붙여줘.\n나머지 문장은 그대로 유지해줘."
+      },
+      {
+        "title": "실습 4 · 프롬프트 5/7: 내 말투 살린 윤문",
+        "tip": "핵심: 바뀐 곳을 표로 받기 → 마음에 드는 것만 반영 · 마지막 한 문장은 직접 쓰세요.",
+        "prompt": "아래 글을 윤문해줘. 맞춤법과 띄어쓰기를 바로잡고, 너무 긴 문장은 둘로 나누고, 같은 단어가 반복되면 바꿔줘.\n내 말투와 내용은 바꾸지 말고, 새로운 사실도 넣지 말아줘.\n고친 글 아래에 바꾼 곳을 표로 보여줘: 원래 문장 / 고친 문장 / 이유.\n\n(초고 붙여넣기)"
+      },
+      {
+        "title": "실습 5 · 프롬프트 6/7: 제목·목차 만들기 (8분)",
+        "tip": "요령: 구성 방식 지정이 필요하면 \"시간순으로 배치해줘\" 또는 \"주제순 / 메시지순\" 한 줄 추가",
+        "prompt": "아래 글감 5개를 한 권의 (에세이집 / 자서전)으로 묶으려고 해.\n책 제목 후보 3개와, 글감을 자연스러운 순서로 배치한 목차를 만들어줘.\n각 장마다 어떤 이야기를 담으면 좋을지 한 줄씩 덧붙여줘.\n글감: (실습 1에서 받은 5개)"
+      },
+      {
+        "title": "실습 5 · 프롬프트 7/7: 저자 소개·뒷표지 문구",
+        "tip": "요령: \"최고의\", \"감동적인\" 같은 과장어는 빼 달라고 한 번 더 요청하세요.",
+        "prompt": "내 책의 제목은 \"(책 제목)\"이고 목차는 아래와 같아.\n이 책의 뒷표지 소개글을 200자 안팎으로 3가지 버전으로 써줘.\n그리고 아래 내 정보로 저자 소개를 3줄로 써줘. 과장하지 말고 사실만 써줘.\n내 정보: (하는 일·경력 한 줄·이 책을 쓴 이유)\n목차: (실습 5에서 받은 목차)"
+      }
+    ]
+  }
+];
+
+    function buildEditablePromptHtml(rawPrompt) {
+      const esc = escapeHtml(rawPrompt);
+      return esc.replace(/\(([^)]+)\)/g, '<span class="ws-ph" contenteditable="true" spellcheck="false">($1)</span>');
+    }
+
+    function renderWritingCourses() {
+      const root = document.getElementById('writingCoursesRoot');
+      if (!root) return;
+      root.innerHTML = WRITING_PRACTICE_COURSES.map((course, ci) => `
+        <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
+          <div class="px-6 py-5 flex items-start gap-4 text-white" style="background:${course.headerBg}">
+            <div class="px-3 py-1.5 rounded-xl bg-white font-extrabold text-base shrink-0" style="color:${course.headerBg}">${String(ci + 1).padStart(2, '0')}</div>
+            <div>
+              <h2 class="text-lg sm:text-xl font-extrabold text-white">${escapeHtml(course.title)}</h2>
+              <p class="text-xs sm:text-sm text-slate-200 mt-0.5">${escapeHtml(course.subtitle)}</p>
+            </div>
+          </div>
+          <div class="divide-y divide-slate-200">
+            ${course.steps.map((st, si) => `
+              <details class="ws-step group" open>
+                <summary class="list-none px-5 py-4 flex items-center justify-between gap-3 cursor-pointer hover:bg-blue-50/60 select-none">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <span class="w-8 h-8 rounded-lg bg-blue-50 text-[#0B1F3A] font-extrabold text-sm flex items-center justify-center shrink-0">${si + 1}</span>
+                    <span class="font-extrabold text-slate-900 text-sm sm:text-base truncate">${escapeHtml(st.title)}</span>
+                  </div>
+                  <span class="px-3 py-1.5 rounded-lg bg-[#0B1F3A] text-white text-xs font-bold shrink-0">펼치기 / 접기</span>
+                </summary>
+                <div class="px-5 pb-5 pt-2 sm:pl-16 space-y-3">
+                  <div class="p-3 rounded-xl bg-blue-50 border-l-4 border-blue-500 text-xs font-bold text-[#16314d]">💡 ${escapeHtml(st.tip)}</div>
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="text-xs text-slate-500 font-semibold">파란색 (괄호) 문구를 클릭해 내 내용으로 수정한 뒤 복사하세요.</span>
+                    <button type="button" onclick="copyWritingPrompt(this)" class="px-4 py-2 rounded-xl bg-[#0B1F3A] hover:bg-blue-900 text-white text-xs font-bold transition">복사</button>
+                  </div>
+                  <div class="p-4 rounded-xl bg-[#f7fbff] border-2 border-[#4d7fb5] text-sm text-slate-800 whitespace-pre-wrap leading-relaxed">${buildEditablePromptHtml(st.prompt)}</div>
+                </div>
+              </details>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function copyWritingPrompt(btn) {
+      const box = btn.closest('div').nextElementSibling;
+      if (!box) return;
+      const txt = box.innerText.replace(/\n{3,}/g, '\n\n').trim();
+      try {
+        await navigator.clipboard.writeText(txt);
+      } catch (e) {
+        const ta = document.createElement('textarea');
+        ta.value = txt;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+      }
+      const orig = btn.textContent;
+      btn.textContent = '✓ 복사 완료';
+      setTimeout(() => { btn.textContent = orig; }, 1800);
+    }
+
+    function toggleAllWritingSteps(openFlag) {
+      document.querySelectorAll('#writingCoursesRoot details.ws-step').forEach(d => { d.open = openFlag; });
+    }
+
+    document.addEventListener('DOMContentLoaded', renderWritingCourses);
+  </script>
+</body>
+</html>

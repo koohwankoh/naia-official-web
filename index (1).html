@@ -1,0 +1,3587 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI 뮤직비디오 가사·음원 자동 동기화 스튜디오 | NAIA</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Do+Hyeon&family=Gothic+A1:wght@400;700;800&family=Gowun+Batang:wght@400;700&family=Inter:wght@400;500;600;700;800&family=Jua&family=Nanum+Gothic:wght@400;700;800&family=Nanum+Myeongjo:wght@400;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Noto Sans KR', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; background-color: #0b1120; color: #f8fafc; }
+    .active-row { background-color: rgba(29, 99, 220, 0.25) !important; border-color: #3b82f6 !important; }
+    .playing-row {
+      background: linear-gradient(90deg, rgba(6, 182, 212, 0.28) 0%, rgba(29, 99, 220, 0.22) 100%) !important;
+      box-shadow: inset 4px 0 0 #22d3ee, 0 0 18px rgba(34, 211, 238, 0.35) !important;
+      border-color: rgba(34, 211, 238, 0.7) !important;
+    }
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 999px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-[#0b1120] text-slate-100 antialiased">
+  <!-- Sticky Header -->
+  <header class="sticky top-0 z-40 bg-[#0A2246]/95 backdrop-blur border-b border-white/10 shadow-lg">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <a href="https://www.naia.kr/" class="flex items-center gap-2 hover:opacity-90 transition">
+          <span class="px-2.5 py-1 rounded-lg bg-[#1D63DC] text-white text-xs font-black tracking-wider">NAIA</span>
+          <span class="font-extrabold text-sm sm:text-base text-white">엔인공지능에이전트연구소</span>
+        </a>
+        <span class="hidden sm:inline-block text-slate-400">|</span>
+        <span class="hidden sm:inline-block text-xs font-bold text-amber-300">🎬 이미지·MP3·MP4 가사 자동 동기화 스튜디오</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="saveCurrentToHistory('수동 저장')" class="px-3 py-1.5 rounded-full bg-emerald-600/90 hover:bg-emerald-500 text-white text-xs font-bold transition">💾 현재 작업 저장</button>
+        <button type="button" onclick="scrollToHistory()" class="px-3 py-1.5 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-600 text-cyan-300 text-xs font-bold transition">🕒 작업 히스토리 (<span id="historyCountBadge">0</span>)</button>
+        <button type="button" onclick="loadSampleAutumnLetter()" class="px-3 py-1.5 rounded-full bg-indigo-600/80 hover:bg-indigo-500 text-white text-xs font-bold transition">🍂 가을 아침의 연애편지 샘플</button>
+        <a href="https://www.naia.kr/" class="px-3.5 py-1.5 rounded-full bg-[#F7A81B] text-[#0A2246] text-xs font-extrabold hover:bg-amber-400 transition">NAIA 홈 ↗</a>
+        <span class="ml-1 text-[10px] font-medium text-slate-400/60 select-none whitespace-nowrap">version 8.0.0</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 space-y-4">
+    <!-- Section 1: Collapsible Media, Images & Lyrics Loader + Global Calibration -->
+    <section class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <h1 class="text-sm sm:text-base font-extrabold text-white">1. MP3/MP4 · 이미지 · 가사 불러오기 및 전체 오프셋</h1>
+          <span class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold">클릭·드래그 · 교체 가능</span>
+        </div>
+        <button type="button" id="toggleSetupPanelBtn" onclick="toggleSetupPanel()" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-cyan-300 transition">▲ 입력창 접기 (가사 수정에 집중)</button>
+      </div>
+
+      <div id="setupPanelBody" class="space-y-3">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <!-- Left: MP3/MP4 + Multi-Image -->
+          <div class="lg:col-span-5 space-y-3">
+            <!-- MP3 / MP4 Drag&Drop + Button -->
+            <div id="mediaDropZone" ondragover="handleDragOver(event, this)" ondragleave="handleDragLeave(this)" ondrop="handleMediaDrop(event)" class="border-2 border-dashed border-slate-700 hover:border-blue-500 rounded-xl p-3 bg-slate-950/60 transition space-y-1.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <label class="cursor-pointer flex items-center gap-2 text-xs font-bold text-slate-200 hover:text-cyan-300">
+                  <span class="text-base">🎞️/🎵</span>
+                  <span>MP3 · MP4 끌어서 놓기 또는 클릭</span>
+                  <input type="file" id="mediaFileInput" accept="video/*,audio/*,.mp4,.mp3,.wav,.m4a,.webm" class="hidden" onchange="handleMediaUpload(this.files[0])" />
+                </label>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" onclick="document.getElementById('mediaFileInput').click()" class="px-2.5 py-1 rounded-lg bg-[#1D63DC] hover:bg-blue-600 text-white text-[11px] font-bold transition">📂 MP3/MP4 추가·변경</button>
+                  <button type="button" onclick="clearMediaFile()" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-300">제거</button>
+                </div>
+              </div>
+              <div id="loadedMediaName" class="text-[11px] text-cyan-400 font-semibold truncate">선택된 파일 없음 (어떤 곡이든 즉시 로드)</div>
+            </div>
+
+            <!-- Multi-Image Drag&Drop + CapCut-style Resizable Grid + Order Mode -->
+            <div id="imageDropZone" ondragover="handleDragOver(event, this)" ondragleave="handleDragLeave(this)" ondrop="handleImagesDrop(event)" class="bg-slate-950/70 border-2 border-dashed border-slate-800 hover:border-emerald-500 rounded-xl p-3 space-y-2 transition-colors">
+              <div class="flex flex-wrap items-center justify-between gap-1.5">
+                <span class="text-xs font-bold text-emerald-300 cursor-pointer" onclick="document.getElementById('imageFilesInput').click()">🖼️ 이미지 타임라인 (CapCut형 · 개별 추가/교체/삭제)</span>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <button type="button" onclick="document.getElementById('imageFilesInput').click()" class="px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-[11px] font-bold transition">+ 이미지 추가</button>
+                  <button type="button" onclick="clearImages()" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-300">전체 비우기</button>
+                  <input type="file" id="imageFilesInput" accept="image/*" multiple class="hidden" onchange="handleImageUploads(this.files)" />
+                  <input type="file" id="replaceSingleImageInput" accept="image/*" class="hidden" onchange="handleSingleImageReplace(this.files[0])" />
+                  <input type="file" id="insertSingleImageInput" accept="image/*" class="hidden" onchange="handleSingleImageInsert(this.files[0])" />
+                </div>
+              </div>
+              <!-- Playback Order Mode: Sequential vs Random -->
+              <div class="flex flex-wrap items-center justify-between gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-900/90 border border-slate-800 text-[11px]">
+                <span class="text-slate-300 font-bold">🎬 비디오 재생 순서:</span>
+                <div class="flex flex-wrap items-center gap-1">
+                  <button type="button" id="btnImgOrderSeq" onclick="setImagePlayOrderMode('sequential')" class="px-2.5 py-1 rounded-md bg-blue-600 text-white font-extrabold transition">1️⃣ 번호 순서대로</button>
+                  <button type="button" id="btnImgOrderRnd" onclick="setImagePlayOrderMode('random')" class="px-2.5 py-1 rounded-md bg-slate-800 text-slate-300 hover:bg-slate-700 font-bold transition">🎲 랜덤 순서</button>
+                  <button type="button" id="btnImgReshuffle" onclick="reshuffleImageOrder()" class="hidden px-2 py-1 rounded-md bg-purple-700 hover:bg-purple-600 text-white font-bold transition" title="랜덤 순서를 다시 섞습니다">🔀 다시 섞기</button>
+                </div>
+              </div>
+              <div class="flex flex-col">
+                <div id="imageThumbStrip" style="height: 132px;" class="flex flex-wrap items-start content-start gap-2 overflow-y-auto min-h-[108px] max-h-[75vh] p-2 rounded-t-xl bg-slate-950/90 border border-slate-800 text-[11px] text-slate-500">
+                  PC 폴더에서 이미지를 끌어다 놓거나 [+ 이미지 추가]를 누르세요. (썸네일 클릭 시 개별 교체·순서 이동·삽입·삭제 가능)
+                </div>
+                <div id="imageStripResizeHandle" onmousedown="startImageBoxDrag(event)" ontouchstart="startImageBoxDrag(event)" class="h-3.5 rounded-b-xl bg-slate-900 hover:bg-emerald-900/60 border-x border-b border-slate-700 flex items-center justify-center cursor-ns-resize select-none transition-colors" title="마우스로 위·아래 드래그하여 이미지 창 높이를 조절하세요">
+                  <span class="text-[9px] tracking-widest text-slate-400 font-bold">⋯ ⋯ 마우스로 위·아래 드래그하여 이미지 창 높이 조절 ⋯ ⋯</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Lyric File / Text Input -->
+          <div class="lg:col-span-7">
+            <div id="lyricDropZone" ondragover="handleDragOver(event, this)" ondragleave="handleDragLeave(this)" ondrop="handleLyricDrop(event)" class="space-y-2 rounded-xl border border-slate-800 bg-slate-950/50 p-3 h-full flex flex-col justify-between">
+              <div class="flex flex-wrap items-center justify-between gap-1.5">
+                <span class="text-xs font-bold text-slate-200">2. 가사 입력·수정 (TXT/SRT/LRC)</span>
+                <div class="flex flex-wrap items-center gap-1">
+                  <button type="button" onclick="adjustLyricBoxFont(-1)" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-slate-200" title="글자 작게">A-</button>
+                  <button type="button" onclick="adjustLyricBoxFont(1)" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-slate-200" title="글자 크게">A+</button>
+                  <button type="button" id="toggleLyricBoxBtn" onclick="toggleLyricBoxSize()" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-[11px] font-bold text-white transition">⤢ 가사창 확대</button>
+                  <button type="button" onclick="openAiLyricExtractModal()" class="px-2.5 py-1 rounded-lg bg-gradient-to-r from-cyan-600 to-blue-600 hover:opacity-95 text-white text-[11px] font-extrabold shadow transition" title="가사 없는 MP3에서 Vrew처럼 자동으로 가사와 시간을 추출합니다">🎙️ MP3 AI 가사 추출</button>
+                  <button type="button" onclick="document.getElementById('lyricFileInput').click()" class="px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-[11px] font-bold transition">📂 가사 추가</button>
+                  <input type="file" id="lyricFileInput" accept=".txt,.srt,.lrc" class="hidden" onchange="handleLyricFile(this.files[0])" />
+                </div>
+              </div>
+              <div class="flex flex-col">
+                <textarea id="rawLyricsInput" rows="6" oninput="handleRawLyricsTyping()" placeholder="여기에 가사·나레이션을 입력·수정하거나 PC의 TXT/SRT/LRC 파일을 끌어다 놓으세요." class="w-full min-h-[120px] max-h-[82vh] resize-y rounded-t-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-slate-100 focus:border-blue-500 focus:outline-none leading-relaxed transition-colors"></textarea>
+                <div id="lyricResizeHandle" onmousedown="startLyricBoxDrag(event)" ontouchstart="startLyricBoxDrag(event)" class="h-3.5 rounded-b-xl bg-slate-900 hover:bg-blue-900/60 border-x border-b border-slate-700 flex items-center justify-center cursor-ns-resize select-none transition-colors" title="마우스로 위·아래 드래그하여 가사 입력창 높이를 조절하세요">
+                  <span class="text-[9px] tracking-widest text-slate-400 font-bold">⋯ ⋯ 마우스로 위·아래 드래그하여 높이 조절 ⋯ ⋯</span>
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <label class="inline-flex items-center gap-1.5 text-[11px] text-slate-400 cursor-pointer select-none">
+                  <input type="checkbox" id="stripMetaTagsCheck" checked onchange="syncModifiedTextToCues(true)" class="w-3.5 h-3.5 rounded accent-blue-500" />
+                  <span><code class="text-amber-300">[Verse]</code> · <code class="text-amber-300">[컷 1 | 0:00~0:10]</code> 자동 제외</span>
+                </label>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <button type="button" onclick="openPureTextExtractModal()" class="px-2.5 py-1.5 rounded-lg bg-purple-900/80 hover:bg-purple-800 border border-purple-500/50 text-[11px] font-bold text-purple-100 transition" title="대괄호 [메타태그] 및 [컷 1 | 0:00~0:10] 등을 삭제하고 순수 가사·대사만 추출합니다">🧹 순수 텍스트만 추출</button>
+                  <button type="button" onclick="syncModifiedTextToCues()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-emerald-300 transition">✏️ 수정된 가사만 반영</button>
+                  <button type="button" onclick="parseLyricsOnly()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition">시간표로 가져오기</button>
+                  <button type="button" onclick="autoSyncLyrics()" class="px-3.5 py-1.5 rounded-lg bg-[#1D63DC] hover:bg-blue-600 text-white text-xs font-extrabold shadow transition">⚡ 오디오 분석 · 자동 싱크</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Global Offset & Speed Multiplier -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+          <div class="bg-slate-950/70 border border-slate-800 rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-3">
+            <span class="text-xs font-extrabold text-cyan-300 shrink-0">전체 시작 오프셋</span>
+            <input type="range" id="globalOffsetSlider" min="-20" max="20" step="0.1" value="0" oninput="previewGlobalShift()" class="flex-1 accent-cyan-400" />
+            <span id="offsetValLabel" class="font-mono text-xs font-bold text-white w-12 text-right">0.0초</span>
+            <button type="button" onclick="applyGlobalShift()" class="px-2.5 py-1 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white text-[11px] font-extrabold">적용</button>
+          </div>
+          <div class="bg-slate-950/70 border border-slate-800 rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-3">
+            <span class="text-xs font-extrabold text-amber-300 shrink-0">전체 가사 속도 배율</span>
+            <input type="range" id="speedScaleSlider" min="0.800" max="1.200" step="0.005" value="1.000" oninput="previewSpeedScale()" class="flex-1 accent-amber-400" />
+            <span id="speedValLabel" class="font-mono text-xs font-bold text-white w-14 text-right">1.000x</span>
+            <button type="button" onclick="applySpeedScale()" class="px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-[11px] font-extrabold">적용</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Sticky Pinned Preview + Waveform + Controls Dock -->
+    <section id="pinnedPreviewDock" class="lg:sticky lg:top-16 z-30 bg-slate-900/95 backdrop-blur border border-blue-500/30 rounded-2xl p-4 shadow-2xl space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <h2 class="text-sm sm:text-base font-extrabold text-white">실시간 미리보기 &amp; 초 단위 파형 싱크</h2>
+          <button type="button" id="pinDockToggleBtn" onclick="togglePinDock()" class="px-2.5 py-0.5 rounded-full bg-blue-600/30 border border-blue-400/50 text-[11px] font-bold text-cyan-200 hover:bg-blue-600/50 transition">📌 상단 화면 고정 ON</button>
+          <div class="inline-flex items-center rounded-lg bg-slate-950 border border-slate-700 p-0.5 text-[11px]">
+            <button type="button" id="stageBtnCompact" onclick="setPreviewStageMode('compact')" class="px-2 py-0.5 rounded-md text-slate-300 hover:text-white font-bold transition" title="가사 편집을 위해 재생기 축소">⤡ 작업 축소</button>
+            <button type="button" id="stageBtnNormal" onclick="setPreviewStageMode('normal')" class="px-2 py-0.5 rounded-md bg-blue-600 text-white font-bold transition" title="기본 크기">기본</button>
+            <button type="button" id="stageBtnFull" onclick="setPreviewStageMode('fullscreen')" class="px-2 py-0.5 rounded-md text-cyan-300 hover:text-white font-bold transition" title="CapCut 스타일 전체화면 확대 (ESC 복귀)">⛶ 전체화면 확대</button>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 text-xs">
+          <span id="modeBadge" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 font-bold">대기 중</span>
+          <span id="timeDisplay" class="font-mono font-bold text-cyan-300 bg-slate-950 px-2.5 py-1 rounded-lg border border-slate-800">0.0초 / 0.0초</span>
+        </div>
+      </div>
+
+      <div id="previewStageGrid" class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <!-- Left 7 cols: Compact Video/Slideshow + Seconds Waveform -->
+        <div id="previewStageLeft" class="lg:col-span-7 space-y-2">
+          <div id="previewVideoBox" class="relative w-full aspect-video max-h-[270px] mx-auto bg-black rounded-xl overflow-hidden border border-slate-800 flex items-center justify-center">
+            <video id="mainVideo" class="w-full h-full object-contain" playsinline></video>
+            <canvas id="previewSlideCanvas" class="hidden absolute inset-0 w-full h-full object-cover pointer-events-none"></canvas>
+            <div id="audioOnlyPlaceholder" class="hidden absolute inset-0 flex flex-col items-center justify-center bg-gradient-to-br from-slate-900 to-[#0A2246] text-slate-300 space-y-1.5 pointer-events-none">
+              <span class="text-3xl">🎵</span>
+              <span class="text-xs font-bold">오디오 모드 (위에서 이미지를 추가하면 슬라이드쇼가 재생됩니다)</span>
+            </div>
+            <!-- Existing Hardcoded Subtitle Mask Bar -->
+            <div id="maskOverlayBar" class="hidden z-10 absolute left-0 right-0 bottom-0 pointer-events-none transition-all" style="height: 15%; background: rgba(0,0,0,0.88);"></div>
+            <!-- New Synced Subtitle -->
+            <div id="liveSubtitleOverlay" class="z-20 absolute left-4 right-4 bottom-3 text-center pointer-events-none transition-all">
+              <span id="liveSubtitleText" class="inline-block px-4 py-1.5 rounded-lg text-white font-bold text-base sm:text-xl leading-snug hidden" style="background: rgba(0,0,0,0.35); text-shadow: 0 1px 4px rgba(0,0,0,0.9);"></span>
+            </div>
+          </div>
+
+          <!-- Waveform Canvas with Seconds Ruler -->
+          <div class="space-y-1">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div class="flex items-center gap-2">
+                <span class="font-bold text-amber-300">📊 초 단위 오디오 파형</span>
+                <span id="waveCurrentSecBadge" class="font-mono font-extrabold text-cyan-300 bg-slate-950 border border-slate-800 px-2 py-0.5 rounded">현재 0.0초</span>
+                <span id="waveformHoverTime" class="font-mono text-[11px] text-slate-400"></span>
+              </div>
+              <span id="waveformStatus" class="text-[11px] text-emerald-400 font-semibold"></span>
+            </div>
+            <canvas id="waveformCanvas" height="76" class="w-full h-[76px] rounded-lg bg-slate-950 border border-slate-800 cursor-pointer" title="파형을 클릭하면 해당 초 위치로 이동합니다"></canvas>
+          </div>
+        </div>
+
+        <!-- Right 5 cols: Transport, Style & Export -->
+        <div id="previewStageRight" class="lg:col-span-5 space-y-3 bg-slate-950/60 border border-slate-800 rounded-xl p-3.5">
+          <!-- Playback & Stamp Buttons -->
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" onclick="togglePlay()" id="playPauseBtn" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold transition">▶ 재생</button>
+            <button type="button" onclick="seekRelative(-2)" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold">-2초</button>
+            <button type="button" onclick="seekRelative(2)" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold">+2초</button>
+            <button type="button" onclick="stampCurrentRow('start')" class="px-2.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-extrabold transition">⏱ 시작(S)</button>
+            <button type="button" onclick="stampCurrentRow('end')" class="px-2.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold transition">⏹ 끝(E)</button>
+          </div>
+
+          <!-- Masking (MP4 only) -->
+          <div class="flex flex-wrap items-center gap-3 text-xs pt-2 border-t border-slate-800/80">
+            <label class="inline-flex items-center gap-1.5 cursor-pointer font-bold text-amber-300">
+              <input type="checkbox" id="maskToggle" checked onchange="updateOverlayStyle()" class="w-4 h-4 rounded" />
+              <span>기존 자막 가리기 (MP4)</span>
+            </label>
+            <label class="inline-flex items-center gap-1 text-slate-300">
+              <span>높이</span>
+              <input type="range" id="maskHeightRange" min="8" max="26" value="15" oninput="updateOverlayStyle()" class="w-16 accent-amber-400" />
+            </label>
+          </div>
+
+          <!-- Subtitle Typography & Color Controls -->
+          <div class="space-y-2 pt-2 border-t border-slate-800/80 text-xs">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="font-bold text-cyan-300">🔤 글꼴</span>
+              <select id="fontFamilySelect" onchange="updateOverlayStyle()" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-xs text-slate-100 focus:border-blue-500 focus:outline-none">
+                <option value="'Noto Sans KR', sans-serif">Noto Sans (기본)</option>
+                <option value="'Nanum Gothic', sans-serif">나눔고딕</option>
+                <option value="'Nanum Myeongjo', serif">나눔명조</option>
+                <option value="'Gowun Batang', serif">고운바탕</option>
+                <option value="'Black Han Sans', sans-serif">검은고딕 (강조)</option>
+                <option value="'Jua', sans-serif">주아체 (둥근)</option>
+                <option value="'Do Hyeon', sans-serif">도현체</option>
+                <option value="'Gothic A1', sans-serif">고딕 A1</option>
+              </select>
+              <label class="inline-flex items-center gap-1 text-slate-300">
+                <span>크기</span>
+                <input type="range" id="fontSizeRange" min="14" max="48" value="22" oninput="updateOverlayStyle()" class="w-16 accent-blue-400" />
+                <span id="fontSizeValLabel" class="font-mono text-cyan-300 w-8">22px</span>
+              </label>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="font-bold text-slate-200 w-12">글자색</span>
+              <input type="color" id="fontColorInput" value="#FFFFFF" oninput="updateOverlayStyle()" class="w-7 h-6 rounded cursor-pointer bg-transparent border border-slate-700 p-0.5" title="가사 글자 색상 직접 선택" />
+              <button type="button" onclick="setFontColor('#FFFFFF')" class="w-4 h-4 rounded-full bg-white border border-slate-500" title="흰색"></button>
+              <button type="button" onclick="setFontColor('#FACC15')" class="w-4 h-4 rounded-full bg-yellow-400 border border-slate-600" title="노랑"></button>
+              <button type="button" onclick="setFontColor('#38BDF8')" class="w-4 h-4 rounded-full bg-sky-400 border border-slate-600" title="하늘"></button>
+              <button type="button" onclick="setFontColor('#4ADE80')" class="w-4 h-4 rounded-full bg-green-400 border border-slate-600" title="연두"></button>
+              <button type="button" onclick="setFontColor('#F472B6')" class="w-4 h-4 rounded-full bg-pink-400 border border-slate-600" title="분홍"></button>
+              <button type="button" onclick="setFontColor('#0F172A')" class="w-4 h-4 rounded-full bg-slate-900 border border-slate-400" title="검정"></button>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="font-bold text-slate-200 w-12">배경색</span>
+              <input type="color" id="subBgColorInput" value="#000000" oninput="updateOverlayStyle()" class="w-7 h-6 rounded cursor-pointer bg-transparent border border-slate-700 p-0.5" title="가사 배경 색상 직접 선택" />
+              <button type="button" onclick="setSubBgColor('#000000')" class="w-4 h-4 rounded-full bg-black border border-slate-500" title="검정 배경"></button>
+              <button type="button" onclick="setSubBgColor('#0F172A')" class="w-4 h-4 rounded-full bg-slate-900 border border-slate-500" title="짙은 남색 배경"></button>
+              <button type="button" onclick="setSubBgColor('#FFFFFF')" class="w-4 h-4 rounded-full bg-white border border-slate-500" title="흰색 배경"></button>
+              <button type="button" onclick="setSubBgColor('#7F1D1D')" class="w-4 h-4 rounded-full bg-red-900 border border-slate-500" title="와인 배경"></button>
+              <button type="button" onclick="setSubBgColor('#064E3B')" class="w-4 h-4 rounded-full bg-emerald-900 border border-slate-500" title="딥그린 배경"></button>
+              <label class="inline-flex items-center gap-1 text-slate-300 ml-1">
+                <span>투명도</span>
+                <input type="range" id="subBgAlphaRange" min="0" max="100" value="35" oninput="updateOverlayStyle()" class="w-16 accent-emerald-400" title="0%=완전투명(배경없음), 100%=불투명" />
+                <span id="subBgAlphaLabel" class="font-mono text-emerald-300 w-8">35%</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- PC 이미지 100% 화면 맞춤 & 수동 좌우 크기 조정 -->
+          <div class="space-y-1.5 pt-2 border-t border-slate-800/80 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-1.5">
+              <span class="font-bold text-emerald-300">🖼️ 배경 이미지 화면 맞춤</span>
+              <select id="imgFitModeSelect" onchange="syncPreviewAtCurrentTime()" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-0.5 text-[11px] text-slate-100">
+                <option value="cover" selected>100% 꽉 채우기 (비율유지)</option>
+                <option value="stretch">100% 화면 맞춤 (가로·세로)</option>
+              </select>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <label class="inline-flex items-center gap-1 text-slate-300">
+                <span>좌우 크기</span>
+                <input type="range" id="imgWidthScaleRange" min="50" max="160" value="100" oninput="updateImageLayoutLabel()" class="w-20 accent-emerald-400" />
+                <span id="imgWidthScaleLabel" class="font-mono text-emerald-300 w-9">100%</span>
+              </label>
+              <label class="inline-flex items-center gap-1 text-slate-300">
+                <span>좌우 이동</span>
+                <input type="range" id="imgOffsetXRange" min="-50" max="50" value="0" oninput="updateImageLayoutLabel()" class="w-16 accent-cyan-400" />
+                <span id="imgOffsetXLabel" class="font-mono text-cyan-300 w-8">0%</span>
+              </label>
+              <button type="button" onclick="resetImageLayout()" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[10px] font-bold text-slate-200 border border-slate-700">100% 초기화</button>
+            </div>
+          </div>
+
+          <!-- Export Options: No-Subtitle MP4 toggle -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800/80 text-[11px]">
+            <label class="inline-flex items-center gap-1.5 font-bold text-amber-300 cursor-pointer select-none" title="체크하면 가사 자막을 넣지 않고 이미지/영상+음원만으로 MP4를 저장합니다">
+              <input type="checkbox" id="noSubtitleExportCheck" onchange="updateOverlayStyle()" class="w-3.5 h-3.5 rounded accent-amber-400" />
+              <span>🚫 자막 없이(무자막) MP4 저장</span>
+            </label>
+            <span class="text-[10px] text-slate-400">가사가 필요 없을 때 선택</span>
+          </div>
+
+          <!-- Export Buttons + FPS -->
+          <div class="flex flex-wrap items-center gap-1.5 pt-1">
+            <button type="button" onclick="exportSRT()" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-extrabold text-slate-100 transition">📄 SRT</button>
+            <button type="button" onclick="exportLRC()" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-extrabold text-slate-100 transition">🎵 LRC</button>
+            <select id="exportFpsSelect" class="px-2 py-2 rounded-xl bg-slate-950 border border-slate-700 text-[11px] font-bold text-cyan-300 focus:border-blue-500 focus:outline-none" title="내보내기 프레임 수(FPS)">
+              <option value="24">24fps</option>
+              <option value="30" selected>30fps</option>
+              <option value="60">60fps</option>
+            </select>
+            <button type="button" id="renderVideoBtn" onclick="renderSyncedVideo()" class="flex-1 px-3 py-2 rounded-xl bg-gradient-to-r from-[#1D63DC] to-indigo-600 hover:opacity-95 text-white text-xs font-extrabold shadow-lg transition">
+              🎬 영상 내보내기
+            </button>
+          </div>
+          <div id="renderProgressWrap" class="hidden bg-slate-950 border border-blue-500/40 rounded-xl p-2.5 space-y-1">
+            <div class="flex items-center justify-between text-[11px]">
+              <span id="renderProgressText" class="font-bold text-cyan-300">영상 렌더링 준비 중...</span>
+              <button type="button" onclick="cancelRender()" class="px-2 py-0.5 rounded bg-rose-600 text-white text-[10px] font-bold">중단</button>
+            </div>
+            <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+              <div id="renderProgressBar" class="h-full bg-cyan-400 transition-all" style="width: 0%;"></div>
+            </div>
+            <p class="text-[10px] text-slate-400">※ 웹 브라우저 특성상 1배속으로 끝까지 재생하며 녹화한 뒤 PC [다운로드] 폴더에 저장됩니다.</p>
+          </div>
+          <div id="renderResultBox" class="hidden bg-emerald-950/70 border border-emerald-500/50 rounded-xl p-2.5 space-y-1.5">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+              <span class="font-extrabold text-emerald-300">✅ 영상 생성 완료! (PC [다운로드] 폴더 저장됨)</span>
+              <a id="renderManualDownloadLink" href="#" download="synced_music_video.mp4" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold transition">📥 다시 다운로드</a>
+            </div>
+            <div id="renderResultMeta" class="text-[10px] text-slate-300 truncate"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Independent Scrollable Cue Table (Ripple Sync + Partial Manual Editing) -->
+    <section class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-base font-extrabold text-white">3. 구간별 부분 수동 미세 조정 (<span id="cueCount">0</span>줄)</h2>
+          <p class="text-xs text-slate-400">시작/종료 어느 한쪽을 수정하면 바로 위·아래 줄 시간이 1:1로 맞물리고, 각 가사 초기 길이를 비율 배분해 <strong>최종 종료시간이 음원 길이에 자동 맞춤</strong>됩니다.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-cyan-950/60 border border-cyan-500/40 text-xs font-bold text-cyan-300 cursor-pointer select-none" title="음악 재생 시 현재 노래 구간에 맞춰 Shadow 커서와 가사표 화면이 자동으로 따라갑니다">
+            <input type="checkbox" id="autoFollowPlayCheck" checked class="w-3.5 h-3.5 rounded accent-cyan-400" />
+            <span>🎯 재생 구간 따라가기</span>
+          </label>
+          <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-emerald-950/60 border border-emerald-500/40 text-xs font-bold text-emerald-300 cursor-pointer select-none" title="시작 수정 시 앞줄 종료 동기화, 종료 수정 시 다음줄 시작 동기화 및 최종 음원 길이 맞춤">
+            <input type="checkbox" id="rippleSyncCheck" checked class="w-3.5 h-3.5 rounded accent-emerald-400" />
+            <span>🔗 앞뒤 연쇄 동기화 · 음원길이 맞춤</span>
+          </label>
+          <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-amber-950/60 border border-amber-500/40 text-xs">
+            <span class="text-amber-200 font-bold whitespace-nowrap">⏱ 동일 길이</span>
+            <input type="number" id="uniformCueDurationInput" value="10" min="0.5" max="600" step="0.5" class="w-16 px-1.5 py-0.5 rounded-lg bg-slate-950 border border-amber-500/50 text-center text-white font-bold text-xs focus:outline-none focus:border-amber-300" title="모든 구간에 동일하게 적용할 길이(초)" />
+            <span class="text-amber-300 text-[11px]">초</span>
+            <button type="button" onclick="applyUniformCueDuration()" class="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-[11px] whitespace-nowrap transition">적용</button>
+          </div>
+          <button type="button" id="toggleCueTableBtn" onclick="toggleCueTableSize()" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-bold text-white transition">⤢ 가사표 크게 보기</button>
+          <button type="button" onclick="addCueRow()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-emerald-300 transition">+ 가사 줄 추가</button>
+        </div>
+      </div>
+      <!-- TTS 음성 나레이션 변환 · BGM/TTS 음량 믹싱 · MP4 합성 스튜디오 (v7.0.16) -->
+      <div id="ttsNarrationPanel" class="rounded-xl bg-slate-950/85 border border-fuchsia-500/45 p-3.5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-extrabold text-fuchsia-300">🎙️ 자막 → TTS 음성 나레이션 · BGM/TTS 믹싱 · MP4 합성</span>
+            <span class="px-2 py-0.5 rounded-full bg-fuchsia-950/80 border border-fuchsia-500/40 text-[10px] font-bold text-fuchsia-200">version 8.0.0</span>
+          </div>
+          <span id="ttsStatusLabel" class="text-[11px] font-bold text-slate-400">대기 중</span>
+        </div>
+
+        <!-- TTS Engine & Voice Row -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 items-end text-xs">
+          <div class="lg:col-span-2">
+            <label class="block text-[11px] text-slate-400 mb-1">음성 엔진</label>
+            <select id="ttsEngineSelect" onchange="onTtsEngineChange()" class="w-full px-2 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white font-bold">
+              <option value="browser" selected>브라우저 내장 (무료 · API키 불필요)</option>
+              <option value="google">Google Cloud TTS (한국어 고음질 · 무료한도 큼)</option>
+              <option value="elevenlabs">ElevenLabs (최고급 감정톤 · 크레딧 사용)</option>
+              <option value="openai">OpenAI TTS (유료 API키 필요)</option>
+            </select>
+          </div>
+          <div class="lg:col-span-2">
+            <label class="block text-[11px] text-slate-400 mb-1">남 / 녀 선택</label>
+            <select id="ttsGenderSelect" onchange="populateTtsVoices(); saveTtsSettings(false);" class="w-full px-2 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white font-bold">
+              <option value="all">전체 목소리</option>
+              <option value="female">여성 (Female)</option>
+              <option value="male">남성 (Male)</option>
+            </select>
+          </div>
+          <div class="lg:col-span-4">
+            <label class="block text-[11px] text-slate-400 mb-1">성우(보이스) 다중 선택</label>
+            <select id="ttsVoiceSelect" onchange="saveTtsSettings(false)" class="w-full px-2 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white"></select>
+            <div id="ttsVoiceGenderHint" class="hidden mt-1 text-[10px] text-amber-300 leading-snug"></div>
+          </div>
+          <div class="lg:col-span-2">
+            <label class="flex items-center justify-between text-[11px] text-slate-400 mb-1">
+              <span>속도</span>
+              <strong id="ttsRateLabel" class="text-cyan-300">1.00x</strong>
+            </label>
+            <input type="range" id="ttsRateRange" min="0.5" max="2.0" step="0.05" value="1.0" oninput="document.getElementById('ttsRateLabel').textContent = Number(this.value).toFixed(2) + 'x'; saveTtsSettings(false);" class="w-full accent-cyan-400" />
+          </div>
+          <div class="lg:col-span-2">
+            <label class="flex items-center justify-between text-[11px] text-slate-400 mb-1">
+              <span>억양(톤)</span>
+              <strong id="ttsPitchLabel" class="text-amber-300">1.00</strong>
+            </label>
+            <input type="range" id="ttsPitchRange" min="0.5" max="1.8" step="0.05" value="1.0" oninput="document.getElementById('ttsPitchLabel').textContent = Number(this.value).toFixed(2); saveTtsSettings(false);" class="w-full accent-amber-400" />
+          </div>
+        </div>
+
+        <!-- Dynamic Cost & API Key Guide Banner (auto-shown when Google / ElevenLabs / OpenAI is selected) -->
+        <div id="ttsProviderInfoBox" class="hidden rounded-lg bg-amber-950/35 border border-amber-500/45 p-3 text-[11px] text-amber-100 leading-relaxed space-y-1.5"></div>
+
+        <!-- Google Cloud TTS API Key Row -->
+        <div id="googleTtsKeyRow" class="hidden flex flex-wrap items-center gap-2 p-2.5 rounded-lg bg-sky-950/50 border border-sky-500/45 text-xs">
+          <span class="text-sky-200 font-bold whitespace-nowrap">🔑 Google Cloud TTS API Key</span>
+          <input type="password" id="googleTtsApiKeyInput" placeholder="AIza... (이 브라우저에만 안전하게 저장)" class="flex-1 min-w-[200px] px-2.5 py-1.5 rounded-lg bg-slate-950 border border-sky-500/40 text-white text-xs" />
+          <button type="button" onclick="saveGoogleTtsKey()" class="px-2.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-[11px] font-bold">저장</button>
+          <button type="button" onclick="generateMixedTtsTrackFromSelectedEngine()" class="px-3 py-1.5 rounded-lg bg-gradient-to-r from-sky-500 to-emerald-500 hover:opacity-95 text-white text-[11px] font-extrabold shadow">✨ 전체 자막 → MP4 합성용 Google TTS 오디오 생성</button>
+        </div>
+
+        <!-- ElevenLabs API Key Row -->
+        <div id="elevenLabsTtsKeyRow" class="hidden space-y-2 p-2.5 rounded-lg bg-purple-950/50 border border-purple-500/45 text-xs">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-purple-200 font-bold whitespace-nowrap">🔑 ElevenLabs API Key</span>
+            <input type="password" id="elevenLabsTtsApiKeyInput" placeholder="xi-api-key (sk_... · 이 브라우저에만 저장)" class="flex-1 min-w-[200px] px-2.5 py-1.5 rounded-lg bg-slate-950 border border-purple-500/40 text-white text-xs" />
+            <button type="button" onclick="saveElevenLabsTtsKey()" class="px-2.5 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-white text-[11px] font-bold">저장</button>
+            <button type="button" onclick="generateMixedTtsTrackFromSelectedEngine()" class="px-3 py-1.5 rounded-lg bg-gradient-to-r from-fuchsia-600 to-purple-600 hover:opacity-95 text-white text-[11px] font-extrabold shadow">✨ 전체 자막 → MP4 합성용 ElevenLabs 오디오 생성</button>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 text-[11px]">
+            <label class="text-purple-200 font-bold whitespace-nowrap">모델 선택</label>
+            <select id="elevenLabsModelSelect" onchange="saveTtsSettings(false)" class="px-2 py-1 rounded-lg bg-slate-950 border border-purple-500/40 text-white">
+              <option value="eleven_flash_v2_5" selected>Flash v2.5 (크레딧 50% 절약 · 빠른 생성)</option>
+              <option value="eleven_multilingual_v2">Multilingual v2 (최고 음질 · 글자당 1크레딧)</option>
+            </select>
+            <label class="text-purple-200 font-bold whitespace-nowrap ml-2">커스텀 Voice ID (선택)</label>
+            <input type="text" id="elevenLabsCustomVoiceInput" onchange="saveTtsSettings(false)" placeholder="한국어 보이스 ID 직접 입력 시 우선 적용" class="flex-1 min-w-[190px] px-2 py-1 rounded-lg bg-slate-950 border border-purple-500/40 text-white text-[11px]" />
+          </div>
+        </div>
+
+        <!-- OpenAI API Key Row (shown only when OpenAI TTS is selected) -->
+        <div id="openaiTtsKeyRow" class="hidden flex flex-wrap items-center gap-2 p-2.5 rounded-lg bg-indigo-950/50 border border-indigo-500/40 text-xs">
+          <span class="text-indigo-200 font-bold whitespace-nowrap">🔑 OpenAI API Key</span>
+          <input type="password" id="openaiTtsApiKeyInput" placeholder="sk-... (브라우저에만 저장 · 외부 전송 없음)" class="flex-1 min-w-[200px] px-2.5 py-1.5 rounded-lg bg-slate-950 border border-indigo-500/40 text-white text-xs" />
+          <button type="button" onclick="saveOpenAiTtsKey()" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-bold">저장</button>
+          <button type="button" onclick="generateMixedTtsTrackFromSelectedEngine()" class="px-3 py-1.5 rounded-lg bg-gradient-to-r from-fuchsia-600 to-cyan-600 hover:opacity-95 text-white text-[11px] font-extrabold shadow">✨ 전체 자막 → MP4 합성용 TTS 오디오 생성</button>
+        </div>
+
+        <!-- BGM vs TTS Volume Mixer (applies to BOTH Preview Playback & Final MP4 Export!) -->
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5 p-2.5 rounded-lg bg-slate-900/90 border border-slate-800 items-center text-xs">
+          <div class="md:col-span-4">
+            <label class="flex items-center justify-between text-[11px] text-cyan-200 font-bold mb-1">
+              <span>🎵 배경음악(MP3/MP4) 크기</span>
+              <strong id="bgmMixVolLabel" class="text-cyan-300">35%</strong>
+            </label>
+            <input type="range" id="bgmMixVolRange" min="0" max="200" step="5" value="35" oninput="applyMixerVolumes()" class="w-full accent-cyan-400" />
+          </div>
+          <div class="md:col-span-4">
+            <label class="flex items-center justify-between text-[11px] text-fuchsia-200 font-bold mb-1">
+              <span>🎙️ TTS 나레이션 음성 크기</span>
+              <strong id="ttsMixVolLabel" class="text-fuchsia-300">100%</strong>
+            </label>
+            <input type="range" id="ttsMixVolRange" min="0" max="200" step="5" value="100" oninput="applyMixerVolumes()" class="w-full accent-fuchsia-400" />
+          </div>
+          <div class="md:col-span-4 flex flex-wrap items-center justify-end gap-1.5">
+            <button type="button" onclick="document.getElementById('ttsAudioUploadInput').click()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[11px] font-bold text-emerald-300 transition" title="Vrew/타입캐스트 등에서 만든 TTS MP3·WAV를 직접 올려 배경음악과 합성합니다">📂 TTS 음성파일(MP3/WAV) 직접 첨부</button>
+            <input type="file" id="ttsAudioUploadInput" accept="audio/*,.mp3,.wav,.m4a,.ogg" class="hidden" onchange="handleUploadedTtsAudio(this.files[0])" />
+            <button type="button" id="btnClearTtsTrack" onclick="clearTtsMixedTrack()" class="hidden px-2 py-1.5 rounded-lg bg-rose-950/70 hover:bg-rose-900 border border-rose-500/40 text-[11px] text-rose-200 font-bold">TTS 트랙 제거</button>
+            <a id="btnDownloadTtsWav" href="#" download="naia_tts_narration.wav" class="hidden px-2 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-[11px] text-white font-bold">⬇ TTS 저장</a>
+          </div>
+          <div id="ttsMixedTrackStatus" class="md:col-span-12 text-[11px] text-slate-400 border-t border-slate-800 pt-1.5">
+            현재 합성용 TTS 오디오 트랙: <strong class="text-slate-300">미연결</strong> — Google Cloud TTS · ElevenLabs · OpenAI TTS로 생성하거나 보유하신 TTS MP3/WAV 파일을 첨부하면, 배경음악과 섞여 미리보기 재생 및 최종 MP4 내보내기에 함께 합성됩니다.
+          </div>
+          <div id="ttsManualSyncBar" class="md:col-span-12 flex flex-wrap items-center justify-between gap-2 border-t border-slate-800/80 pt-2 text-[11px]">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="text-amber-300 font-bold">🎚 수동 미세 조정:</span>
+              <span class="text-slate-300">전체 TTS 위치</span>
+              <button type="button" onclick="nudgeGlobalTtsOffset(-0.1)" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 font-mono">-0.1</button>
+              <input type="number" id="ttsGlobalOffsetInput" value="0.0" step="0.1" min="-10" max="30" onchange="rebuildTtsTrackFromManualCues(true)" class="w-14 px-1 py-0.5 rounded bg-slate-950 border border-amber-500/40 text-center text-amber-300 font-mono" />
+              <button type="button" onclick="nudgeGlobalTtsOffset(0.1)" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 font-mono">+0.1</button>
+              <span class="text-slate-400">초</span>
+            </div>
+            <button type="button" onclick="rebuildTtsTrackFromManualCues(true)" class="px-2.5 py-1 rounded-lg bg-amber-600/90 hover:bg-amber-500 text-white font-bold shadow transition" title="섹션 3 자막표에서 시작 시간을 수동 수정한 뒤 누르면, API 추가 호출(비용) 없이 이미 생성된 성우 음성을 새 자막 시간에 즉시 다시 맞춥니다">
+              🔄 수동 자막 시간으로 TTS 오디오 재정렬 (추가 비용 0원)
+            </button>
+          </div>
+        </div>
+
+        <!-- Hidden Audio Element for Synced TTS Track -->
+        <audio id="ttsMixedAudioEl" preload="auto" class="hidden"></audio>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-800/80">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" onclick="saveTtsSettings(true)" class="px-2.5 py-1.5 rounded-lg bg-amber-600/90 hover:bg-amber-500 text-white text-[11px] font-extrabold shadow transition" title="선택한 음성 엔진·남/녀·성우·속도·억양·음량을 브라우저에 저장합니다">
+              💾 성우 설정 저장
+            </button>
+            <button type="button" onclick="ttsTestFirstCue()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 text-[11px] font-bold transition">
+              ▶ 1줄 미리듣기
+            </button>
+            <button type="button" onclick="ttsPlayAllCuesSynced(false)" class="px-3 py-1.5 rounded-lg bg-fuchsia-600 hover:bg-fuchsia-500 text-white text-[11px] font-extrabold shadow transition">
+              🔊 전체 컷 연속 낭독 · 자막 동기화
+            </button>
+            <button type="button" onclick="ttsPlayAllCuesSynced(true)" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-extrabold shadow transition" title="실제 성우 낭독 시간을 측정해 각 컷의 시작·종료 시간을 자막표에 자동 기록합니다">
+              ⏱ 낭독 길이로 각 컷 시간 자동 기록
+            </button>
+            <button type="button" onclick="previewMixedBgmAndTts()" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-extrabold shadow transition" title="배경음악(MP3/MP4)과 합성된 TTS 음성을 설정한 음량 비율로 동시 재생합니다">
+              ▶ 배경음악 + TTS 동시 재생 미리듣기
+            </button>
+            <button type="button" onclick="stopTtsNarration()" class="px-2.5 py-1.5 rounded-lg bg-rose-900/80 hover:bg-rose-800 border border-rose-500/50 text-rose-100 text-[11px] font-bold transition">
+              ⏹ 정지
+            </button>
+          </div>
+          <div class="flex flex-wrap items-center gap-3">
+            <label class="inline-flex items-center gap-1.5 text-[11px] text-emerald-200 font-bold cursor-pointer select-none" title="Google Cloud TTS·ElevenLabs·OpenAI TTS 생성 시 실제 음성 길이에 맞춰 자막 시작·종료 시간을 겹침 없이 자동으로 맞춥니다">
+              <input type="checkbox" id="ttsAutoSyncCueTimesCheck" checked onchange="saveTtsSettings(false)" class="w-3.5 h-3.5 rounded accent-emerald-400" />
+              <span>⏱ 생성 음성 길이로 자막 자동 동기화 (겹침 방지)</span>
+            </label>
+            <label class="inline-flex items-center gap-1 text-[11px] text-slate-300 select-none" title="각 컷 음성 사이에 두는 짧은 호흡 여백(초)입니다">
+              <span>여백</span>
+              <input type="number" id="ttsAutoSyncGapInput" value="0.2" min="0" max="3" step="0.1" onchange="saveTtsSettings(false)" class="w-12 px-1 py-0.5 rounded bg-slate-900 border border-slate-700 text-center text-emerald-300 font-mono text-[11px]" />
+              <span>초</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 text-[11px] text-slate-300 cursor-pointer select-none" title="컷 낭독 시 상단 이미지 슬라이드도 컷 번호에 맞춰 함께 전환합니다">
+              <input type="checkbox" id="ttsSyncImageCutCheck" checked class="w-3.5 h-3.5 rounded accent-fuchsia-400" />
+              <span>🖼️ 이미지 컷 동시 전환</span>
+            </label>
+          </div>
+        </div>
+        <p class="text-[10px] text-slate-400 leading-relaxed">
+          ※ 브라우저 내장 음성(Web Speech API)은 보안 정책상 MP4 파일로 직접 녹음할 수 없습니다. <strong>최종 MP4 파일에 가사 + 배경음악 + TTS 음성을 모두 합체</strong>하려면 <strong>[OpenAI TTS]</strong>로 오디오 트랙을 생성하시거나, <strong>[📂 TTS 음성파일(MP3/WAV) 직접 첨부]</strong>로 TTS 음원을 연결한 뒤 영상 내보내기를 실행해 주세요. (배경음악·TTS 음량 슬라이더 비율이 미리보기와 최종 MP4에 그대로 반영됩니다.)
+        </p>
+      </div>
+
+      <div id="cueTableScrollBox" class="overflow-x-auto max-h-[420px] overflow-y-auto rounded-xl border border-slate-800 transition-all">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead class="sticky top-0 bg-slate-950 text-slate-400 border-b border-slate-800 z-10">
+            <tr>
+              <th class="py-2.5 px-3 w-10">#</th>
+              <th class="py-2.5 px-3 w-44">시작 시간 (초)</th>
+              <th class="py-2.5 px-3 w-44">종료 시간 (초)</th>
+              <th class="py-2.5 px-3">가사 내용 (직접 수정 가능)</th>
+              <th class="py-2.5 px-3 w-28 text-right">동작</th>
+            </tr>
+          </thead>
+          <tbody id="cueTableBody" class="divide-y divide-slate-800/80 bg-slate-900/50">
+            <tr><td colspan="5" class="py-8 text-center text-slate-500">MP4 또는 (MP3 + 이미지)와 가사를 입력한 뒤 [⚡ 오디오 분석 · 자동 싱크]를 클릭하세요.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Section 4: Date & Time Work History (IndexedDB) -->
+    <section id="historySection" class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-base font-extrabold text-white">4. 날짜·시간별 작업 히스토리 (<span id="historyCountText">0</span>건)</h2>
+          <p class="text-xs text-slate-400">작업했던 <strong>이미지·MP3/MP4·가사·싱크 시간표·자막 스타일</strong>을 브라우저에 날짜/시간별로 보관해 언제든 불러올 수 있습니다.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="saveCurrentToHistory('수동 저장')" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white transition">💾 지금 상태 저장하기</button>
+          <button type="button" onclick="clearAllHistory()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-rose-700 text-xs font-bold text-slate-300 hover:text-white transition">전체 기록 비우기</button>
+        </div>
+      </div>
+      <div id="historyListBox" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+        <div class="col-span-full py-6 text-center text-xs text-slate-500 border border-dashed border-slate-800 rounded-xl">저장된 작업 히스토리가 없습니다. [💾 지금 상태 저장하기]를 누르거나 자동 싱크/영상 내보내기를 실행하면 자동 기록됩니다.</div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const videoEl = document.getElementById('mainVideo');
+    const previewSlideCanvas = document.getElementById('previewSlideCanvas');
+    const audioPlaceholder = document.getElementById('audioOnlyPlaceholder');
+    const waveCanvas = document.getElementById('waveformCanvas');
+    const liveSubText = document.getElementById('liveSubtitleText');
+    const maskBar = document.getElementById('maskOverlayBar');
+
+    let cues = [];
+    let selectedIdx = 0;
+    let playingIdx = -1;
+    let mediaUrl = '';
+    let currentMediaFile = null;
+    let isAudioOnly = false;
+    let audioPeaks = [];
+    let audioDuration = 0;
+    let imageSlides = []; // { name, url, img }
+    let cancelRenderFlag = false;
+
+    function fmtTime(sec) {
+      if (!isFinite(sec) || sec < 0) sec = 0;
+      const m = Math.floor(sec / 60);
+      const s = (sec % 60).toFixed(1).padStart(4, '0');
+      return `${String(m).padStart(2, '0')}:${s}`;
+    }
+
+    function fmtSrtTime(sec) {
+      if (!isFinite(sec) || sec < 0) sec = 0;
+      const h = Math.floor(sec / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      const s = Math.floor(sec % 60);
+      const ms = Math.round((sec - Math.floor(sec)) * 1000);
+      return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')},${String(ms).padStart(3,'0')}`;
+    }
+
+    function fmtLrcTime(sec) {
+      if (!isFinite(sec) || sec < 0) sec = 0;
+      const m = Math.floor(sec / 60);
+      const s = (sec % 60).toFixed(2).padStart(5, '0');
+      return `[${String(m).padStart(2,'0')}:${s}]`;
+    }
+
+    function setSubBgColor(hex) {
+      const inp = document.getElementById('subBgColorInput');
+      if (inp) inp.value = hex;
+      updateOverlayStyle();
+    }
+
+    function setFontColor(hex) {
+      const inp = document.getElementById('fontColorInput');
+      if (inp) { inp.value = hex; updateOverlayStyle(); }
+    }
+
+    function updateOverlayStyle() {
+      const maskOn = document.getElementById('maskToggle').checked;
+      const maskH = document.getElementById('maskHeightRange').value;
+      const fontSz = document.getElementById('fontSizeRange').value;
+      const fontFamily = document.getElementById('fontFamilySelect')?.value || "'Noto Sans KR', sans-serif";
+      const fontColor = document.getElementById('fontColorInput')?.value || '#FFFFFF';
+      const bgAlphaPct = Number(document.getElementById('subBgAlphaRange')?.value ?? 35);
+      const subBgHex = document.getElementById('subBgColorInput')?.value || '#000000';
+      const br = parseInt(subBgHex.slice(1,3), 16) || 0;
+      const bg = parseInt(subBgHex.slice(3,5), 16) || 0;
+      const bb = parseInt(subBgHex.slice(5,7), 16) || 0;
+      maskBar.classList.toggle('hidden', isAudioOnly || !maskOn);
+      maskBar.style.height = maskH + '%';
+      liveSubText.style.fontSize = fontSz + 'px';
+      liveSubText.style.fontFamily = fontFamily;
+      liveSubText.style.color = fontColor;
+      liveSubText.style.backgroundColor = `rgba(${br}, ${bg}, ${bb}, ${(bgAlphaPct / 100).toFixed(2)})`;
+      liveSubText.style.textShadow = '0 1px 4px rgba(0, 0, 0, 0.9)';
+      const lbl = document.getElementById('fontSizeValLabel');
+      if (lbl) lbl.textContent = fontSz + 'px';
+      const bgLbl = document.getElementById('subBgAlphaLabel');
+      if (bgLbl) bgLbl.textContent = bgAlphaPct + '%';
+      refreshPreviewMode();
+      updateLiveSubtitle(videoEl.paused);
+    }
+
+    function updateLiveSubtitle(forcePreviewSelected = false) {
+      const noSub = document.getElementById('noSubtitleExportCheck')?.checked;
+      if (noSub || !cues.length) {
+        liveSubText.classList.add('hidden');
+        return;
+      }
+      const t = videoEl.currentTime || 0;
+      const cur = cues.find(c => t >= c.start && t <= c.end);
+      if (cur && cur.text) {
+        liveSubText.textContent = cur.text;
+        liveSubText.classList.remove('hidden');
+      } else if (forcePreviewSelected) {
+        const previewCue = cues[selectedIdx] || cues[0];
+        if (previewCue && previewCue.text) {
+          liveSubText.textContent = previewCue.text;
+          liveSubText.classList.remove('hidden');
+        } else {
+          liveSubText.classList.add('hidden');
+        }
+      } else {
+        liveSubText.classList.add('hidden');
+      }
+    }
+
+    let _rawTypingTimer = null;
+    function stripBracketTagsFromText(text) {
+      return String(text || '')
+        .split('\n')
+        .map(line => {
+          // Remove all [ ... ] metadata & cut/timecode tags such as [Verse 1], [Chorus], [컷 1 | 0:00~0:10], [00:12.5]
+          const cleaned = line
+            .replace(/\[[^\]]*\]/g, '')
+            .replace(/^[\s\-·•]+(?=\S)/, (m) => m.includes('-') || m.includes('·') || m.includes('•') ? m : '')
+            .replace(/\s{2,}/g, ' ')
+            .trim();
+          return cleaned;
+        })
+        .filter(Boolean)
+        .join('\n');
+    }
+
+    function handleRawLyricsTyping() {
+      clearTimeout(_rawTypingTimer);
+      _rawTypingTimer = setTimeout(() => {
+        const raw = document.getElementById('rawLyricsInput').value.trim();
+        if (!raw) return;
+        if (!cues.length) parseLyricsOnly();
+        else syncModifiedTextToCues(true);
+      }, 280);
+    }
+
+    function refreshPreviewMode() {
+      const badge = document.getElementById('modeBadge');
+      if (!videoEl.src) {
+        badge.textContent = imageSlides.length ? `이미지 ${imageSlides.length}장 대기` : '대기 중';
+        return;
+      }
+      if (isAudioOnly) {
+        maskBar.classList.add('hidden');
+        if (imageSlides.length) {
+          badge.textContent = `🎵 MP3 + 이미지 ${imageSlides.length}장 슬라이드쇼`;
+          previewSlideCanvas.classList.remove('hidden');
+          audioPlaceholder.classList.add('hidden');
+          drawSlideshowFrame(previewSlideCanvas, videoEl.currentTime || 0, videoEl.duration || audioDuration || 1);
+        } else {
+          badge.textContent = '🎵 오디오 전용';
+          previewSlideCanvas.classList.add('hidden');
+          audioPlaceholder.classList.remove('hidden');
+        }
+      } else {
+        badge.textContent = '🎬 MP4 영상 편집';
+        previewSlideCanvas.classList.add('hidden');
+        audioPlaceholder.classList.add('hidden');
+      }
+    }
+
+    function handleImageUploads(fileList) {
+      if (!fileList || !fileList.length) return;
+      const files = Array.from(fileList).sort((a, b) => a.name.localeCompare(b.name, 'ko'));
+      let loaded = 0;
+      files.forEach(f => {
+        const url = URL.createObjectURL(f);
+        const img = new Image();
+        img.onload = () => {
+          loaded++;
+          if (loaded === files.length) { renderImageStrip(); refreshPreviewMode(); }
+        };
+        img.src = url;
+        imageSlides.push({ name: f.name, url, img, file: f });
+      });
+      renderImageStrip();
+      refreshPreviewMode();
+    }
+
+    let imagePlayOrderMode = 'sequential'; // 'sequential' | 'random'
+    let _imageRandomIndices = [];
+    let _insertImageAfterIdx = -1;
+
+    function rebuildImageRandomOrder() {
+      const arr = imageSlides.map((_, i) => i);
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
+      }
+      _imageRandomIndices = arr;
+    }
+
+    function getOrderedImageSlides() {
+      if (imagePlayOrderMode !== 'random' || !imageSlides.length) return imageSlides;
+      if (_imageRandomIndices.length !== imageSlides.length) rebuildImageRandomOrder();
+      return _imageRandomIndices.map(i => imageSlides[i]).filter(Boolean);
+    }
+
+    function setImagePlayOrderMode(mode) {
+      imagePlayOrderMode = (mode === 'random') ? 'random' : 'sequential';
+      if (imagePlayOrderMode === 'random') rebuildImageRandomOrder();
+      const bSeq = document.getElementById('btnImgOrderSeq');
+      const bRnd = document.getElementById('btnImgOrderRnd');
+      const bShuf = document.getElementById('btnImgReshuffle');
+      if (bSeq) bSeq.className = imagePlayOrderMode === 'sequential'
+        ? 'px-2.5 py-1 rounded-md bg-blue-600 text-white font-extrabold transition'
+        : 'px-2.5 py-1 rounded-md bg-slate-800 text-slate-300 hover:bg-slate-700 font-bold transition';
+      if (bRnd) bRnd.className = imagePlayOrderMode === 'random'
+        ? 'px-2.5 py-1 rounded-md bg-purple-600 text-white font-extrabold transition'
+        : 'px-2.5 py-1 rounded-md bg-slate-800 text-slate-300 hover:bg-slate-700 font-bold transition';
+      if (bShuf) bShuf.classList.toggle('hidden', imagePlayOrderMode !== 'random');
+      renderImageStrip();
+      refreshPreviewMode();
+    }
+
+    function reshuffleImageOrder() {
+      if (!imageSlides.length) return;
+      rebuildImageRandomOrder();
+      renderImageStrip();
+      refreshPreviewMode();
+    }
+
+    function triggerInsertImageAfter(idx) {
+      _insertImageAfterIdx = idx;
+      const inp = document.getElementById('insertSingleImageInput');
+      if (inp) { inp.value = ''; inp.click(); }
+    }
+
+    function handleSingleImageInsert(file) {
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        if (imagePlayOrderMode === 'random') rebuildImageRandomOrder();
+        renderImageStrip();
+        refreshPreviewMode();
+      };
+      img.src = url;
+      const insertAt = (_insertImageAfterIdx >= 0 && _insertImageAfterIdx < imageSlides.length) ? _insertImageAfterIdx + 1 : imageSlides.length;
+      imageSlides.splice(insertAt, 0, { name: file.name, url, img, file });
+      _insertImageAfterIdx = -1;
+      if (imagePlayOrderMode === 'random') rebuildImageRandomOrder();
+      renderImageStrip();
+      refreshPreviewMode();
+    }
+
+    function clearImages() {
+      imageSlides.forEach(s => URL.revokeObjectURL(s.url));
+      imageSlides = [];
+      _imageRandomIndices = [];
+      renderImageStrip();
+      refreshPreviewMode();
+    }
+
+    function renderImageStrip() {
+      const strip = document.getElementById('imageThumbStrip');
+      if (!strip) return;
+      if (!imageSlides.length) {
+        strip.innerHTML = 'PC 폴더에서 이미지를 끌어다 놓거나 [+ 이미지 추가]를 누르세요. (썸네일 클릭 시 개별 교체·순서 이동·삽입·삭제 가능)';
+        return;
+      }
+      if (imagePlayOrderMode === 'random' && _imageRandomIndices.length !== imageSlides.length) {
+        rebuildImageRandomOrder();
+      }
+      strip.innerHTML = imageSlides.map((s, idx) => {
+        const rndPos = imagePlayOrderMode === 'random' ? (_imageRandomIndices.indexOf(idx) + 1) : 0;
+        return `
+        <div class="relative shrink-0 w-[104px] rounded-xl overflow-hidden border border-slate-700 hover:border-emerald-400 bg-slate-900 group transition-colors shadow">
+          <img src="${s.url}" onclick="triggerReplaceImage(${idx})" class="w-full h-16 object-cover cursor-pointer hover:opacity-85" title="${s.name} (클릭해 이미지 교체)" />
+          <span class="absolute top-1 left-1 px-1.5 py-0.5 rounded bg-black/80 text-[10px] font-extrabold text-white">${idx+1}</span>
+          ${rndPos ? `<span class="absolute top-1 right-1 px-1 py-0.5 rounded bg-purple-700/90 text-[9px] font-bold text-white" title="랜덤 재생 순서">🎲${rndPos}</span>` : ''}
+          <div class="px-1.5 py-0.5 text-[9px] text-slate-300 truncate bg-slate-950/90" title="${s.name}">${s.name}</div>
+          <div class="flex items-center justify-between bg-slate-950 px-1 py-1 text-[10px] border-t border-slate-800">
+            <button type="button" onclick="moveImageSlide(${idx}, -1)" class="text-slate-300 hover:text-white px-0.5" title="앞으로 이동">◀</button>
+            <button type="button" onclick="triggerInsertImageAfter(${idx})" class="text-emerald-400 hover:text-emerald-200 px-0.5 font-bold" title="이 뒤에 이미지 추가">＋</button>
+            <button type="button" onclick="triggerReplaceImage(${idx})" class="text-cyan-300 hover:text-white px-0.5" title="개별 교체">🔄</button>
+            <button type="button" onclick="removeImageSlide(${idx})" class="text-rose-400 hover:text-rose-200 px-0.5 font-bold" title="개별 삭제">✕</button>
+            <button type="button" onclick="moveImageSlide(${idx}, 1)" class="text-slate-300 hover:text-white px-0.5" title="뒤로 이동">▶</button>
+          </div>
+        </div>
+      `;
+      }).join('');
+    }
+
+    function updateImageLayoutLabel() {
+      const ws = document.getElementById('imgWidthScaleRange')?.value || 100;
+      const ox = document.getElementById('imgOffsetXRange')?.value || 0;
+      const wsLbl = document.getElementById('imgWidthScaleLabel');
+      const oxLbl = document.getElementById('imgOffsetXLabel');
+      if (wsLbl) wsLbl.textContent = ws + '%';
+      if (oxLbl) oxLbl.textContent = (Number(ox) > 0 ? '+' : '') + ox + '%';
+      syncPreviewAtCurrentTime();
+    }
+
+    function resetImageLayout() {
+      const ws = document.getElementById('imgWidthScaleRange');
+      const ox = document.getElementById('imgOffsetXRange');
+      const fm = document.getElementById('imgFitModeSelect');
+      if (ws) ws.value = 100;
+      if (ox) ox.value = 0;
+      if (fm) fm.value = 'cover';
+      updateImageLayoutLabel();
+    }
+
+    function drawCoverImage(ctx, img, w, h, progress, panDir) {
+      if (!img || !img.width) return;
+      const fitMode = document.getElementById('imgFitModeSelect')?.value || 'cover';
+      const widthScale = Number(document.getElementById('imgWidthScaleRange')?.value || 100) / 100;
+      const offsetXPct = Number(document.getElementById('imgOffsetXRange')?.value || 0) / 100;
+      const ir = img.width / img.height;
+      const cr = w / h;
+      let dw, dh;
+      if (fitMode === 'stretch') {
+        dw = w * widthScale;
+        dh = h;
+      } else {
+        if (ir > cr) { dh = h; dw = dh * ir; }
+        else { dw = w; dh = dw / ir; }
+        dw = dw * widthScale;
+      }
+      const x = (w - dw) / 2 + offsetXPct * w;
+      const y = (h - dh) / 2;
+      ctx.drawImage(img, x, y, dw, dh);
+    }
+
+    function drawSlideshowFrame(canvas, t, dur) {
+      if (!imageSlides.length) return;
+      if (canvas.clientWidth > 0 && canvas.clientHeight > 0) {
+        if (canvas.width !== canvas.clientWidth || canvas.height !== canvas.clientHeight) {
+          canvas.width = canvas.clientWidth;
+          canvas.height = canvas.clientHeight;
+        }
+      } else if (!canvas.width || !canvas.height) {
+        canvas.width = 1280;
+        canvas.height = 720;
+      }
+      const w = canvas.width;
+      const h = canvas.height;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#000000';
+      ctx.fillRect(0, 0, w, h);
+
+      const ordered = (typeof getOrderedImageSlides === 'function') ? getOrderedImageSlides() : imageSlides;
+      const n = ordered.length;
+      if (!n) return;
+      const slideDur = Math.max(1, dur / n);
+      const fadeSec = Math.min(2.0, slideDur * 0.25);
+      const idx = Math.min(n - 1, Math.floor(t / slideDur));
+      const localT = t - idx * slideDur;
+      const progress = Math.min(1, localT / slideDur);
+
+      ctx.save();
+      ctx.globalAlpha = 1;
+      drawCoverImage(ctx, ordered[idx].img, w, h, progress, idx % 2 === 0 ? 1 : -1);
+      if (idx < n - 1 && localT > slideDur - fadeSec) {
+        const alpha = Math.min(1, (localT - (slideDur - fadeSec)) / fadeSec);
+        ctx.globalAlpha = alpha;
+        drawCoverImage(ctx, ordered[idx + 1].img, w, h, 0, (idx + 1) % 2 === 0 ? 1 : -1);
+      }
+      ctx.restore();
+    }
+
+    async function handleMediaUpload(file) {
+      if (!file) return;
+      currentMediaFile = file;
+      if (mediaUrl) URL.revokeObjectURL(mediaUrl);
+      mediaUrl = URL.createObjectURL(file);
+      isAudioOnly = file.type.startsWith('audio/') || /\.(mp3|wav|m4a|ogg)$/i.test(file.name);
+      document.getElementById('mediaFileInput').value = '';
+      document.getElementById('loadedMediaName').textContent = `✅ ${file.name} (${(file.size / (1024*1024)).toFixed(1)} MB)`;
+      videoEl.src = mediaUrl;
+      videoEl.load();
+      refreshPreviewMode();
+      await analyzeAudioWaveform(file);
+      refreshPreviewMode();
+    }
+
+    async function analyzeAudioWaveform(file) {
+      const statusEl = document.getElementById('waveformStatus');
+      statusEl.textContent = '오디오 파형 분석 중...';
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const buf = await file.arrayBuffer();
+        const audioBuf = await ctx.decodeAudioData(buf);
+        audioDuration = audioBuf.duration;
+        const ch = audioBuf.getChannelData(0);
+        const bins = 240;
+        const step = Math.floor(ch.length / bins);
+        audioPeaks = [];
+        for (let i = 0; i < bins; i++) {
+          let sum = 0;
+          const start = i * step;
+          for (let j = 0; j < step; j += 16) sum += Math.abs(ch[start + j] || 0);
+          audioPeaks.push(sum / Math.max(1, step / 16));
+        }
+        const maxP = Math.max(...audioPeaks, 0.01);
+        audioPeaks = audioPeaks.map(v => v / maxP);
+        drawWaveform();
+        statusEl.textContent = `파형 분석 완료 (총 ${audioDuration.toFixed(1)}초)`;
+        ctx.close();
+      } catch (e) {
+        statusEl.textContent = '로드 완료 (재생 가능)';
+      }
+    }
+
+    function drawWaveform() {
+      const ctx = waveCanvas.getContext('2d');
+      const w = waveCanvas.width = waveCanvas.clientWidth || 700;
+      const h = waveCanvas.height = 76;
+      const rulerH = 20;
+      ctx.clearRect(0, 0, w, h);
+
+      const dur = videoEl.duration || audioDuration || 0;
+      const curT = videoEl.currentTime || 0;
+
+      // Top seconds ruler background
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(0, 0, w, rulerH);
+      ctx.strokeStyle = '#1e293b';
+      ctx.beginPath();
+      ctx.moveTo(0, rulerH);
+      ctx.lineTo(w, rulerH);
+      ctx.stroke();
+
+      if (dur > 0) {
+        // Draw cue spans softly on waveform
+        cues.forEach((c, idx) => {
+          const x1 = (c.start / dur) * w;
+          const x2 = (c.end / dur) * w;
+          ctx.fillStyle = idx === playingIdx ? 'rgba(34, 211, 238, 0.28)' : (idx === selectedIdx ? 'rgba(245, 158, 11, 0.22)' : 'rgba(56, 189, 248, 0.08)');
+          ctx.fillRect(x1, rulerH, Math.max(1, x2 - x1), h - rulerH);
+        });
+
+        // Draw seconds ticks every 10s / 20s / 30s depending on duration
+        const stepSec = dur <= 90 ? 10 : (dur <= 200 ? 20 : 30);
+        ctx.font = '10px monospace';
+        ctx.textBaseline = 'top';
+        for (let s = 0; s <= dur; s += 5) {
+          const x = (s / dur) * w;
+          const isMajor = (s % stepSec === 0);
+          ctx.strokeStyle = isMajor ? '#64748b' : '#334155';
+          ctx.beginPath();
+          ctx.moveTo(x, isMajor ? 10 : 15);
+          ctx.lineTo(x, rulerH);
+          ctx.stroke();
+          if (isMajor && x < w - 26) {
+            ctx.fillStyle = '#94a3b8';
+            ctx.fillText(`${s}s`, x + 2, 2);
+          }
+        }
+      }
+
+      if (!audioPeaks.length) return;
+      const effDur = dur || 1;
+      const playRatio = Math.max(0, Math.min(1, curT / effDur));
+      const barW = w / audioPeaks.length;
+      const waveH = h - rulerH;
+      audioPeaks.forEach((p, i) => {
+        const bh = Math.max(3, p * (waveH - 8));
+        ctx.fillStyle = (i / audioPeaks.length) <= playRatio ? '#38bdf8' : '#334155';
+        ctx.fillRect(i * barW, rulerH + (waveH - bh) / 2, Math.max(1, barW - 1), bh);
+      });
+
+      // Playhead line + live seconds pill
+      const px = playRatio * w;
+      ctx.fillStyle = '#f59e0b';
+      ctx.fillRect(px, 0, 2, h);
+      const secTag = `${curT.toFixed(1)}s`;
+      ctx.font = 'bold 10px monospace';
+      const tw = ctx.measureText(secTag).width + 8;
+      const tx = Math.min(w - tw - 2, Math.max(2, px - tw / 2));
+      ctx.fillStyle = '#f59e0b';
+      ctx.fillRect(tx, 1, tw, 14);
+      ctx.fillStyle = '#0f172a';
+      ctx.textBaseline = 'top';
+      ctx.fillText(secTag, tx + 4, 2);
+    }
+
+    waveCanvas.addEventListener('mousemove', (e) => {
+      const dur = videoEl.duration || audioDuration;
+      const el = document.getElementById('waveformHoverTime');
+      if (!dur || !el) return;
+      const rect = waveCanvas.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      el.textContent = `(커서: ${(ratio * dur).toFixed(1)}초)`;
+    });
+    waveCanvas.addEventListener('mouseleave', () => {
+      const el = document.getElementById('waveformHoverTime');
+      if (el) el.textContent = '';
+    });
+
+    waveCanvas.addEventListener('click', (e) => {
+      const dur = videoEl.duration || audioDuration;
+      if (!dur) return;
+      const rect = waveCanvas.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      videoEl.currentTime = ratio * dur;
+    });
+
+    function handleLyricFile(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        document.getElementById('rawLyricsInput').value = ev.target.result || '';
+        parseLyricsOnly();
+      };
+      reader.readAsText(file, 'utf-8');
+    }
+
+    function parseSrtTimeStr(str) {
+      const m = str.trim().match(/(\d+):(\d+):(\d+)[,.](\d+)/);
+      if (!m) return 0;
+      return Number(m[1])*3600 + Number(m[2])*60 + Number(m[3]) + Number(m[4])/1000;
+    }
+
+    function parseLyricsOnly() {
+      const raw = document.getElementById('rawLyricsInput').value.trim();
+      if (!raw) return;
+      if (/-->/.test(raw)) {
+        const blocks = raw.split(/\n\s*\n/);
+        const parsed = [];
+        blocks.forEach(b => {
+          const lines = b.split('\n').map(l => l.trim()).filter(Boolean);
+          const arrowIdx = lines.findIndex(l => l.includes('-->'));
+          if (arrowIdx !== -1) {
+            const parts = lines[arrowIdx].split('-->');
+            const text = lines.slice(arrowIdx + 1).join(' ');
+            if (text) parsed.push({ start: parseSrtTimeStr(parts[0]), end: parseSrtTimeStr(parts[1]), text });
+          }
+        });
+        if (parsed.length) { cues = parsed; renderCueTable(); return; }
+      }
+      if (/\[\d+:\d+/.test(raw)) {
+        const parsed = [];
+        raw.split('\n').forEach(line => {
+          const m = line.match(/^\[(\d+):(\d+(?:\.\d+)?)\]\s*(.*)$/);
+          if (m && m[3].trim()) {
+            const start = Number(m[1])*60 + Number(m[2]);
+            parsed.push({ start, end: start + 4.5, text: m[3].trim() });
+          }
+        });
+        for (let i = 0; i < parsed.length - 1; i++) parsed[i].end = Math.min(parsed[i].start + 6, parsed[i+1].start);
+        if (parsed.length) { cues = parsed; renderCueTable(); return; }
+      }
+      const stripMeta = document.getElementById('stripMetaTagsCheck')?.checked;
+      const lines = raw.split('\n').map(l => l.trim()).filter(Boolean).filter(l => !stripMeta || !/^\[.*\]$/.test(l));
+      const dur = videoEl.duration || audioDuration || lines.length * 5;
+      const intro = 10;
+      const usable = Math.max(10, dur - intro - 4);
+      const step = usable / Math.max(1, lines.length);
+      cues = lines.map((text, i) => ({
+        start: Number((intro + i * step).toFixed(1)),
+        end: Number((intro + (i + 1) * step - 0.1).toFixed(1)),
+        text
+      }));
+      renderCueTable();
+    }
+
+    function autoSyncLyrics() {
+      const raw = document.getElementById('rawLyricsInput').value.trim();
+      if (!raw) { alert('먼저 가사를 입력해 주세요.'); return; }
+      const stripMeta = document.getElementById('stripMetaTagsCheck')?.checked;
+      const lines = raw.split('\n').map(l => l.trim()).filter(Boolean).filter(l => !/^\d+$/.test(l) && !/-->/.test(l)).filter(l => !stripMeta || !/^\[.*\]$/.test(l));
+      const dur = videoEl.duration || audioDuration || (lines.length * 5.2);
+
+      let startSec = 10.0;
+      let endSec = Math.max(20, dur - 5.0);
+      if (audioPeaks.length) {
+        const binSec = dur / audioPeaks.length;
+        const firstActive = audioPeaks.findIndex(v => v > 0.22);
+        if (firstActive !== -1) startSec = Math.max(2.0, Number((firstActive * binSec).toFixed(1)));
+        let lastActive = audioPeaks.length - 1;
+        while (lastActive > firstActive && audioPeaks[lastActive] < 0.12) lastActive--;
+        endSec = Math.max(startSec + 10, Number(((lastActive + 1) * binSec).toFixed(1)));
+      }
+      const span = endSec - startSec;
+      const step = span / Math.max(1, lines.length);
+      cues = lines.map((text, i) => ({
+        start: Number((startSec + i * step).toFixed(1)),
+        end: Number((startSec + (i + 1) * step - 0.15).toFixed(1)),
+        text
+      }));
+      renderCueTable();
+      saveCurrentToHistory('자동 싱크');
+    }
+
+    function renderCueTable() {
+      const tbody = document.getElementById('cueTableBody');
+      document.getElementById('cueCount').textContent = cues.length;
+      if (!cues.length) {
+        tbody.innerHTML = '<tr><td colspan="5" class="py-8 text-center text-slate-500">가사가 없습니다.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = cues.map((c, i) => `
+        <tr id="cue-row-${i}" onclick="selectCue(${i})" class="border border-transparent cursor-pointer hover:bg-slate-800/60 transition ${i === playingIdx ? 'playing-row' : ''} ${i === selectedIdx ? 'active-row' : ''}">
+          <td class="py-2 px-3 font-mono ${i === playingIdx ? 'text-cyan-300 font-extrabold' : 'text-slate-400'}">${i === playingIdx ? '▶ ' : ''}${i + 1}</td>
+          <td class="py-2 px-3">
+            <div class="flex items-center gap-1">
+              <button type="button" onclick="event.stopPropagation(); nudgeCue(${i}, 'start', -0.1)" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[11px]">-0.1</button>
+              <input type="number" step="0.1" value="${c.start.toFixed(1)}" onchange="updateCueField(${i}, 'start', this.value)" onclick="event.stopPropagation()" class="w-16 bg-slate-950 border border-slate-700 rounded px-1.5 py-1 text-center font-mono text-cyan-300" />
+              <button type="button" onclick="event.stopPropagation(); nudgeCue(${i}, 'start', 0.1)" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[11px]">+0.1</button>
+              <button type="button" onclick="event.stopPropagation(); selectCue(${i}); stampCurrentRow('start')" class="px-1.5 py-0.5 rounded bg-amber-600/80 hover:bg-amber-500 text-white text-[10px] font-bold" title="현재 재생 시간에 시작 맞추기">⏱</button>
+            </div>
+          </td>
+          <td class="py-2 px-3">
+            <div class="flex items-center gap-1">
+              <button type="button" onclick="event.stopPropagation(); nudgeCue(${i}, 'end', -0.1)" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[11px]">-0.1</button>
+              <input type="number" step="0.1" value="${c.end.toFixed(1)}" onchange="updateCueField(${i}, 'end', this.value)" onclick="event.stopPropagation()" class="w-16 bg-slate-950 border border-slate-700 rounded px-1.5 py-1 text-center font-mono text-amber-300" />
+              <button type="button" onclick="event.stopPropagation(); nudgeCue(${i}, 'end', 0.1)" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[11px]">+0.1</button>
+              <button type="button" onclick="event.stopPropagation(); selectCue(${i}); stampCurrentRow('end')" class="px-1.5 py-0.5 rounded bg-indigo-600/80 hover:bg-indigo-500 text-white text-[10px] font-bold" title="현재 재생 시간에 끝 맞추기">⏹</button>
+            </div>
+          </td>
+          <td class="py-2 px-3">
+            <input type="text" value="${c.text.replace(/"/g, '&quot;')}" oninput="updateCueField(${i}, 'text', this.value)" onclick="event.stopPropagation(); selectCue(${i})" class="w-full bg-slate-950/70 border border-slate-700 rounded px-2.5 py-1 text-slate-100 focus:border-cyan-400 focus:outline-none" />
+          </td>
+          <td class="py-2 px-3 text-right whitespace-nowrap space-x-1">
+            <button type="button" onclick="event.stopPropagation(); playFromCue(${i})" class="px-2 py-1 rounded bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-bold" title="이 구간부터 재생">▶</button>
+            <button type="button" onclick="event.stopPropagation(); deleteCue(${i})" class="px-2 py-1 rounded bg-rose-700/80 hover:bg-rose-600 text-white text-[11px] font-bold" title="삭제">✕</button>
+          </td>
+        </tr>
+      `).join('');
+      updateLiveSubtitle(videoEl.paused);
+    }
+
+    function selectCue(idx) {
+      selectedIdx = idx;
+      document.querySelectorAll('#cueTableBody tr').forEach((tr, i) => tr.classList.toggle('active-row', i === idx));
+    }
+
+    function ensureOrigDurations() {
+      cues.forEach(c => {
+        if (typeof c.origDur !== 'number' || c.origDur <= 0) {
+          c.origDur = Math.max(0.5, Number((c.end - c.start).toFixed(2)));
+        }
+      });
+    }
+
+    function getTargetFinalEnd() {
+      const mediaDur = videoEl.duration || audioDuration || 0;
+      if (mediaDur > 0) return Number(mediaDur.toFixed(1));
+      return cues.length ? cues[cues.length - 1].end : 0;
+    }
+
+    function redistributeTailCues(fromIdx, anchorTime) {
+      if (fromIdx >= cues.length) return;
+      ensureOrigDurations();
+      const finalEnd = Math.max(anchorTime + (cues.length - fromIdx) * 0.3, getTargetFinalEnd());
+      const avail = Math.max(0.3 * (cues.length - fromIdx), finalEnd - anchorTime);
+      let sumOrig = 0;
+      for (let j = fromIdx; j < cues.length; j++) sumOrig += cues[j].origDur;
+      if (sumOrig <= 0) sumOrig = cues.length - fromIdx;
+
+      let cursor = anchorTime;
+      for (let j = fromIdx; j < cues.length; j++) {
+        cues[j].start = Number(cursor.toFixed(1));
+        if (j === cues.length - 1) {
+          cues[j].end = Number(finalEnd.toFixed(1));
+        } else {
+          const slice = (cues[j].origDur / sumOrig) * avail;
+          cursor = Math.max(cues[j].start + 0.2, cursor + slice);
+          cues[j].end = Number(cursor.toFixed(1));
+        }
+      }
+    }
+
+    function applyLinkedStartEdit(idx, newStart) {
+      const ripple = document.getElementById('rippleSyncCheck')?.checked;
+      ensureOrigDurations();
+      let clampedStart = Math.max(0, Number(newStart.toFixed(1)));
+      if (ripple && idx > 0) {
+        const minAllowed = Number((cues[idx - 1].start + 0.2).toFixed(1));
+        if (clampedStart < minAllowed) clampedStart = minAllowed;
+        cues[idx - 1].end = clampedStart;
+      }
+      cues[idx].start = clampedStart;
+      if (ripple) {
+        redistributeTailCues(idx, clampedStart);
+      } else if (cues[idx].end < clampedStart + 0.2) {
+        cues[idx].end = Number((clampedStart + 0.2).toFixed(1));
+      }
+    }
+
+    function applyLinkedEndEdit(idx, newEnd) {
+      const ripple = document.getElementById('rippleSyncCheck')?.checked;
+      ensureOrigDurations();
+      const clampedEnd = Math.max(Number((cues[idx].start + 0.2).toFixed(1)), Number(newEnd.toFixed(1)));
+      cues[idx].end = clampedEnd;
+      if (ripple && idx + 1 < cues.length) {
+        redistributeTailCues(idx + 1, clampedEnd);
+      }
+    }
+
+    function nudgeCue(idx, field, delta) {
+      if (field === 'end') {
+        applyLinkedEndEdit(idx, cues[idx].end + delta);
+      } else {
+        applyLinkedStartEdit(idx, cues[idx].start + delta);
+      }
+      renderCueTable();
+      drawWaveform();
+    }
+
+    function updateCueField(idx, field, val) {
+      if (field === 'text') {
+        cues[idx].text = val;
+        const rawEl = document.getElementById('rawLyricsInput');
+        if (rawEl) rawEl.value = cues.map(c => c.text).join('\n');
+        updateLiveSubtitle(videoEl.paused);
+        document.getElementById('rawLyricsInput').value = cues.map(c => c.text).join('\n');
+      } else if (field === 'end') {
+        applyLinkedEndEdit(idx, parseFloat(val || 0));
+        renderCueTable();
+        drawWaveform();
+      } else {
+        applyLinkedStartEdit(idx, parseFloat(val || 0));
+        renderCueTable();
+        drawWaveform();
+      }
+    }
+
+    function syncModifiedTextToCues(silent) {
+      const raw = document.getElementById('rawLyricsInput').value.trim();
+      if (!raw) return;
+      const stripMeta = document.getElementById('stripMetaTagsCheck')?.checked;
+      const lines = raw
+        .split('\n')
+        .map(l => stripMeta ? l.replace(/\[[^\]]*\]/g, '').replace(/\s{2,}/g, ' ').trim() : l.trim())
+        .filter(Boolean);
+      if (!cues.length) { parseLyricsOnly(); return; }
+      const minLen = Math.min(cues.length, lines.length);
+      for (let i = 0; i < minLen; i++) cues[i].text = lines[i];
+      if (lines.length > cues.length) {
+        let lastEnd = cues[cues.length - 1].end;
+        for (let i = cues.length; i < lines.length; i++) {
+          cues.push({ start: Number((lastEnd + 0.2).toFixed(1)), end: Number((lastEnd + 4.2).toFixed(1)), text: lines[i] });
+          lastEnd += 4.2;
+        }
+      } else if (lines.length < cues.length) {
+        cues = cues.slice(0, lines.length);
+      }
+      renderCueTable();
+      const t = videoEl.currentTime || 0;
+      const cur = cues.find(c => t >= c.start && t <= c.end);
+      if (cur) { liveSubText.textContent = cur.text; liveSubText.classList.remove('hidden'); }
+      if (!silent && typeof showStatus === 'function') showStatus('수정된 텍스트가 [3. 구간별 부분 수동 미세 조정]에도 반영되었습니다.', 'ok');
+    }
+
+    function handleDragOver(e, el) {
+      e.preventDefault();
+      el.classList.add('ring-2', 'ring-blue-400');
+    }
+    function handleDragLeave(el) {
+      el.classList.remove('ring-2', 'ring-blue-400');
+    }
+    function handleMediaDrop(e) {
+      e.preventDefault();
+      handleDragLeave(e.currentTarget);
+      const f = e.dataTransfer?.files?.[0];
+      if (f) handleMediaUpload(f);
+    }
+    function handleImagesDrop(e) {
+      e.preventDefault();
+      handleDragLeave(e.currentTarget);
+      if (e.dataTransfer?.files?.length) handleImageUploads(e.dataTransfer.files);
+    }
+    function handleLyricDrop(e) {
+      e.preventDefault();
+      handleDragLeave(e.currentTarget);
+      const f = e.dataTransfer?.files?.[0];
+      if (f) handleLyricFile(f);
+    }
+
+    function clearMediaFile() {
+      currentMediaFile = null;
+      if (mediaUrl) URL.revokeObjectURL(mediaUrl);
+      mediaUrl = '';
+      videoEl.removeAttribute('src');
+      videoEl.load();
+      audioPeaks = [];
+      audioDuration = 0;
+      isAudioOnly = false;
+      document.getElementById('loadedMediaName').textContent = '선택된 파일 없음 (어떤 곡이든 즉시 로드)';
+      document.getElementById('waveformStatus').textContent = '';
+      document.getElementById('mediaFileInput').value = '';
+      drawWaveform();
+      refreshPreviewMode();
+    }
+
+    let _replaceImgIdx = -1;
+    function triggerReplaceImage(idx) {
+      _replaceImgIdx = idx;
+      const inp = document.getElementById('replaceSingleImageInput');
+      if (inp) { inp.value = ''; inp.click(); }
+    }
+    function handleSingleImageReplace(file) {
+      if (!file || _replaceImgIdx < 0 || _replaceImgIdx >= imageSlides.length) return;
+      URL.revokeObjectURL(imageSlides[_replaceImgIdx].url);
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => { renderImageStrip(); refreshPreviewMode(); };
+      img.src = url;
+      imageSlides[_replaceImgIdx] = { name: file.name, url, img, file };
+      _replaceImgIdx = -1;
+      renderImageStrip();
+    }
+    function moveImageSlide(idx, dir) {
+      const target = idx + dir;
+      if (target < 0 || target >= imageSlides.length) return;
+      const tmp = imageSlides[idx];
+      imageSlides[idx] = imageSlides[target];
+      imageSlides[target] = tmp;
+      renderImageStrip();
+      refreshPreviewMode();
+    }
+    function removeImageSlide(idx) {
+      URL.revokeObjectURL(imageSlides[idx].url);
+      imageSlides.splice(idx, 1);
+      renderImageStrip();
+      refreshPreviewMode();
+    }
+
+    function playFromCue(idx) {
+      selectCue(idx);
+      if (videoEl.src) {
+        videoEl.currentTime = cues[idx].start;
+        videoEl.play();
+      }
+    }
+
+    function deleteCue(idx) {
+      cues.splice(idx, 1);
+      if (selectedIdx >= cues.length) selectedIdx = Math.max(0, cues.length - 1);
+      renderCueTable();
+    }
+
+    function addCueRow() {
+      const lastEnd = cues.length ? cues[cues.length - 1].end : 0;
+      cues.push({ start: Number((lastEnd + 0.2).toFixed(1)), end: Number((lastEnd + 4.2).toFixed(1)), text: '새 가사 입력' });
+      renderCueTable();
+    }
+
+    function stampCurrentRow(which) {
+      if (!cues.length || !videoEl.src) return;
+      const t = Number(videoEl.currentTime.toFixed(1));
+      if (which === 'start') {
+        applyLinkedStartEdit(selectedIdx, t);
+      } else {
+        applyLinkedEndEdit(selectedIdx, t);
+        if (selectedIdx < cues.length - 1) selectCue(selectedIdx + 1);
+      }
+      renderCueTable();
+      drawWaveform();
+    }
+
+    function previewGlobalShift() {
+      const v = parseFloat(document.getElementById('globalOffsetSlider').value);
+      document.getElementById('offsetValLabel').textContent = (v > 0 ? '+' : '') + v.toFixed(1) + '초';
+    }
+
+    function applyGlobalShift() {
+      const delta = parseFloat(document.getElementById('globalOffsetSlider').value);
+      if (!delta) return;
+      cues.forEach(c => {
+        c.start = Math.max(0, Number((c.start + delta).toFixed(1)));
+        c.end = Math.max(c.start + 0.4, Number((c.end + delta).toFixed(1)));
+      });
+      document.getElementById('globalOffsetSlider').value = 0;
+      previewGlobalShift();
+      renderCueTable();
+    }
+
+    function previewSpeedScale() {
+      const v = parseFloat(document.getElementById('speedScaleSlider').value);
+      document.getElementById('speedValLabel').textContent = v.toFixed(3) + 'x';
+    }
+
+    function applySpeedScale() {
+      const scale = parseFloat(document.getElementById('speedScaleSlider').value);
+      if (!cues.length || scale === 1) return;
+      const anchor = cues[0].start;
+      cues.forEach(c => {
+        c.start = Number((anchor + (c.start - anchor) * scale).toFixed(1));
+        c.end = Math.max(c.start + 0.4, Number((anchor + (c.end - anchor) * scale).toFixed(1)));
+      });
+      document.getElementById('speedScaleSlider').value = 1.000;
+      previewSpeedScale();
+      renderCueTable();
+    }
+
+    function togglePlay() {
+      if (!videoEl.src) { alert('먼저 MP4 영상이나 MP3 음원을 불러와 주세요.'); return; }
+      if (!cues.length && document.getElementById('rawLyricsInput').value.trim()) {
+        autoSyncLyrics();
+      }
+      if (videoEl.paused) videoEl.play();
+      else videoEl.pause();
+    }
+
+    function seekRelative(sec) {
+      if (!videoEl.src) return;
+      videoEl.currentTime = Math.max(0, Math.min(videoEl.duration || 9999, videoEl.currentTime + sec));
+    }
+
+    videoEl.addEventListener('play', () => { document.getElementById('playPauseBtn').textContent = '⏸ 일시정지'; });
+    videoEl.addEventListener('pause', () => { document.getElementById('playPauseBtn').textContent = '▶ 재생'; });
+    function syncPlayingCueCursor(t) {
+      if (!cues.length) { playingIdx = -1; return; }
+      let idx = cues.findIndex(c => t >= c.start && t <= c.end);
+      if (idx === -1) {
+        // 구간 사이 공백일 경우 직전 또는 다음 구간 중 가까운 쪽 유지
+        for (let i = cues.length - 1; i >= 0; i--) {
+          if (t >= cues[i].start) { idx = i; break; }
+        }
+      }
+      if (idx === playingIdx) return;
+      playingIdx = idx;
+
+      const isEditingRow = document.activeElement && document.activeElement.closest('#cueTableBody');
+      if (idx !== -1 && !isEditingRow) {
+        selectedIdx = idx;
+      }
+
+      const rows = document.querySelectorAll('#cueTableBody tr');
+      rows.forEach((tr, i) => {
+        tr.classList.toggle('playing-row', i === playingIdx);
+        if (!isEditingRow) tr.classList.toggle('active-row', i === selectedIdx);
+        const numCell = tr.firstElementChild;
+        if (numCell) {
+          numCell.textContent = (i === playingIdx ? '▶ ' : '') + (i + 1);
+          numCell.className = 'py-2 px-3 font-mono ' + (i === playingIdx ? 'text-cyan-300 font-extrabold' : 'text-slate-400');
+        }
+      });
+
+      const autoFollow = document.getElementById('autoFollowPlayCheck')?.checked;
+      if (autoFollow && playingIdx !== -1 && !isEditingRow) {
+        const box = document.getElementById('cueTableScrollBox');
+        const activeTr = document.getElementById('cue-row-' + playingIdx);
+        if (box && activeTr) {
+          const targetTop = activeTr.offsetTop - (box.clientHeight / 2) + (activeTr.offsetHeight / 2);
+          box.scrollTo({ top: Math.max(0, targetTop), behavior: 'smooth' });
+        }
+      }
+    }
+
+    function syncPreviewAtCurrentTime() {
+      const t = videoEl.currentTime || 0;
+      const d = videoEl.duration || audioDuration || 0;
+      document.getElementById('timeDisplay').textContent = `${t.toFixed(1)}초 / ${d.toFixed(1)}초`;
+      const badge = document.getElementById('waveCurrentSecBadge');
+      if (badge) badge.textContent = `현재 ${t.toFixed(1)}초`;
+      if (isAudioOnly && imageSlides.length) drawSlideshowFrame(previewSlideCanvas, t, d || 1);
+      syncPlayingCueCursor(t);
+      if (typeof checkLiveCueTtsSync === 'function') checkLiveCueTtsSync(t);
+      updateLiveSubtitle(false);
+      drawWaveform();
+    }
+    videoEl.addEventListener('timeupdate', syncPreviewAtCurrentTime);
+    videoEl.addEventListener('seeked', syncPreviewAtCurrentTime);
+    videoEl.addEventListener('loadedmetadata', () => {
+      syncPreviewAtCurrentTime();
+      updateLiveSubtitle(true);
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+      if (e.code === 'Space') { e.preventDefault(); togglePlay(); }
+      else if (e.key === 's' || e.key === 'S') { e.preventDefault(); stampCurrentRow('start'); }
+      else if (e.key === 'e' || e.key === 'E') { e.preventDefault(); stampCurrentRow('end'); }
+    });
+
+    function downloadTextFile(filename, content) {
+      const blob = new Blob(['\uFEFF' + content], { type: 'text/plain;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+    }
+
+    function exportSRT() {
+      if (!cues.length) return;
+      const srt = cues.map((c, i) => `${i + 1}\n${fmtSrtTime(c.start)} --> ${fmtSrtTime(c.end)}\n${c.text}`).join('\n\n');
+      downloadTextFile('synced_lyrics.srt', srt);
+    }
+
+    function exportLRC() {
+      if (!cues.length) return;
+      const lrc = cues.map(c => `${fmtLrcTime(c.start)}${c.text}`).join('\n');
+      downloadTextFile('synced_lyrics.lrc', lrc);
+    }
+
+    function cancelRender() { cancelRenderFlag = true; }
+
+    let _sharedAudioCtx = null;
+    let _sharedMediaSrc = null;
+    let _sharedAudioDest = null;
+    let _lastExportBlobUrl = '';
+
+    async function renderSyncedVideo() {
+      const noSub = document.getElementById('noSubtitleExportCheck')?.checked;
+      if (!videoEl.src) { alert('먼저 영상(MP4) 또는 음원(MP3)을 불러와 주세요.'); return; }
+      if (!noSub && !cues.length) { alert('가사 자막이 없습니다. 가사를 추출/입력하거나 [🚫 자막 없이(무자막) MP4 저장]을 체크해 주세요.'); return; }
+      const _expTtsEl = document.getElementById('ttsMixedAudioEl');
+      const _hasMixedTts = !!(_expTtsEl && _expTtsEl.src);
+      let _useLiveTtsDuringExport = false;
+      if (!_hasMixedTts && cues.length && 'speechSynthesis' in window) {
+        const go = confirm(
+          '현재 합성용 TTS 오디오 파일(MP3/WAV)이 연결되지 않았습니다.\n\n' +
+          '브라우저 내장 음성(Web Speech API)은 보안 정책상 MP4 파일 내부에 직접 녹음할 수 없습니다.\n\n' +
+          '• [확인]: 배경음악 + 자막으로 MP4를 저장 (재생 중 성우 목소리는 스피커로 동시 출력)\n' +
+          '• [취소]: Google Cloud TTS / ElevenLabs 생성 또는 MP3/WAV 첨부 후 배경음악+성우 완전 합성 MP4 저장'
+        );
+        if (!go) return;
+        _useLiveTtsDuringExport = true;
+      }
+      if (typeof saveTtsSettings === 'function') saveTtsSettings(false);
+      cancelRenderFlag = false;
+      window._liveExportTtsActive = _useLiveTtsDuringExport;
+      const wrap = document.getElementById('renderProgressWrap');
+      const resBox = document.getElementById('renderResultBox');
+      const txt = document.getElementById('renderProgressText');
+      const bar = document.getElementById('renderProgressBar');
+      wrap.classList.remove('hidden');
+      if (resBox) resBox.classList.add('hidden');
+
+      const w = videoEl.videoWidth || 1280;
+      const h = videoEl.videoHeight || 720;
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+
+      const exportFps = Number(document.getElementById('exportFpsSelect')?.value || 30);
+      const stream = canvas.captureStream(exportFps);
+      try {
+        if (!_sharedAudioCtx) {
+          _sharedAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          _sharedAudioDest = _sharedAudioCtx.createMediaStreamDestination();
+          _sharedMediaSrc = _sharedAudioCtx.createMediaElementSource(videoEl);
+          window._sharedBgmGain = _sharedAudioCtx.createGain();
+          _sharedMediaSrc.connect(window._sharedBgmGain);
+          window._sharedBgmGain.connect(_sharedAudioDest);
+          window._sharedBgmGain.connect(_sharedAudioCtx.destination);
+        }
+        const ttsEl = document.getElementById('ttsMixedAudioEl');
+        if (ttsEl && ttsEl.src && !window._sharedTtsSrc) {
+          window._sharedTtsSrc = _sharedAudioCtx.createMediaElementSource(ttsEl);
+          window._sharedTtsGain = _sharedAudioCtx.createGain();
+          window._sharedTtsSrc.connect(window._sharedTtsGain);
+          window._sharedTtsGain.connect(_sharedAudioDest);
+          window._sharedTtsGain.connect(_sharedAudioCtx.destination);
+        }
+        if (typeof applyMixerVolumes === 'function') applyMixerVolumes();
+        if (_sharedAudioCtx.state === 'suspended') await _sharedAudioCtx.resume();
+        _sharedAudioDest.stream.getAudioTracks().forEach(t => stream.addTrack(t));
+      } catch (e) {}
+
+      const mime = MediaRecorder.isTypeSupported('video/mp4;codecs=avc1') ? 'video/mp4' : 'video/webm;codecs=vp9';
+      const rec = new MediaRecorder(stream, { mimeType: MediaRecorder.isTypeSupported(mime) ? mime : 'video/webm', videoBitsPerSecond: 4500000 });
+      const chunks = [];
+      rec.ondataavailable = (ev) => { if (ev.data.size > 0) chunks.push(ev.data); };
+
+      const maskOn = document.getElementById('maskToggle').checked;
+      const maskH = Number(document.getElementById('maskHeightRange').value) / 100;
+      const fontSz = Math.round((Number(document.getElementById('fontSizeRange').value) / 22) * (h * 0.042));
+      const fontFamily = document.getElementById('fontFamilySelect')?.value || "'Noto Sans KR', sans-serif";
+      const fontColor = document.getElementById('fontColorInput')?.value || '#FFFFFF';
+      const subBgAlpha = Number(document.getElementById('subBgAlphaRange')?.value ?? 35) / 100;
+      const subBgHex = document.getElementById('subBgColorInput')?.value || '#000000';
+      const subBr = parseInt(subBgHex.slice(1,3), 16) || 0;
+      const subBg = parseInt(subBgHex.slice(3,5), 16) || 0;
+      const subBb = parseInt(subBgHex.slice(5,7), 16) || 0;
+
+      rec.onstop = () => {
+        window._liveExportTtsActive = false;
+        if (typeof stopLiveCueTtsFollower === 'function') stopLiveCueTtsFollower();
+        wrap.classList.add('hidden');
+        if (cancelRenderFlag) return;
+        const ext = mime.startsWith('video/mp4') ? 'mp4' : 'webm';
+        const now = new Date();
+        const ts = `${now.getFullYear()}${String(now.getMonth()+1).padStart(2,'0')}${String(now.getDate()).padStart(2,'0')}_${String(now.getHours()).padStart(2,'0')}${String(now.getMinutes()).padStart(2,'0')}`;
+        const fname = `synced_music_video_${ts}.${ext}`;
+        const blob = new Blob(chunks, { type: mime });
+        if (_lastExportBlobUrl) URL.revokeObjectURL(_lastExportBlobUrl);
+        _lastExportBlobUrl = URL.createObjectURL(blob);
+
+        const link = document.getElementById('renderManualDownloadLink');
+        const meta = document.getElementById('renderResultMeta');
+        if (link) { link.href = _lastExportBlobUrl; link.download = fname; }
+        if (meta) meta.textContent = `파일명: ${fname} (${(blob.size / (1024*1024)).toFixed(1)} MB · ${exportFps}fps)`;
+        if (resBox) resBox.classList.remove('hidden');
+
+        const a = document.createElement('a');
+        a.href = _lastExportBlobUrl;
+        a.download = fname;
+        a.click();
+
+        saveCurrentToHistory('영상 내보내기 완료');
+      };
+
+      videoEl.currentTime = 0;
+      const _ttsElForRender = document.getElementById('ttsMixedAudioEl');
+      if (_ttsElForRender && _ttsElForRender.src) {
+        try { _ttsElForRender.currentTime = 0; _ttsElForRender.play().catch(()=>{}); } catch (e) {}
+      }
+      await videoEl.play();
+      rec.start(250);
+
+      const dur = videoEl.duration || audioDuration || 1;
+      function drawFrame() {
+        if (cancelRenderFlag || videoEl.ended) {
+          if (rec.state !== 'inactive') rec.stop();
+          videoEl.pause();
+          const _ttsElStop = document.getElementById('ttsMixedAudioEl');
+          if (_ttsElStop) { try { _ttsElStop.pause(); } catch (e) {} }
+          return;
+        }
+        const t = videoEl.currentTime;
+        if (isAudioOnly) {
+          if (imageSlides.length) {
+            drawSlideshowFrame(canvas, t, dur);
+          } else {
+            ctx.fillStyle = '#0A2246';
+            ctx.fillRect(0, 0, w, h);
+          }
+        } else {
+          ctx.drawImage(videoEl, 0, 0, w, h);
+          if (maskOn) {
+            ctx.fillStyle = 'rgba(0,0,0,0.9)';
+            ctx.fillRect(0, h * (1 - maskH), w, h * maskH);
+          }
+        }
+        const cur = !noSub ? cues.find(c => t >= c.start && t <= c.end) : null;
+        if (cur) {
+          ctx.font = `bold ${fontSz}px ${fontFamily}`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          const tw = ctx.measureText(cur.text).width;
+          const bx = (w - tw) / 2 - 22;
+          const by = h - Math.max(h * 0.09, fontSz * 1.6);
+          if (subBgAlpha > 0) {
+            ctx.fillStyle = `rgba(${subBr},${subBg},${subBb},${subBgAlpha.toFixed(2)})`;
+            ctx.fillRect(bx, by - fontSz * 0.85, tw + 44, fontSz * 1.7);
+          }
+          ctx.save();
+          ctx.shadowColor = 'rgba(0,0,0,0.9)';
+          ctx.shadowBlur = 6;
+          ctx.shadowOffsetY = 1;
+          ctx.fillStyle = fontColor;
+          ctx.fillText(cur.text, w / 2, by);
+          ctx.restore();
+        }
+        const pct = Math.min(100, Math.round((t / dur) * 100));
+        bar.style.width = pct + '%';
+        txt.textContent = `자막 합성 영상 녹화 중 (${exportFps}fps)... ${pct}% (${t.toFixed(1)}초 / ${dur.toFixed(1)}초)`;
+        requestAnimationFrame(drawFrame);
+      }
+      drawFrame();
+    }
+
+    function loadSampleAutumnLetter() {
+      const sampleCues = [
+        { start: 13.5, end: 18.0, text: '한가한 초가을 아침 차분한 마음으로' },
+        { start: 18.2, end: 23.8, text: '파란 하늘엔 크레파스로 동화를 적어봅니다' },
+        { start: 24.0, end: 29.5, text: '흰 구름 위에는 백묵으로' },
+        { start: 29.8, end: 36.2, text: '아무도 모르게 보이지 않는 연애편지를 씁니다' },
+        { start: 40.2, end: 45.2, text: '아직은 푸른 초록빛 단풍잎 위에' },
+        { start: 45.5, end: 52.0, text: '빨간 물감으로 짓궂게 사랑을 뿌려볼까요' },
+        { start: 57.5, end: 62.5, text: '아 이 가을 아름다운 산길을 걸으며' },
+        { start: 62.8, end: 69.0, text: '연애편지 쓰듯 그대라는 사랑을 찾고 싶겠지' },
+        { start: 70.0, end: 75.5, text: '가을바람 타고 전해질 내 마음' },
+        { start: 75.8, end: 83.0, text: '어떤 예쁜 그림을 그려볼까요' },
+        { start: 100.5, end: 105.5, text: '여의도 어느 높은 건물 벽면 아래' },
+        { start: 105.8, end: 112.0, text: '두 손 모아 기도하는 마리아님과 나팔꽃' },
+        { start: 113.0, end: 118.5, text: '바람에 흔들리는 작은 꽃잎처럼' },
+        { start: 118.8, end: 126.0, text: '내 맘도 누군가를 애타게 기다리고 있어요' },
+        { start: 127.0, end: 132.5, text: '다가오는 이 가을은 또 어떤 그림을 그릴까' },
+        { start: 132.8, end: 141.0, text: '어떤 다정한 님을 미소 지으며 기다릴까' },
+        { start: 143.0, end: 148.5, text: '아 이 가을 아름다운 산길을 걸으며' },
+        { start: 148.8, end: 155.5, text: '연애편지 쓰듯 그대라는 사랑을 찾고 싶겠지' },
+        { start: 156.5, end: 162.0, text: '가을바람 타고 전해질 내 마음' },
+        { start: 162.3, end: 169.5, text: '어떤 예쁜 그림을 그려볼까요' },
+        { start: 171.0, end: 176.5, text: '간절히 기다리는 눈부신 오늘' },
+        { start: 176.8, end: 184.0, text: '또 희망차게 달려가는 우리의 내일' },
+        { start: 185.0, end: 193.0, text: '언젠가 길 끝에서 멋진 님을 만나겠지요' },
+        { start: 198.5, end: 204.0, text: '아 이 가을 아름다운 산길을 걸으며' },
+        { start: 204.3, end: 211.0, text: '연애편지 쓰듯 그대라는 사랑을 찾고 싶겠지' },
+        { start: 212.0, end: 217.5, text: '나팔꽃처럼 피어날 우리 사랑' },
+        { start: 217.8, end: 226.0, text: '어떤 예쁜 그림을 그려볼까요' }
+      ];
+      cues = sampleCues;
+      document.getElementById('rawLyricsInput').value = sampleCues.map(c => c.text).join('\n');
+      renderCueTable();
+    }
+
+    let lyricBoxExpanded = false;
+    let lyricBoxFontPx = 14;
+    let cueTableExpanded = false;
+
+    function toggleLyricBoxSize() {
+      lyricBoxExpanded = !lyricBoxExpanded;
+      const ta = document.getElementById('rawLyricsInput');
+      const btn = document.getElementById('toggleLyricBoxBtn');
+      if (ta) {
+        ta.rows = lyricBoxExpanded ? 16 : 7;
+        ta.style.height = lyricBoxExpanded ? '360px' : '';
+      }
+      if (btn) btn.textContent = lyricBoxExpanded ? '⤡ 가사창 줄이기' : '⤢ 가사창 확대';
+    }
+
+    function adjustLyricBoxFont(delta) {
+      lyricBoxFontPx = Math.max(11, Math.min(22, lyricBoxFontPx + delta));
+      const ta = document.getElementById('rawLyricsInput');
+      if (ta) ta.style.fontSize = lyricBoxFontPx + 'px';
+    }
+
+    let setupPanelOpen = true;
+    let pinDockOn = true;
+
+    function toggleSetupPanel() {
+      setupPanelOpen = !setupPanelOpen;
+      const body = document.getElementById('setupPanelBody');
+      const btn = document.getElementById('toggleSetupPanelBtn');
+      if (body) body.classList.toggle('hidden', !setupPanelOpen);
+      if (btn) btn.textContent = setupPanelOpen ? '▲ 입력창 접기 (가사 수정에 집중)' : '▼ 파일·가사 입력창 펼치기';
+    }
+
+    let previewStageMode = 'normal';
+    function setPreviewStageMode(mode) {
+      previewStageMode = mode || 'normal';
+      const dock = document.getElementById('pinnedPreviewDock');
+      const vBox = document.getElementById('previewVideoBox');
+      const wave = document.getElementById('waveformCanvas');
+      const grid = document.getElementById('previewStageGrid');
+      const left = document.getElementById('previewStageLeft');
+      const right = document.getElementById('previewStageRight');
+      const bC = document.getElementById('stageBtnCompact');
+      const bN = document.getElementById('stageBtnNormal');
+      const bF = document.getElementById('stageBtnFull');
+
+      [bC, bN, bF].forEach(b => {
+        if (!b) return;
+        b.classList.remove('bg-blue-600', 'text-white');
+        b.classList.add('text-slate-300');
+      });
+
+      if (previewStageMode === 'fullscreen') {
+        if (bF) { bF.classList.add('bg-blue-600', 'text-white'); bF.classList.remove('text-slate-300'); }
+        if (dock) {
+          dock.classList.remove('lg:sticky', 'lg:top-16', 'rounded-2xl');
+          dock.classList.add('fixed', 'inset-0', 'z-50', 'rounded-none', 'overflow-y-auto', 'p-4', 'sm:p-6');
+        }
+        if (grid) { grid.classList.remove('lg:grid-cols-12'); grid.classList.add('grid-cols-1'); }
+        if (left) { left.classList.remove('lg:col-span-7'); }
+        if (right) { right.classList.remove('lg:col-span-5'); }
+        if (vBox) {
+          vBox.classList.remove('max-h-[270px]', 'max-h-[165px]');
+          vBox.classList.add('max-h-[62vh]');
+        }
+        if (wave) {
+          wave.classList.remove('h-[76px]', 'h-[52px]');
+          wave.classList.add('h-[96px]');
+          wave.height = 96;
+        }
+      } else {
+        if (dock) {
+          dock.classList.remove('fixed', 'inset-0', 'z-50', 'rounded-none', 'overflow-y-auto', 'p-4', 'sm:p-6');
+          dock.classList.add('rounded-2xl');
+          if (pinDockOn) dock.classList.add('lg:sticky', 'lg:top-16');
+        }
+        if (grid) { grid.classList.add('lg:grid-cols-12'); grid.classList.remove('grid-cols-1'); }
+        if (left) { left.classList.add('lg:col-span-7'); }
+        if (right) { right.classList.add('lg:col-span-5'); }
+        if (previewStageMode === 'compact') {
+          if (bC) { bC.classList.add('bg-blue-600', 'text-white'); bC.classList.remove('text-slate-300'); }
+          if (vBox) {
+            vBox.classList.remove('max-h-[270px]', 'max-h-[62vh]');
+            vBox.classList.add('max-h-[165px]');
+          }
+          if (wave) {
+            wave.classList.remove('h-[76px]', 'h-[96px]');
+            wave.classList.add('h-[52px]');
+            wave.height = 52;
+          }
+        } else {
+          if (bN) { bN.classList.add('bg-blue-600', 'text-white'); bN.classList.remove('text-slate-300'); }
+          if (vBox) {
+            vBox.classList.remove('max-h-[165px]', 'max-h-[62vh]');
+            vBox.classList.add('max-h-[270px]');
+          }
+          if (wave) {
+            wave.classList.remove('h-[52px]', 'h-[96px]');
+            wave.classList.add('h-[76px]');
+            wave.height = 76;
+          }
+        }
+      }
+      setTimeout(() => {
+        if (typeof drawWaveform === 'function') drawWaveform();
+        if (typeof syncPreviewAtCurrentTime === 'function') syncPreviewAtCurrentTime();
+      }, 30);
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && previewStageMode === 'fullscreen') {
+        setPreviewStageMode('normal');
+      }
+    });
+
+    function togglePinDock() {
+      pinDockOn = !pinDockOn;
+      const dock = document.getElementById('pinnedPreviewDock');
+      const btn = document.getElementById('pinDockToggleBtn');
+      if (dock) {
+        dock.classList.toggle('lg:sticky', pinDockOn);
+        dock.classList.toggle('lg:top-16', pinDockOn);
+      }
+      if (btn) btn.textContent = pinDockOn ? '📌 상단 화면 고정 ON' : '📌 상단 화면 고정 OFF';
+    }
+
+    function toggleCueTableSize() {
+      cueTableExpanded = !cueTableExpanded;
+      const box = document.getElementById('cueTableScrollBox');
+      const btn = document.getElementById('toggleCueTableBtn');
+      if (box) {
+        box.classList.toggle('max-h-[420px]', !cueTableExpanded);
+        box.classList.toggle('max-h-[75vh]', cueTableExpanded);
+      }
+      if (btn) btn.textContent = cueTableExpanded ? '⤡ 가사표 기본 크기' : '⤢ 가사표 크게 보기';
+    }
+
+    // =========================================================
+    // Date & Time Work History Manager (IndexedDB)
+    // =========================================================
+    const HIST_DB_NAME = 'naia_lyric_sync_history_db';
+    const HIST_STORE = 'sessions';
+
+    function openHistoryDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(HIST_DB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(HIST_STORE)) {
+            db.createObjectStore(HIST_STORE, { keyPath: 'id', autoIncrement: true });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function fmtDateTimeKor(d) {
+      const p2 = (n) => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())} ${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}`;
+    }
+
+    async function saveCurrentToHistory(tag = '수동 저장') {
+      const rawLyrics = document.getElementById('rawLyricsInput').value || '';
+      if (!currentMediaFile && !imageSlides.length && !rawLyrics.trim() && !cues.length) {
+        if (tag === '수동 저장') alert('저장할 음원·이미지·가사가 없습니다.');
+        return;
+      }
+      try {
+        const db = await openHistoryDB();
+        const imgEntries = await Promise.all(imageSlides.map(async (s) => {
+          let blob = s.file || null;
+          if (!blob && s.url) {
+            try { blob = await (await fetch(s.url)).blob(); } catch (e) {}
+          }
+          return { name: s.name || 'image.png', blob };
+        }));
+
+        const now = new Date();
+        const entry = {
+          savedAt: now.getTime(),
+          savedLabel: fmtDateTimeKor(now),
+          tag,
+          mediaName: currentMediaFile ? currentMediaFile.name : '음원 미선택',
+          mediaType: currentMediaFile ? currentMediaFile.type : '',
+          mediaBlob: currentMediaFile || null,
+          images: imgEntries,
+          rawLyrics,
+          cues: JSON.parse(JSON.stringify(cues)),
+          settings: {
+            fontFamily: document.getElementById('fontFamilySelect')?.value || "'Noto Sans KR', sans-serif",
+            fontSize: document.getElementById('fontSizeRange')?.value || '22',
+            fontColor: document.getElementById('fontColorInput')?.value || '#FFFFFF',
+            subBgAlpha: document.getElementById('subBgAlphaRange')?.value || '35',
+            maskOn: document.getElementById('maskToggle')?.checked ?? true,
+            maskHeight: document.getElementById('maskHeightRange')?.value || '15',
+            exportFps: document.getElementById('exportFpsSelect')?.value || '30'
+          }
+        };
+
+        const tx = db.transaction(HIST_STORE, 'readwrite');
+        tx.objectStore(HIST_STORE).add(entry);
+        tx.oncomplete = () => { loadHistoryList(); };
+      } catch (e) {
+        console.warn('History save error:', e);
+      }
+    }
+
+    async function loadHistoryList() {
+      try {
+        const db = await openHistoryDB();
+        const tx = db.transaction(HIST_STORE, 'readonly');
+        const req = tx.objectStore(HIST_STORE).getAll();
+        req.onsuccess = () => {
+          const items = (req.result || []).sort((a, b) => b.savedAt - a.savedAt);
+          document.getElementById('historyCountText').textContent = items.length;
+          document.getElementById('historyCountBadge').textContent = items.length;
+          const box = document.getElementById('historyListBox');
+          if (!items.length) {
+            box.innerHTML = '<div class="col-span-full py-6 text-center text-xs text-slate-500 border border-dashed border-slate-800 rounded-xl">저장된 작업 히스토리가 없습니다. [💾 지금 상태 저장하기]를 누르거나 자동 싱크/영상 내보내기를 실행하면 자동 기록됩니다.</div>';
+            return;
+          }
+          box.innerHTML = items.map(item => {
+            const firstImgUrl = item.images?.[0]?.blob ? URL.createObjectURL(item.images[0].blob) : '';
+            return `
+              <div class="bg-slate-950/80 border border-slate-800 hover:border-blue-500/60 rounded-xl p-3 flex flex-col justify-between gap-2.5 transition">
+                <div class="flex items-start gap-2.5">
+                  ${firstImgUrl ? `<img src="${firstImgUrl}" class="w-14 h-14 rounded-lg object-cover border border-slate-700 shrink-0" />` : `<div class="w-14 h-14 rounded-lg bg-slate-900 border border-slate-800 flex items-center justify-center text-xl shrink-0">🎵</div>`}
+                  <div class="min-w-0 flex-1 space-y-0.5">
+                    <div class="flex items-center justify-between gap-1">
+                      <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300">${item.tag || '저장'}</span>
+                      <span class="text-[10px] font-mono text-slate-400">${item.savedLabel}</span>
+                    </div>
+                    <div class="text-xs font-bold text-white truncate" title="${item.mediaName}">${item.mediaName}</div>
+                    <div class="text-[11px] text-slate-400">이미지 ${item.images?.length || 0}장 · 가사 ${item.cues?.length || 0}줄 · ${item.settings?.exportFps || '30'}fps</div>
+                  </div>
+                </div>
+                <div class="flex items-center justify-end gap-1.5 pt-1 border-t border-slate-800/80">
+                  <button type="button" onclick="restoreHistoryEntry(${item.id})" class="flex-1 px-2.5 py-1.5 rounded-lg bg-[#1D63DC] hover:bg-blue-600 text-white text-[11px] font-bold transition">📂 이 작업 불러오기</button>
+                  <button type="button" onclick="deleteHistoryEntry(${item.id})" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-rose-600 text-slate-300 hover:text-white text-[11px] font-bold transition">삭제</button>
+                </div>
+              </div>
+            `;
+          }).join('');
+        };
+      } catch (e) {}
+    }
+
+    async function restoreHistoryEntry(id) {
+      const db = await openHistoryDB();
+      const tx = db.transaction(HIST_STORE, 'readonly');
+      const req = tx.objectStore(HIST_STORE).get(id);
+      req.onsuccess = async () => {
+        const item = req.result;
+        if (!item) return;
+        // Restore settings
+        if (item.settings) {
+          if (document.getElementById('fontFamilySelect')) document.getElementById('fontFamilySelect').value = item.settings.fontFamily;
+          if (document.getElementById('fontSizeRange')) document.getElementById('fontSizeRange').value = item.settings.fontSize;
+          if (document.getElementById('fontColorInput')) document.getElementById('fontColorInput').value = item.settings.fontColor;
+          if (document.getElementById('subBgAlphaRange')) document.getElementById('subBgAlphaRange').value = item.settings.subBgAlpha;
+          if (document.getElementById('maskToggle')) document.getElementById('maskToggle').checked = item.settings.maskOn;
+          if (document.getElementById('maskHeightRange')) document.getElementById('maskHeightRange').value = item.settings.maskHeight;
+          if (document.getElementById('exportFpsSelect')) document.getElementById('exportFpsSelect').value = item.settings.exportFps;
+        }
+        // Restore images
+        clearImages();
+        if (item.images && item.images.length) {
+          let loaded = 0;
+          item.images.forEach(im => {
+            if (!im.blob) return;
+            const url = URL.createObjectURL(im.blob);
+            const img = new Image();
+            img.onload = () => {
+              loaded++;
+              if (loaded === item.images.length) { renderImageStrip(); refreshPreviewMode(); }
+            };
+            img.src = url;
+            imageSlides.push({ name: im.name, url, img, file: im.blob });
+          });
+          renderImageStrip();
+        }
+        // Restore lyrics & cues
+        document.getElementById('rawLyricsInput').value = item.rawLyrics || '';
+        cues = JSON.parse(JSON.stringify(item.cues || []));
+        renderCueTable();
+        updateOverlayStyle();
+        // Restore media file
+        if (item.mediaBlob) {
+          const f = new File([item.mediaBlob], item.mediaName || 'audio.mp3', { type: item.mediaType || 'audio/mpeg' });
+          await handleMediaUpload(f);
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      };
+    }
+
+    async function deleteHistoryEntry(id) {
+      const db = await openHistoryDB();
+      const tx = db.transaction(HIST_STORE, 'readwrite');
+      tx.objectStore(HIST_STORE).delete(id);
+      tx.oncomplete = () => loadHistoryList();
+    }
+
+    async function clearAllHistory() {
+      if (!confirm('저장된 모든 작업 히스토리를 삭제하시겠습니까?')) return;
+      const db = await openHistoryDB();
+      const tx = db.transaction(HIST_STORE, 'readwrite');
+      tx.objectStore(HIST_STORE).clear();
+      tx.oncomplete = () => loadHistoryList();
+    }
+
+    function scrollToHistory() {
+      document.getElementById('historySection')?.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    loadHistoryList();
+    updateOverlayStyle();
+  </script>
+
+  <!-- v6.0.16: MP3 AI 자동 가사 추출 모달 (Vrew 방식 + 무료 구간 분할) -->
+  <div id="aiLyricExtractModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-lg bg-slate-900 border border-cyan-500/40 rounded-2xl p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div>
+          <h3 class="text-base font-extrabold text-white">🎙️ MP3 AI 자동 가사 추출 (Vrew 방식)</h3>
+          <p class="text-[11px] text-cyan-300">가사가 없는 MP3 음원에서 가사와 구간 시간(초)을 자동 추출합니다.</p>
+        </div>
+        <button type="button" onclick="closeAiLyricExtractModal()" class="text-slate-400 hover:text-white text-lg font-bold px-2">✕</button>
+      </div>
+
+      <div class="space-y-3 text-xs">
+        <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3 space-y-2">
+          <div class="font-bold text-emerald-300">1) AI 음성인식 자동 추출 (Gemini / OpenAI Whisper API)</div>
+          <p class="text-[11px] text-slate-400 leading-relaxed">
+            브라우저 정적 웹 특성상 서버 없이 MP3 음성을 텍스트로 변환하려면 본인의 Gemini 또는 OpenAI API 키가 필요합니다. (키는 현재 PC 브라우저에만 저장됩니다)
+          </p>
+          <div class="grid grid-cols-2 gap-2">
+            <select id="aiExtractProvider" onchange="syncAiExtractKeyPlaceholder()" class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-100">
+              <option value="gemini">Google Gemini (추천·다국어)</option>
+              <option value="openai">OpenAI Whisper (whisper-1)</option>
+            </select>
+            <select id="aiExtractLang" class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-100">
+              <option value="auto">언어 자동 감지</option>
+              <option value="ko">한국어 (Korean)</option>
+              <option value="en">영어 (English)</option>
+              <option value="ja">일본어 (Japanese)</option>
+              <option value="pt">포르투갈어/스페인어</option>
+            </select>
+          </div>
+          <input type="password" id="aiExtractApiKey" placeholder="Gemini API 키 입력 (AIza...)" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:border-cyan-400 focus:outline-none" />
+          <div class="flex items-center justify-between gap-2">
+            <span id="aiExtractStatus" class="text-[11px] text-amber-300 font-semibold"></span>
+            <button type="button" id="aiExtractRunBtn" onclick="runAiLyricExtraction()" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-cyan-600 to-blue-600 hover:opacity-95 text-white font-extrabold transition shrink-0">⚡ AI 가사+시간 자동 추출</button>
+          </div>
+        </div>
+
+        <div class="bg-slate-950/60 border border-slate-800 rounded-xl p-3 space-y-2">
+          <div class="font-bold text-amber-300">2) API 키 없이 무료 보컬 구간 자동 분할</div>
+          <p class="text-[11px] text-slate-400">
+            API 키가 없을 경우 MP3 파형의 소리 구간을 자동 감지해 시간표를 먼저 만들어 줍니다. 이후 아래 표에서 가사 글자만 직접 입력·수정하세요.
+          </p>
+          <button type="button" onclick="runWaveformSegmentSplit()" class="w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-200 font-bold transition">📊 API 키 없이 소리 구간 자동 분할하기</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function openAiLyricExtractModal() {
+      if (!currentMediaFile && !videoEl.src) {
+        alert('먼저 1번 영역에서 MP3 음원(또는 MP4 영상)을 불러와 주세요.');
+        return;
+      }
+      const modal = document.getElementById('aiLyricExtractModal');
+      if (modal) modal.classList.remove('hidden');
+      syncAiExtractKeyPlaceholder();
+      const status = document.getElementById('aiExtractStatus');
+      if (status) status.textContent = '';
+    }
+
+    function closeAiLyricExtractModal() {
+      const modal = document.getElementById('aiLyricExtractModal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function syncAiExtractKeyPlaceholder() {
+      const prov = document.getElementById('aiExtractProvider')?.value || 'gemini';
+      const inp = document.getElementById('aiExtractApiKey');
+      if (!inp) return;
+      const saved = localStorage.getItem('naia_lyric_key_' + prov) || '';
+      inp.value = saved;
+      inp.placeholder = prov === 'gemini' ? 'Gemini API 키 입력 (AIza...)' : 'OpenAI API 키 입력 (sk-...)';
+    }
+
+    function applyExtractedCues(list, label) {
+      if (!Array.isArray(list) || !list.length) return;
+      cues = list.map(item => ({
+        start: Math.max(0, Number(Number(item.start || 0).toFixed(1))),
+        end: Math.max(0.2, Number(Number(item.end || 0).toFixed(1))),
+        text: String(item.text || '').trim()
+      })).filter(c => c.text);
+      for (let i = 0; i < cues.length; i++) {
+        if (cues[i].end <= cues[i].start) cues[i].end = Number((cues[i].start + 2.5).toFixed(1));
+      }
+      const rawEl = document.getElementById('rawLyricsInput');
+      if (rawEl) rawEl.value = cues.map(c => c.text).join('\n');
+      renderCueTable();
+      drawWaveform();
+      saveCurrentToHistory(label || 'AI 가사 추출');
+      closeAiLyricExtractModal();
+    }
+
+    function arrayBufferToBase64(buf) {
+      const bytes = new Uint8Array(buf);
+      let bin = '';
+      const chunk = 0x8000;
+      for (let i = 0; i < bytes.length; i += chunk) {
+        bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+      }
+      return btoa(bin);
+    }
+
+    async function runAiLyricExtraction() {
+      if (!currentMediaFile) { alert('PC에서 MP3/MP4 파일을 먼저 업로드해 주세요.'); return; }
+      const prov = document.getElementById('aiExtractProvider')?.value || 'gemini';
+      const lang = document.getElementById('aiExtractLang')?.value || 'auto';
+      const apiKey = (document.getElementById('aiExtractApiKey')?.value || '').trim();
+      const status = document.getElementById('aiExtractStatus');
+      const btn = document.getElementById('aiExtractRunBtn');
+      if (!apiKey) { alert('API 키를 입력해 주세요. (없으면 아래 무료 소리 구간 분할을 이용하실 수 있습니다)'); return; }
+      localStorage.setItem('naia_lyric_key_' + prov, apiKey);
+
+      btn.disabled = true;
+      if (status) status.textContent = '음원 분석 및 AI 가사 추출 중...';
+
+      try {
+        if (prov === 'openai') {
+          const fd = new FormData();
+          fd.append('file', currentMediaFile, currentMediaFile.name || 'audio.mp3');
+          fd.append('model', 'whisper-1');
+          fd.append('response_format', 'verbose_json');
+          fd.append('timestamp_granularities[]', 'segment');
+          if (lang !== 'auto') fd.append('language', lang);
+
+          const res = await fetch('https://api.openai.com/v1/audio/transcriptions', {
+            method: 'POST',
+            headers: { 'Authorization': 'Bearer ' + apiKey },
+            body: fd
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error?.message || 'OpenAI Whisper 오류');
+          const segs = (data.segments || []).map(s => ({
+            start: s.start,
+            end: s.end,
+            text: (s.text || '').trim()
+          })).filter(s => s.text);
+          if (!segs.length && data.text) {
+            segs.push({ start: 0, end: audioDuration || videoEl.duration || 10, text: data.text.trim() });
+          }
+          applyExtractedCues(segs, 'Whisper AI 가사 추출');
+        } else {
+          if (currentMediaFile.size > 19 * 1024 * 1024) {
+            throw new Error('Gemini 브라우저 직접 전송은 19MB 이하 MP3만 지원됩니다. (용량이 크면 OpenAI Whisper를 선택하세요)');
+          }
+          const buf = await currentMediaFile.arrayBuffer();
+          const b64 = arrayBufferToBase64(buf);
+          const mimeType = currentMediaFile.type || 'audio/mp3';
+          const langHint = lang === 'auto' ? '원어 그대로' : lang + ' 언어로';
+          const prompt = `Listen to this audio track and transcribe all sung/spoken lyrics line by line with exact start and end timestamps in seconds (${langHint}). Return ONLY a valid JSON array like [{"start": 12.4, "end": 16.8, "text": "lyric line"}]. No markdown fences or explanation.`;
+
+          const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + encodeURIComponent(apiKey), {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{
+                parts: [
+                  { text: prompt },
+                  { inline_data: { mime_type: mimeType, data: b64 } }
+                ]
+              }]
+            })
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error?.message || 'Gemini API 오류');
+          const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+          const cleaned = rawText.replace(/```json|```/gi, '').trim();
+          const match = cleaned.match(/\[[\s\S]*\]/);
+          if (!match) throw new Error('가사 타임스탬프 JSON을 파싱하지 못했습니다.');
+          const parsed = JSON.parse(match[0]);
+          applyExtractedCues(parsed, 'Gemini AI 가사 추출');
+        }
+      } catch (err) {
+        if (status) status.textContent = '오류: ' + err.message;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function runWaveformSegmentSplit() {
+      const dur = videoEl.duration || audioDuration || 0;
+      if (!dur || !audioPeaks.length) {
+        alert('먼저 MP3 음원 파형 분석이 완료되어야 합니다.');
+        return;
+      }
+      const binSec = dur / audioPeaks.length;
+      const segs = [];
+      let inSeg = false;
+      let segStart = 0;
+      const thresh = 0.16;
+      for (let i = 0; i < audioPeaks.length; i++) {
+        const t = i * binSec;
+        if (!inSeg && audioPeaks[i] >= thresh) {
+          inSeg = true;
+          segStart = t;
+        } else if (inSeg && (audioPeaks[i] < thresh * 0.65 || t - segStart >= 6.5)) {
+          if (t - segStart >= 1.2) {
+            segs.push({ start: segStart, end: t, text: `[${segs.length + 1}구간 가사 입력]` });
+          }
+          inSeg = false;
+        }
+      }
+      if (inSeg && dur - segStart >= 1.0) {
+        segs.push({ start: segStart, end: dur, text: `[${segs.length + 1}구간 가사 입력]` });
+      }
+      if (!segs.length) {
+        const step = Math.max(4, dur / 10);
+        for (let t = 0; t < dur; t += step) {
+          segs.push({ start: t, end: Math.min(dur, t + step - 0.1), text: `[${segs.length + 1}구간 가사 입력]` });
+        }
+      }
+      applyExtractedCues(segs, '무료 보컬 구간 분할');
+    }
+  </script>
+
+  <!-- 순수 가사 · 나레이션 텍스트 추출 확인 모달 -->
+  <div id="pureTextExtractModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+    <div class="w-full max-w-lg rounded-2xl bg-slate-900 border border-purple-500/50 shadow-2xl p-5 space-y-4 text-slate-100">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h3 class="text-sm font-extrabold text-purple-200 flex items-center gap-2">🧹 순수 가사 · 나레이션 텍스트만 추출</h3>
+        <button type="button" onclick="closePureTextExtractModal()" class="text-slate-400 hover:text-white text-lg leading-none">&times;</button>
+      </div>
+      <div class="text-xs text-slate-300 leading-relaxed space-y-2">
+        <p><code class="text-amber-300">[Verse]</code>, <code class="text-amber-300">[Chorus]</code> 등 메타태그와 <code class="text-amber-300">[컷 1 | 0:00~0:10]</code> 같은 나레이션 컷·시간 태그를 모두 삭제하고 <strong>순수 가사·대사 텍스트만 추출</strong>하여 적용하시겠습니까?</p>
+        <p id="pureExtractSelectionInfo" class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 text-[11px] text-cyan-300"></p>
+        <p class="text-[11px] text-emerald-300">※ 추출 적용 즉시 <strong>[3. 구간별 부분 수동 미세 조정]</strong> 표의 자막 텍스트도 함께 자동 갱신됩니다.</p>
+      </div>
+      <div class="flex flex-col sm:flex-row gap-2 pt-1">
+        <button type="button" id="btnExtractSelectedOnly" onclick="applyPureTextExtraction('selection')" class="flex-1 py-2.5 px-3 rounded-xl bg-cyan-600 hover:bg-cyan-500 disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold text-xs transition">
+          ✂️ 드래그(선택) 영역만 추출
+        </button>
+        <button type="button" onclick="applyPureTextExtraction('all')" class="flex-1 py-2.5 px-3 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-extrabold text-xs transition">
+          ✨ 전체 텍스트 추출 적용
+        </button>
+        <button type="button" onclick="closePureTextExtractModal()" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs transition">
+          취소
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let _lyricDragActive = false;
+    let _lyricDragStartY = 0;
+    let _lyricDragStartH = 0;
+
+    function startLyricBoxDrag(e) {
+      const ta = document.getElementById('rawLyricsInput');
+      if (!ta) return;
+      _lyricDragActive = true;
+      _lyricDragStartY = (e.touches && e.touches[0]) ? e.touches[0].clientY : e.clientY;
+      _lyricDragStartH = ta.getBoundingClientRect().height;
+      document.body.style.userSelect = 'none';
+      window.addEventListener('mousemove', onLyricBoxDragMove);
+      window.addEventListener('mouseup', stopLyricBoxDrag);
+      window.addEventListener('touchmove', onLyricBoxDragMove, { passive: false });
+      window.addEventListener('touchend', stopLyricBoxDrag);
+    }
+
+    function onLyricBoxDragMove(e) {
+      if (!_lyricDragActive) return;
+      if (e.cancelable) e.preventDefault();
+      const ta = document.getElementById('rawLyricsInput');
+      if (!ta) return;
+      const clientY = (e.touches && e.touches[0]) ? e.touches[0].clientY : e.clientY;
+      const nextH = Math.max(120, Math.min(window.innerHeight * 0.82, _lyricDragStartH + (clientY - _lyricDragStartY)));
+      ta.style.height = nextH + 'px';
+    }
+
+    function stopLyricBoxDrag() {
+      _lyricDragActive = false;
+      document.body.style.userSelect = '';
+      window.removeEventListener('mousemove', onLyricBoxDragMove);
+      window.removeEventListener('mouseup', stopLyricBoxDrag);
+      window.removeEventListener('touchmove', onLyricBoxDragMove);
+      window.removeEventListener('touchend', stopLyricBoxDrag);
+    }
+
+    function openPureTextExtractModal() {
+      const ta = document.getElementById('rawLyricsInput');
+      if (!ta || !ta.value.trim()) {
+        alert('먼저 가사 또는 나레이션 텍스트를 입력해 주세요.');
+        return;
+      }
+      const start = ta.selectionStart || 0;
+      const end = ta.selectionEnd || 0;
+      const hasSel = end > start;
+      const infoEl = document.getElementById('pureExtractSelectionInfo');
+      const selBtn = document.getElementById('btnExtractSelectedOnly');
+      if (selBtn) selBtn.disabled = !hasSel;
+      if (infoEl) {
+        if (hasSel) {
+          const selText = ta.value.slice(start, end);
+          const tagMatches = selText.match(/\[[^\]]*\]/g) || [];
+          infoEl.textContent = `마우스로 드래그한 선택 영역(${selText.length}자)에서 대괄호 태그 ${tagMatches.length}건을 감지했습니다. 선택 영역만 변환하거나 전체 텍스트를 변환할 수 있습니다.`;
+        } else {
+          const tagMatches = ta.value.match(/\[[^\]]*\]/g) || [];
+          infoEl.textContent = `현재 전체 텍스트(${ta.value.length}자)에서 대괄호 태그 ${tagMatches.length}건을 감지했습니다. (일부만 변환하려면 창에서 마우스로 드래그한 뒤 이 버튼을 눌러 주세요.)`;
+        }
+      }
+      const modal = document.getElementById('pureTextExtractModal');
+      if (modal) modal.classList.remove('hidden');
+    }
+
+    function closePureTextExtractModal() {
+      const modal = document.getElementById('pureTextExtractModal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function applyPureTextExtraction(mode) {
+      const ta = document.getElementById('rawLyricsInput');
+      if (!ta) return;
+      const start = ta.selectionStart || 0;
+      const end = ta.selectionEnd || 0;
+      if (mode === 'selection' && end > start) {
+        const before = ta.value.slice(0, start);
+        const selected = ta.value.slice(start, end);
+        const after = ta.value.slice(end);
+        const cleanedSel = stripBracketTagsFromText(selected);
+        ta.value = before + cleanedSel + after;
+        ta.focus();
+        ta.setSelectionRange(start, start + cleanedSel.length);
+      } else {
+        ta.value = stripBracketTagsFromText(ta.value);
+      }
+      closePureTextExtractModal();
+      if (typeof cues !== 'undefined' && Array.isArray(cues) && cues.length > 0) {
+        syncModifiedTextToCues(true);
+      } else if (typeof parseLyricsOnly === 'function') {
+        parseLyricsOnly();
+      }
+    }
+  </script>
+
+  <script>
+    let _imgDragActive = false;
+    let _imgDragStartY = 0;
+    let _imgDragStartH = 0;
+
+    function startImageBoxDrag(e) {
+      const strip = document.getElementById('imageThumbStrip');
+      if (!strip) return;
+      _imgDragActive = true;
+      _imgDragStartY = (e.touches && e.touches[0]) ? e.touches[0].clientY : e.clientY;
+      _imgDragStartH = strip.getBoundingClientRect().height;
+      document.body.style.userSelect = 'none';
+      window.addEventListener('mousemove', onImageBoxDragMove);
+      window.addEventListener('mouseup', stopImageBoxDrag);
+      window.addEventListener('touchmove', onImageBoxDragMove, { passive: false });
+      window.addEventListener('touchend', stopImageBoxDrag);
+    }
+
+    function onImageBoxDragMove(e) {
+      if (!_imgDragActive) return;
+      if (e.cancelable) e.preventDefault();
+      const strip = document.getElementById('imageThumbStrip');
+      if (!strip) return;
+      const clientY = (e.touches && e.touches[0]) ? e.touches[0].clientY : e.clientY;
+      const nextH = Math.max(108, Math.min(window.innerHeight * 0.75, _imgDragStartH + (clientY - _imgDragStartY)));
+      strip.style.height = nextH + 'px';
+    }
+
+    function stopImageBoxDrag() {
+      _imgDragActive = false;
+      document.body.style.userSelect = '';
+      window.removeEventListener('mousemove', onImageBoxDragMove);
+      window.removeEventListener('mouseup', stopImageBoxDrag);
+      window.removeEventListener('touchmove', onImageBoxDragMove);
+      window.removeEventListener('touchend', stopImageBoxDrag);
+    }
+  </script>
+
+  <script>
+    function applyUniformCueDuration() {
+      if (!Array.isArray(cues) || !cues.length) {
+        alert('먼저 가사·나레이션을 입력해 주세요.');
+        return;
+      }
+      const inp = document.getElementById('uniformCueDurationInput');
+      const sec = parseFloat(inp ? inp.value : '');
+      if (!isFinite(sec) || sec <= 0) {
+        alert('0보다 큰 시간(초)을 입력해 주세요. 예: 10 또는 8.5');
+        if (inp) inp.focus();
+        return;
+      }
+      const totalMediaDur = (typeof videoEl !== 'undefined' && videoEl && isFinite(videoEl.duration) && videoEl.duration > 0)
+        ? videoEl.duration
+        : ((typeof audioDuration !== 'undefined' && isFinite(audioDuration) && audioDuration > 0) ? audioDuration : 0);
+
+      const n = cues.length;
+      for (let i = 0; i < n; i++) {
+        const start = Number((i * sec).toFixed(2));
+        if (i < n - 1) {
+          cues[i].start = start;
+          cues[i].end = Number(((i + 1) * sec).toFixed(2));
+        } else {
+          // 마지막 구간: MP3/MP4 총 길이가 있으면 남은 시간으로 자동 설정
+          cues[i].start = start;
+          if (totalMediaDur > 0 && totalMediaDur > start) {
+            cues[i].end = Number(totalMediaDur.toFixed(2));
+          } else {
+            cues[i].end = Number((start + sec).toFixed(2));
+          }
+        }
+      }
+
+      if (typeof renderCueTable === 'function') renderCueTable();
+      if (typeof drawWaveform === 'function') drawWaveform();
+      if (typeof videoEl !== 'undefined' && videoEl) {
+        const t = videoEl.currentTime || 0;
+        const cur = cues.find(c => t >= c.start && t <= c.end);
+        if (typeof liveSubText !== 'undefined' && liveSubText) {
+          if (cur) { liveSubText.textContent = cur.text; liveSubText.classList.remove('hidden'); }
+        }
+      }
+
+      const lastCue = cues[n - 1];
+      const lastLen = Number((lastCue.end - lastCue.start).toFixed(2));
+      const msg = (totalMediaDur > 0 && totalMediaDur > lastCue.start)
+        ? `앞의 ${n - 1}개 구간을 각 ${sec}초로 통일했고, 마지막(${n}번) 구간은 남은 음원 길이(${lastCue.start}s ~ ${lastCue.end}s, ${lastLen}초)로 설정했습니다.`
+        : (totalMediaDur > 0 && totalMediaDur <= lastCue.start)
+          ? `앞의 ${n - 1}개 구간이 총 ${lastCue.start}초로 음원 길이(${totalMediaDur.toFixed(1)}초)를 초과합니다. 구간 길이를 조금 줄여서 다시 적용해 보세요.`
+          : `전체 ${n}개 구간을 각 ${sec}초로 설정했습니다. (MP3/MP4를 불러오면 마지막 구간이 남은 음원 길이에 자동 맞춰집니다.)`;
+      if (typeof showStatus === 'function') showStatus(msg, 'ok');
+      else alert(msg);
+    }
+  </script>
+
+  <script>
+    let _ttsVoicesCache = [];
+    let _ttsRunning = false;
+    let _ttsRunId = 0;
+    let _ttsMixedBlobUrl = '';
+
+    const GOOGLE_TTS_VOICES = [
+      { id: 'ko-KR-Neural2-C', name: '🇰🇷 Neural2-C (깔끔한 한국어 남성)', gender: 'male', lang: 'ko-KR' },
+      { id: 'ko-KR-Wavenet-C', name: '🇰🇷 WaveNet-C (부드러운 라디오톤 남성)', gender: 'male', lang: 'ko-KR' },
+      { id: 'ko-KR-Wavenet-D', name: '🇰🇷 WaveNet-D (차분한 다큐 내레이션 남성)', gender: 'male', lang: 'ko-KR' },
+      { id: 'ko-KR-Neural2-A', name: '🇰🇷 Neural2-A (맑고 자연스러운 한국어 여성)', gender: 'female', lang: 'ko-KR' },
+      { id: 'ko-KR-Neural2-B', name: '🇰🇷 Neural2-B (따뜻한 한국어 여성)', gender: 'female', lang: 'ko-KR' },
+      { id: 'ko-KR-Wavenet-A', name: '🇰🇷 WaveNet-A (안정적인 한국어 여성)', gender: 'female', lang: 'ko-KR' },
+      { id: 'ko-KR-Wavenet-B', name: '🇰🇷 WaveNet-B (친근한 한국어 여성)', gender: 'female', lang: 'ko-KR' },
+      { id: 'en-US-Neural2-D', name: '🇺🇸 Neural2-D (미국 영어 남성)', gender: 'male', lang: 'en-US' },
+      { id: 'en-US-Neural2-F', name: '🇺🇸 Neural2-F (미국 영어 여성)', gender: 'female', lang: 'en-US' }
+    ];
+
+    const ELEVENLABS_TTS_VOICES = [
+      { id: 'nPczCjzI2devNBz1zQrb', name: 'Brian (묵직한 다큐·다국어/한국어 남성)', gender: 'male' },
+      { id: 'pNInz6obpgDQGcFmaJgB', name: 'Adam (안정적인 내레이션 남성)', gender: 'male' },
+      { id: 'onwK4e9ZLuTAKqWW03F9', name: 'Daniel (차분한 아나운서톤 남성)', gender: 'male' },
+      { id: 'JBFqnCBsd6RMkjVDRZzb', name: 'George (따뜻한 라디오 스토리 남성)', gender: 'male' },
+      { id: '21m00Tcm4TlvDq8ikWAM', name: 'Rachel (차분하고 또렷한 여성)', gender: 'female' },
+      { id: 'EXAVITQu4vr4xnSDxMaL', name: 'Sarah (부드럽고 친근한 여성)', gender: 'female' },
+      { id: 'cgSgspJ2msm6clMCkdW9', name: 'Jessica (생동감 있는 여성)', gender: 'female' }
+    ];
+
+    const OPENAI_TTS_VOICES = [
+      { id: 'nova', name: 'Nova (밝고 자연스러운 여성)', gender: 'female' },
+      { id: 'shimmer', name: 'Shimmer (차분하고 따뜻한 여성)', gender: 'female' },
+      { id: 'coral', name: 'Coral (감정 표현이 풍부한 여성)', gender: 'female' },
+      { id: 'sage', name: 'Sage (신뢰감 있는 내레이션 여성)', gender: 'female' },
+      { id: 'alloy', name: 'Alloy (균형 잡힌 중성·여성풍)', gender: 'female' },
+      { id: 'onyx', name: 'Onyx (묵직한 다큐 내레이션 남성)', gender: 'male' },
+      { id: 'echo', name: 'Echo (깔끔하고 또렷한 남성)', gender: 'male' },
+      { id: 'fable', name: 'Fable (스토리텔링 감성 남성)', gender: 'male' },
+      { id: 'ash', name: 'Ash (차분하고 안정적인 남성)', gender: 'male' },
+      { id: 'verse', name: 'Verse (부드러운 라디오톤 남성)', gender: 'male' }
+    ];
+
+    const TTS_SETTINGS_KEY = 'naia_tts_settings_v1';
+    let _lastSpokenCueIdx = -1;
+    let _liveTtsEnabledDuringPlayback = true;
+    let _ttsMalePitchFallback = false;
+
+    function saveTtsSettings(showFeedback) {
+      const data = {
+        engine: document.getElementById('ttsEngineSelect')?.value || 'browser',
+        gender: document.getElementById('ttsGenderSelect')?.value || 'all',
+        voice: document.getElementById('ttsVoiceSelect')?.value || '',
+        elModel: document.getElementById('elevenLabsModelSelect')?.value || 'eleven_flash_v2_5',
+        elCustomVoice: (document.getElementById('elevenLabsCustomVoiceInput')?.value || '').trim(),
+        rate: Number(document.getElementById('ttsRateRange')?.value || 1.0),
+        pitch: Number(document.getElementById('ttsPitchRange')?.value || 1.0),
+        bgmVol: Number(document.getElementById('bgmMixVolRange')?.value ?? 35),
+        ttsVol: Number(document.getElementById('ttsMixVolRange')?.value ?? 100),
+        autoSyncTimes: !!document.getElementById('ttsAutoSyncCueTimesCheck')?.checked,
+        autoSyncGap: Math.max(0, Math.min(3, parseFloat(document.getElementById('ttsAutoSyncGapInput')?.value ?? '0.2') || 0))
+      };
+      try { localStorage.setItem(TTS_SETTINGS_KEY, JSON.stringify(data)); } catch (e) {}
+      if (showFeedback) {
+        const gLabel = data.gender === 'male' ? '남성' : (data.gender === 'female' ? '여성' : '전체');
+        const vSel = document.getElementById('ttsVoiceSelect');
+        const vName = vSel && vSel.selectedOptions[0] ? vSel.selectedOptions[0].textContent.trim() : data.voice;
+        setTtsStatus(`성우 설정 저장 완료! (${data.engine === 'openai' ? 'OpenAI TTS' : '브라우저 내장'} · ${gLabel} · ${vName})`, 'ok');
+      }
+    }
+
+    function loadTtsSettings() {
+      let raw = null;
+      try { raw = localStorage.getItem(TTS_SETTINGS_KEY); } catch (e) {}
+      if (!raw) return;
+      let s = null;
+      try { s = JSON.parse(raw); } catch (e) { return; }
+      if (!s || typeof s !== 'object') return;
+      const engEl = document.getElementById('ttsEngineSelect');
+      const gEl = document.getElementById('ttsGenderSelect');
+      const rateEl = document.getElementById('ttsRateRange');
+      const pitchEl = document.getElementById('ttsPitchRange');
+      const bgmEl = document.getElementById('bgmMixVolRange');
+      const ttsEl = document.getElementById('ttsMixVolRange');
+      const _savedOpenAiKey = (localStorage.getItem('naia_openai_tts_key') || '').trim();
+      const _savedGoogleKey = (localStorage.getItem('naia_google_tts_key') || '').trim();
+      const _savedElKey = (localStorage.getItem('naia_elevenlabs_tts_key') || '').trim();
+      if (engEl) {
+        if (s.engine === 'google' && _savedGoogleKey) engEl.value = 'google';
+        else if (s.engine === 'elevenlabs' && _savedElKey) engEl.value = 'elevenlabs';
+        else if (s.engine === 'openai' && _savedOpenAiKey) engEl.value = 'openai';
+        else engEl.value = 'browser';
+      }
+      const elModelEl = document.getElementById('elevenLabsModelSelect');
+      if (elModelEl && s.elModel) elModelEl.value = s.elModel;
+      const elCustomEl = document.getElementById('elevenLabsCustomVoiceInput');
+      if (elCustomEl && s.elCustomVoice) elCustomEl.value = s.elCustomVoice;
+      if (gEl && ['all', 'female', 'male'].includes(s.gender)) gEl.value = s.gender;
+      if (rateEl && isFinite(s.rate)) {
+        rateEl.value = String(s.rate);
+        const lbl = document.getElementById('ttsRateLabel');
+        if (lbl) lbl.textContent = Number(s.rate).toFixed(2) + 'x';
+      }
+      if (pitchEl && isFinite(s.pitch)) {
+        pitchEl.value = String(s.pitch);
+        const lbl = document.getElementById('ttsPitchLabel');
+        if (lbl) lbl.textContent = Number(s.pitch).toFixed(2);
+      }
+      if (bgmEl && isFinite(s.bgmVol)) bgmEl.value = String(s.bgmVol);
+      if (ttsEl && isFinite(s.ttsVol)) ttsEl.value = String(s.ttsVol);
+      const syncChk = document.getElementById('ttsAutoSyncCueTimesCheck');
+      if (syncChk && typeof s.autoSyncTimes === 'boolean') syncChk.checked = s.autoSyncTimes;
+      const gapInp = document.getElementById('ttsAutoSyncGapInput');
+      if (gapInp && isFinite(s.autoSyncGap)) gapInp.value = String(s.autoSyncGap);
+
+      syncTtsProviderPanels(engEl ? engEl.value : 'browser');
+
+      populateTtsVoices(s.voice || '');
+      if (typeof applyMixerVolumes === 'function') applyMixerVolumes();
+    }
+
+    function syncTtsProviderPanels(eng) {
+      const gRow = document.getElementById('googleTtsKeyRow');
+      const eRow = document.getElementById('elevenLabsTtsKeyRow');
+      const oRow = document.getElementById('openaiTtsKeyRow');
+      const info = document.getElementById('ttsProviderInfoBox');
+      if (gRow) gRow.classList.toggle('hidden', eng !== 'google');
+      if (eRow) eRow.classList.toggle('hidden', eng !== 'elevenlabs');
+      if (oRow) oRow.classList.toggle('hidden', eng !== 'openai');
+
+      const gInp = document.getElementById('googleTtsApiKeyInput');
+      const eInp = document.getElementById('elevenLabsTtsApiKeyInput');
+      const oInp = document.getElementById('openaiTtsApiKeyInput');
+      const gSaved = localStorage.getItem('naia_google_tts_key') || '';
+      const eSaved = localStorage.getItem('naia_elevenlabs_tts_key') || '';
+      const oSaved = localStorage.getItem('naia_openai_tts_key') || '';
+      if (gInp && gSaved && !gInp.value) gInp.value = gSaved;
+      if (eInp && eSaved && !eInp.value) eInp.value = eSaved;
+      if (oInp && oSaved && !oInp.value) oInp.value = oSaved;
+
+      if (!info) return;
+      if (eng === 'google') {
+        info.innerHTML =
+          '<div class="font-extrabold text-sky-200">ℹ️ Google Cloud TTS 비용 및 API 키 연결 안내</div>' +
+          '<div>• <strong>예상 비용</strong>: 매달 <strong>WaveNet·Neural2 100만 자 영구 무료</strong> (일반 영상 수십~수백 편 무료). 초과 시 WaveNet \$4 / Neural2 \$16 (100만 자당). <em>※ Google One/Gemini 구독과 Cloud 결제 계정은 별도입니다.</em></div>' +
+          '<div>• <strong>API 키 넣는 방법</strong>: ① <a href="https://console.cloud.google.com/apis/library/texttospeech.googleapis.com" target="_blank" class="underline text-sky-300 font-bold">Google Cloud Console</a>에서 Cloud Text-to-Speech API 사용 설정 → ② 사용자 인증 정보에서 API 키 생성(<code>https://www.naia.kr/*</code> 리퍼러 제한 권장) → ③ 아래 입력칸에 붙여넣고 <strong>[저장]</strong> → <strong>[✨ 전체 자막 오디오 생성]</strong> 클릭!</div>';
+        info.classList.remove('hidden');
+      } else if (eng === 'elevenlabs') {
+        info.innerHTML =
+          '<div class="font-extrabold text-purple-200">ℹ️ ElevenLabs(일레븐랩스) 비용 및 API 키 연결 안내</div>' +
+          '<div>• <strong>예상 비용</strong>: 무료 가입자는 <strong>매월 10,000 크레딧 무료</strong> (Flash v2.5 모델 사용 시 <strong>0.5크레딧/글자</strong>로 약 2만 자). <em>※ 무료 플랜 음성은 비상업적 테스트용 한정이며, 상업용은 Starter(\$6/월) 이상 필요.</em></div>' +
+          '<div>• <strong>API 키 넣는 방법</strong>: ① <a href="https://elevenlabs.io/app/settings/api-keys" target="_blank" class="underline text-purple-300 font-bold">ElevenLabs API Keys</a>에서 새 키 생성 → ② 아래 입력칸에 붙여넣고 <strong>[저장]</strong> → ③ 원하는 성우(또는 한국어 커스텀 Voice ID) 선택 후 <strong>[✨ 전체 자막 오디오 생성]</strong> 클릭!</div>';
+        info.classList.remove('hidden');
+      } else if (eng === 'openai') {
+        info.innerHTML =
+          '<div class="font-extrabold text-indigo-200">ℹ️ OpenAI TTS 비용 및 API 키 연결 안내</div>' +
+          '<div>• <strong>예상 비용</strong>: 무료 제공량 없는 종량제 유료 (<code>tts-1</code> 기준 100만 자당 약 \$15).</div>' +
+          '<div>• <strong>API 키 넣는 방법</strong>: <a href="https://platform.openai.com/api-keys" target="_blank" class="underline text-indigo-300 font-bold">OpenAI API Keys</a>에서 발급한 <code>sk-...</code> 키를 아래 입력칸에 입력하고 <strong>[저장]</strong>하세요.</div>';
+        info.classList.remove('hidden');
+      } else {
+        info.innerHTML = '';
+        info.classList.add('hidden');
+      }
+    }
+
+    function onTtsEngineChange() {
+      const eng = document.getElementById('ttsEngineSelect')?.value || 'browser';
+      syncTtsProviderPanels(eng);
+      populateTtsVoices('');
+      saveTtsSettings(false);
+    }
+
+    function saveGoogleTtsKey() {
+      const val = (document.getElementById('googleTtsApiKeyInput')?.value || '').trim();
+      if (!val) { alert('Google Cloud TTS API Key(AIza...)를 입력해 주세요.'); return; }
+      try { localStorage.setItem('naia_google_tts_key', val); } catch (e) {}
+      setTtsStatus('Google Cloud TTS API Key 저장 완료 (이 브라우저에만 안전 보관)', 'ok');
+    }
+
+    function saveElevenLabsTtsKey() {
+      const val = (document.getElementById('elevenLabsTtsApiKeyInput')?.value || '').trim();
+      if (!val) { alert('ElevenLabs API Key를 입력해 주세요.'); return; }
+      try { localStorage.setItem('naia_elevenlabs_tts_key', val); } catch (e) {}
+      setTtsStatus('ElevenLabs API Key 저장 완료 (이 브라우저에만 안전 보관)', 'ok');
+    }
+
+    function saveOpenAiTtsKey() {
+      const val = (document.getElementById('openaiTtsApiKeyInput')?.value || '').trim();
+      if (!val) { alert('OpenAI API Key(sk-...)를 입력해 주세요.'); return; }
+      try { localStorage.setItem('naia_openai_tts_key', val); } catch (e) {}
+      setTtsStatus('OpenAI API Key 저장 완료 (이 브라우저에만 보관)', 'ok');
+    }
+
+    function guessVoiceGender(v) {
+      const s = ((v.name || '') + ' ' + (v.voiceURI || '')).toLowerCase();
+      if (/sunhi|heami|yumi|jisoo|seoyeon|sora|jihye|nari|soonbok|yujin|female|woman|girl|siri|zira|aria|jenny|samantha|google 한국의/.test(s)) return 'female';
+      if (/injoon|hyunsu|bongjin|gookmin|jimin|minho|seohyeon|yu-jin|male|man|boy|david|mark|guy|daniel|eddy|reed|rocko/.test(s)) return 'male';
+      return 'unknown';
+    }
+
+    function populateTtsVoices(preferredVoice) {
+      const eng = document.getElementById('ttsEngineSelect')?.value || 'browser';
+      const sel = document.getElementById('ttsVoiceSelect');
+      const gSel = document.getElementById('ttsGenderSelect');
+      const hintEl = document.getElementById('ttsVoiceGenderHint');
+      if (!sel) return;
+      const genderFilter = gSel ? gSel.value : 'all';
+      const desiredVal = typeof preferredVoice === 'string' && preferredVoice ? preferredVoice : sel.value;
+      _ttsMalePitchFallback = false;
+
+      if (eng === 'google') {
+        const list = GOOGLE_TTS_VOICES.filter(v => genderFilter === 'all' || v.gender === genderFilter);
+        sel.innerHTML = list.map(v => `<option value="${v.id}">${v.gender === 'female' ? '👩' : '👨'} ${v.name}</option>`).join('');
+        if (desiredVal && list.some(v => v.id === desiredVal)) sel.value = desiredVal;
+        if (hintEl) {
+          hintEl.textContent = '🇰🇷 한국어 Neural2·WaveNet 고음질 성우(남성/여성) 및 미국 영어 성우 지원 · 최종 MP4에 BGM+자막과 함께 완전 합성됩니다.';
+          hintEl.classList.remove('hidden');
+        }
+        return;
+      }
+
+      if (eng === 'elevenlabs') {
+        const list = ELEVENLABS_TTS_VOICES.filter(v => genderFilter === 'all' || v.gender === genderFilter);
+        sel.innerHTML = list.map(v => `<option value="${v.id}">${v.gender === 'female' ? '👩' : '👨'} ${v.name}</option>`).join('');
+        if (desiredVal && list.some(v => v.id === desiredVal)) sel.value = desiredVal;
+        if (hintEl) {
+          hintEl.textContent = '🌐 다국어(한국어 지원) 최고급 감정톤 성우 · 위 [커스텀 Voice ID] 입력 시 본인 한국어 보이스가 우선 적용됩니다.';
+          hintEl.classList.remove('hidden');
+        }
+        return;
+      }
+
+      if (eng === 'openai') {
+        const list = OPENAI_TTS_VOICES.filter(v => genderFilter === 'all' || v.gender === genderFilter);
+        sel.innerHTML = list.map(v => `<option value="${v.id}">${v.gender === 'female' ? '👩' : '👨'} ${v.name}</option>`).join('');
+        if (desiredVal && list.some(v => v.id === desiredVal)) sel.value = desiredVal;
+        if (hintEl) {
+          hintEl.classList.add('hidden');
+          hintEl.textContent = '';
+        }
+        return;
+      }
+
+      if (!('speechSynthesis' in window)) {
+        sel.innerHTML = '<option value="">이 브라우저는 TTS를 지원하지 않습니다</option>';
+        return;
+      }
+      const allVoices = window.speechSynthesis.getVoices() || [];
+      if (allVoices.length) _ttsVoicesCache = allVoices;
+
+      const sorted = _ttsVoicesCache.slice().sort((a, b) => {
+        const ak = /^ko/i.test(a.lang || '') ? 0 : 1;
+        const bk = /^ko/i.test(b.lang || '') ? 0 : 1;
+        if (ak !== bk) return ak - bk;
+        return String(a.name || '').localeCompare(String(b.name || ''), 'ko');
+      });
+
+      const koVoices = sorted.filter(v => /^ko/i.test(v.lang || ''));
+      let list = koVoices.length ? koVoices : sorted;
+
+      if (genderFilter === 'female' || genderFilter === 'male') {
+        const koMatched = koVoices.filter(v => guessVoiceGender(v) === genderFilter);
+        if (koMatched.length) {
+          list = koMatched;
+          if (hintEl) { hintEl.classList.add('hidden'); hintEl.textContent = ''; }
+        } else if (genderFilter === 'male') {
+          // Chrome desktop usually only ships 1 Korean female voice; keep Korean voice so Korean text reads clearly, and apply male pitch fallback!
+          list = koVoices.length ? koVoices : sorted;
+          _ttsMalePitchFallback = true;
+          if (hintEl) {
+            hintEl.textContent = '💡 API 키 없이 바로 쓸 수 있는 무료 남성 톤 보정 프리셋(라디오톤·다큐톤·표준·감성)이 자동 적용되었습니다. 향후 더 자연스러운 음질이 필요하시면 MS Edge 또는 OpenAI TTS로 업그레이드하실 수 있습니다.';
+            hintEl.classList.remove('hidden');
+          }
+        } else {
+          if (hintEl) { hintEl.classList.add('hidden'); hintEl.textContent = ''; }
+        }
+      } else if (hintEl) {
+        hintEl.classList.add('hidden');
+        hintEl.textContent = '';
+      }
+
+      if (!list.length) {
+        sel.innerHTML = '<option value="">기본 시스템 성우</option>';
+        return;
+      }
+      if (_ttsMalePitchFallback && list.length) {
+        const baseV = list[0];
+        const vUri = escapeHtml(baseV.voiceURI);
+        const malePresets = [
+          { key: `${baseV.voiceURI}::male_radio`, label: `👨 부드러운 라디오톤 남성 (무료 · 톤 보정)`, pm: '0.72', rm: '0.96' },
+          { key: `${baseV.voiceURI}::male_doc`, label: `👨 묵직한 다큐 내레이션 남성 (무료 · 저음)`, pm: '0.60', rm: '0.93' },
+          { key: `${baseV.voiceURI}::male_clear`, label: `👨 깔끔하고 또렷한 남성 (무료 · 표준)`, pm: '0.78', rm: '1.02' },
+          { key: `${baseV.voiceURI}::male_story`, label: `👨 스토리텔링 감성 남성 (무료 · 중저음)`, pm: '0.68', rm: '0.95' }
+        ];
+        sel.innerHTML = malePresets.map(p => `<option value="${escapeHtml(p.key)}" data-pitch-mul="${p.pm}" data-rate-mul="${p.rm}">${p.label}</option>`).join('');
+      } else {
+        sel.innerHTML = list.map(v => {
+          const g = guessVoiceGender(v);
+          const gTag = g === 'female' ? ' [여성]' : (g === 'male' ? ' [남성]' : '');
+          const koTag = /^ko/i.test(v.lang || '') ? '🇰🇷 ' : '';
+          return `<option value="${escapeHtml(v.voiceURI)}" data-pitch-mul="1" data-rate-mul="1">${koTag}${escapeHtml(v.name)}${gTag} (${escapeHtml(v.lang)})</option>`;
+        }).join('');
+      }
+      const hasExact = Array.from(sel.options).some(o => o.value === desiredVal);
+      if (desiredVal && hasExact) {
+        sel.value = desiredVal;
+      } else {
+        sel.selectedIndex = 0;
+      }
+    }
+
+    function applyMixerVolumes() {
+      const bgmPct = Number(document.getElementById('bgmMixVolRange')?.value ?? 35);
+      const ttsPct = Number(document.getElementById('ttsMixVolRange')?.value ?? 100);
+      const bgmLbl = document.getElementById('bgmMixVolLabel');
+      const ttsLbl = document.getElementById('ttsMixVolLabel');
+      if (bgmLbl) bgmLbl.textContent = bgmPct + '%';
+      if (ttsLbl) ttsLbl.textContent = ttsPct + '%';
+
+      const bgmGainVal = Math.max(0, Math.min(2, bgmPct / 100));
+      const ttsGainVal = Math.max(0, Math.min(2, ttsPct / 100));
+
+      if (window._sharedBgmGain) {
+        try { window._sharedBgmGain.gain.value = bgmGainVal; } catch (e) {}
+      } else if (typeof videoEl !== 'undefined' && videoEl) {
+        try { videoEl.volume = Math.min(1, bgmGainVal); } catch (e) {}
+      }
+      const ttsEl = document.getElementById('ttsMixedAudioEl');
+      if (window._sharedTtsGain) {
+        try { window._sharedTtsGain.gain.value = ttsGainVal; } catch (e) {}
+      } else if (ttsEl) {
+        try { ttsEl.volume = Math.min(1, ttsGainVal); } catch (e) {}
+      }
+      if (typeof saveTtsSettings === 'function' && window._ttsInitialized) saveTtsSettings(false);
+    }
+
+    function updateTtsMixedTrackUi(label, showDownload) {
+      const st = document.getElementById('ttsMixedTrackStatus');
+      const clr = document.getElementById('btnClearTtsTrack');
+      const dl = document.getElementById('btnDownloadTtsWav');
+      if (st) st.innerHTML = label;
+      if (clr) clr.classList.toggle('hidden', !_ttsMixedBlobUrl);
+      if (dl) {
+        dl.classList.toggle('hidden', !(_ttsMixedBlobUrl && showDownload));
+        if (_ttsMixedBlobUrl) dl.href = _ttsMixedBlobUrl;
+      }
+    }
+
+    function handleUploadedTtsAudio(file) {
+      if (!file) return;
+      if (_ttsMixedBlobUrl) URL.revokeObjectURL(_ttsMixedBlobUrl);
+      _ttsMixedBlobUrl = URL.createObjectURL(file);
+      const ttsEl = document.getElementById('ttsMixedAudioEl');
+      if (ttsEl) { ttsEl.src = _ttsMixedBlobUrl; ttsEl.load(); }
+      applyMixerVolumes();
+      updateTtsMixedTrackUi(
+        `현재 합성용 TTS 오디오 트랙: <strong class="text-emerald-300">✅ ${escapeHtml(file.name)} (${(file.size/1024/1024).toFixed(2)} MB)</strong> — 미리보기·MP4 내보내기 시 배경음악과 혼합 합성됩니다.`,
+        false
+      );
+      setTtsStatus('TTS 음성 파일 연결 완료 (BGM과 혼합 합성 준비됨)', 'ok');
+    }
+
+    function clearTtsMixedTrack() {
+      const ttsEl = document.getElementById('ttsMixedAudioEl');
+      if (ttsEl) { try { ttsEl.pause(); } catch (e) {} ttsEl.removeAttribute('src'); ttsEl.load(); }
+      if (_ttsMixedBlobUrl) { URL.revokeObjectURL(_ttsMixedBlobUrl); _ttsMixedBlobUrl = ''; }
+      updateTtsMixedTrackUi(
+        '현재 합성용 TTS 오디오 트랙: <strong class="text-slate-300">미연결</strong> — OpenAI TTS로 생성하거나 보유하신 TTS MP3/WAV 파일을 첨부하면, 배경음악과 섞여 미리보기 재생 및 최종 MP4 내보내기에 함께 합성됩니다.',
+        false
+      );
+      setTtsStatus('TTS 트랙 제거됨', 'idle');
+    }
+
+    function audioBufferToWavBlob(buffer) {
+      const numOfChan = buffer.numberOfChannels;
+      const length = buffer.length * numOfChan * 2 + 44;
+      const out = new ArrayBuffer(length);
+      const view = new DataView(out);
+      const writeStr = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
+      let pos = 0;
+      writeStr(0, 'RIFF'); view.setUint32(4, length - 8, true); writeStr(8, 'WAVE');
+      writeStr(12, 'fmt '); view.setUint32(16, 16, true); view.setUint16(20, 1, true);
+      view.setUint16(22, numOfChan, true); view.setUint32(24, buffer.sampleRate, true);
+      view.setUint32(28, buffer.sampleRate * 2 * numOfChan, true);
+      view.setUint16(32, numOfChan * 2, true); view.setUint16(34, 16, true);
+      writeStr(36, 'data'); view.setUint32(40, length - 44, true);
+      pos = 44;
+      const channels = [];
+      for (let i = 0; i < numOfChan; i++) channels.push(buffer.getChannelData(i));
+      let offset = 0;
+      while (pos < length) {
+        for (let i = 0; i < numOfChan; i++) {
+          let s = Math.max(-1, Math.min(1, channels[i][offset]));
+          view.setInt16(pos, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+          pos += 2;
+        }
+        offset++;
+      }
+      return new Blob([out], { type: 'audio/wav' });
+    }
+
+    async function synthesizeSingleTtsArrayBuffer(eng, text) {
+      const rate = Math.max(0.5, Math.min(2.0, parseFloat(document.getElementById('ttsRateRange')?.value || '1.0')));
+      const pitch = parseFloat(document.getElementById('ttsPitchRange')?.value || '1.0');
+      const voiceId = document.getElementById('ttsVoiceSelect')?.value || '';
+
+      if (eng === 'google') {
+        const key = (document.getElementById('googleTtsApiKeyInput')?.value || localStorage.getItem('naia_google_tts_key') || '').trim();
+        if (!key) throw new Error('먼저 Google Cloud TTS API Key(AIza...)를 입력하고 [저장]을 눌러 주세요.');
+        const vObj = GOOGLE_TTS_VOICES.find(v => v.id === voiceId) || GOOGLE_TTS_VOICES[0];
+        // Map pitch range [0.5, 1.8] around 1.0 -> Google Cloud semitone pitch [-8, +8]
+        const stPitch = Math.max(-20, Math.min(20, (pitch - 1.0) * 10));
+        const res = await fetch(`https://texttospeech.googleapis.com/v1/text:synthesize?key=${encodeURIComponent(key)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            input: { text },
+            voice: { languageCode: vObj.lang || 'ko-KR', name: vObj.id },
+            audioConfig: { audioEncoding: 'MP3', speakingRate: Math.max(0.25, Math.min(4.0, rate)), pitch: stPitch }
+          })
+        });
+        if (!res.ok) {
+          const errTxt = await res.text();
+          throw new Error(`Google Cloud TTS 오류 (${res.status}): ${errTxt.slice(0, 180)}`);
+        }
+        const json = await res.json();
+        const b64 = json.audioContent || '';
+        if (!b64) throw new Error('Google Cloud TTS 응답에 오디오 데이터가 없습니다.');
+        const bin = atob(b64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return { arrayBuffer: bytes.buffer, label: `Google TTS (${vObj.id})` };
+      }
+
+      if (eng === 'elevenlabs') {
+        const key = (document.getElementById('elevenLabsTtsApiKeyInput')?.value || localStorage.getItem('naia_elevenlabs_tts_key') || '').trim();
+        if (!key) throw new Error('먼저 ElevenLabs API Key를 입력하고 [저장]을 눌러 주세요.');
+        const customVid = (document.getElementById('elevenLabsCustomVoiceInput')?.value || '').trim();
+        const finalVid = customVid || voiceId || ELEVENLABS_TTS_VOICES[0].id;
+        const modelId = document.getElementById('elevenLabsModelSelect')?.value || 'eleven_flash_v2_5';
+        const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(finalVid)}`, {
+          method: 'POST',
+          headers: {
+            'xi-api-key': key,
+            'Content-Type': 'application/json',
+            'Accept': 'audio/mpeg'
+          },
+          body: JSON.stringify({
+            text,
+            model_id: modelId,
+            voice_settings: { stability: 0.5, similarity_boost: 0.75, speed: Math.max(0.7, Math.min(1.2, rate)) }
+          })
+        });
+        if (!res.ok) {
+          const errTxt = await res.text();
+          throw new Error(`ElevenLabs 오류 (${res.status}): ${errTxt.slice(0, 180)}`);
+        }
+        return { arrayBuffer: await res.arrayBuffer(), label: `ElevenLabs (${customVid ? '커스텀' : finalVid})` };
+      }
+
+      // OpenAI fallback
+      const key = (document.getElementById('openaiTtsApiKeyInput')?.value || localStorage.getItem('naia_openai_tts_key') || '').trim();
+      if (!key) throw new Error('먼저 OpenAI API Key(sk-...)를 입력하고 [저장]을 눌러 주세요.');
+      const vName = voiceId || 'nova';
+      const res = await fetch('https://api.openai.com/v1/audio/speech', {
+        method: 'POST',
+        headers: { 'Authorization': 'Bearer ' + key, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ model: 'tts-1', input: text, voice: vName, speed: Math.max(0.25, Math.min(4.0, rate)), response_format: 'mp3' })
+      });
+      if (!res.ok) {
+        const errTxt = await res.text();
+        throw new Error(`OpenAI TTS 오류 (${res.status}): ${errTxt.slice(0, 180)}`);
+      }
+      return { arrayBuffer: await res.arrayBuffer(), label: `OpenAI TTS (${vName})` };
+    }
+
+    window._lastTtsCueBuffers = [];
+    window._lastTtsLabel = '';
+
+    function nudgeGlobalTtsOffset(delta) {
+      const inp = document.getElementById('ttsGlobalOffsetInput');
+      if (!inp) return;
+      const next = Number(((parseFloat(inp.value) || 0) + delta).toFixed(2));
+      inp.value = next.toFixed(1);
+      rebuildTtsTrackFromManualCues(true);
+    }
+
+    async function rebuildTtsTrackFromManualCues(showMsg) {
+      const list = window._lastTtsCueBuffers || [];
+      if (!list.length) {
+        if (showMsg) alert('먼저 Google Cloud TTS · ElevenLabs · OpenAI TTS로 전체 자막 오디오를 1회 생성해 주세요.\n(생성 이후에는 API 추가 비용 없이 수동 시간으로 언제든 재정렬됩니다!)');
+        return;
+      }
+      const globalOff = parseFloat(document.getElementById('ttsGlobalOffsetInput')?.value || '0') || 0;
+      let totalDur = (typeof videoEl !== 'undefined' && videoEl && isFinite(videoEl.duration) && videoEl.duration > 0) ? videoEl.duration : 0;
+      const placed = [];
+      for (const item of list) {
+        const cue = cues[item.cueIdx];
+        if (!cue) continue;
+        const startSec = Math.max(0, Number(cue.start || 0) + globalOff);
+        placed.push({ startSec, buf: item.buf });
+        totalDur = Math.max(totalDur, startSec + item.buf.duration + 0.5);
+      }
+      if (!placed.length) return;
+      const sampleRate = 24000;
+      const offline = new OfflineAudioContext(1, Math.ceil(Math.max(1, totalDur) * sampleRate), sampleRate);
+      placed.forEach(({ startSec, buf }) => {
+        const src = offline.createBufferSource();
+        src.buffer = buf;
+        src.connect(offline.destination);
+        src.start(startSec);
+      });
+      const rendered = await offline.startRendering();
+      const wavBlob = audioBufferToWavBlob(rendered);
+      if (_ttsMixedBlobUrl) URL.revokeObjectURL(_ttsMixedBlobUrl);
+      _ttsMixedBlobUrl = URL.createObjectURL(wavBlob);
+      const ttsEl = document.getElementById('ttsMixedAudioEl');
+      if (ttsEl) { ttsEl.src = _ttsMixedBlobUrl; ttsEl.load(); }
+      applyMixerVolumes();
+      const lbl = window._lastTtsLabel || 'TTS';
+      updateTtsMixedTrackUi(
+        `현재 합성용 TTS 오디오 트랙: <strong class="text-emerald-300">✅ ${escapeHtml(lbl)} 수동 재정렬 완료 (${placed.length}컷 · 오프셋 ${globalOff >= 0 ? '+' : ''}${globalOff.toFixed(1)}초 · 추가 API 비용 0원)</strong>`,
+        true
+      );
+      setTtsStatus(`수동 자막 시간으로 TTS 오디오 재정렬 완료 (오프셋 ${globalOff >= 0 ? '+' : ''}${globalOff.toFixed(1)}초)!`, 'ok');
+      if (typeof drawWaveform === 'function') drawWaveform();
+    }
+
+    async function generateMixedTtsTrackFromSelectedEngine() {
+      const eng = document.getElementById('ttsEngineSelect')?.value || 'browser';
+      if (eng === 'browser') {
+        alert('MP4 완전 합성용 TTS 오디오를 자동 생성하려면 [Google Cloud TTS], [ElevenLabs], 또는 [OpenAI TTS] 중 하나를 선택하고 API 키를 입력해 주세요.');
+        return;
+      }
+      if (!Array.isArray(cues) || !cues.length) {
+        if (document.getElementById('rawLyricsInput')?.value.trim()) autoSyncLyrics();
+      }
+      if (!Array.isArray(cues) || !cues.length) { alert('먼저 가사·나레이션 자막을 입력해 주세요.'); return; }
+      if (typeof saveTtsSettings === 'function') saveTtsSettings(false);
+
+      const engName = eng === 'google' ? 'Google Cloud TTS' : (eng === 'elevenlabs' ? 'ElevenLabs' : 'OpenAI TTS');
+      setTtsStatus(`${engName} 음성 생성 준비 중...`, 'active');
+      const ac = new (window.AudioContext || window.webkitAudioContext)();
+      const decoded = [];
+      window._lastTtsCueBuffers = [];
+      window._lastTtsLabel = engName;
+      const autoSync = !!document.getElementById('ttsAutoSyncCueTimesCheck')?.checked;
+      const gapSec = Math.max(0, Math.min(3, parseFloat(document.getElementById('ttsAutoSyncGapInput')?.value ?? '0.2') || 0));
+      let cursorSec = (autoSync && cues.length) ? Math.max(0, Number(cues[0].start || 0)) : 0;
+      let usedLabel = engName;
+      let totalDur = (typeof videoEl !== 'undefined' && videoEl && isFinite(videoEl.duration) && videoEl.duration > 0) ? videoEl.duration : 0;
+
+      try {
+        for (let i = 0; i < cues.length; i++) {
+          const text = String(cues[i].text || '').trim();
+          if (!text) continue;
+          setTtsStatus(`${engName} 음성 생성 중... (${i + 1}/${cues.length} 컷)${autoSync ? ' · 길이 자동 동기화' : ''}`, 'active');
+          const { arrayBuffer, label } = await synthesizeSingleTtsArrayBuffer(eng, text);
+          usedLabel = label;
+          const buf = await ac.decodeAudioData(arrayBuffer.slice(0));
+          let startSec;
+          if (autoSync) {
+            startSec = Number(cursorSec.toFixed(2));
+            const endSec = Number((startSec + buf.duration + gapSec).toFixed(2));
+            cues[i].start = startSec;
+            cues[i].end = endSec;
+            cursorSec = endSec;
+          } else {
+            startSec = Math.max(0, Number(cues[i].start || 0));
+          }
+          decoded.push({ startSec, buf });
+          window._lastTtsCueBuffers.push({ cueIdx: i, buf });
+          window._lastTtsLabel = usedLabel;
+          totalDur = Math.max(totalDur, startSec + buf.duration + 0.5);
+        }
+
+        const sampleRate = 24000;
+        const offline = new OfflineAudioContext(1, Math.ceil(Math.max(1, totalDur) * sampleRate), sampleRate);
+        decoded.forEach(({ startSec, buf }) => {
+          const src = offline.createBufferSource();
+          src.buffer = buf;
+          src.connect(offline.destination);
+          src.start(startSec);
+        });
+        const rendered = await offline.startRendering();
+        const wavBlob = audioBufferToWavBlob(rendered);
+        if (_ttsMixedBlobUrl) URL.revokeObjectURL(_ttsMixedBlobUrl);
+        _ttsMixedBlobUrl = URL.createObjectURL(wavBlob);
+        const ttsEl = document.getElementById('ttsMixedAudioEl');
+        if (ttsEl) { ttsEl.src = _ttsMixedBlobUrl; ttsEl.load(); }
+        applyMixerVolumes();
+        if (autoSync) {
+          if (typeof renderCueTable === 'function') renderCueTable();
+          if (typeof drawWaveform === 'function') drawWaveform();
+          if (typeof syncPreviewAtCurrentTime === 'function') syncPreviewAtCurrentTime();
+        }
+        const syncNote = autoSync ? ` · 겹침 없음 자동 정렬(총 ${cursorSec.toFixed(1)}초, 여백 ${gapSec.toFixed(1)}초)` : '';
+        updateTtsMixedTrackUi(
+          `현재 합성용 TTS 오디오 트랙: <strong class="text-emerald-300">✅ ${escapeHtml(usedLabel)} 생성 완료 (${(wavBlob.size/1024/1024).toFixed(2)} MB · ${decoded.length}컷${syncNote})</strong>`,
+          true
+        );
+        setTtsStatus(`MP4 합성용 ${usedLabel} 오디오 생성 완료${syncNote}! 이제 [동시 재생] 또는 [영상 내보내기(MP4)]를 누르시면 배경음악+자막+성우가 겹침 없이 함께 합체됩니다.`, 'ok');
+      } catch (err) {
+        console.error(err);
+        alert(String(err.message || err));
+        setTtsStatus(`${engName} 생성 실패 (API 키·결제·크레딧·네트워크 확인)`, 'idle');
+      } finally {
+        try { ac.close(); } catch (e) {}
+      }
+    }
+
+    async function generateMixedTtsTrackFromOpenAi() {
+      const key = (document.getElementById('openaiTtsApiKeyInput')?.value || localStorage.getItem('naia_openai_tts_key') || '').trim();
+      if (!key) { alert('먼저 OpenAI API Key(sk-...)를 입력해 주세요.'); return; }
+      if (!Array.isArray(cues) || !cues.length) { alert('먼저 가사·나레이션 자막을 입력해 주세요.'); return; }
+      const voice = document.getElementById('ttsVoiceSelect')?.value || 'nova';
+      const speed = Math.max(0.25, Math.min(4.0, parseFloat(document.getElementById('ttsRateRange')?.value || '1.0')));
+
+      setTtsStatus(`OpenAI TTS (${voice}) 생성 준비 중...`, 'active');
+      const ac = new (window.AudioContext || window.webkitAudioContext)();
+      const decoded = [];
+      let totalDur = (typeof videoEl !== 'undefined' && videoEl && isFinite(videoEl.duration) && videoEl.duration > 0) ? videoEl.duration : 0;
+
+      try {
+        for (let i = 0; i < cues.length; i++) {
+          const text = String(cues[i].text || '').trim();
+          if (!text) continue;
+          setTtsStatus(`OpenAI TTS 음성 생성 중... (${i + 1}/${cues.length} 컷)`, 'active');
+          const res = await fetch('https://api.openai.com/v1/audio/speech', {
+            method: 'POST',
+            headers: {
+              'Authorization': 'Bearer ' + key,
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ model: 'tts-1', input: text, voice: voice, speed: speed, response_format: 'mp3' })
+          });
+          if (!res.ok) {
+            const errTxt = await res.text();
+            throw new Error(`OpenAI TTS 오류 (${res.status}): ${errTxt.slice(0, 120)}`);
+          }
+          const arr = await res.arrayBuffer();
+          const buf = await ac.decodeAudioData(arr);
+          const startSec = Math.max(0, Number(cues[i].start || 0));
+          decoded.push({ startSec, buf });
+          totalDur = Math.max(totalDur, startSec + buf.duration + 0.5);
+        }
+
+        const sampleRate = 24000;
+        const offline = new OfflineAudioContext(1, Math.ceil(Math.max(1, totalDur) * sampleRate), sampleRate);
+        decoded.forEach(({ startSec, buf }) => {
+          const src = offline.createBufferSource();
+          src.buffer = buf;
+          src.connect(offline.destination);
+          src.start(startSec);
+        });
+        const rendered = await offline.startRendering();
+        const wavBlob = audioBufferToWavBlob(rendered);
+        if (_ttsMixedBlobUrl) URL.revokeObjectURL(_ttsMixedBlobUrl);
+        _ttsMixedBlobUrl = URL.createObjectURL(wavBlob);
+        const ttsEl = document.getElementById('ttsMixedAudioEl');
+        if (ttsEl) { ttsEl.src = _ttsMixedBlobUrl; ttsEl.load(); }
+        applyMixerVolumes();
+        updateTtsMixedTrackUi(
+          `현재 합성용 TTS 오디오 트랙: <strong class="text-emerald-300">✅ OpenAI TTS (${voice}) 생성 완료 (${(wavBlob.size/1024/1024).toFixed(2)} MB · ${decoded.length}컷 동기화)</strong>`,
+          true
+        );
+        setTtsStatus('MP4 합성용 TTS 오디오 생성 완료! 이제 [동시 재생] 또는 [MP4 내보내기]가 가능합니다.', 'ok');
+      } catch (err) {
+        console.error(err);
+        alert(String(err.message || err));
+        setTtsStatus('TTS 생성 실패 (API 키·네트워크 확인)', 'idle');
+      } finally {
+        try { ac.close(); } catch (e) {}
+      }
+    }
+
+    let _liveSpeakTimer = null;
+
+    function stopLiveCueTtsFollower() {
+      _lastSpokenCueIdx = -1;
+      if (_liveSpeakTimer) { clearTimeout(_liveSpeakTimer); _liveSpeakTimer = null; }
+      try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
+    }
+
+    function getSelectedPresetPitchMul() {
+      const sel = document.getElementById('ttsVoiceSelect');
+      const opt = sel && sel.selectedOptions ? sel.selectedOptions[0] : null;
+      const pm = opt ? parseFloat(opt.getAttribute('data-pitch-mul') || '1') : 1;
+      return isFinite(pm) ? pm : 1;
+    }
+
+    function getSelectedPresetRateMul() {
+      const sel = document.getElementById('ttsVoiceSelect');
+      const opt = sel && sel.selectedOptions ? sel.selectedOptions[0] : null;
+      const rm = opt ? parseFloat(opt.getAttribute('data-rate-mul') || '1') : 1;
+      return isFinite(rm) ? rm : 1;
+    }
+
+    function speakLiveCueAtIndex(idx) {
+      if (!('speechSynthesis' in window) || !cues[idx]) return;
+      const text = String(cues[idx].text || '').trim();
+      if (!text) return;
+
+      if (_liveSpeakTimer) { clearTimeout(_liveSpeakTimer); _liveSpeakTimer = null; }
+      try { window.speechSynthesis.cancel(); } catch (e) {}
+
+      // Chrome infamous bug fix: short delay + resume() after cancel() so speech is NEVER silently dropped
+      _liveSpeakTimer = setTimeout(() => {
+        _liveSpeakTimer = null;
+        if (videoEl && videoEl.paused && !window._liveExportTtsActive) return;
+        const u = new SpeechSynthesisUtterance(text);
+        const voice = getSelectedTtsVoice();
+        if (voice) { u.voice = voice; u.lang = voice.lang || 'ko-KR'; }
+        else { u.lang = 'ko-KR'; }
+        const baseRate = parseFloat(document.getElementById('ttsRateRange')?.value || '1.0');
+        const basePitch = parseFloat(document.getElementById('ttsPitchRange')?.value || '1.0');
+        u.rate = Math.max(0.5, Math.min(2.0, baseRate * getSelectedPresetRateMul()));
+        u.pitch = getEffectivePitch(basePitch);
+        const ttsPct = parseFloat(document.getElementById('ttsMixVolRange')?.value ?? '100');
+        u.volume = Math.max(0, Math.min(1, ttsPct / 100));
+        u.onstart = () => {
+          setTtsStatus(`🎙️ ${idx + 1}번 컷 성우 동시 출력 중...`, 'active');
+        };
+        u.onerror = () => {
+          // Retry once without explicit voice object if browser rejected voiceURI
+          try {
+            const retry = new SpeechSynthesisUtterance(text);
+            retry.lang = 'ko-KR';
+            retry.rate = u.rate;
+            retry.pitch = u.pitch;
+            retry.volume = u.volume;
+            window.speechSynthesis.resume();
+            window.speechSynthesis.speak(retry);
+          } catch (e2) {}
+        };
+        try {
+          window.speechSynthesis.resume();
+          window.speechSynthesis.speak(u);
+        } catch (e) {}
+      }, 60);
+    }
+
+    function checkLiveCueTtsSync(t) {
+      if (!videoEl || videoEl.paused) return;
+      const ttsEl = document.getElementById('ttsMixedAudioEl');
+      if (ttsEl && ttsEl.src) return; // Mixed MP3/WAV track handles audio directly
+      if (!_liveTtsEnabledDuringPlayback && !window._liveExportTtsActive) return;
+      if (!Array.isArray(cues) || !cues.length) return;
+      let idx = cues.findIndex(c => t >= c.start && t <= c.end);
+      // If slightly before cue 0 (e.g. t=0.0, cue0.start=0.1), still start smoothly with cue 0
+      if (idx === -1 && t >= 0 && t <= Math.max(0.5, cues[0].start)) idx = 0;
+      if (idx === -1) return;
+      if (idx === _lastSpokenCueIdx) return;
+      _lastSpokenCueIdx = idx;
+      speakLiveCueAtIndex(idx);
+    }
+
+    function getEffectivePitch(basePitch) {
+      const gender = document.getElementById('ttsGenderSelect')?.value || 'all';
+      const presetMul = getSelectedPresetPitchMul();
+      const val = basePitch * presetMul;
+      if (gender === 'male' && _ttsMalePitchFallback) {
+        return Math.max(0.5, Math.min(0.82, val));
+      }
+      return Math.max(0.5, Math.min(1.8, val));
+    }
+
+    function previewMixedBgmAndTts() {
+      const ttsEl = document.getElementById('ttsMixedAudioEl');
+      if (!cues.length && document.getElementById('rawLyricsInput')?.value.trim()) {
+        autoSyncLyrics();
+      }
+      if (!videoEl.src && !(ttsEl && ttsEl.src) && !cues.length) {
+        alert('먼저 MP3/MP4 배경음악 또는 자막/TTS 음성 파일을 불러와 주세요.');
+        return;
+      }
+      if (typeof saveTtsSettings === 'function') saveTtsSettings(false);
+      stopLiveCueTtsFollower();
+      _liveTtsEnabledDuringPlayback = true;
+      applyMixerVolumes();
+      if (ttsEl && ttsEl.src) {
+        if (videoEl.src) {
+          videoEl.currentTime = 0;
+          videoEl.play().catch(() => {});
+        }
+        ttsEl.currentTime = 0;
+        ttsEl.play().catch(() => {});
+        setTtsStatus('배경음악 + 합성 TTS 음성 동시 재생 중 (음량 슬라이더 실시간 조절 가능)', 'active');
+      } else if (cues.length && 'speechSynthesis' in window) {
+        if (videoEl.src) {
+          videoEl.currentTime = 0;
+          // Play event will trigger checkLiveCueTtsSync(0) cleanly without double-cancel!
+          videoEl.play().catch(() => {
+            _lastSpokenCueIdx = 0;
+            speakLiveCueAtIndex(0);
+          });
+        } else {
+          // Even without BGM, play cue 0 aloud immediately
+          _lastSpokenCueIdx = 0;
+          speakLiveCueAtIndex(0);
+        }
+        setTtsStatus('배경음악 + 무료 브라우저 성우 동시 재생 시작...', 'active');
+      } else if (videoEl.src) {
+        videoEl.currentTime = 0;
+        videoEl.play().catch(() => {});
+        setTtsStatus('배경음악만 재생 중 (자막을 먼저 입력해 주세요)', 'active');
+      }
+    }
+
+    function getSelectedTtsVoice() {
+      const eng = document.getElementById('ttsEngineSelect')?.value || 'browser';
+      if (eng !== 'browser') return null;
+      const sel = document.getElementById('ttsVoiceSelect');
+      const uri = sel ? sel.value : '';
+      if (uri) {
+        const baseUri = String(uri).split('::')[0];
+        const matched = _ttsVoicesCache.find(v => v.voiceURI === baseUri);
+        if (matched) return matched;
+      }
+      return _ttsVoicesCache.find(v => /^ko/i.test(v.lang || '')) || _ttsVoicesCache[0] || null;
+    }
+
+    function setTtsStatus(text, tone) {
+      const el = document.getElementById('ttsStatusLabel');
+      if (!el) return;
+      el.textContent = text;
+      el.className = tone === 'active'
+        ? 'text-[11px] font-extrabold text-fuchsia-300'
+        : (tone === 'ok' ? 'text-[11px] font-extrabold text-emerald-300' : 'text-[11px] font-bold text-slate-400');
+    }
+
+    function highlightCueRowForTts(idx) {
+      const tbody = document.getElementById('cueTableBody');
+      if (!tbody) return;
+      const rows = tbody.querySelectorAll('tr');
+      rows.forEach((tr, i) => {
+        if (i === idx) {
+          tr.classList.add('bg-fuchsia-950/70', 'ring-1', 'ring-fuchsia-400');
+          try { tr.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
+        } else {
+          tr.classList.remove('bg-fuchsia-950/70', 'ring-1', 'ring-fuchsia-400');
+        }
+      });
+    }
+
+    function showTtsCutVisual(idx, text) {
+      if (typeof liveSubText !== 'undefined' && liveSubText) {
+        liveSubText.textContent = text || '';
+        liveSubText.classList.toggle('hidden', !text);
+      }
+      const syncImg = document.getElementById('ttsSyncImageCutCheck')?.checked;
+      if (syncImg && typeof previewSlideCanvas !== 'undefined' && previewSlideCanvas && typeof imageSlides !== 'undefined' && imageSlides.length) {
+        const ordered = (typeof getOrderedImageSlides === 'function') ? getOrderedImageSlides() : imageSlides;
+        if (ordered.length) {
+          const slideIdx = Math.min(ordered.length - 1, idx % ordered.length);
+          const canvas = previewSlideCanvas;
+          if (canvas.clientWidth > 0 && canvas.clientHeight > 0) {
+            if (canvas.width !== canvas.clientWidth || canvas.height !== canvas.clientHeight) {
+              canvas.width = canvas.clientWidth;
+              canvas.height = canvas.clientHeight;
+            }
+          } else if (!canvas.width || !canvas.height) {
+            canvas.width = 1280;
+            canvas.height = 720;
+          }
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#000000';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          if (typeof drawCoverImage === 'function') {
+            drawCoverImage(ctx, ordered[slideIdx].img, canvas.width, canvas.height, 0.2, slideIdx % 2 === 0 ? 1 : -1);
+          }
+          canvas.classList.remove('hidden');
+          if (typeof audioPlaceholder !== 'undefined' && audioPlaceholder) audioPlaceholder.classList.add('hidden');
+        }
+      }
+    }
+
+    function speakSingleTextPromise(text, runId) {
+      return new Promise((resolve) => {
+        if (!('speechSynthesis' in window) || !text) { resolve(0); return; }
+        const u = new SpeechSynthesisUtterance(text);
+        const voice = getSelectedTtsVoice();
+        if (voice) { u.voice = voice; u.lang = voice.lang || 'ko-KR'; }
+        else u.lang = 'ko-KR';
+        u.rate = parseFloat(document.getElementById('ttsRateRange')?.value || '1.0');
+        u.pitch = getEffectivePitch(parseFloat(document.getElementById('ttsPitchRange')?.value || '1.0'));
+        u.volume = Math.min(1, parseFloat(document.getElementById('ttsMixVolRange')?.value || '100') / 100);
+
+        const t0 = performance.now();
+        let settled = false;
+        const done = () => {
+          if (settled) return;
+          settled = true;
+          const elapsedSec = Math.max(0.5, (performance.now() - t0) / 1000);
+          resolve(runId === _ttsRunId ? elapsedSec : 0);
+        };
+        u.onend = done;
+        u.onerror = done;
+        try {
+          window.speechSynthesis.resume();
+          setTimeout(() => {
+            try { window.speechSynthesis.resume(); window.speechSynthesis.speak(u); } catch (e2) { done(); }
+          }, 40);
+        } catch (e) {
+          done();
+        }
+      });
+    }
+
+    function stopTtsNarration() {
+      _ttsRunId++;
+      _ttsRunning = false;
+      try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
+      try {
+        const ttsEl = document.getElementById('ttsMixedAudioEl');
+        if (ttsEl) ttsEl.pause();
+        if (videoEl) videoEl.pause();
+      } catch (e) {}
+      highlightCueRowForTts(-1);
+      setTtsStatus('정지됨', 'idle');
+    }
+
+    async function ttsTestFirstCue() {
+      if (!Array.isArray(cues) || !cues.length) { alert('먼저 가사·나레이션 자막을 입력해 주세요.'); return; }
+      const eng = document.getElementById('ttsEngineSelect')?.value || 'browser';
+      if (eng === 'google' || eng === 'elevenlabs' || eng === 'openai') {
+        const engName = eng === 'google' ? 'Google Cloud TTS' : (eng === 'elevenlabs' ? 'ElevenLabs' : 'OpenAI TTS');
+        setTtsStatus(`${engName} 1줄 미리듣기 생성 중...`, 'active');
+        try {
+          const { arrayBuffer, label } = await synthesizeSingleTtsArrayBuffer(eng, String(cues[0].text || ''));
+          const blob = new Blob([arrayBuffer], { type: 'audio/mpeg' });
+          const url = URL.createObjectURL(blob);
+          const a = new Audio(url);
+          a.volume = Math.min(1, Number(document.getElementById('ttsMixVolRange')?.value ?? 100) / 100);
+          a.onended = () => { URL.revokeObjectURL(url); setTtsStatus(`${label} 1줄 미리듣기 완료`, 'ok'); };
+          highlightCueRowForTts(0);
+          showTtsCutVisual(0, String(cues[0].text || ''));
+          a.play();
+        } catch (err) {
+          alert(String(err.message || err));
+          setTtsStatus(`${engName} 1줄 미리듣기 실패`, 'idle');
+        }
+        return;
+      }
+      if (!('speechSynthesis' in window)) {
+        alert('현재 브라우저는 TTS(Web Speech API)를 지원하지 않습니다. Chrome 또는 MS Edge를 사용해 주세요.');
+        return;
+      }
+      stopTtsNarration();
+      const myRun = _ttsRunId;
+      _ttsRunning = true;
+      const sampleText = String(cues[0].text || '').trim();
+      setTtsStatus('1번 컷 미리듣기 재생 중...', 'active');
+      highlightCueRowForTts(0);
+      showTtsCutVisual(0, sampleText);
+      const sec = await speakSingleTextPromise(sampleText, myRun);
+      if (myRun === _ttsRunId) {
+        _ttsRunning = false;
+        setTtsStatus(`1번 컷 미리듣기 완료 (실측 약 ${sec.toFixed(1)}초)`, 'ok');
+      }
+    }
+
+    async function ttsPlayAllCuesSynced(autoRecordTiming) {
+      if (!('speechSynthesis' in window)) {
+        alert('현재 브라우저는 TTS(Web Speech API)를 지원하지 않습니다. Chrome 또는 MS Edge를 사용해 주세요.');
+        return;
+      }
+      if (!Array.isArray(cues) || !cues.length) {
+        alert('먼저 가사·나레이션 자막을 입력해 주세요.');
+        return;
+      }
+      stopTtsNarration();
+      const myRun = _ttsRunId;
+      _ttsRunning = true;
+      let cursorSec = 0;
+
+      for (let i = 0; i < cues.length; i++) {
+        if (myRun !== _ttsRunId) break;
+        const text = String(cues[i].text || '').trim();
+        if (!text) continue;
+        setTtsStatus(`${i + 1} / ${cues.length} 컷 낭독 중${autoRecordTiming ? ' (시간 기록 중)' : ''}...`, 'active');
+        highlightCueRowForTts(i);
+        showTtsCutVisual(i, text);
+
+        const spokenSec = await speakSingleTextPromise(text, myRun);
+        if (myRun !== _ttsRunId) break;
+
+        if (autoRecordTiming && spokenSec > 0) {
+          cues[i].start = Number(cursorSec.toFixed(2));
+          cues[i].end = Number((cursorSec + spokenSec).toFixed(2));
+          cursorSec = cues[i].end;
+          if (typeof renderCueTable === 'function') renderCueTable();
+          highlightCueRowForTts(i);
+        }
+      }
+
+      if (myRun === _ttsRunId) {
+        _ttsRunning = false;
+        if (typeof drawWaveform === 'function') drawWaveform();
+        setTtsStatus(
+          autoRecordTiming
+            ? `완료! 전체 ${cues.length}개 컷 시간이 실측 낭독 길이(총 ${cursorSec.toFixed(1)}초)로 자동 기록되었습니다.`
+            : `전체 ${cues.length}개 컷 연속 낭독 완료`,
+          'ok'
+        );
+      }
+    }
+
+    // Keep TTS audio element OR live browser TTS synced whenever user plays/pauses/seeks the main preview (top ▶ 재생 포함)
+    if (typeof videoEl !== 'undefined' && videoEl) {
+      videoEl.addEventListener('play', () => {
+        const ttsEl = document.getElementById('ttsMixedAudioEl');
+        if (ttsEl && ttsEl.src) {
+          try {
+            if (Math.abs(ttsEl.currentTime - videoEl.currentTime) > 0.25) ttsEl.currentTime = videoEl.currentTime;
+            ttsEl.play().catch(() => {});
+          } catch (e) {}
+        } else if (cues.length && 'speechSynthesis' in window && (_liveTtsEnabledDuringPlayback || window._liveExportTtsActive)) {
+          _lastSpokenCueIdx = -1;
+          checkLiveCueTtsSync(videoEl.currentTime || 0);
+        }
+      });
+      videoEl.addEventListener('pause', () => {
+        const ttsEl = document.getElementById('ttsMixedAudioEl');
+        if (ttsEl) { try { ttsEl.pause(); } catch (e) {} }
+        stopLiveCueTtsFollower();
+      });
+      videoEl.addEventListener('seeked', () => {
+        const ttsEl = document.getElementById('ttsMixedAudioEl');
+        if (ttsEl && ttsEl.src) {
+          try { ttsEl.currentTime = videoEl.currentTime; } catch (e) {}
+        } else if (!videoEl.paused) {
+          _lastSpokenCueIdx = -1;
+          checkLiveCueTtsSync(videoEl.currentTime || 0);
+        }
+      });
+    }
+
+    if ('speechSynthesis' in window) {
+      loadTtsSettings();
+      populateTtsVoices();
+      window.speechSynthesis.onvoiceschanged = () => {
+        const eng = document.getElementById('ttsEngineSelect')?.value || 'browser';
+        if (eng === 'browser') {
+          let savedVoice = '';
+          try { savedVoice = (JSON.parse(localStorage.getItem(TTS_SETTINGS_KEY) || '{}') || {}).voice || ''; } catch (e) {}
+          populateTtsVoices(savedVoice);
+        }
+      };
+      setTimeout(() => {
+        const eng = document.getElementById('ttsEngineSelect')?.value || 'browser';
+        if (eng === 'browser') {
+          let savedVoice = '';
+          try { savedVoice = (JSON.parse(localStorage.getItem(TTS_SETTINGS_KEY) || '{}') || {}).voice || ''; } catch (e) {}
+          populateTtsVoices(savedVoice);
+        }
+      }, 450);
+      setTimeout(() => {
+        const eng = document.getElementById('ttsEngineSelect')?.value || 'browser';
+        if (eng === 'browser') {
+          let savedVoice = '';
+          try { savedVoice = (JSON.parse(localStorage.getItem(TTS_SETTINGS_KEY) || '{}') || {}).voice || ''; } catch (e) {}
+          populateTtsVoices(savedVoice);
+        }
+      }, 1200);
+    } else {
+      loadTtsSettings();
+    }
+    window._ttsInitialized = true;
+    applyMixerVolumes();
+  </script>
+</body>
+</html>
