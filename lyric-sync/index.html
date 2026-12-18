@@ -38,7 +38,7 @@
         <button type="button" onclick="scrollToHistory()" title="현재 로그인 ID로 저장된 최근 프로젝트(최대 10건)와 Google 드라이브 백업 영역으로 이동합니다." class="px-3 py-1.5 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-600 text-cyan-300 text-xs font-bold transition">🕒 작업 히스토리 (<span id="historyCountBadge">0</span>)</button>
         <button type="button" onclick="loadSampleAutumnLetter()" title="처음 사용하시는 분을 위해 샘플 가사와 구성을 한 번에 불러와 바로 테스트해 볼 수 있습니다." class="px-3 py-1.5 rounded-full bg-indigo-600/80 hover:bg-indigo-500 text-white text-xs font-bold transition">🍂 가을 아침의 연애편지 샘플</button>
         <a href="https://www.naia.kr/" class="px-3.5 py-1.5 rounded-full bg-[#F7A81B] text-[#0A2246] text-xs font-extrabold hover:bg-amber-400 transition">NAIA 홈 ↗</a>
-        <span class="ml-1 text-[10px] font-medium text-slate-200/95 select-none whitespace-nowrap">version 8.0.11</span>
+        <span class="ml-1 text-[10px] font-medium text-slate-200/95 select-none whitespace-nowrap">version 8.0.12</span>
       </div>
     </div>
   </header>
@@ -192,7 +192,7 @@
             <div id="maskOverlayBar" class="hidden z-10 absolute left-0 right-0 bottom-0 pointer-events-none transition-all" style="height: 15%; background: rgba(0,0,0,0.88);"></div>
             <!-- New Synced Subtitle -->
             <div id="liveSubtitleOverlay" class="z-20 absolute left-4 right-4 bottom-3 text-center pointer-events-none transition-all">
-              <span id="liveSubtitleText" class="inline-block px-4 py-1.5 rounded-lg text-white font-bold text-base sm:text-xl leading-snug hidden" style="background: rgba(0,0,0,0.35); text-shadow: 0 1px 4px rgba(0,0,0,0.9);"></span>
+              <span id="liveSubtitleText" class="inline-block px-4 py-1.5 rounded-lg text-white font-bold text-base sm:text-xl leading-snug hidden" style="max-width: 84%; word-break: keep-all; overflow-wrap: break-word; text-wrap: balance; background: rgba(0,0,0,0.35); text-shadow: 0 1px 4px rgba(0,0,0,0.9);"></span>
             </div>
           </div>
 
@@ -337,10 +337,14 @@
           </div>
           <div id="renderResultBox" class="hidden bg-emerald-950/70 border border-emerald-500/50 rounded-xl p-2.5 space-y-1.5">
             <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
-              <span class="font-extrabold text-emerald-300">✅ 영상 생성 완료! (PC [다운로드] 폴더 저장됨)</span>
-              <a id="renderManualDownloadLink" href="#" download="synced_music_video.mp4" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold transition">📥 다시 다운로드</a>
+              <span class="font-extrabold text-emerald-300">✅ 영상 생성 완료! (PC [다운로드] 저장됨)</span>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button type="button" id="renderGdriveUploadBtn" onclick="uploadLastRenderedMp4ToGoogleDrive(false)" title="방금 만든 MP4 영상을 Google 드라이브 오늘 날짜(YYYYMMDD) 폴더에 저장합니다." class="px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-500 disabled:opacity-60 text-white font-bold transition">☁️ 드라이브 저장</button>
+                <a id="renderManualDownloadLink" href="#" download="synced_music_video.mp4" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold transition">📥 다시 다운로드</a>
+              </div>
             </div>
             <div id="renderResultMeta" class="text-[10px] text-slate-300 truncate"></div>
+            <div id="renderGdriveStatusText" class="hidden text-[10px] font-bold text-cyan-200 leading-snug break-all"></div>
           </div>
         </div>
       </div>
@@ -377,7 +381,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex flex-wrap items-center gap-2">
             <span class="text-xs font-extrabold text-fuchsia-300">🎙️ 자막 → TTS 음성 나레이션 · BGM/TTS 믹싱 · MP4 합성</span>
-            <span class="px-2 py-0.5 rounded-full bg-fuchsia-950/80 border border-fuchsia-500/40 text-[10px] font-bold text-fuchsia-200">version 8.0.11</span>
+            <span class="px-2 py-0.5 rounded-full bg-fuchsia-950/80 border border-fuchsia-500/40 text-[10px] font-bold text-fuchsia-200">version 8.0.12</span>
           </div>
           <span id="ttsStatusLabel" class="text-[11px] font-bold text-slate-400">대기 중</span>
         </div>
@@ -1650,6 +1654,219 @@
     let _sharedAudioDest = null;
     let _lastExportBlobUrl = '';
 
+    function wrapSubtitleLinesBalanced(ctx, rawText, maxWidth) {
+      const paragraphs = String(rawText || '').split(/\r?\n/).map(p => p.trim()).filter(Boolean);
+      const result = [];
+      for (const para of paragraphs) {
+        if (ctx.measureText(para).width <= maxWidth) {
+          result.push(para);
+          continue;
+        }
+        const words = para.split(/\s+/).filter(Boolean);
+        if (words.length <= 1) {
+          let buf = '';
+          for (const ch of para) {
+            if (buf && ctx.measureText(buf + ch).width > maxWidth) {
+              result.push(buf);
+              buf = ch;
+            } else {
+              buf += ch;
+            }
+          }
+          if (buf) result.push(buf);
+          continue;
+        }
+
+        // Balanced 2-line word-boundary split (avoids 1-word orphans & respects punctuation)
+        let bestSplit = -1;
+        let bestScore = Infinity;
+        for (let i = 1; i < words.length; i++) {
+          const l1 = words.slice(0, i).join(' ');
+          const l2 = words.slice(i).join(' ');
+          const w1 = ctx.measureText(l1).width;
+          const w2 = ctx.measureText(l2).width;
+          if (w1 <= maxWidth && w2 <= maxWidth) {
+            const diff = Math.abs(w1 - w2);
+            const punctBonus = /[,.!?·—;:]$/.test(words[i - 1]) ? maxWidth * 0.14 : 0;
+            const score = diff - punctBonus;
+            if (score < bestScore) {
+              bestScore = score;
+              bestSplit = i;
+            }
+          }
+        }
+        if (bestSplit > 0) {
+          result.push(words.slice(0, bestSplit).join(' '));
+          result.push(words.slice(bestSplit).join(' '));
+          continue;
+        }
+
+        // 3+ lines: greedy word-boundary wrapping
+        let curLine = '';
+        for (const wd of words) {
+          const cand = curLine ? `${curLine} ${wd}` : wd;
+          if (ctx.measureText(cand).width <= maxWidth) {
+            curLine = cand;
+          } else {
+            if (curLine) result.push(curLine);
+            if (ctx.measureText(wd).width > maxWidth) {
+              let part = '';
+              for (const ch of wd) {
+                if (part && ctx.measureText(part + ch).width > maxWidth) {
+                  result.push(part);
+                  part = ch;
+                } else {
+                  part += ch;
+                }
+              }
+              curLine = part;
+            } else {
+              curLine = wd;
+            }
+          }
+        }
+        if (curLine) result.push(curLine);
+      }
+      return result.length ? result : [String(rawText || '')];
+    }
+
+    function drawWrappedSubtitleOnCanvas(ctx, text, w, h, baseFontSz, fontFamily, fontColor, subBr, subBg, subBb, subBgAlpha) {
+      const maxWidth = w * 0.84; // Keep 8% safe margin on both left and right
+      const maxBlockH = h * 0.28;
+      let effFontSz = baseFontSz;
+      let lines = [];
+      let lineHeight = effFontSz * 1.32;
+
+      for (let attempt = 0; attempt < 5; attempt++) {
+        ctx.font = `bold ${effFontSz}px ${fontFamily}`;
+        lines = wrapSubtitleLinesBalanced(ctx, text, maxWidth);
+        lineHeight = effFontSz * 1.32;
+        if (lines.length * lineHeight <= maxBlockH || effFontSz <= Math.max(14, baseFontSz * 0.72)) {
+          break;
+        }
+        effFontSz = Math.max(14, Math.round(effFontSz * 0.90));
+      }
+
+      ctx.font = `bold ${effFontSz}px ${fontFamily}`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      let maxLineW = 0;
+      for (const ln of lines) {
+        const lw = ctx.measureText(ln).width;
+        if (lw > maxLineW) maxLineW = lw;
+      }
+
+      const padX = Math.max(20, Math.round(effFontSz * 0.75));
+      const padY = Math.max(12, Math.round(effFontSz * 0.42));
+      const boxW = Math.min(w * 0.92, maxLineW + padX * 2);
+      const boxH = lines.length * lineHeight + padY * 2;
+      const bottomMargin = Math.max(h * 0.045, Math.round(effFontSz * 0.7));
+      const boxTop = h - bottomMargin - boxH;
+      const boxLeft = (w - boxW) / 2;
+
+      if (subBgAlpha > 0) {
+        ctx.save();
+        ctx.fillStyle = `rgba(${subBr},${subBg},${subBb},${subBgAlpha.toFixed(2)})`;
+        const r = Math.min(14, boxH / 3);
+        ctx.beginPath();
+        ctx.moveTo(boxLeft + r, boxTop);
+        ctx.arcTo(boxLeft + boxW, boxTop, boxLeft + boxW, boxTop + boxH, r);
+        ctx.arcTo(boxLeft + boxW, boxTop + boxH, boxLeft, boxTop + boxH, r);
+        ctx.arcTo(boxLeft, boxTop + boxH, boxLeft, boxTop, r);
+        ctx.arcTo(boxLeft, boxTop, boxLeft + boxW, boxTop, r);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      ctx.save();
+      ctx.shadowColor = 'rgba(0,0,0,0.9)';
+      ctx.shadowBlur = 6;
+      ctx.shadowOffsetY = 1;
+      ctx.fillStyle = fontColor;
+      const firstY = boxTop + padY + lineHeight / 2;
+      lines.forEach((ln, idx) => {
+        ctx.fillText(ln, w / 2, firstY + idx * lineHeight);
+      });
+      ctx.restore();
+    }
+
+    async function uploadLastRenderedMp4ToGoogleDrive(isAuto = false) {
+      const blob = window._lastRenderedMp4Blob;
+      const fileName = window._lastRenderedMp4Name;
+      const ymd = window._lastRenderedMp4Ymd;
+      const mimeType = window._lastRenderedMp4Mime || 'video/mp4';
+      const statusEl = document.getElementById('renderGdriveStatusText');
+      const btn = document.getElementById('renderGdriveUploadBtn');
+      if (!blob || !fileName || !ymd) {
+        if (!isAuto) alert('먼저 [🎬 영상 내보내기]로 MP4 영상을 생성해 주세요.');
+        return;
+      }
+      try {
+        if (btn) btn.disabled = true;
+        if (statusEl) {
+          statusEl.classList.remove('hidden');
+          statusEl.textContent = `⏳ Google 드라이브 ${ymd} 폴더 확인 중...`;
+        }
+        saveGdriveClientIdIfTyped();
+        const token = await ensureGdriveToken(!isAuto);
+        const dateFolderId = await ensureGdriveFolderChain(ymd);
+        if (statusEl) statusEl.textContent = `⏳ 드라이브 업로드 중 (${ymd}/${fileName} · ${(blob.size/1024/1024).toFixed(1)} MB)...`;
+
+        const initRes = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&fields=id,name,size,webViewLink', {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${token}`,
+            'Content-Type': 'application/json; charset=UTF-8',
+            'X-Upload-Content-Type': mimeType,
+            'X-Upload-Content-Length': String(blob.size)
+          },
+          body: JSON.stringify({
+            name: fileName,
+            parents: [dateFolderId],
+            description: `NAIA lyric-sync v8.0.12 MP4 | ID: ${getCurrentOwnerId()}`
+          })
+        });
+        if (!initRes.ok) {
+          const txt = await initRes.text();
+          throw new Error(`업로드 세션 생성 오류 (${initRes.status}): ${txt.slice(0, 180)}`);
+        }
+        const uploadUrl = initRes.headers.get('Location');
+        if (!uploadUrl) throw new Error('Google 드라이브 업로드 주소를 받지 못했습니다.');
+
+        const putRes = await fetch(uploadUrl, {
+          method: 'PUT',
+          headers: { 'Content-Type': mimeType },
+          body: blob
+        });
+        if (!putRes.ok) {
+          const txt = await putRes.text();
+          throw new Error(`MP4 업로드 오류 (${putRes.status}): ${txt.slice(0, 180)}`);
+        }
+        const uploaded = await putRes.json();
+        if (typeof setGdriveBadge === 'function') setGdriveBadge('✅ MP4 저장됨', 'emerald');
+        if (statusEl) {
+          const openLink = uploaded.webViewLink
+            ? ` <a href="${escapeHtmlSafe(uploaded.webViewLink)}" target="_blank" rel="noopener" class="underline text-amber-300 font-extrabold">열기↗</a>`
+            : '';
+          statusEl.innerHTML = `✅ 드라이브 저장 완료: <b>${escapeHtmlSafe(ymd)}/${escapeHtmlSafe(uploaded.name)}</b>${openLink}`;
+        }
+        if (typeof setGdriveActionStatus === 'function') {
+          setGdriveActionStatus(`✅ MP4 업로드 완료: [엔인공지능에이전트연구소] 팀 워크스페이스 (엔지연 · NAIA)/AI개발/뮤직비디오/lyric-sync/${ymd}/${uploaded.name}`);
+        }
+      } catch (err) {
+        console.error(err);
+        if (statusEl) {
+          statusEl.classList.remove('hidden');
+          statusEl.textContent = `⚠️ 드라이브 업로드 실패: ${err.message || err}`;
+        }
+        if (!isAuto) alert(err.message || 'Google 드라이브 MP4 업로드 중 오류가 발생했습니다.');
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
     async function renderSyncedVideo() {
       const noSub = document.getElementById('noSubtitleExportCheck')?.checked;
       if (!videoEl.src) { alert('먼저 영상(MP4) 또는 음원(MP3)을 불러와 주세요.'); return; }
@@ -1732,16 +1949,28 @@
         if (cancelRenderFlag) return;
         const ext = mime.startsWith('video/mp4') ? 'mp4' : 'webm';
         const now = new Date();
-        const ts = `${now.getFullYear()}${String(now.getMonth()+1).padStart(2,'0')}${String(now.getDate()).padStart(2,'0')}_${String(now.getHours()).padStart(2,'0')}${String(now.getMinutes()).padStart(2,'0')}`;
-        const fname = `synced_music_video_${ts}.${ext}`;
+        const ymd = `${now.getFullYear()}${String(now.getMonth()+1).padStart(2,'0')}${String(now.getDate()).padStart(2,'0')}`;
+        const hhmm = `${String(now.getHours()).padStart(2,'0')}${String(now.getMinutes()).padStart(2,'0')}`;
+        const ts = `${ymd}${hhmm}`;
+        const rawBase = (typeof _activeProjectTitle === 'string' && _activeProjectTitle.trim())
+          ? _activeProjectTitle.trim()
+          : (typeof mediaFileName === 'string' && mediaFileName ? mediaFileName.replace(/\.[^.]+$/, '') : 'lyric_sync_video');
+        const safeBase = rawBase.replace(/[\\/:*?"<>|]+/g, '_').replace(/\s+/g, '_').replace(/_+/g, '_').replace(/^_|_$/g, '') || 'lyric_sync_video';
+        const fname = `${safeBase}_${ts}.${ext}`;
         const blob = new Blob(chunks, { type: mime });
         if (_lastExportBlobUrl) URL.revokeObjectURL(_lastExportBlobUrl);
         _lastExportBlobUrl = URL.createObjectURL(blob);
+        window._lastRenderedMp4Blob = blob;
+        window._lastRenderedMp4Name = fname;
+        window._lastRenderedMp4Ymd = ymd;
+        window._lastRenderedMp4Mime = mime;
 
         const link = document.getElementById('renderManualDownloadLink');
         const meta = document.getElementById('renderResultMeta');
+        const gStatus = document.getElementById('renderGdriveStatusText');
         if (link) { link.href = _lastExportBlobUrl; link.download = fname; }
         if (meta) meta.textContent = `파일명: ${fname} (${(blob.size / (1024*1024)).toFixed(1)} MB · ${exportFps}fps)`;
+        if (gStatus) { gStatus.classList.add('hidden'); gStatus.innerHTML = ''; }
         if (resBox) resBox.classList.remove('hidden');
 
         const a = document.createElement('a');
@@ -1750,6 +1979,14 @@
         a.click();
 
         saveCurrentToHistory('영상 내보내기 완료');
+
+        // Auto-upload MP4 to the same YYYYMMDD Google Drive folder if already connected
+        if (typeof _gdriveToken !== 'undefined' && _gdriveToken) {
+          uploadLastRenderedMp4ToGoogleDrive(true);
+        } else if (gStatus) {
+          gStatus.classList.remove('hidden');
+          gStatus.innerHTML = '💡 위 <b>[☁️ 드라이브 저장]</b> 버튼을 누르면 Google 드라이브 <b>' + ymd + '</b> 폴더에 바로 저장됩니다.';
+        }
       };
 
       videoEl.currentTime = 0;
@@ -1785,24 +2022,8 @@
           }
         }
         const cur = !noSub ? cues.find(c => t >= c.start && t <= c.end) : null;
-        if (cur) {
-          ctx.font = `bold ${fontSz}px ${fontFamily}`;
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          const tw = ctx.measureText(cur.text).width;
-          const bx = (w - tw) / 2 - 22;
-          const by = h - Math.max(h * 0.09, fontSz * 1.6);
-          if (subBgAlpha > 0) {
-            ctx.fillStyle = `rgba(${subBr},${subBg},${subBb},${subBgAlpha.toFixed(2)})`;
-            ctx.fillRect(bx, by - fontSz * 0.85, tw + 44, fontSz * 1.7);
-          }
-          ctx.save();
-          ctx.shadowColor = 'rgba(0,0,0,0.9)';
-          ctx.shadowBlur = 6;
-          ctx.shadowOffsetY = 1;
-          ctx.fillStyle = fontColor;
-          ctx.fillText(cur.text, w / 2, by);
-          ctx.restore();
+        if (cur && cur.text) {
+          drawWrappedSubtitleOnCanvas(ctx, cur.text, w, h, fontSz, fontFamily, fontColor, subBr, subBg, subBb, subBgAlpha);
         }
         const pct = Math.min(100, Math.round((t / dur) * 100));
         bar.style.width = pct + '%';
@@ -2751,7 +2972,7 @@
 
       const manifest = {
         format: 'naia-lyric-sync-project',
-        version: '8.0.11',
+        version: '8.0.12',
         ownerId: getCurrentOwnerId(),
         projectTitle: title,
         dateKey: fmtDateOnly(now),
@@ -3021,7 +3242,7 @@
         const metadata = {
           name: fileName,
           parents: [dateFolderId],
-          description: `NAIA lyric-sync v8.0.11 project | ID: ${getCurrentOwnerId()}`
+          description: `NAIA lyric-sync v8.0.12 project | ID: ${getCurrentOwnerId()}`
         };
         const form = new FormData();
         form.append('metadata', new Blob([JSON.stringify(metadata)], { type: 'application/json' }));
@@ -4725,7 +4946,7 @@
     applyMixerVolumes();
   </script>
 
-<!-- Floating Right-Side Interactive MV Editing Manual (v8.0.11) -->
+<!-- Floating Right-Side Interactive MV Editing Manual (v8.0.12) -->
 <style>
   @keyframes naiaSpotPulse {
     0%   { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.85), 0 0 24px rgba(56, 189, 248, 0.55); outline: 3px solid rgba(56, 189, 248, 0.95); outline-offset: 4px; }
