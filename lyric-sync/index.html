@@ -32,11 +32,11 @@
         <span class="hidden sm:inline-block text-xs font-bold text-amber-300">🎬 이미지·MP3·MP4 가사 자동 동기화 스튜디오</span>
       </div>
       <div class="flex items-center gap-2">
-        <button type="button" onclick="saveCurrentToHistory('수동 저장')" class="px-3 py-1.5 rounded-full bg-emerald-600/90 hover:bg-emerald-500 text-white text-xs font-bold transition">💾 현재 작업 저장</button>
+        <button type="button" onclick="saveCurrentToHistory('수동 저장', false)" class="px-3 py-1.5 rounded-full bg-emerald-600/90 hover:bg-emerald-500 text-white text-xs font-bold transition" title="열려 있는 프로젝트는 덮어쓰기 저장하고, 없으면 새 프로젝트로 저장합니다">💾 프로젝트 저장</button>
         <button type="button" onclick="scrollToHistory()" class="px-3 py-1.5 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-600 text-cyan-300 text-xs font-bold transition">🕒 작업 히스토리 (<span id="historyCountBadge">0</span>)</button>
         <button type="button" onclick="loadSampleAutumnLetter()" class="px-3 py-1.5 rounded-full bg-indigo-600/80 hover:bg-indigo-500 text-white text-xs font-bold transition">🍂 가을 아침의 연애편지 샘플</button>
         <a href="https://www.naia.kr/" class="px-3.5 py-1.5 rounded-full bg-[#F7A81B] text-[#0A2246] text-xs font-extrabold hover:bg-amber-400 transition">NAIA 홈 ↗</a>
-        <span class="ml-1 text-[10px] font-medium text-slate-200/95 select-none whitespace-nowrap">version 8.0.1</span>
+        <span class="ml-1 text-[10px] font-medium text-slate-200/95 select-none whitespace-nowrap">version 8.0.3</span>
       </div>
     </div>
   </header>
@@ -375,7 +375,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex flex-wrap items-center gap-2">
             <span class="text-xs font-extrabold text-fuchsia-300">🎙️ 자막 → TTS 음성 나레이션 · BGM/TTS 믹싱 · MP4 합성</span>
-            <span class="px-2 py-0.5 rounded-full bg-fuchsia-950/80 border border-fuchsia-500/40 text-[10px] font-bold text-fuchsia-200">version 8.0.1</span>
+            <span class="px-2 py-0.5 rounded-full bg-fuchsia-950/80 border border-fuchsia-500/40 text-[10px] font-bold text-fuchsia-200">version 8.0.3</span>
           </div>
           <span id="ttsStatusLabel" class="text-[11px] font-bold text-slate-400">대기 중</span>
         </div>
@@ -562,30 +562,53 @@
       </div>
     </section>
 
-    <!-- Section 4: Date & Time Work History (IndexedDB) -->
+    <!-- Section 4: CapCut-style Per-Login-ID Project & History Manager (IndexedDB, Max 10 per ID) -->
     <section id="historySection" class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-3">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h2 class="text-base font-extrabold text-white">4. 날짜·시간별 작업 히스토리 (<span id="historyCountText">0</span>건)</h2>
-          <p class="text-xs text-slate-400">작업했던 <strong>이미지·MP3/MP4·가사·싱크 시간표·자막 스타일</strong>을 브라우저에 날짜/시간별로 보관해 언제든 불러올 수 있습니다.</p>
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div class="space-y-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <h2 class="text-base font-extrabold text-white">4. 내 프로젝트 · 작업 히스토리 (<span id="historyCountText">0</span>/10건)</h2>
+            <span id="currentLoginIdBadge" class="px-2.5 py-0.5 rounded-full bg-indigo-950/90 border border-indigo-500/50 text-[11px] font-bold text-indigo-200">👤 ID: guest</span>
+            <span id="autoSaveStatusBadge" class="px-2.5 py-0.5 rounded-full bg-slate-800/90 border border-slate-700 text-[11px] font-bold text-cyan-300">💾 자동 임시저장 켜짐</span>
+          </div>
+          <p class="text-xs text-slate-400">로그인 ID별로 <strong>최대 10개</strong>의 최근 프로젝트가 날짜별로 정리됩니다. 언제든 <strong>다시 열어 수정·덮어쓰기</strong>하거나 <strong>복제(복사)</strong>해서 새 영상을 만들 수 있습니다.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-          <button type="button" onclick="saveCurrentToHistory('수동 저장')" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white transition">💾 지금 상태 저장하기</button>
-          <button type="button" onclick="clearAllHistory()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-rose-700 text-xs font-bold text-slate-300 hover:text-white transition">전체 기록 비우기</button>
+          <div class="flex items-center gap-1 bg-slate-950 border border-slate-700 rounded-xl px-2 py-1">
+            <span class="text-[11px] text-slate-400">ID 전환</span>
+            <input type="text" id="manualLoginIdInput" placeholder="로그인 ID 입력" class="w-28 bg-transparent text-xs text-white focus:outline-none placeholder:text-slate-600" onkeydown="if(event.key==='Enter'){applyManualLoginId();}" />
+            <button type="button" onclick="applyManualLoginId()" class="px-2 py-0.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-[11px] font-bold text-white transition">적용</button>
+          </div>
+          <button type="button" onclick="clearAutoSaveDraft()" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-amber-700 text-xs font-bold text-amber-200 hover:text-white transition" title="새로고침 복원용 임시저장 내용만 삭제합니다 (저장된 프로젝트는 유지)">🧹 임시저장 비우기</button>
+          <button type="button" onclick="clearAllHistory()" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-rose-700 text-xs font-bold text-slate-300 hover:text-white transition">내 기록 비우기</button>
         </div>
       </div>
-      <div id="historyListBox" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-        <div class="col-span-full py-6 text-center text-xs text-slate-500 border border-dashed border-slate-800 rounded-xl">저장된 작업 히스토리가 없습니다. [💾 지금 상태 저장하기]를 누르거나 자동 싱크/영상 내보내기를 실행하면 자동 기록됩니다.</div>
+
+      <!-- Active Project Bar (CapCut-style edit / overwrite / save-as-new) -->
+      <div class="flex flex-wrap items-center gap-2 rounded-xl bg-slate-950/85 border border-slate-800 p-3">
+        <div class="flex items-center gap-2 flex-1 min-w-[220px]">
+          <span id="activeProjectModeBadge" class="shrink-0 px-2 py-1 rounded-lg bg-slate-800 text-[11px] font-bold text-slate-300">새 프로젝트</span>
+          <input type="text" id="currentProjectTitleInput" placeholder="프로젝트 이름 입력 (비우면 음원명/첫 가사로 자동 지정)" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white font-semibold focus:outline-none focus:border-cyan-400" />
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" id="overwriteProjectBtn" onclick="saveCurrentToHistory('수정 저장', false)" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white transition">💾 현재 프로젝트 저장</button>
+          <button type="button" onclick="saveCurrentToHistory('새 프로젝트', true)" class="px-3 py-1.5 rounded-xl bg-[#1D63DC] hover:bg-blue-600 text-xs font-bold text-white transition">➕ 새 프로젝트로 저장</button>
+          <button type="button" id="resetProjectLinkBtn" onclick="detachActiveProject()" class="hidden px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300 transition" title="현재 편집 연결만 해제하여 새 프로젝트로 작업 시작">연결 해제</button>
+        </div>
+      </div>
+
+      <div id="historyListBox" class="space-y-4">
+        <div class="py-6 text-center text-xs text-slate-500 border border-dashed border-slate-800 rounded-xl">저장된 프로젝트가 없습니다. [💾 현재 프로젝트 저장]을 누르거나 자동 싱크/영상 내보내기를 실행하면 내 ID에 최대 10건까지 기록됩니다.</div>
       </div>
     </section>
   </main>
 
   <script>
     function safeStorageGet(k) {
-      try { return window.localStorage ? (window.safeStorageGet(k) || '') : ''; } catch (e) { return ''; }
+      try { return window.localStorage ? (window.localStorage.getItem(k) || '') : ''; } catch (e) { return ''; }
     }
     function safeStorageSet(k, v) {
-      try { if (window.localStorage) window.safeStorageSet(k, v); } catch (e) {}
+      try { if (window.localStorage) window.localStorage.setItem(k, v); } catch (e) {}
     }
     const videoEl = document.getElementById('mainVideo');
     const previewSlideCanvas = document.getElementById('previewSlideCanvas');
@@ -707,6 +730,7 @@
     }
 
     function handleRawLyricsTyping() {
+      if (typeof scheduleAutoSaveDraft === 'function') scheduleAutoSaveDraft();
       clearTimeout(_rawTypingTimer);
       _rawTypingTimer = setTimeout(() => {
         const raw = document.getElementById('rawLyricsInput').value.trim();
@@ -757,6 +781,7 @@
       });
       renderImageStrip();
       refreshPreviewMode();
+      if (typeof scheduleAutoSaveDraft === 'function') scheduleAutoSaveDraft();
     }
 
     let imagePlayOrderMode = 'sequential'; // 'sequential' | 'random'
@@ -826,7 +851,7 @@
       refreshPreviewMode();
     }
 
-    function clearImages() {
+    function clearImages(skipAutoSave = false) {
       imageSlides.forEach(s => URL.revokeObjectURL(s.url));
       imageSlides = [];
       _imageRandomIndices = [];
@@ -835,6 +860,7 @@
     }
 
     function renderImageStrip() {
+      if (typeof scheduleAutoSaveDraft === 'function') scheduleAutoSaveDraft();
       const strip = document.getElementById('imageThumbStrip');
       if (!strip) return;
       if (!imageSlides.length) {
@@ -942,7 +968,7 @@
       ctx.restore();
     }
 
-    async function handleMediaUpload(file) {
+    async function handleMediaUpload(file, skipAutoSave = false) {
       if (!file) return;
       currentMediaFile = file;
       if (mediaUrl) URL.revokeObjectURL(mediaUrl);
@@ -955,6 +981,7 @@
       refreshPreviewMode();
       await analyzeAudioWaveform(file);
       refreshPreviewMode();
+      if (!skipAutoSave && typeof scheduleAutoSaveDraft === 'function') scheduleAutoSaveDraft();
     }
 
     async function analyzeAudioWaveform(file) {
@@ -1167,6 +1194,7 @@
     }
 
     function renderCueTable() {
+      if (typeof scheduleAutoSaveDraft === 'function') scheduleAutoSaveDraft();
       const tbody = document.getElementById('cueTableBody');
       document.getElementById('cueCount').textContent = cues.length;
       if (!cues.length) {
@@ -1298,6 +1326,7 @@
         renderCueTable();
         drawWaveform();
       }
+      if (typeof scheduleAutoSaveDraft === 'function') scheduleAutoSaveDraft();
     }
 
     function syncModifiedTextToCues(silent) {
@@ -1911,10 +1940,112 @@
     }
 
     // =========================================================
-    // Date & Time Work History Manager (IndexedDB)
+    // v8.0.3: Per-Login-ID CapCut-style Project & History Manager (IndexedDB)
+    // - Max 10 recent projects per Login ID, grouped by date
+    // - Re-open & edit (overwrite same project) OR Save as new
+    // - One-click Duplicate (복제) & Delete (with duplicate detection badge)
+    // - Per-ID Auto-Save / Auto-Restore Draft
     // =========================================================
     const HIST_DB_NAME = 'naia_lyric_sync_history_db';
     const HIST_STORE = 'sessions';
+    const MAX_PROJECTS_PER_USER = 10;
+    const MANUAL_LOGIN_KEY = 'naia_lyric_studio_login_id';
+
+    let _activeProjectId = null;
+    let _activeProjectTitle = '';
+
+    function escapeHtmlSafe(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function detectCurrentLoginUser() {
+      try {
+        const raw = (window.sessionStorage && window.sessionStorage.getItem('naia_current_member_v1'))
+          || safeStorageGet('naia_current_member_v1');
+        if (raw) {
+          const m = JSON.parse(raw);
+          const uid = (m.memberId || m.id || m.userId || m.email || '').toString().trim();
+          if (uid) return { id: uid, name: (m.name || uid).toString().trim(), source: 'site' };
+        }
+      } catch (e) {}
+      const manualId = (safeStorageGet(MANUAL_LOGIN_KEY) || '').trim();
+      if (manualId) return { id: manualId, name: manualId, source: 'manual' };
+      return { id: 'guest', name: '게스트(비로그인)', source: 'guest' };
+    }
+
+    function getCurrentOwnerId() {
+      return detectCurrentLoginUser().id;
+    }
+
+    function updateLoginIdUI() {
+      const u = detectCurrentLoginUser();
+      const badge = document.getElementById('currentLoginIdBadge');
+      if (badge) {
+        const srcText = u.source === 'site' ? '홈페이지 로그인' : (u.source === 'manual' ? '직접 지정 ID' : '비로그인');
+        badge.textContent = `👤 ID: ${u.id} (${srcText})`;
+      }
+      const inp = document.getElementById('manualLoginIdInput');
+      if (inp && u.source === 'manual' && !inp.value) {
+        inp.value = u.id;
+      }
+    }
+
+    function applyManualLoginId() {
+      const inp = document.getElementById('manualLoginIdInput');
+      const val = (inp ? inp.value : '').trim();
+      safeStorageSet(MANUAL_LOGIN_KEY, val);
+      _activeProjectId = null;
+      _activeProjectTitle = '';
+      updateActiveProjectBarUI();
+      updateLoginIdUI();
+      loadHistoryList();
+      restoreAutoSaveDraft();
+    }
+
+    function updateActiveProjectBarUI() {
+      const modeBadge = document.getElementById('activeProjectModeBadge');
+      const titleInput = document.getElementById('currentProjectTitleInput');
+      const saveBtn = document.getElementById('overwriteProjectBtn');
+      const detachBtn = document.getElementById('resetProjectLinkBtn');
+      if (_activeProjectId != null) {
+        if (modeBadge) {
+          modeBadge.textContent = '편집 중';
+          modeBadge.className = 'shrink-0 px-2 py-1 rounded-lg bg-emerald-900/80 border border-emerald-500/50 text-[11px] font-bold text-emerald-300';
+        }
+        if (saveBtn) saveBtn.textContent = '💾 덮어쓰기 저장 (수정 반영)';
+        if (detachBtn) detachBtn.classList.remove('hidden');
+        if (titleInput && _activeProjectTitle) titleInput.value = _activeProjectTitle;
+      } else {
+        if (modeBadge) {
+          modeBadge.textContent = '새 프로젝트';
+          modeBadge.className = 'shrink-0 px-2 py-1 rounded-lg bg-slate-800 text-[11px] font-bold text-slate-300';
+        }
+        if (saveBtn) saveBtn.textContent = '💾 현재 프로젝트 저장';
+        if (detachBtn) detachBtn.classList.add('hidden');
+      }
+    }
+
+    function detachActiveProject() {
+      _activeProjectId = null;
+      _activeProjectTitle = '';
+      updateActiveProjectBarUI();
+    }
+
+    function inferProjectTitle(rawLyrics) {
+      const inp = document.getElementById('currentProjectTitleInput');
+      const typed = inp ? inp.value.trim() : '';
+      if (typed) return typed;
+      if (currentMediaFile && currentMediaFile.name) {
+        return currentMediaFile.name.replace(/\.[^.]+$/, '');
+      }
+      const firstLine = (rawLyrics || '').split('\n').map(l => l.trim()).find(Boolean);
+      if (firstLine) return firstLine.slice(0, 28);
+      return `프로젝트_${fmtDateTimeKor(new Date()).slice(5, 16).replace(/[-: ]/g, '')}`;
+    }
 
     function openHistoryDB() {
       return new Promise((resolve, reject) => {
@@ -1935,14 +2066,48 @@
       return `${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())} ${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}`;
     }
 
-    async function saveCurrentToHistory(tag = '수동 저장') {
+    function fmtDateOnly(d) {
+      const p2 = (n) => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`;
+    }
+
+    function itemBelongsToOwner(item, ownerId) {
+      const itemOwner = (item && item.ownerId ? String(item.ownerId).trim() : '');
+      if (!itemOwner) return ownerId === 'guest';
+      return itemOwner === ownerId;
+    }
+
+    async function enforceMaxProjectsForOwner(db, ownerId) {
+      return new Promise((resolve) => {
+        const tx = db.transaction(HIST_STORE, 'readwrite');
+        const store = tx.objectStore(HIST_STORE);
+        const req = store.getAll();
+        req.onsuccess = () => {
+          const mine = (req.result || [])
+            .filter(it => itemBelongsToOwner(it, ownerId))
+            .sort((a, b) => (b.updatedAt || b.savedAt || 0) - (a.updatedAt || a.savedAt || 0));
+          if (mine.length > MAX_PROJECTS_PER_USER) {
+            mine.slice(MAX_PROJECTS_PER_USER).forEach(oldItem => {
+              store.delete(oldItem.id);
+            });
+          }
+        };
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => resolve();
+      });
+    }
+
+    async function saveCurrentToHistory(tag = '수동 저장', forceNew = false) {
       const rawLyrics = document.getElementById('rawLyricsInput').value || '';
       if (!currentMediaFile && !imageSlides.length && !rawLyrics.trim() && !cues.length) {
-        if (tag === '수동 저장') alert('저장할 음원·이미지·가사가 없습니다.');
+        if (tag === '수동 저장' || tag === '수정 저장' || tag === '새 프로젝트') {
+          alert('저장할 음원·이미지·가사가 없습니다.');
+        }
         return;
       }
       try {
         const db = await openHistoryDB();
+        const ownerId = getCurrentOwnerId();
         const imgEntries = await Promise.all(imageSlides.map(async (s) => {
           let blob = s.file || null;
           if (!blob && s.url) {
@@ -1952,73 +2117,142 @@
         }));
 
         const now = new Date();
+        const nowMs = now.getTime();
+        const projectTitle = inferProjectTitle(rawLyrics);
+        const isOverwrite = (!forceNew && _activeProjectId != null);
+
         const entry = {
-          savedAt: now.getTime(),
+          ownerId,
+          projectTitle,
+          savedAt: nowMs,
+          updatedAt: nowMs,
           savedLabel: fmtDateTimeKor(now),
-          tag,
+          dateKey: fmtDateOnly(now),
+          tag: isOverwrite ? '수정 저장' : tag,
           mediaName: currentMediaFile ? currentMediaFile.name : '음원 미선택',
           mediaType: currentMediaFile ? currentMediaFile.type : '',
           mediaBlob: currentMediaFile || null,
           images: imgEntries,
           rawLyrics,
           cues: JSON.parse(JSON.stringify(cues)),
-          settings: {
-            fontFamily: document.getElementById('fontFamilySelect')?.value || "'Noto Sans KR', sans-serif",
-            fontSize: document.getElementById('fontSizeRange')?.value || '22',
-            fontColor: document.getElementById('fontColorInput')?.value || '#FFFFFF',
-            subBgAlpha: document.getElementById('subBgAlphaRange')?.value || '35',
-            maskOn: document.getElementById('maskToggle')?.checked ?? true,
-            maskHeight: document.getElementById('maskHeightRange')?.value || '15',
-            exportFps: document.getElementById('exportFpsSelect')?.value || '30'
-          }
+          settings: collectCurrentSettings()
         };
 
+        if (isOverwrite) {
+          entry.id = _activeProjectId;
+        }
+
         const tx = db.transaction(HIST_STORE, 'readwrite');
-        tx.objectStore(HIST_STORE).add(entry);
-        tx.oncomplete = () => { loadHistoryList(); };
+        const req = isOverwrite
+          ? tx.objectStore(HIST_STORE).put(entry)
+          : tx.objectStore(HIST_STORE).add(entry);
+
+        req.onsuccess = (ev) => {
+          const savedId = ev.target.result;
+          _activeProjectId = savedId;
+          _activeProjectTitle = projectTitle;
+          updateActiveProjectBarUI();
+        };
+        tx.oncomplete = async () => {
+          await enforceMaxProjectsForOwner(db, ownerId);
+          loadHistoryList();
+        };
       } catch (e) {
         console.warn('History save error:', e);
       }
     }
 
     async function loadHistoryList() {
+      updateLoginIdUI();
       try {
+        const ownerId = getCurrentOwnerId();
         const db = await openHistoryDB();
         const tx = db.transaction(HIST_STORE, 'readonly');
         const req = tx.objectStore(HIST_STORE).getAll();
         req.onsuccess = () => {
-          const items = (req.result || []).sort((a, b) => b.savedAt - a.savedAt);
-          document.getElementById('historyCountText').textContent = items.length;
-          document.getElementById('historyCountBadge').textContent = items.length;
+          const allMine = (req.result || [])
+            .filter(it => itemBelongsToOwner(it, ownerId))
+            .sort((a, b) => (b.updatedAt || b.savedAt || 0) - (a.updatedAt || a.savedAt || 0))
+            .slice(0, MAX_PROJECTS_PER_USER);
+
+          document.getElementById('historyCountText').textContent = allMine.length;
+          document.getElementById('historyCountBadge').textContent = allMine.length;
           const box = document.getElementById('historyListBox');
-          if (!items.length) {
-            box.innerHTML = '<div class="col-span-full py-6 text-center text-xs text-slate-500 border border-dashed border-slate-800 rounded-xl">저장된 작업 히스토리가 없습니다. [💾 지금 상태 저장하기]를 누르거나 자동 싱크/영상 내보내기를 실행하면 자동 기록됩니다.</div>';
+
+          if (!allMine.length) {
+            box.innerHTML = `<div class="py-6 text-center text-xs text-slate-500 border border-dashed border-slate-800 rounded-xl"><strong>${escapeHtmlSafe(ownerId)}</strong> 계정에 저장된 프로젝트가 없습니다. [💾 현재 프로젝트 저장]을 누르면 최대 10건까지 날짜별로 보관됩니다.</div>`;
             return;
           }
-          box.innerHTML = items.map(item => {
-            const firstImgUrl = item.images?.[0]?.blob ? URL.createObjectURL(item.images[0].blob) : '';
-            return `
-              <div class="bg-slate-950/80 border border-slate-800 hover:border-blue-500/60 rounded-xl p-3 flex flex-col justify-between gap-2.5 transition">
-                <div class="flex items-start gap-2.5">
-                  ${firstImgUrl ? `<img src="${firstImgUrl}" class="w-14 h-14 rounded-lg object-cover border border-slate-700 shrink-0" />` : `<div class="w-14 h-14 rounded-lg bg-slate-900 border border-slate-800 flex items-center justify-center text-xl shrink-0">🎵</div>`}
-                  <div class="min-w-0 flex-1 space-y-0.5">
-                    <div class="flex items-center justify-between gap-1">
-                      <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300">${item.tag || '저장'}</span>
-                      <span class="text-[10px] font-mono text-slate-400">${item.savedLabel}</span>
+
+          // Detect duplicate signatures (same title OR same mediaName + cue count + lyrics prefix)
+          const sigCount = {};
+          allMine.forEach(item => {
+            const titleKey = (item.projectTitle || item.mediaName || '').trim().toLowerCase();
+            const sig = `${titleKey}|${item.cues?.length || 0}`;
+            sigCount[sig] = (sigCount[sig] || 0) + 1;
+          });
+
+          // Group by dateKey (YYYY-MM-DD)
+          const groups = {};
+          allMine.forEach(item => {
+            const dk = item.dateKey || (item.savedLabel ? item.savedLabel.slice(0, 10) : '기타 날짜');
+            if (!groups[dk]) groups[dk] = [];
+            groups[dk].push(item);
+          });
+
+          const sortedDates = Object.keys(groups).sort((a, b) => b.localeCompare(a));
+          box.innerHTML = sortedDates.map(dk => {
+            const cardsHtml = groups[dk].map(item => {
+              const firstImgUrl = item.images?.[0]?.blob ? URL.createObjectURL(item.images[0].blob) : '';
+              const title = item.projectTitle || item.mediaName || '제목 없음';
+              const titleKey = title.trim().toLowerCase();
+              const sig = `${titleKey}|${item.cues?.length || 0}`;
+              const isDup = sigCount[sig] > 1;
+              const isActive = (_activeProjectId === item.id);
+              const timeStr = (item.savedLabel || '').split(' ')[1] || '';
+
+              return `
+                <div class="bg-slate-950/85 border ${isActive ? 'border-emerald-400/80 ring-1 ring-emerald-500/40' : (isDup ? 'border-amber-500/50' : 'border-slate-800 hover:border-blue-500/60')} rounded-xl p-3 flex flex-col justify-between gap-2.5 transition">
+                  <div class="flex items-start gap-2.5">
+                    ${firstImgUrl ? `<img src="${firstImgUrl}" class="w-14 h-14 rounded-lg object-cover border border-slate-700 shrink-0" />` : `<div class="w-14 h-14 rounded-lg bg-slate-900 border border-slate-800 flex items-center justify-center text-xl shrink-0">🎬</div>`}
+                    <div class="min-w-0 flex-1 space-y-0.5">
+                      <div class="flex flex-wrap items-center justify-between gap-1">
+                        <div class="flex items-center gap-1">
+                          <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300">${escapeHtmlSafe(item.tag || '저장')}</span>
+                          ${isActive ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/25 text-emerald-300">편집 중</span>' : ''}
+                          ${isDup ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300" title="동일 제목·자막 수의 항목이 있습니다. 필요 없는 건을 삭제하세요.">중복 의심</span>' : ''}
+                        </div>
+                        <span class="text-[10px] font-mono text-slate-400">${escapeHtmlSafe(timeStr)}</span>
+                      </div>
+                      <div class="text-xs font-extrabold text-white truncate" title="${escapeHtmlSafe(title)}">${escapeHtmlSafe(title)}</div>
+                      <div class="text-[11px] text-slate-400 truncate">음원: ${escapeHtmlSafe(item.mediaName || '미선택')}</div>
+                      <div class="text-[11px] text-slate-500">이미지 ${item.images?.length || 0}장 · 가사 ${item.cues?.length || 0}줄 · ${escapeHtmlSafe(item.settings?.exportFps || '30')}fps</div>
                     </div>
-                    <div class="text-xs font-bold text-white truncate" title="${item.mediaName}">${item.mediaName}</div>
-                    <div class="text-[11px] text-slate-400">이미지 ${item.images?.length || 0}장 · 가사 ${item.cues?.length || 0}줄 · ${item.settings?.exportFps || '30'}fps</div>
+                  </div>
+                  <div class="flex items-center gap-1.5 pt-1.5 border-t border-slate-800/80">
+                    <button type="button" onclick="restoreHistoryEntry(${item.id})" class="flex-1 px-2 py-1.5 rounded-lg bg-[#1D63DC] hover:bg-blue-600 text-white text-[11px] font-bold transition">📂 열기(수정)</button>
+                    <button type="button" onclick="duplicateHistoryEntry(${item.id})" class="px-2 py-1.5 rounded-lg bg-cyan-900/80 hover:bg-cyan-700 text-cyan-100 text-[11px] font-bold transition" title="이 프로젝트를 복사해 새 프로젝트로 만듭니다">📋 복제</button>
+                    <button type="button" onclick="renameHistoryEntry(${item.id})" class="px-2 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-bold transition" title="프로젝트 이름 변경">✏️</button>
+                    <button type="button" onclick="deleteHistoryEntry(${item.id})" class="px-2 py-1.5 rounded-lg bg-slate-800 hover:bg-rose-600 text-slate-300 hover:text-white text-[11px] font-bold transition">삭제</button>
                   </div>
                 </div>
-                <div class="flex items-center justify-end gap-1.5 pt-1 border-t border-slate-800/80">
-                  <button type="button" onclick="restoreHistoryEntry(${item.id})" class="flex-1 px-2.5 py-1.5 rounded-lg bg-[#1D63DC] hover:bg-blue-600 text-white text-[11px] font-bold transition">📂 이 작업 불러오기</button>
-                  <button type="button" onclick="deleteHistoryEntry(${item.id})" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-rose-600 text-slate-300 hover:text-white text-[11px] font-bold transition">삭제</button>
+              `;
+            }).join('');
+
+            return `
+              <div class="space-y-2">
+                <div class="flex items-center gap-2 text-xs font-extrabold text-cyan-300 border-b border-slate-800 pb-1">
+                  <span>📅 ${escapeHtmlSafe(dk)}</span>
+                  <span class="text-[11px] font-semibold text-slate-400">(${groups[dk].length}건)</span>
                 </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">${cardsHtml}</div>
               </div>
             `;
           }).join('');
         };
-      } catch (e) {}
+      } catch (e) {
+        console.warn('History load error:', e);
+      }
     }
 
     async function restoreHistoryEntry(id) {
@@ -2028,68 +2262,356 @@
       req.onsuccess = async () => {
         const item = req.result;
         if (!item) return;
-        // Restore settings
-        if (item.settings) {
-          if (document.getElementById('fontFamilySelect')) document.getElementById('fontFamilySelect').value = item.settings.fontFamily;
-          if (document.getElementById('fontSizeRange')) document.getElementById('fontSizeRange').value = item.settings.fontSize;
-          if (document.getElementById('fontColorInput')) document.getElementById('fontColorInput').value = item.settings.fontColor;
-          if (document.getElementById('subBgAlphaRange')) document.getElementById('subBgAlphaRange').value = item.settings.subBgAlpha;
-          if (document.getElementById('maskToggle')) document.getElementById('maskToggle').checked = item.settings.maskOn;
-          if (document.getElementById('maskHeightRange')) document.getElementById('maskHeightRange').value = item.settings.maskHeight;
-          if (document.getElementById('exportFpsSelect')) document.getElementById('exportFpsSelect').value = item.settings.exportFps;
+
+        _activeProjectId = item.id;
+        _activeProjectTitle = item.projectTitle || (item.mediaName ? item.mediaName.replace(/\.[^.]+$/, '') : '프로젝트');
+        updateActiveProjectBarUI();
+
+        _isRestoringDraft = true;
+        try {
+          applySavedSettings(item.settings);
+          clearImages(true);
+          if (item.images && item.images.length) {
+            const validImgs = item.images.filter(im => !!im.blob);
+            let loaded = 0;
+            validImgs.forEach(im => {
+              const url = URL.createObjectURL(im.blob);
+              const img = new Image();
+              img.onload = () => {
+                loaded++;
+                if (loaded === validImgs.length) { renderImageStrip(); refreshPreviewMode(); }
+              };
+              img.src = url;
+              imageSlides.push({ name: im.name, url, img, file: im.blob });
+            });
+            renderImageStrip();
+          }
+          document.getElementById('rawLyricsInput').value = item.rawLyrics || '';
+          cues = JSON.parse(JSON.stringify(item.cues || []));
+          renderCueTable();
+          updateOverlayStyle();
+          if (item.mediaBlob) {
+            const f = new File([item.mediaBlob], item.mediaName || 'audio.mp3', { type: item.mediaType || 'audio/mpeg' });
+            await handleMediaUpload(f, true);
+          }
+          setAutoSaveBadge(`📂 불러옴 · ${_activeProjectTitle}`, 'emerald');
+        } finally {
+          _isRestoringDraft = false;
+          _draftDirty = false;
         }
-        // Restore images
-        clearImages();
-        if (item.images && item.images.length) {
-          let loaded = 0;
-          item.images.forEach(im => {
-            if (!im.blob) return;
-            const url = URL.createObjectURL(im.blob);
-            const img = new Image();
-            img.onload = () => {
-              loaded++;
-              if (loaded === item.images.length) { renderImageStrip(); refreshPreviewMode(); }
-            };
-            img.src = url;
-            imageSlides.push({ name: im.name, url, img, file: im.blob });
-          });
-          renderImageStrip();
-        }
-        // Restore lyrics & cues
-        document.getElementById('rawLyricsInput').value = item.rawLyrics || '';
-        cues = JSON.parse(JSON.stringify(item.cues || []));
-        renderCueTable();
-        updateOverlayStyle();
-        // Restore media file
-        if (item.mediaBlob) {
-          const f = new File([item.mediaBlob], item.mediaName || 'audio.mp3', { type: item.mediaType || 'audio/mpeg' });
-          await handleMediaUpload(f);
-        }
+        loadHistoryList();
         window.scrollTo({ top: 0, behavior: 'smooth' });
       };
     }
 
-    async function deleteHistoryEntry(id) {
+    async function duplicateHistoryEntry(id) {
+      const db = await openHistoryDB();
+      const tx = db.transaction(HIST_STORE, 'readonly');
+      const req = tx.objectStore(HIST_STORE).get(id);
+      req.onsuccess = async () => {
+        const item = req.result;
+        if (!item) return;
+        const baseTitle = (item.projectTitle || item.mediaName || '프로젝트').replace(/\s*\(복사본(?:\s*\d+)?\)$/, '');
+        const newTitle = prompt('복제할 새 프로젝트 이름을 입력하세요:', `${baseTitle} (복사본)`);
+        if (newTitle === null) return;
+
+        const now = new Date();
+        const nowMs = now.getTime();
+        const copy = {
+          ownerId: getCurrentOwnerId(),
+          projectTitle: newTitle.trim() || `${baseTitle} (복사본)`,
+          savedAt: nowMs,
+          updatedAt: nowMs,
+          savedLabel: fmtDateTimeKor(now),
+          dateKey: fmtDateOnly(now),
+          tag: '복제본',
+          mediaName: item.mediaName || '음원 미선택',
+          mediaType: item.mediaType || '',
+          mediaBlob: item.mediaBlob || null,
+          images: (item.images || []).map(im => ({ name: im.name, blob: im.blob })),
+          rawLyrics: item.rawLyrics || '',
+          cues: JSON.parse(JSON.stringify(item.cues || [])),
+          settings: item.settings ? JSON.parse(JSON.stringify(item.settings)) : collectCurrentSettings()
+        };
+
+        const wtx = db.transaction(HIST_STORE, 'readwrite');
+        wtx.objectStore(HIST_STORE).add(copy);
+        wtx.oncomplete = async () => {
+          await enforceMaxProjectsForOwner(db, copy.ownerId);
+          loadHistoryList();
+        };
+      };
+    }
+
+    async function renameHistoryEntry(id) {
       const db = await openHistoryDB();
       const tx = db.transaction(HIST_STORE, 'readwrite');
-      tx.objectStore(HIST_STORE).delete(id);
+      const store = tx.objectStore(HIST_STORE);
+      const req = store.get(id);
+      req.onsuccess = () => {
+        const item = req.result;
+        if (!item) return;
+        const curName = item.projectTitle || item.mediaName || '프로젝트';
+        const nextName = prompt('새 프로젝트 이름을 입력하세요:', curName);
+        if (!nextName || !nextName.trim()) return;
+        item.projectTitle = nextName.trim();
+        item.updatedAt = Date.now();
+        store.put(item);
+        if (_activeProjectId === id) {
+          _activeProjectTitle = item.projectTitle;
+          updateActiveProjectBarUI();
+        }
+      };
       tx.oncomplete = () => loadHistoryList();
     }
 
-    async function clearAllHistory() {
-      if (!confirm('저장된 모든 작업 히스토리를 삭제하시겠습니까?')) return;
+    async function deleteHistoryEntry(id) {
+      if (!confirm('이 프로젝트를 삭제하시겠습니까?')) return;
       const db = await openHistoryDB();
       const tx = db.transaction(HIST_STORE, 'readwrite');
-      tx.objectStore(HIST_STORE).clear();
-      tx.oncomplete = () => loadHistoryList();
+      tx.objectStore(HIST_STORE).delete(id);
+      tx.oncomplete = () => {
+        if (_activeProjectId === id) detachActiveProject();
+        loadHistoryList();
+      };
+    }
+
+    async function clearAllHistory() {
+      const ownerId = getCurrentOwnerId();
+      if (!confirm(`현재 ID(${ownerId})의 저장된 프로젝트를 모두 삭제하시겠습니까?`)) return;
+      const db = await openHistoryDB();
+      const tx = db.transaction(HIST_STORE, 'readwrite');
+      const store = tx.objectStore(HIST_STORE);
+      const req = store.getAll();
+      req.onsuccess = () => {
+        (req.result || []).filter(it => itemBelongsToOwner(it, ownerId)).forEach(it => store.delete(it.id));
+      };
+      tx.oncomplete = () => {
+        detachActiveProject();
+        loadHistoryList();
+      };
     }
 
     function scrollToHistory() {
       document.getElementById('historySection')?.scrollIntoView({ behavior: 'smooth' });
     }
 
+    // =========================================================
+    // v8.0.3: Per-Login-ID Auto-Save / Auto-Restore Draft (IndexedDB)
+    // =========================================================
+    const DRAFT_DB_NAME = 'naia_lyric_sync_autosave_db';
+    const DRAFT_STORE = 'draft';
+    let _autoSaveTimer = null;
+    let _isRestoringDraft = false;
+    let _draftDirty = false;
+    let _autoSaveInFlight = false;
+
+    function getDraftKey() {
+      return `latest__${getCurrentOwnerId()}`;
+    }
+
+    function setAutoSaveBadge(text, tone = 'cyan') {
+      const el = document.getElementById('autoSaveStatusBadge');
+      if (!el) return;
+      el.textContent = text;
+      if (tone === 'emerald') {
+        el.className = 'px-2.5 py-0.5 rounded-full bg-emerald-950/80 border border-emerald-500/50 text-[11px] font-bold text-emerald-300';
+      } else if (tone === 'amber') {
+        el.className = 'px-2.5 py-0.5 rounded-full bg-amber-950/80 border border-amber-500/50 text-[11px] font-bold text-amber-200';
+      } else {
+        el.className = 'px-2.5 py-0.5 rounded-full bg-slate-800/90 border border-slate-700 text-[11px] font-bold text-cyan-300';
+      }
+    }
+
+    function openDraftDB() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) return reject(new Error('IndexedDB unavailable'));
+        const req = indexedDB.open(DRAFT_DB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(DRAFT_STORE)) {
+            db.createObjectStore(DRAFT_STORE);
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function collectCurrentSettings() {
+      return {
+        fontFamily: document.getElementById('fontFamilySelect')?.value || "'Noto Sans KR', sans-serif",
+        fontSize: document.getElementById('fontSizeRange')?.value || '22',
+        fontColor: document.getElementById('fontColorInput')?.value || '#FFFFFF',
+        subBgAlpha: document.getElementById('subBgAlphaRange')?.value || '35',
+        maskOn: document.getElementById('maskToggle')?.checked ?? true,
+        maskHeight: document.getElementById('maskHeightRange')?.value || '15',
+        exportFps: document.getElementById('exportFpsSelect')?.value || '30'
+      };
+    }
+
+    function applySavedSettings(s) {
+      if (!s) return;
+      if (document.getElementById('fontFamilySelect') && s.fontFamily) document.getElementById('fontFamilySelect').value = s.fontFamily;
+      if (document.getElementById('fontSizeRange') && s.fontSize != null) document.getElementById('fontSizeRange').value = s.fontSize;
+      if (document.getElementById('fontColorInput') && s.fontColor) document.getElementById('fontColorInput').value = s.fontColor;
+      if (document.getElementById('subBgAlphaRange') && s.subBgAlpha != null) document.getElementById('subBgAlphaRange').value = s.subBgAlpha;
+      if (document.getElementById('maskToggle') && typeof s.maskOn === 'boolean') document.getElementById('maskToggle').checked = s.maskOn;
+      if (document.getElementById('maskHeightRange') && s.maskHeight != null) document.getElementById('maskHeightRange').value = s.maskHeight;
+      if (document.getElementById('exportFpsSelect') && s.exportFps) document.getElementById('exportFpsSelect').value = s.exportFps;
+    }
+
+    async function saveAutoSaveDraftNow() {
+      if (_isRestoringDraft || _autoSaveInFlight) return;
+      const rawLyricsEl = document.getElementById('rawLyricsInput');
+      const rawLyrics = rawLyricsEl ? (rawLyricsEl.value || '') : '';
+      const hasAnyContent = !!(currentMediaFile || imageSlides.length || rawLyrics.trim() || (cues && cues.length));
+      if (!hasAnyContent) {
+        _draftDirty = false;
+        return;
+      }
+      _autoSaveInFlight = true;
+      _draftDirty = false;
+      try {
+        const db = await openDraftDB();
+        const imgEntries = await Promise.all(imageSlides.map(async (s) => {
+          let blob = s.file || null;
+          if (!blob && s.url) {
+            try { blob = await (await fetch(s.url)).blob(); } catch (e) {}
+          }
+          return { name: s.name || 'image.png', blob };
+        }));
+        const now = new Date();
+        const draft = {
+          ownerId: getCurrentOwnerId(),
+          activeProjectId: _activeProjectId,
+          activeProjectTitle: _activeProjectTitle,
+          savedAt: now.getTime(),
+          savedLabel: fmtDateTimeKor(now),
+          mediaName: currentMediaFile ? currentMediaFile.name : '',
+          mediaType: currentMediaFile ? currentMediaFile.type : '',
+          mediaBlob: currentMediaFile || null,
+          images: imgEntries,
+          rawLyrics,
+          cues: JSON.parse(JSON.stringify(cues || [])),
+          settings: collectCurrentSettings()
+        };
+        const tx = db.transaction(DRAFT_STORE, 'readwrite');
+        tx.objectStore(DRAFT_STORE).put(draft, getDraftKey());
+        tx.oncomplete = () => {
+          const p2 = (n) => String(n).padStart(2, '0');
+          setAutoSaveBadge(`💾 임시저장 완료 · ${p2(now.getHours())}:${p2(now.getMinutes())}:${p2(now.getSeconds())}`, 'emerald');
+        };
+      } catch (e) {
+        console.warn('Auto-save draft error:', e);
+      } finally {
+        _autoSaveInFlight = false;
+      }
+    }
+
+    function scheduleAutoSaveDraft() {
+      if (_isRestoringDraft) return;
+      _draftDirty = true;
+      if (_autoSaveTimer) clearTimeout(_autoSaveTimer);
+      setAutoSaveBadge('⏳ 임시저장 대기 중...', 'amber');
+      _autoSaveTimer = setTimeout(() => {
+        _autoSaveTimer = null;
+        saveAutoSaveDraftNow();
+      }, 800);
+    }
+
+    async function restoreAutoSaveDraft() {
+      try {
+        const db = await openDraftDB();
+        const store = db.transaction(DRAFT_STORE, 'readonly').objectStore(DRAFT_STORE);
+        const key = getDraftKey();
+        const req = store.get(key);
+        req.onsuccess = async () => {
+          const item = req.result;
+          if (!item) return;
+          const hasAny = !!(item.mediaBlob || (item.images && item.images.length) || (item.rawLyrics && item.rawLyrics.trim()) || (item.cues && item.cues.length));
+          if (!hasAny) return;
+
+          _isRestoringDraft = true;
+          try {
+            _activeProjectId = item.activeProjectId ?? null;
+            _activeProjectTitle = item.activeProjectTitle || '';
+            updateActiveProjectBarUI();
+
+            applySavedSettings(item.settings);
+            const rawEl = document.getElementById('rawLyricsInput');
+            if (rawEl) rawEl.value = item.rawLyrics || '';
+            cues = JSON.parse(JSON.stringify(item.cues || []));
+
+            clearImages(true);
+            if (item.images && item.images.length) {
+              const validImgs = item.images.filter(im => !!im.blob);
+              let loaded = 0;
+              validImgs.forEach((im) => {
+                const url = URL.createObjectURL(im.blob);
+                const img = new Image();
+                img.onload = () => {
+                  loaded++;
+                  if (loaded === validImgs.length) {
+                    renderImageStrip();
+                    refreshPreviewMode();
+                  }
+                };
+                img.src = url;
+                imageSlides.push({ name: im.name || 'image.png', url, img, file: im.blob });
+              });
+            }
+
+            renderCueTable();
+            updateOverlayStyle();
+
+            if (item.mediaBlob) {
+              const f = new File([item.mediaBlob], item.mediaName || 'audio.mp3', { type: item.mediaType || 'audio/mpeg' });
+              await handleMediaUpload(f, true);
+            }
+
+            const tm = (item.savedLabel || '').split(' ')[1] || '';
+            setAutoSaveBadge(`✅ 자동 복원됨${tm ? ' · ' + tm : ''}`, 'emerald');
+          } finally {
+            _isRestoringDraft = false;
+            _draftDirty = false;
+          }
+        };
+      } catch (e) {
+        console.warn('Auto-restore draft error:', e);
+      }
+    }
+
+    async function clearAutoSaveDraft() {
+      if (!confirm('새로고침 시 자동 복원되는 현재 ID의 임시저장 내용만 비울까요?\n(저장된 프로젝트 히스토리는 그대로 유지됩니다.)')) return;
+      try {
+        const db = await openDraftDB();
+        const tx = db.transaction(DRAFT_STORE, 'readwrite');
+        tx.objectStore(DRAFT_STORE).delete(getDraftKey());
+        tx.oncomplete = () => {
+          setAutoSaveBadge('🧹 임시저장 비움 완료', 'cyan');
+        };
+      } catch (e) {
+        console.warn('Clear draft error:', e);
+      }
+    }
+
+    window.addEventListener('beforeunload', () => {
+      if (_draftDirty && !_isRestoringDraft) {
+        saveAutoSaveDraftNow();
+      }
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden' && _draftDirty && !_isRestoringDraft) {
+        saveAutoSaveDraftNow();
+      }
+    });
+
+    updateLoginIdUI();
+    updateActiveProjectBarUI();
     loadHistoryList();
     updateOverlayStyle();
+    restoreAutoSaveDraft();
   </script>
 
   <!-- v6.0.16: MP3 AI 자동 가사 추출 모달 (Vrew 방식 + 무료 구간 분할) -->
