@@ -35,10 +35,10 @@
       </div>
       <div class="flex items-center gap-2">
         <button type="button" onclick="saveCurrentToHistory('수동 저장', false)" class="px-3 py-1.5 rounded-full bg-emerald-600/90 hover:bg-emerald-500 text-white text-xs font-bold transition" title="열려 있는 프로젝트는 덮어쓰기 저장하고, 없으면 새 프로젝트로 저장합니다">💾 프로젝트 저장</button>
-        <button type="button" onclick="scrollToHistory()" class="px-3 py-1.5 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-600 text-cyan-300 text-xs font-bold transition">🕒 작업 히스토리 (<span id="historyCountBadge">0</span>)</button>
-        <button type="button" onclick="loadSampleAutumnLetter()" class="px-3 py-1.5 rounded-full bg-indigo-600/80 hover:bg-indigo-500 text-white text-xs font-bold transition">🍂 가을 아침의 연애편지 샘플</button>
+        <button type="button" onclick="scrollToHistory()" title="현재 로그인 ID로 저장된 최근 프로젝트(최대 10건)와 Google 드라이브 백업 영역으로 이동합니다." class="px-3 py-1.5 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-600 text-cyan-300 text-xs font-bold transition">🕒 작업 히스토리 (<span id="historyCountBadge">0</span>)</button>
+        <button type="button" onclick="loadSampleAutumnLetter()" title="처음 사용하시는 분을 위해 샘플 가사와 구성을 한 번에 불러와 바로 테스트해 볼 수 있습니다." class="px-3 py-1.5 rounded-full bg-indigo-600/80 hover:bg-indigo-500 text-white text-xs font-bold transition">🍂 가을 아침의 연애편지 샘플</button>
         <a href="https://www.naia.kr/" class="px-3.5 py-1.5 rounded-full bg-[#F7A81B] text-[#0A2246] text-xs font-extrabold hover:bg-amber-400 transition">NAIA 홈 ↗</a>
-        <span class="ml-1 text-[10px] font-medium text-slate-200/95 select-none whitespace-nowrap">version 8.0.7</span>
+        <span class="ml-1 text-[10px] font-medium text-slate-200/95 select-none whitespace-nowrap">version 8.0.8</span>
       </div>
     </div>
   </header>
@@ -364,9 +364,9 @@
           </label>
           <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-amber-950/60 border border-amber-500/40 text-xs">
             <span class="text-amber-200 font-bold whitespace-nowrap">⏱ 동일 길이</span>
-            <input type="number" id="uniformCueDurationInput" value="10" min="0.5" max="600" step="0.5" class="w-16 px-1.5 py-0.5 rounded-lg bg-slate-950 border border-amber-500/50 text-center text-white font-bold text-xs focus:outline-none focus:border-amber-300" title="모든 구간에 동일하게 적용할 길이(초)" />
+            <input type="number" id="uniformCueDurationInput" value="10" min="0.5" max="600" step="0.5" class="w-16 px-1.5 py-0.5 rounded-lg bg-slate-950 border border-amber-500/50 text-center text-white font-bold text-xs focus:outline-none focus:border-amber-300" title="★ 모든 자막(컷)을 똑같은 길이(초)로 맞출 때 여기에 숫자(예: 10)를 적고 오른쪽 [적용]을 누르세요." />
             <span class="text-amber-300 text-[11px]">초</span>
-            <button type="button" onclick="applyUniformCueDuration()" class="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-[11px] whitespace-nowrap transition">적용</button>
+            <button type="button" onclick="applyUniformCueDuration()" title="입력한 초(예: 10초)로 모든 자막 컷의 길이를 한 번에 통일합니다. (예: 1컷 0~10초, 2컷 10~20초...)" class="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-[11px] whitespace-nowrap transition">적용</button>
           </div>
           <button type="button" id="toggleCueTableBtn" onclick="toggleCueTableSize()" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-bold text-white transition">⤢ 가사표 크게 보기</button>
           <button type="button" onclick="addCueRow()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-emerald-300 transition">+ 가사 줄 추가</button>
@@ -377,7 +377,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex flex-wrap items-center gap-2">
             <span class="text-xs font-extrabold text-fuchsia-300">🎙️ 자막 → TTS 음성 나레이션 · BGM/TTS 믹싱 · MP4 합성</span>
-            <span class="px-2 py-0.5 rounded-full bg-fuchsia-950/80 border border-fuchsia-500/40 text-[10px] font-bold text-fuchsia-200">version 8.0.7</span>
+            <span class="px-2 py-0.5 rounded-full bg-fuchsia-950/80 border border-fuchsia-500/40 text-[10px] font-bold text-fuchsia-200">version 8.0.8</span>
           </div>
           <span id="ttsStatusLabel" class="text-[11px] font-bold text-slate-400">대기 중</span>
         </div>
@@ -488,9 +488,9 @@
           <div id="ttsManualSyncBar" class="md:col-span-12 flex flex-wrap items-center justify-between gap-2 border-t border-slate-800/80 pt-2 text-[11px]">
             <div class="flex flex-wrap items-center gap-1.5">
               <span class="text-amber-300 font-bold">🎚 수동 미세 조정:</span>
-              <span class="text-slate-300">전체 TTS 위치</span>
+              <span class="text-slate-300" title="⚠️ 컷 길이가 아니라, 생성된 TTS 전체 음성의 시작 시각을 앞(-)/뒤(+)로 미세하게 밀어주는 오프셋입니다. 평소에는 0.0초로 두세요!">전체 TTS 위치</span>
               <button type="button" onclick="nudgeGlobalTtsOffset(-0.1)" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 font-mono">-0.1</button>
-              <input type="number" id="ttsGlobalOffsetInput" value="0.0" step="0.1" min="-10" max="30" onchange="rebuildTtsTrackFromManualCues(true)" class="w-14 px-1 py-0.5 rounded bg-slate-950 border border-amber-500/40 text-center text-amber-300 font-mono" />
+              <input type="number" id="ttsGlobalOffsetInput" title="전체 TTS 음성의 시작 시점을 밀고 당기는 오프셋(초)입니다. 보통 0.0초로 두며, 컷 길이 통일은 위 [통일 길이]를 사용하세요." value="0.0" step="0.1" min="-10" max="30" onchange="rebuildTtsTrackFromManualCues(true)" class="w-14 px-1 py-0.5 rounded bg-slate-950 border border-amber-500/40 text-center text-amber-300 font-mono" />
               <button type="button" onclick="nudgeGlobalTtsOffset(0.1)" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 font-mono">+0.1</button>
               <span class="text-slate-400">초</span>
             </div>
@@ -509,10 +509,10 @@
             <button type="button" onclick="saveTtsSettings(true)" class="px-2.5 py-1.5 rounded-lg bg-amber-600/90 hover:bg-amber-500 text-white text-[11px] font-extrabold shadow transition" title="선택한 음성 엔진·남/녀·성우·속도·억양·음량을 브라우저에 저장합니다">
               💾 성우 설정 저장
             </button>
-            <button type="button" onclick="ttsTestFirstCue()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 text-[11px] font-bold transition">
+            <button type="button" onclick="ttsTestFirstCue()" title="첫 번째 자막 1줄만 선택한 성우 목소리로 즉시 미리 듣습니다. (Google/ElevenLabs/OpenAI 연결 확인용)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 text-[11px] font-bold transition">
               ▶ 1줄 미리듣기
             </button>
-            <button type="button" onclick="ttsPlayAllCuesSynced(false)" class="px-3 py-1.5 rounded-lg bg-fuchsia-600 hover:bg-fuchsia-500 text-white text-[11px] font-extrabold shadow transition">
+            <button type="button" onclick="ttsPlayAllCuesSynced(false)" title="전체 자막을 처음부터 끝까지 연속 재생합니다. (Google/ElevenLabs/OpenAI 선택 시 먼저 오디오 생성을 안내합니다)" class="px-3 py-1.5 rounded-lg bg-fuchsia-600 hover:bg-fuchsia-500 text-white text-[11px] font-extrabold shadow transition">
               🔊 전체 컷 연속 낭독 · 자막 동기화
             </button>
             <button type="button" onclick="ttsPlayAllCuesSynced(true)" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-extrabold shadow transition" title="실제 성우 낭독 시간을 측정해 각 컷의 시작·종료 시간을 자막표에 자동 기록합니다">
@@ -521,7 +521,7 @@
             <button type="button" onclick="previewMixedBgmAndTts()" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-extrabold shadow transition" title="배경음악(MP3/MP4)과 합성된 TTS 음성을 설정한 음량 비율로 동시 재생합니다">
               ▶ 배경음악 + TTS 동시 재생 미리듣기
             </button>
-            <button type="button" onclick="stopTtsNarration()" class="px-2.5 py-1.5 rounded-lg bg-rose-900/80 hover:bg-rose-800 border border-rose-500/50 text-rose-100 text-[11px] font-bold transition">
+            <button type="button" onclick="stopTtsNarration()" title="현재 재생 중인 TTS 음성·배경음악·연속 낭독을 즉시 정지합니다." class="px-2.5 py-1.5 rounded-lg bg-rose-900/80 hover:bg-rose-800 border border-rose-500/50 text-rose-100 text-[11px] font-bold transition">
               ⏹ 정지
             </button>
           </div>
@@ -593,8 +593,8 @@
           <input type="text" id="currentProjectTitleInput" placeholder="프로젝트 이름 입력 (비우면 음원명/첫 가사로 자동 지정)" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white font-semibold focus:outline-none focus:border-cyan-400" />
         </div>
         <div class="flex flex-wrap items-center gap-1.5">
-          <button type="button" id="overwriteProjectBtn" onclick="saveCurrentToHistory('수정 저장', false)" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white transition">💾 현재 프로젝트 저장</button>
-          <button type="button" onclick="saveCurrentToHistory('새 프로젝트', true)" class="px-3 py-1.5 rounded-xl bg-[#1D63DC] hover:bg-blue-600 text-xs font-bold text-white transition">➕ 새 프로젝트로 저장</button>
+          <button type="button" id="overwriteProjectBtn" onclick="saveCurrentToHistory('수정 저장', false)" title="편집 중인 프로젝트는 같은 항목에 덮어쓰기 저장하고, 없으면 새 프로젝트로 저장합니다." class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white transition">💾 현재 프로젝트 저장</button>
+          <button type="button" onclick="saveCurrentToHistory('새 프로젝트', true)" title="기존 프로젝트는 그대로 두고, 현재 화면 상태를 별도의 새 프로젝트로 복사 저장합니다." class="px-3 py-1.5 rounded-xl bg-[#1D63DC] hover:bg-blue-600 text-xs font-bold text-white transition">➕ 새 프로젝트로 저장</button>
           <button type="button" id="resetProjectLinkBtn" onclick="detachActiveProject()" class="hidden px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300 transition" title="현재 편집 연결만 해제하여 새 프로젝트로 작업 시작">연결 해제</button>
         </div>
       </div>
@@ -612,7 +612,7 @@
         <!-- Step 1: Local .naia.zip export/import (Zero config) -->
         <div class="flex flex-wrap items-center gap-2 pb-2.5 border-b border-slate-800/80">
           <span class="text-[11px] font-bold text-slate-300 shrink-0">1단계 (즉시 사용)</span>
-          <button type="button" onclick="exportProjectZip()" class="px-3 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-600 text-xs font-bold text-white transition">📤 프로젝트 파일 저장 (.naia.zip)</button>
+          <button type="button" onclick="exportProjectZip()" title="가사·자막표·이미지·음원·스타일 전체를 .naia.zip 파일 1개로 PC에 내려받아 백업합니다. (설정 불필요)" class="px-3 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-600 text-xs font-bold text-white transition">📤 프로젝트 파일 저장 (.naia.zip)</button>
           <label class="cursor-pointer px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold text-cyan-200 transition">
             📥 파일 불러오기 (.naia.zip)
             <input type="file" id="importProjectZipInput" accept=".zip,.naia.zip" class="hidden" onchange="importProjectZipFromInput(this)" />
@@ -625,12 +625,12 @@
           <div class="flex flex-wrap items-center gap-2">
             <span class="text-[11px] font-bold text-slate-300 shrink-0">2단계 (드라이브 직접 연동)</span>
             <input type="text" id="gdriveClientIdInput" placeholder="Google OAuth 2.0 클라이언트 ID (...apps.googleusercontent.com)" class="flex-1 min-w-[240px] px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-cyan-400" />
-            <button type="button" onclick="saveGdriveClientId()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold text-slate-200 transition">ID 저장</button>
-            <button type="button" onclick="connectGoogleDrive()" class="px-3 py-1.5 rounded-lg bg-[#1D63DC] hover:bg-blue-600 text-xs font-bold text-white transition">🔐 Google 드라이브 연결</button>
+            <button type="button" onclick="saveGdriveClientId()" title="입력한 Google OAuth 2.0 클라이언트 ID를 이 브라우저에 저장합니다. (한 번만 저장하면 유지)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold text-slate-200 transition">ID 저장</button>
+            <button type="button" onclick="connectGoogleDrive()" title="Google 계정으로 로그인해 지정된 팀 워크스페이스 드라이브 폴더에 직접 연결합니다. (최초 1회 허용 필요)" class="px-3 py-1.5 rounded-lg bg-[#1D63DC] hover:bg-blue-600 text-xs font-bold text-white transition">🔐 Google 드라이브 연결</button>
           </div>
           <div class="flex flex-wrap items-center gap-2">
-            <button type="button" onclick="saveProjectToGoogleDrive()" class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-xs font-bold text-white transition">☁️ 드라이브에 저장 (오늘 날짜 폴더)</button>
-            <button type="button" onclick="listGoogleDriveProjects()" class="px-3 py-1.5 rounded-lg bg-indigo-700 hover:bg-indigo-600 text-xs font-bold text-white transition">📂 드라이브 목록 불러오기</button>
+            <button type="button" onclick="saveProjectToGoogleDrive()" title="현재 프로젝트를 .naia.zip으로 압축해 오늘 날짜(YYYYMMDD) 폴더에 자동으로 업로드합니다." class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-xs font-bold text-white transition">☁️ 드라이브에 저장 (오늘 날짜 폴더)</button>
+            <button type="button" onclick="listGoogleDriveProjects()" title="Google 드라이브에 저장해 둔 .naia.zip 프로젝트 목록을 불러와 클릭 한 번으로 열어 이어 작업합니다." class="px-3 py-1.5 rounded-lg bg-indigo-700 hover:bg-indigo-600 text-xs font-bold text-white transition">📂 드라이브 목록 불러오기</button>
             <button type="button" id="openGdriveFolderBtn" onclick="openGdriveRootFolder()" class="hidden px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold text-amber-200 transition">🔗 드라이브 폴더 열기 ↗</button>
             <span id="gdriveActionStatusText" class="text-[11px] text-slate-400"></span>
           </div>
@@ -2746,7 +2746,7 @@
 
       const manifest = {
         format: 'naia-lyric-sync-project',
-        version: '8.0.7',
+        version: '8.0.8',
         ownerId: getCurrentOwnerId(),
         projectTitle: title,
         dateKey: fmtDateOnly(now),
@@ -3016,7 +3016,7 @@
         const metadata = {
           name: fileName,
           parents: [dateFolderId],
-          description: `NAIA lyric-sync v8.0.7 project | ID: ${getCurrentOwnerId()}`
+          description: `NAIA lyric-sync v8.0.8 project | ID: ${getCurrentOwnerId()}`
         };
         const form = new FormData();
         form.append('metadata', new Blob([JSON.stringify(metadata)], { type: 'application/json' }));
@@ -4361,6 +4361,15 @@
       stopLiveCueTtsFollower();
       _liveTtsEnabledDuringPlayback = true;
       applyMixerVolumes();
+      const _mixEng = document.getElementById('ttsEngineSelect')?.value || 'browser';
+      if (!(ttsEl && ttsEl.src) && _mixEng !== 'browser') {
+        const engLabel = _mixEng === 'google' ? 'Google Cloud TTS' : (_mixEng === 'elevenlabs' ? 'ElevenLabs' : 'OpenAI TTS');
+        const ok = confirm(`아직 ${engLabel} 전체 오디오가 생성되지 않아(현재 미연결), 그대로 재생하면 크롬 기본(여성) 목소리가 나옵니다.\n\n[확인] → 지금 ${engLabel} 성우로 전체 자막 오디오를 생성합니다.\n[취소] → 취소합니다.`);
+        if (ok && typeof generateMixedTtsTrackFromSelectedEngine === 'function') {
+          generateMixedTtsTrackFromSelectedEngine();
+        }
+        return;
+      }
       if (ttsEl && ttsEl.src) {
         if (videoEl.src) {
           videoEl.currentTime = 0;
@@ -4544,6 +4553,20 @@
     }
 
     async function ttsPlayAllCuesSynced(autoRecordTiming) {
+      const _curEng = document.getElementById('ttsEngineSelect')?.value || 'browser';
+      const _ttsElChk = document.getElementById('ttsMixedAudioEl');
+      if (_curEng !== 'browser') {
+        const engLabel = _curEng === 'google' ? 'Google Cloud TTS' : (_curEng === 'elevenlabs' ? 'ElevenLabs' : 'OpenAI TTS');
+        if (_ttsElChk && _ttsElChk.src && !autoRecordTiming) {
+          previewMixedBgmAndTts();
+          return;
+        }
+        const ok = confirm(`선택하신 ${engLabel} 성우는 [브라우저 내장 낭독] 버튼으로 재생할 수 없어, 그대로 누르면 크롬 기본(여성) 목소리가 나옵니다.\n\n[확인] → 지금 바로 선택한 ${engLabel} 성우로 전체 자막 오디오를 생성합니다.\n[취소] → 취소하고 그대로 둡니다.`);
+        if (ok && typeof generateMixedTtsTrackFromSelectedEngine === 'function') {
+          await generateMixedTtsTrackFromSelectedEngine();
+        }
+        return;
+      }
       if (!('speechSynthesis' in window)) {
         alert('현재 브라우저는 TTS(Web Speech API)를 지원하지 않습니다. Chrome 또는 MS Edge를 사용해 주세요.');
         return;
