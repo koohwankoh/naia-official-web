@@ -36,7 +36,7 @@
         <button type="button" onclick="scrollToHistory()" class="px-3 py-1.5 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-600 text-cyan-300 text-xs font-bold transition">🕒 작업 히스토리 (<span id="historyCountBadge">0</span>)</button>
         <button type="button" onclick="loadSampleAutumnLetter()" class="px-3 py-1.5 rounded-full bg-indigo-600/80 hover:bg-indigo-500 text-white text-xs font-bold transition">🍂 가을 아침의 연애편지 샘플</button>
         <a href="https://www.naia.kr/" class="px-3.5 py-1.5 rounded-full bg-[#F7A81B] text-[#0A2246] text-xs font-extrabold hover:bg-amber-400 transition">NAIA 홈 ↗</a>
-        <span class="ml-1 text-[10px] font-medium text-slate-400/60 select-none whitespace-nowrap">version 7.1.18</span>
+        <span class="ml-1 text-[10px] font-medium text-slate-400/60 select-none whitespace-nowrap">version 8.0.0</span>
       </div>
     </div>
   </header>
@@ -375,7 +375,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex flex-wrap items-center gap-2">
             <span class="text-xs font-extrabold text-fuchsia-300">🎙️ 자막 → TTS 음성 나레이션 · BGM/TTS 믹싱 · MP4 합성</span>
-            <span class="px-2 py-0.5 rounded-full bg-fuchsia-950/80 border border-fuchsia-500/40 text-[10px] font-bold text-fuchsia-200">version 7.1.18</span>
+            <span class="px-2 py-0.5 rounded-full bg-fuchsia-950/80 border border-fuchsia-500/40 text-[10px] font-bold text-fuchsia-200">version 8.0.0</span>
           </div>
           <span id="ttsStatusLabel" class="text-[11px] font-bold text-slate-400">대기 중</span>
         </div>
@@ -386,7 +386,9 @@
             <label class="block text-[11px] text-slate-400 mb-1">음성 엔진</label>
             <select id="ttsEngineSelect" onchange="onTtsEngineChange()" class="w-full px-2 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white font-bold">
               <option value="browser" selected>브라우저 내장 (무료 · API키 불필요)</option>
-              <option value="openai">OpenAI TTS (추후 업그레이드 · API키 필요)</option>
+              <option value="google">Google Cloud TTS (한국어 고음질 · 무료한도 큼)</option>
+              <option value="elevenlabs">ElevenLabs (최고급 감정톤 · 크레딧 사용)</option>
+              <option value="openai">OpenAI TTS (유료 API키 필요)</option>
             </select>
           </div>
           <div class="lg:col-span-2">
@@ -418,12 +420,42 @@
           </div>
         </div>
 
+        <!-- Dynamic Cost & API Key Guide Banner (auto-shown when Google / ElevenLabs / OpenAI is selected) -->
+        <div id="ttsProviderInfoBox" class="hidden rounded-lg bg-amber-950/35 border border-amber-500/45 p-3 text-[11px] text-amber-100 leading-relaxed space-y-1.5"></div>
+
+        <!-- Google Cloud TTS API Key Row -->
+        <div id="googleTtsKeyRow" class="hidden flex flex-wrap items-center gap-2 p-2.5 rounded-lg bg-sky-950/50 border border-sky-500/45 text-xs">
+          <span class="text-sky-200 font-bold whitespace-nowrap">🔑 Google Cloud TTS API Key</span>
+          <input type="password" id="googleTtsApiKeyInput" placeholder="AIza... (이 브라우저에만 안전하게 저장)" class="flex-1 min-w-[200px] px-2.5 py-1.5 rounded-lg bg-slate-950 border border-sky-500/40 text-white text-xs" />
+          <button type="button" onclick="saveGoogleTtsKey()" class="px-2.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-[11px] font-bold">저장</button>
+          <button type="button" onclick="generateMixedTtsTrackFromSelectedEngine()" class="px-3 py-1.5 rounded-lg bg-gradient-to-r from-sky-500 to-emerald-500 hover:opacity-95 text-white text-[11px] font-extrabold shadow">✨ 전체 자막 → MP4 합성용 Google TTS 오디오 생성</button>
+        </div>
+
+        <!-- ElevenLabs API Key Row -->
+        <div id="elevenLabsTtsKeyRow" class="hidden space-y-2 p-2.5 rounded-lg bg-purple-950/50 border border-purple-500/45 text-xs">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-purple-200 font-bold whitespace-nowrap">🔑 ElevenLabs API Key</span>
+            <input type="password" id="elevenLabsTtsApiKeyInput" placeholder="xi-api-key (sk_... · 이 브라우저에만 저장)" class="flex-1 min-w-[200px] px-2.5 py-1.5 rounded-lg bg-slate-950 border border-purple-500/40 text-white text-xs" />
+            <button type="button" onclick="saveElevenLabsTtsKey()" class="px-2.5 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-white text-[11px] font-bold">저장</button>
+            <button type="button" onclick="generateMixedTtsTrackFromSelectedEngine()" class="px-3 py-1.5 rounded-lg bg-gradient-to-r from-fuchsia-600 to-purple-600 hover:opacity-95 text-white text-[11px] font-extrabold shadow">✨ 전체 자막 → MP4 합성용 ElevenLabs 오디오 생성</button>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 text-[11px]">
+            <label class="text-purple-200 font-bold whitespace-nowrap">모델 선택</label>
+            <select id="elevenLabsModelSelect" onchange="saveTtsSettings(false)" class="px-2 py-1 rounded-lg bg-slate-950 border border-purple-500/40 text-white">
+              <option value="eleven_flash_v2_5" selected>Flash v2.5 (크레딧 50% 절약 · 빠른 생성)</option>
+              <option value="eleven_multilingual_v2">Multilingual v2 (최고 음질 · 글자당 1크레딧)</option>
+            </select>
+            <label class="text-purple-200 font-bold whitespace-nowrap ml-2">커스텀 Voice ID (선택)</label>
+            <input type="text" id="elevenLabsCustomVoiceInput" onchange="saveTtsSettings(false)" placeholder="한국어 보이스 ID 직접 입력 시 우선 적용" class="flex-1 min-w-[190px] px-2 py-1 rounded-lg bg-slate-950 border border-purple-500/40 text-white text-[11px]" />
+          </div>
+        </div>
+
         <!-- OpenAI API Key Row (shown only when OpenAI TTS is selected) -->
         <div id="openaiTtsKeyRow" class="hidden flex flex-wrap items-center gap-2 p-2.5 rounded-lg bg-indigo-950/50 border border-indigo-500/40 text-xs">
           <span class="text-indigo-200 font-bold whitespace-nowrap">🔑 OpenAI API Key</span>
           <input type="password" id="openaiTtsApiKeyInput" placeholder="sk-... (브라우저에만 저장 · 외부 전송 없음)" class="flex-1 min-w-[200px] px-2.5 py-1.5 rounded-lg bg-slate-950 border border-indigo-500/40 text-white text-xs" />
           <button type="button" onclick="saveOpenAiTtsKey()" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-bold">저장</button>
-          <button type="button" onclick="generateMixedTtsTrackFromOpenAi()" class="px-3 py-1.5 rounded-lg bg-gradient-to-r from-fuchsia-600 to-cyan-600 hover:opacity-95 text-white text-[11px] font-extrabold shadow">✨ 전체 자막 → MP4 합성용 TTS 오디오 생성</button>
+          <button type="button" onclick="generateMixedTtsTrackFromSelectedEngine()" class="px-3 py-1.5 rounded-lg bg-gradient-to-r from-fuchsia-600 to-cyan-600 hover:opacity-95 text-white text-[11px] font-extrabold shadow">✨ 전체 자막 → MP4 합성용 TTS 오디오 생성</button>
         </div>
 
         <!-- BGM vs TTS Volume Mixer (applies to BOTH Preview Playback & Final MP4 Export!) -->
@@ -449,7 +481,20 @@
             <a id="btnDownloadTtsWav" href="#" download="naia_tts_narration.wav" class="hidden px-2 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-[11px] text-white font-bold">⬇ TTS 저장</a>
           </div>
           <div id="ttsMixedTrackStatus" class="md:col-span-12 text-[11px] text-slate-400 border-t border-slate-800 pt-1.5">
-            현재 합성용 TTS 오디오 트랙: <strong class="text-slate-300">미연결</strong> — OpenAI TTS로 생성하거나 보유하신 TTS MP3/WAV 파일을 첨부하면, 배경음악과 섞여 미리보기 재생 및 최종 MP4 내보내기에 함께 합성됩니다.
+            현재 합성용 TTS 오디오 트랙: <strong class="text-slate-300">미연결</strong> — Google Cloud TTS · ElevenLabs · OpenAI TTS로 생성하거나 보유하신 TTS MP3/WAV 파일을 첨부하면, 배경음악과 섞여 미리보기 재생 및 최종 MP4 내보내기에 함께 합성됩니다.
+          </div>
+          <div id="ttsManualSyncBar" class="md:col-span-12 flex flex-wrap items-center justify-between gap-2 border-t border-slate-800/80 pt-2 text-[11px]">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="text-amber-300 font-bold">🎚 수동 미세 조정:</span>
+              <span class="text-slate-300">전체 TTS 위치</span>
+              <button type="button" onclick="nudgeGlobalTtsOffset(-0.1)" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 font-mono">-0.1</button>
+              <input type="number" id="ttsGlobalOffsetInput" value="0.0" step="0.1" min="-10" max="30" onchange="rebuildTtsTrackFromManualCues(true)" class="w-14 px-1 py-0.5 rounded bg-slate-950 border border-amber-500/40 text-center text-amber-300 font-mono" />
+              <button type="button" onclick="nudgeGlobalTtsOffset(0.1)" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 font-mono">+0.1</button>
+              <span class="text-slate-400">초</span>
+            </div>
+            <button type="button" onclick="rebuildTtsTrackFromManualCues(true)" class="px-2.5 py-1 rounded-lg bg-amber-600/90 hover:bg-amber-500 text-white font-bold shadow transition" title="섹션 3 자막표에서 시작 시간을 수동 수정한 뒤 누르면, API 추가 호출(비용) 없이 이미 생성된 성우 음성을 새 자막 시간에 즉시 다시 맞춥니다">
+              🔄 수동 자막 시간으로 TTS 오디오 재정렬 (추가 비용 0원)
+            </button>
           </div>
         </div>
 
@@ -478,10 +523,21 @@
               ⏹ 정지
             </button>
           </div>
-          <label class="inline-flex items-center gap-1.5 text-[11px] text-slate-300 cursor-pointer select-none" title="컷 낭독 시 상단 이미지 슬라이드도 컷 번호에 맞춰 함께 전환합니다">
-            <input type="checkbox" id="ttsSyncImageCutCheck" checked class="w-3.5 h-3.5 rounded accent-fuchsia-400" />
-            <span>🖼️ 이미지 컷 동시 전환</span>
-          </label>
+          <div class="flex flex-wrap items-center gap-3">
+            <label class="inline-flex items-center gap-1.5 text-[11px] text-emerald-200 font-bold cursor-pointer select-none" title="Google Cloud TTS·ElevenLabs·OpenAI TTS 생성 시 실제 음성 길이에 맞춰 자막 시작·종료 시간을 겹침 없이 자동으로 맞춥니다">
+              <input type="checkbox" id="ttsAutoSyncCueTimesCheck" checked onchange="saveTtsSettings(false)" class="w-3.5 h-3.5 rounded accent-emerald-400" />
+              <span>⏱ 생성 음성 길이로 자막 자동 동기화 (겹침 방지)</span>
+            </label>
+            <label class="inline-flex items-center gap-1 text-[11px] text-slate-300 select-none" title="각 컷 음성 사이에 두는 짧은 호흡 여백(초)입니다">
+              <span>여백</span>
+              <input type="number" id="ttsAutoSyncGapInput" value="0.2" min="0" max="3" step="0.1" onchange="saveTtsSettings(false)" class="w-12 px-1 py-0.5 rounded bg-slate-900 border border-slate-700 text-center text-emerald-300 font-mono text-[11px]" />
+              <span>초</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 text-[11px] text-slate-300 cursor-pointer select-none" title="컷 낭독 시 상단 이미지 슬라이드도 컷 번호에 맞춰 함께 전환합니다">
+              <input type="checkbox" id="ttsSyncImageCutCheck" checked class="w-3.5 h-3.5 rounded accent-fuchsia-400" />
+              <span>🖼️ 이미지 컷 동시 전환</span>
+            </label>
+          </div>
         </div>
         <p class="text-[10px] text-slate-400 leading-relaxed">
           ※ 브라우저 내장 음성(Web Speech API)은 보안 정책상 MP4 파일로 직접 녹음할 수 없습니다. <strong>최종 MP4 파일에 가사 + 배경음악 + TTS 음성을 모두 합체</strong>하려면 <strong>[OpenAI TTS]</strong>로 오디오 트랙을 생성하시거나, <strong>[📂 TTS 음성파일(MP3/WAV) 직접 첨부]</strong>로 TTS 음원을 연결한 뒤 영상 내보내기를 실행해 주세요. (배경음악·TTS 음량 슬라이더 비율이 미리보기와 최종 MP4에 그대로 반영됩니다.)
@@ -1527,7 +1583,7 @@
           '현재 합성용 TTS 오디오 파일(MP3/WAV)이 연결되지 않았습니다.\n\n' +
           '브라우저 내장 음성(Web Speech API)은 보안 정책상 MP4 파일 내부에 직접 녹음할 수 없습니다.\n\n' +
           '• [확인]: 배경음악 + 자막으로 MP4를 저장 (재생 중 성우 목소리는 스피커로 동시 출력)\n' +
-          '• [취소]: OpenAI TTS 생성 또는 MP3/WAV 첨부 후 배경음악+성우 완전 합성 MP4 저장'
+          '• [취소]: Google Cloud TTS / ElevenLabs 생성 또는 MP3/WAV 첨부 후 배경음악+성우 완전 합성 MP4 저장'
         );
         if (!go) return;
         _useLiveTtsDuringExport = true;
@@ -2464,6 +2520,28 @@
     let _ttsRunId = 0;
     let _ttsMixedBlobUrl = '';
 
+    const GOOGLE_TTS_VOICES = [
+      { id: 'ko-KR-Neural2-C', name: '🇰🇷 Neural2-C (깔끔한 한국어 남성)', gender: 'male', lang: 'ko-KR' },
+      { id: 'ko-KR-Wavenet-C', name: '🇰🇷 WaveNet-C (부드러운 라디오톤 남성)', gender: 'male', lang: 'ko-KR' },
+      { id: 'ko-KR-Wavenet-D', name: '🇰🇷 WaveNet-D (차분한 다큐 내레이션 남성)', gender: 'male', lang: 'ko-KR' },
+      { id: 'ko-KR-Neural2-A', name: '🇰🇷 Neural2-A (맑고 자연스러운 한국어 여성)', gender: 'female', lang: 'ko-KR' },
+      { id: 'ko-KR-Neural2-B', name: '🇰🇷 Neural2-B (따뜻한 한국어 여성)', gender: 'female', lang: 'ko-KR' },
+      { id: 'ko-KR-Wavenet-A', name: '🇰🇷 WaveNet-A (안정적인 한국어 여성)', gender: 'female', lang: 'ko-KR' },
+      { id: 'ko-KR-Wavenet-B', name: '🇰🇷 WaveNet-B (친근한 한국어 여성)', gender: 'female', lang: 'ko-KR' },
+      { id: 'en-US-Neural2-D', name: '🇺🇸 Neural2-D (미국 영어 남성)', gender: 'male', lang: 'en-US' },
+      { id: 'en-US-Neural2-F', name: '🇺🇸 Neural2-F (미국 영어 여성)', gender: 'female', lang: 'en-US' }
+    ];
+
+    const ELEVENLABS_TTS_VOICES = [
+      { id: 'nPczCjzI2devNBz1zQrb', name: 'Brian (묵직한 다큐·다국어/한국어 남성)', gender: 'male' },
+      { id: 'pNInz6obpgDQGcFmaJgB', name: 'Adam (안정적인 내레이션 남성)', gender: 'male' },
+      { id: 'onwK4e9ZLuTAKqWW03F9', name: 'Daniel (차분한 아나운서톤 남성)', gender: 'male' },
+      { id: 'JBFqnCBsd6RMkjVDRZzb', name: 'George (따뜻한 라디오 스토리 남성)', gender: 'male' },
+      { id: '21m00Tcm4TlvDq8ikWAM', name: 'Rachel (차분하고 또렷한 여성)', gender: 'female' },
+      { id: 'EXAVITQu4vr4xnSDxMaL', name: 'Sarah (부드럽고 친근한 여성)', gender: 'female' },
+      { id: 'cgSgspJ2msm6clMCkdW9', name: 'Jessica (생동감 있는 여성)', gender: 'female' }
+    ];
+
     const OPENAI_TTS_VOICES = [
       { id: 'nova', name: 'Nova (밝고 자연스러운 여성)', gender: 'female' },
       { id: 'shimmer', name: 'Shimmer (차분하고 따뜻한 여성)', gender: 'female' },
@@ -2487,10 +2565,14 @@
         engine: document.getElementById('ttsEngineSelect')?.value || 'browser',
         gender: document.getElementById('ttsGenderSelect')?.value || 'all',
         voice: document.getElementById('ttsVoiceSelect')?.value || '',
+        elModel: document.getElementById('elevenLabsModelSelect')?.value || 'eleven_flash_v2_5',
+        elCustomVoice: (document.getElementById('elevenLabsCustomVoiceInput')?.value || '').trim(),
         rate: Number(document.getElementById('ttsRateRange')?.value || 1.0),
         pitch: Number(document.getElementById('ttsPitchRange')?.value || 1.0),
         bgmVol: Number(document.getElementById('bgmMixVolRange')?.value ?? 35),
-        ttsVol: Number(document.getElementById('ttsMixVolRange')?.value ?? 100)
+        ttsVol: Number(document.getElementById('ttsMixVolRange')?.value ?? 100),
+        autoSyncTimes: !!document.getElementById('ttsAutoSyncCueTimesCheck')?.checked,
+        autoSyncGap: Math.max(0, Math.min(3, parseFloat(document.getElementById('ttsAutoSyncGapInput')?.value ?? '0.2') || 0))
       };
       try { localStorage.setItem(TTS_SETTINGS_KEY, JSON.stringify(data)); } catch (e) {}
       if (showFeedback) {
@@ -2515,9 +2597,18 @@
       const bgmEl = document.getElementById('bgmMixVolRange');
       const ttsEl = document.getElementById('ttsMixVolRange');
       const _savedOpenAiKey = (localStorage.getItem('naia_openai_tts_key') || '').trim();
+      const _savedGoogleKey = (localStorage.getItem('naia_google_tts_key') || '').trim();
+      const _savedElKey = (localStorage.getItem('naia_elevenlabs_tts_key') || '').trim();
       if (engEl) {
-        engEl.value = (s.engine === 'openai' && _savedOpenAiKey) ? 'openai' : 'browser';
+        if (s.engine === 'google' && _savedGoogleKey) engEl.value = 'google';
+        else if (s.engine === 'elevenlabs' && _savedElKey) engEl.value = 'elevenlabs';
+        else if (s.engine === 'openai' && _savedOpenAiKey) engEl.value = 'openai';
+        else engEl.value = 'browser';
       }
+      const elModelEl = document.getElementById('elevenLabsModelSelect');
+      if (elModelEl && s.elModel) elModelEl.value = s.elModel;
+      const elCustomEl = document.getElementById('elevenLabsCustomVoiceInput');
+      if (elCustomEl && s.elCustomVoice) elCustomEl.value = s.elCustomVoice;
       if (gEl && ['all', 'female', 'male'].includes(s.gender)) gEl.value = s.gender;
       if (rateEl && isFinite(s.rate)) {
         rateEl.value = String(s.rate);
@@ -2531,26 +2622,80 @@
       }
       if (bgmEl && isFinite(s.bgmVol)) bgmEl.value = String(s.bgmVol);
       if (ttsEl && isFinite(s.ttsVol)) ttsEl.value = String(s.ttsVol);
+      const syncChk = document.getElementById('ttsAutoSyncCueTimesCheck');
+      if (syncChk && typeof s.autoSyncTimes === 'boolean') syncChk.checked = s.autoSyncTimes;
+      const gapInp = document.getElementById('ttsAutoSyncGapInput');
+      if (gapInp && isFinite(s.autoSyncGap)) gapInp.value = String(s.autoSyncGap);
 
-      const keyRow = document.getElementById('openaiTtsKeyRow');
-      if (keyRow && engEl) keyRow.classList.toggle('hidden', engEl.value !== 'openai');
-      const savedKey = localStorage.getItem('naia_openai_tts_key') || '';
-      const keyInp = document.getElementById('openaiTtsApiKeyInput');
-      if (keyInp && savedKey && !keyInp.value) keyInp.value = savedKey;
+      syncTtsProviderPanels(engEl ? engEl.value : 'browser');
 
       populateTtsVoices(s.voice || '');
       if (typeof applyMixerVolumes === 'function') applyMixerVolumes();
     }
 
+    function syncTtsProviderPanels(eng) {
+      const gRow = document.getElementById('googleTtsKeyRow');
+      const eRow = document.getElementById('elevenLabsTtsKeyRow');
+      const oRow = document.getElementById('openaiTtsKeyRow');
+      const info = document.getElementById('ttsProviderInfoBox');
+      if (gRow) gRow.classList.toggle('hidden', eng !== 'google');
+      if (eRow) eRow.classList.toggle('hidden', eng !== 'elevenlabs');
+      if (oRow) oRow.classList.toggle('hidden', eng !== 'openai');
+
+      const gInp = document.getElementById('googleTtsApiKeyInput');
+      const eInp = document.getElementById('elevenLabsTtsApiKeyInput');
+      const oInp = document.getElementById('openaiTtsApiKeyInput');
+      const gSaved = localStorage.getItem('naia_google_tts_key') || '';
+      const eSaved = localStorage.getItem('naia_elevenlabs_tts_key') || '';
+      const oSaved = localStorage.getItem('naia_openai_tts_key') || '';
+      if (gInp && gSaved && !gInp.value) gInp.value = gSaved;
+      if (eInp && eSaved && !eInp.value) eInp.value = eSaved;
+      if (oInp && oSaved && !oInp.value) oInp.value = oSaved;
+
+      if (!info) return;
+      if (eng === 'google') {
+        info.innerHTML =
+          '<div class="font-extrabold text-sky-200">ℹ️ Google Cloud TTS 비용 및 API 키 연결 안내</div>' +
+          '<div>• <strong>예상 비용</strong>: 매달 <strong>WaveNet·Neural2 100만 자 영구 무료</strong> (일반 영상 수십~수백 편 무료). 초과 시 WaveNet \$4 / Neural2 \$16 (100만 자당). <em>※ Google One/Gemini 구독과 Cloud 결제 계정은 별도입니다.</em></div>' +
+          '<div>• <strong>API 키 넣는 방법</strong>: ① <a href="https://console.cloud.google.com/apis/library/texttospeech.googleapis.com" target="_blank" class="underline text-sky-300 font-bold">Google Cloud Console</a>에서 Cloud Text-to-Speech API 사용 설정 → ② 사용자 인증 정보에서 API 키 생성(<code>https://www.naia.kr/*</code> 리퍼러 제한 권장) → ③ 아래 입력칸에 붙여넣고 <strong>[저장]</strong> → <strong>[✨ 전체 자막 오디오 생성]</strong> 클릭!</div>';
+        info.classList.remove('hidden');
+      } else if (eng === 'elevenlabs') {
+        info.innerHTML =
+          '<div class="font-extrabold text-purple-200">ℹ️ ElevenLabs(일레븐랩스) 비용 및 API 키 연결 안내</div>' +
+          '<div>• <strong>예상 비용</strong>: 무료 가입자는 <strong>매월 10,000 크레딧 무료</strong> (Flash v2.5 모델 사용 시 <strong>0.5크레딧/글자</strong>로 약 2만 자). <em>※ 무료 플랜 음성은 비상업적 테스트용 한정이며, 상업용은 Starter(\$6/월) 이상 필요.</em></div>' +
+          '<div>• <strong>API 키 넣는 방법</strong>: ① <a href="https://elevenlabs.io/app/settings/api-keys" target="_blank" class="underline text-purple-300 font-bold">ElevenLabs API Keys</a>에서 새 키 생성 → ② 아래 입력칸에 붙여넣고 <strong>[저장]</strong> → ③ 원하는 성우(또는 한국어 커스텀 Voice ID) 선택 후 <strong>[✨ 전체 자막 오디오 생성]</strong> 클릭!</div>';
+        info.classList.remove('hidden');
+      } else if (eng === 'openai') {
+        info.innerHTML =
+          '<div class="font-extrabold text-indigo-200">ℹ️ OpenAI TTS 비용 및 API 키 연결 안내</div>' +
+          '<div>• <strong>예상 비용</strong>: 무료 제공량 없는 종량제 유료 (<code>tts-1</code> 기준 100만 자당 약 \$15).</div>' +
+          '<div>• <strong>API 키 넣는 방법</strong>: <a href="https://platform.openai.com/api-keys" target="_blank" class="underline text-indigo-300 font-bold">OpenAI API Keys</a>에서 발급한 <code>sk-...</code> 키를 아래 입력칸에 입력하고 <strong>[저장]</strong>하세요.</div>';
+        info.classList.remove('hidden');
+      } else {
+        info.innerHTML = '';
+        info.classList.add('hidden');
+      }
+    }
+
     function onTtsEngineChange() {
       const eng = document.getElementById('ttsEngineSelect')?.value || 'browser';
-      const keyRow = document.getElementById('openaiTtsKeyRow');
-      if (keyRow) keyRow.classList.toggle('hidden', eng !== 'openai');
-      const savedKey = localStorage.getItem('naia_openai_tts_key') || '';
-      const keyInp = document.getElementById('openaiTtsApiKeyInput');
-      if (keyInp && savedKey && !keyInp.value) keyInp.value = savedKey;
+      syncTtsProviderPanels(eng);
       populateTtsVoices('');
       saveTtsSettings(false);
+    }
+
+    function saveGoogleTtsKey() {
+      const val = (document.getElementById('googleTtsApiKeyInput')?.value || '').trim();
+      if (!val) { alert('Google Cloud TTS API Key(AIza...)를 입력해 주세요.'); return; }
+      try { localStorage.setItem('naia_google_tts_key', val); } catch (e) {}
+      setTtsStatus('Google Cloud TTS API Key 저장 완료 (이 브라우저에만 안전 보관)', 'ok');
+    }
+
+    function saveElevenLabsTtsKey() {
+      const val = (document.getElementById('elevenLabsTtsApiKeyInput')?.value || '').trim();
+      if (!val) { alert('ElevenLabs API Key를 입력해 주세요.'); return; }
+      try { localStorage.setItem('naia_elevenlabs_tts_key', val); } catch (e) {}
+      setTtsStatus('ElevenLabs API Key 저장 완료 (이 브라우저에만 안전 보관)', 'ok');
     }
 
     function saveOpenAiTtsKey() {
@@ -2576,6 +2721,28 @@
       const genderFilter = gSel ? gSel.value : 'all';
       const desiredVal = typeof preferredVoice === 'string' && preferredVoice ? preferredVoice : sel.value;
       _ttsMalePitchFallback = false;
+
+      if (eng === 'google') {
+        const list = GOOGLE_TTS_VOICES.filter(v => genderFilter === 'all' || v.gender === genderFilter);
+        sel.innerHTML = list.map(v => `<option value="${v.id}">${v.gender === 'female' ? '👩' : '👨'} ${v.name}</option>`).join('');
+        if (desiredVal && list.some(v => v.id === desiredVal)) sel.value = desiredVal;
+        if (hintEl) {
+          hintEl.textContent = '🇰🇷 한국어 Neural2·WaveNet 고음질 성우(남성/여성) 및 미국 영어 성우 지원 · 최종 MP4에 BGM+자막과 함께 완전 합성됩니다.';
+          hintEl.classList.remove('hidden');
+        }
+        return;
+      }
+
+      if (eng === 'elevenlabs') {
+        const list = ELEVENLABS_TTS_VOICES.filter(v => genderFilter === 'all' || v.gender === genderFilter);
+        sel.innerHTML = list.map(v => `<option value="${v.id}">${v.gender === 'female' ? '👩' : '👨'} ${v.name}</option>`).join('');
+        if (desiredVal && list.some(v => v.id === desiredVal)) sel.value = desiredVal;
+        if (hintEl) {
+          hintEl.textContent = '🌐 다국어(한국어 지원) 최고급 감정톤 성우 · 위 [커스텀 Voice ID] 입력 시 본인 한국어 보이스가 우선 적용됩니다.';
+          hintEl.classList.remove('hidden');
+        }
+        return;
+      }
 
       if (eng === 'openai') {
         const list = OPENAI_TTS_VOICES.filter(v => genderFilter === 'all' || v.gender === genderFilter);
@@ -2744,6 +2911,216 @@
         offset++;
       }
       return new Blob([out], { type: 'audio/wav' });
+    }
+
+    async function synthesizeSingleTtsArrayBuffer(eng, text) {
+      const rate = Math.max(0.5, Math.min(2.0, parseFloat(document.getElementById('ttsRateRange')?.value || '1.0')));
+      const pitch = parseFloat(document.getElementById('ttsPitchRange')?.value || '1.0');
+      const voiceId = document.getElementById('ttsVoiceSelect')?.value || '';
+
+      if (eng === 'google') {
+        const key = (document.getElementById('googleTtsApiKeyInput')?.value || localStorage.getItem('naia_google_tts_key') || '').trim();
+        if (!key) throw new Error('먼저 Google Cloud TTS API Key(AIza...)를 입력하고 [저장]을 눌러 주세요.');
+        const vObj = GOOGLE_TTS_VOICES.find(v => v.id === voiceId) || GOOGLE_TTS_VOICES[0];
+        // Map pitch range [0.5, 1.8] around 1.0 -> Google Cloud semitone pitch [-8, +8]
+        const stPitch = Math.max(-20, Math.min(20, (pitch - 1.0) * 10));
+        const res = await fetch(`https://texttospeech.googleapis.com/v1/text:synthesize?key=${encodeURIComponent(key)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            input: { text },
+            voice: { languageCode: vObj.lang || 'ko-KR', name: vObj.id },
+            audioConfig: { audioEncoding: 'MP3', speakingRate: Math.max(0.25, Math.min(4.0, rate)), pitch: stPitch }
+          })
+        });
+        if (!res.ok) {
+          const errTxt = await res.text();
+          throw new Error(`Google Cloud TTS 오류 (${res.status}): ${errTxt.slice(0, 180)}`);
+        }
+        const json = await res.json();
+        const b64 = json.audioContent || '';
+        if (!b64) throw new Error('Google Cloud TTS 응답에 오디오 데이터가 없습니다.');
+        const bin = atob(b64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return { arrayBuffer: bytes.buffer, label: `Google TTS (${vObj.id})` };
+      }
+
+      if (eng === 'elevenlabs') {
+        const key = (document.getElementById('elevenLabsTtsApiKeyInput')?.value || localStorage.getItem('naia_elevenlabs_tts_key') || '').trim();
+        if (!key) throw new Error('먼저 ElevenLabs API Key를 입력하고 [저장]을 눌러 주세요.');
+        const customVid = (document.getElementById('elevenLabsCustomVoiceInput')?.value || '').trim();
+        const finalVid = customVid || voiceId || ELEVENLABS_TTS_VOICES[0].id;
+        const modelId = document.getElementById('elevenLabsModelSelect')?.value || 'eleven_flash_v2_5';
+        const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(finalVid)}`, {
+          method: 'POST',
+          headers: {
+            'xi-api-key': key,
+            'Content-Type': 'application/json',
+            'Accept': 'audio/mpeg'
+          },
+          body: JSON.stringify({
+            text,
+            model_id: modelId,
+            voice_settings: { stability: 0.5, similarity_boost: 0.75, speed: Math.max(0.7, Math.min(1.2, rate)) }
+          })
+        });
+        if (!res.ok) {
+          const errTxt = await res.text();
+          throw new Error(`ElevenLabs 오류 (${res.status}): ${errTxt.slice(0, 180)}`);
+        }
+        return { arrayBuffer: await res.arrayBuffer(), label: `ElevenLabs (${customVid ? '커스텀' : finalVid})` };
+      }
+
+      // OpenAI fallback
+      const key = (document.getElementById('openaiTtsApiKeyInput')?.value || localStorage.getItem('naia_openai_tts_key') || '').trim();
+      if (!key) throw new Error('먼저 OpenAI API Key(sk-...)를 입력하고 [저장]을 눌러 주세요.');
+      const vName = voiceId || 'nova';
+      const res = await fetch('https://api.openai.com/v1/audio/speech', {
+        method: 'POST',
+        headers: { 'Authorization': 'Bearer ' + key, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ model: 'tts-1', input: text, voice: vName, speed: Math.max(0.25, Math.min(4.0, rate)), response_format: 'mp3' })
+      });
+      if (!res.ok) {
+        const errTxt = await res.text();
+        throw new Error(`OpenAI TTS 오류 (${res.status}): ${errTxt.slice(0, 180)}`);
+      }
+      return { arrayBuffer: await res.arrayBuffer(), label: `OpenAI TTS (${vName})` };
+    }
+
+    window._lastTtsCueBuffers = [];
+    window._lastTtsLabel = '';
+
+    function nudgeGlobalTtsOffset(delta) {
+      const inp = document.getElementById('ttsGlobalOffsetInput');
+      if (!inp) return;
+      const next = Number(((parseFloat(inp.value) || 0) + delta).toFixed(2));
+      inp.value = next.toFixed(1);
+      rebuildTtsTrackFromManualCues(true);
+    }
+
+    async function rebuildTtsTrackFromManualCues(showMsg) {
+      const list = window._lastTtsCueBuffers || [];
+      if (!list.length) {
+        if (showMsg) alert('먼저 Google Cloud TTS · ElevenLabs · OpenAI TTS로 전체 자막 오디오를 1회 생성해 주세요.\n(생성 이후에는 API 추가 비용 없이 수동 시간으로 언제든 재정렬됩니다!)');
+        return;
+      }
+      const globalOff = parseFloat(document.getElementById('ttsGlobalOffsetInput')?.value || '0') || 0;
+      let totalDur = (typeof videoEl !== 'undefined' && videoEl && isFinite(videoEl.duration) && videoEl.duration > 0) ? videoEl.duration : 0;
+      const placed = [];
+      for (const item of list) {
+        const cue = cues[item.cueIdx];
+        if (!cue) continue;
+        const startSec = Math.max(0, Number(cue.start || 0) + globalOff);
+        placed.push({ startSec, buf: item.buf });
+        totalDur = Math.max(totalDur, startSec + item.buf.duration + 0.5);
+      }
+      if (!placed.length) return;
+      const sampleRate = 24000;
+      const offline = new OfflineAudioContext(1, Math.ceil(Math.max(1, totalDur) * sampleRate), sampleRate);
+      placed.forEach(({ startSec, buf }) => {
+        const src = offline.createBufferSource();
+        src.buffer = buf;
+        src.connect(offline.destination);
+        src.start(startSec);
+      });
+      const rendered = await offline.startRendering();
+      const wavBlob = audioBufferToWavBlob(rendered);
+      if (_ttsMixedBlobUrl) URL.revokeObjectURL(_ttsMixedBlobUrl);
+      _ttsMixedBlobUrl = URL.createObjectURL(wavBlob);
+      const ttsEl = document.getElementById('ttsMixedAudioEl');
+      if (ttsEl) { ttsEl.src = _ttsMixedBlobUrl; ttsEl.load(); }
+      applyMixerVolumes();
+      const lbl = window._lastTtsLabel || 'TTS';
+      updateTtsMixedTrackUi(
+        `현재 합성용 TTS 오디오 트랙: <strong class="text-emerald-300">✅ ${escapeHtml(lbl)} 수동 재정렬 완료 (${placed.length}컷 · 오프셋 ${globalOff >= 0 ? '+' : ''}${globalOff.toFixed(1)}초 · 추가 API 비용 0원)</strong>`,
+        true
+      );
+      setTtsStatus(`수동 자막 시간으로 TTS 오디오 재정렬 완료 (오프셋 ${globalOff >= 0 ? '+' : ''}${globalOff.toFixed(1)}초)!`, 'ok');
+      if (typeof drawWaveform === 'function') drawWaveform();
+    }
+
+    async function generateMixedTtsTrackFromSelectedEngine() {
+      const eng = document.getElementById('ttsEngineSelect')?.value || 'browser';
+      if (eng === 'browser') {
+        alert('MP4 완전 합성용 TTS 오디오를 자동 생성하려면 [Google Cloud TTS], [ElevenLabs], 또는 [OpenAI TTS] 중 하나를 선택하고 API 키를 입력해 주세요.');
+        return;
+      }
+      if (!Array.isArray(cues) || !cues.length) {
+        if (document.getElementById('rawLyricsInput')?.value.trim()) autoSyncLyrics();
+      }
+      if (!Array.isArray(cues) || !cues.length) { alert('먼저 가사·나레이션 자막을 입력해 주세요.'); return; }
+      if (typeof saveTtsSettings === 'function') saveTtsSettings(false);
+
+      const engName = eng === 'google' ? 'Google Cloud TTS' : (eng === 'elevenlabs' ? 'ElevenLabs' : 'OpenAI TTS');
+      setTtsStatus(`${engName} 음성 생성 준비 중...`, 'active');
+      const ac = new (window.AudioContext || window.webkitAudioContext)();
+      const decoded = [];
+      window._lastTtsCueBuffers = [];
+      window._lastTtsLabel = engName;
+      const autoSync = !!document.getElementById('ttsAutoSyncCueTimesCheck')?.checked;
+      const gapSec = Math.max(0, Math.min(3, parseFloat(document.getElementById('ttsAutoSyncGapInput')?.value ?? '0.2') || 0));
+      let cursorSec = (autoSync && cues.length) ? Math.max(0, Number(cues[0].start || 0)) : 0;
+      let usedLabel = engName;
+      let totalDur = (typeof videoEl !== 'undefined' && videoEl && isFinite(videoEl.duration) && videoEl.duration > 0) ? videoEl.duration : 0;
+
+      try {
+        for (let i = 0; i < cues.length; i++) {
+          const text = String(cues[i].text || '').trim();
+          if (!text) continue;
+          setTtsStatus(`${engName} 음성 생성 중... (${i + 1}/${cues.length} 컷)${autoSync ? ' · 길이 자동 동기화' : ''}`, 'active');
+          const { arrayBuffer, label } = await synthesizeSingleTtsArrayBuffer(eng, text);
+          usedLabel = label;
+          const buf = await ac.decodeAudioData(arrayBuffer.slice(0));
+          let startSec;
+          if (autoSync) {
+            startSec = Number(cursorSec.toFixed(2));
+            const endSec = Number((startSec + buf.duration + gapSec).toFixed(2));
+            cues[i].start = startSec;
+            cues[i].end = endSec;
+            cursorSec = endSec;
+          } else {
+            startSec = Math.max(0, Number(cues[i].start || 0));
+          }
+          decoded.push({ startSec, buf });
+          window._lastTtsCueBuffers.push({ cueIdx: i, buf });
+          window._lastTtsLabel = usedLabel;
+          totalDur = Math.max(totalDur, startSec + buf.duration + 0.5);
+        }
+
+        const sampleRate = 24000;
+        const offline = new OfflineAudioContext(1, Math.ceil(Math.max(1, totalDur) * sampleRate), sampleRate);
+        decoded.forEach(({ startSec, buf }) => {
+          const src = offline.createBufferSource();
+          src.buffer = buf;
+          src.connect(offline.destination);
+          src.start(startSec);
+        });
+        const rendered = await offline.startRendering();
+        const wavBlob = audioBufferToWavBlob(rendered);
+        if (_ttsMixedBlobUrl) URL.revokeObjectURL(_ttsMixedBlobUrl);
+        _ttsMixedBlobUrl = URL.createObjectURL(wavBlob);
+        const ttsEl = document.getElementById('ttsMixedAudioEl');
+        if (ttsEl) { ttsEl.src = _ttsMixedBlobUrl; ttsEl.load(); }
+        applyMixerVolumes();
+        if (autoSync) {
+          if (typeof renderCueTable === 'function') renderCueTable();
+          if (typeof drawWaveform === 'function') drawWaveform();
+          if (typeof syncPreviewAtCurrentTime === 'function') syncPreviewAtCurrentTime();
+        }
+        const syncNote = autoSync ? ` · 겹침 없음 자동 정렬(총 ${cursorSec.toFixed(1)}초, 여백 ${gapSec.toFixed(1)}초)` : '';
+        updateTtsMixedTrackUi(
+          `현재 합성용 TTS 오디오 트랙: <strong class="text-emerald-300">✅ ${escapeHtml(usedLabel)} 생성 완료 (${(wavBlob.size/1024/1024).toFixed(2)} MB · ${decoded.length}컷${syncNote})</strong>`,
+          true
+        );
+        setTtsStatus(`MP4 합성용 ${usedLabel} 오디오 생성 완료${syncNote}! 이제 [동시 재생] 또는 [영상 내보내기(MP4)]를 누르시면 배경음악+자막+성우가 겹침 없이 함께 합체됩니다.`, 'ok');
+      } catch (err) {
+        console.error(err);
+        alert(String(err.message || err));
+        setTtsStatus(`${engName} 생성 실패 (API 키·결제·크레딧·네트워크 확인)`, 'idle');
+      } finally {
+        try { ac.close(); } catch (e) {}
+      }
     }
 
     async function generateMixedTtsTrackFromOpenAi() {
@@ -3060,26 +3437,23 @@
     async function ttsTestFirstCue() {
       if (!Array.isArray(cues) || !cues.length) { alert('먼저 가사·나레이션 자막을 입력해 주세요.'); return; }
       const eng = document.getElementById('ttsEngineSelect')?.value || 'browser';
-      if (eng === 'openai') {
-        const key = (document.getElementById('openaiTtsApiKeyInput')?.value || localStorage.getItem('naia_openai_tts_key') || '').trim();
-        if (!key) { alert('OpenAI API Key(sk-...)를 입력해 주세요.'); return; }
-        const voice = document.getElementById('ttsVoiceSelect')?.value || 'nova';
-        const speed = Math.max(0.25, Math.min(4.0, parseFloat(document.getElementById('ttsRateRange')?.value || '1.0')));
-        setTtsStatus(`OpenAI TTS (${voice}) 1줄 미리듣기 생성 중...`, 'active');
-        const res = await fetch('https://api.openai.com/v1/audio/speech', {
-          method: 'POST',
-          headers: { 'Authorization': 'Bearer ' + key, 'Content-Type': 'application/json' },
-          body: JSON.stringify({ model: 'tts-1', input: String(cues[0].text || ''), voice, speed, response_format: 'mp3' })
-        });
-        if (!res.ok) { alert('OpenAI TTS 요청 실패 (' + res.status + ')'); return; }
-        const blob = await res.blob();
-        const url = URL.createObjectURL(blob);
-        const a = new Audio(url);
-        a.volume = Math.min(1, Number(document.getElementById('ttsMixVolRange')?.value ?? 100) / 100);
-        a.onended = () => { URL.revokeObjectURL(url); setTtsStatus('1줄 미리듣기 완료', 'ok'); };
-        highlightCueRowForTts(0);
-        showTtsCutVisual(0, String(cues[0].text || ''));
-        a.play();
+      if (eng === 'google' || eng === 'elevenlabs' || eng === 'openai') {
+        const engName = eng === 'google' ? 'Google Cloud TTS' : (eng === 'elevenlabs' ? 'ElevenLabs' : 'OpenAI TTS');
+        setTtsStatus(`${engName} 1줄 미리듣기 생성 중...`, 'active');
+        try {
+          const { arrayBuffer, label } = await synthesizeSingleTtsArrayBuffer(eng, String(cues[0].text || ''));
+          const blob = new Blob([arrayBuffer], { type: 'audio/mpeg' });
+          const url = URL.createObjectURL(blob);
+          const a = new Audio(url);
+          a.volume = Math.min(1, Number(document.getElementById('ttsMixVolRange')?.value ?? 100) / 100);
+          a.onended = () => { URL.revokeObjectURL(url); setTtsStatus(`${label} 1줄 미리듣기 완료`, 'ok'); };
+          highlightCueRowForTts(0);
+          showTtsCutVisual(0, String(cues[0].text || ''));
+          a.play();
+        } catch (err) {
+          alert(String(err.message || err));
+          setTtsStatus(`${engName} 1줄 미리듣기 실패`, 'idle');
+        }
         return;
       }
       if (!('speechSynthesis' in window)) {
