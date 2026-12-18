@@ -36,7 +36,7 @@
         <button type="button" onclick="scrollToHistory()" class="px-3 py-1.5 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-600 text-cyan-300 text-xs font-bold transition">🕒 작업 히스토리 (<span id="historyCountBadge">0</span>)</button>
         <button type="button" onclick="loadSampleAutumnLetter()" class="px-3 py-1.5 rounded-full bg-indigo-600/80 hover:bg-indigo-500 text-white text-xs font-bold transition">🍂 가을 아침의 연애편지 샘플</button>
         <a href="https://www.naia.kr/" class="px-3.5 py-1.5 rounded-full bg-[#F7A81B] text-[#0A2246] text-xs font-extrabold hover:bg-amber-400 transition">NAIA 홈 ↗</a>
-        <span class="ml-1 text-[10px] font-medium text-slate-400/60 select-none whitespace-nowrap">version 8.0.0</span>
+        <span class="ml-1 text-[10px] font-medium text-slate-200/95 select-none whitespace-nowrap">version 8.0.1</span>
       </div>
     </div>
   </header>
@@ -375,7 +375,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex flex-wrap items-center gap-2">
             <span class="text-xs font-extrabold text-fuchsia-300">🎙️ 자막 → TTS 음성 나레이션 · BGM/TTS 믹싱 · MP4 합성</span>
-            <span class="px-2 py-0.5 rounded-full bg-fuchsia-950/80 border border-fuchsia-500/40 text-[10px] font-bold text-fuchsia-200">version 8.0.0</span>
+            <span class="px-2 py-0.5 rounded-full bg-fuchsia-950/80 border border-fuchsia-500/40 text-[10px] font-bold text-fuchsia-200">version 8.0.1</span>
           </div>
           <span id="ttsStatusLabel" class="text-[11px] font-bold text-slate-400">대기 중</span>
         </div>
@@ -401,7 +401,7 @@
           </div>
           <div class="lg:col-span-4">
             <label class="block text-[11px] text-slate-400 mb-1">성우(보이스) 다중 선택</label>
-            <select id="ttsVoiceSelect" onchange="saveTtsSettings(false)" class="w-full px-2 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white"></select>
+            <select id="ttsVoiceSelect" onchange="saveTtsSettings(false); if (typeof updateGoogleVoiceHint === 'function') updateGoogleVoiceHint();" class="w-full px-2 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white"></select>
             <div id="ttsVoiceGenderHint" class="hidden mt-1 text-[10px] text-amber-300 leading-snug"></div>
           </div>
           <div class="lg:col-span-2">
@@ -581,6 +581,12 @@
   </main>
 
   <script>
+    function safeStorageGet(k) {
+      try { return window.localStorage ? (window.safeStorageGet(k) || '') : ''; } catch (e) { return ''; }
+    }
+    function safeStorageSet(k, v) {
+      try { if (window.localStorage) window.safeStorageSet(k, v); } catch (e) {}
+    }
     const videoEl = document.getElementById('mainVideo');
     const previewSlideCanvas = document.getElementById('previewSlideCanvas');
     const audioPlaceholder = document.getElementById('audioOnlyPlaceholder');
@@ -2156,7 +2162,7 @@
       const prov = document.getElementById('aiExtractProvider')?.value || 'gemini';
       const inp = document.getElementById('aiExtractApiKey');
       if (!inp) return;
-      const saved = localStorage.getItem('naia_lyric_key_' + prov) || '';
+      const saved = safeStorageGet('naia_lyric_key_' + prov) || '';
       inp.value = saved;
       inp.placeholder = prov === 'gemini' ? 'Gemini API 키 입력 (AIza...)' : 'OpenAI API 키 입력 (sk-...)';
     }
@@ -2197,7 +2203,7 @@
       const status = document.getElementById('aiExtractStatus');
       const btn = document.getElementById('aiExtractRunBtn');
       if (!apiKey) { alert('API 키를 입력해 주세요. (없으면 아래 무료 소리 구간 분할을 이용하실 수 있습니다)'); return; }
-      localStorage.setItem('naia_lyric_key_' + prov, apiKey);
+      safeStorageSet('naia_lyric_key_' + prov, apiKey);
 
       btn.disabled = true;
       if (status) status.textContent = '음원 분석 및 AI 가사 추출 중...';
@@ -2529,7 +2535,37 @@
       { id: 'ko-KR-Wavenet-A', name: '🇰🇷 WaveNet-A (안정적인 한국어 여성)', gender: 'female', lang: 'ko-KR' },
       { id: 'ko-KR-Wavenet-B', name: '🇰🇷 WaveNet-B (친근한 한국어 여성)', gender: 'female', lang: 'ko-KR' },
       { id: 'en-US-Neural2-D', name: '🇺🇸 Neural2-D (미국 영어 남성)', gender: 'male', lang: 'en-US' },
-      { id: 'en-US-Neural2-F', name: '🇺🇸 Neural2-F (미국 영어 여성)', gender: 'female', lang: 'en-US' }
+      { id: 'en-US-Neural2-F', name: '🇺🇸 Neural2-F (미국 영어 여성)', gender: 'female', lang: 'en-US' },
+      { id: 'ko-KR-Chirp3-HD-Charon', name: '✨🇰🇷 Chirp3-HD Charon (차분하고 신뢰감 있는 다큐·정보 전달 · 남성)', gender: 'male', lang: 'ko-KR', isChirp3: true },
+      { id: 'ko-KR-Chirp3-HD-Iapetus', name: '✨🇰🇷 Chirp3-HD Iapetus (또렷하고 맑은 아나운서톤 · 남성)', gender: 'male', lang: 'ko-KR', isChirp3: true },
+      { id: 'ko-KR-Chirp3-HD-Orus', name: '✨🇰🇷 Chirp3-HD Orus (단단하고 안정적인 내레이션 · 남성)', gender: 'male', lang: 'ko-KR', isChirp3: true },
+      { id: 'ko-KR-Chirp3-HD-Achird', name: '✨🇰🇷 Chirp3-HD Achird (친근하고 편안한 대화톤 · 남성)', gender: 'male', lang: 'ko-KR', isChirp3: true },
+      { id: 'ko-KR-Chirp3-HD-Algenib', name: '✨🇰🇷 Chirp3-HD Algenib (묵직하고 중저음의 스토리텔링 · 남성)', gender: 'male', lang: 'ko-KR', isChirp3: true },
+      { id: 'ko-KR-Chirp3-HD-Algieba', name: '✨🇰🇷 Chirp3-HD Algieba (부드럽고 매끄러운 라디오톤 · 남성)', gender: 'male', lang: 'ko-KR', isChirp3: true },
+      { id: 'ko-KR-Chirp3-HD-Alnilam', name: '✨🇰🇷 Chirp3-HD Alnilam (힘 있고 선명한 전달력 · 남성)', gender: 'male', lang: 'ko-KR', isChirp3: true },
+      { id: 'ko-KR-Chirp3-HD-Enceladus', name: '✨🇰🇷 Chirp3-HD Enceladus (부드럽고 숨결 있는 감성톤 · 남성)', gender: 'male', lang: 'ko-KR', isChirp3: true },
+      { id: 'ko-KR-Chirp3-HD-Fenrir', name: '✨🇰🇷 Chirp3-HD Fenrir (생동감 있고 역동적인 톤 · 남성)', gender: 'male', lang: 'ko-KR', isChirp3: true },
+      { id: 'ko-KR-Chirp3-HD-Puck', name: '✨🇰🇷 Chirp3-HD Puck (경쾌하고 밝은 진행자톤 · 남성)', gender: 'male', lang: 'ko-KR', isChirp3: true },
+      { id: 'ko-KR-Chirp3-HD-Rasalgethi', name: '✨🇰🇷 Chirp3-HD Rasalgethi (차분하고 지적인 해설톤 · 남성)', gender: 'male', lang: 'ko-KR', isChirp3: true },
+      { id: 'ko-KR-Chirp3-HD-Sadachbia', name: '✨🇰🇷 Chirp3-HD Sadachbia (발랄하고 활기찬 남성 · 남성)', gender: 'male', lang: 'ko-KR', isChirp3: true },
+      { id: 'ko-KR-Chirp3-HD-Sadaltager', name: '✨🇰🇷 Chirp3-HD Sadaltager (풍부하고 설득력 있는 강의톤 · 남성)', gender: 'male', lang: 'ko-KR', isChirp3: true },
+      { id: 'ko-KR-Chirp3-HD-Schedar', name: '✨🇰🇷 Chirp3-HD Schedar (균형 잡힌 표준 내레이션 · 남성)', gender: 'male', lang: 'ko-KR', isChirp3: true },
+      { id: 'ko-KR-Chirp3-HD-Umbriel', name: '✨🇰🇷 Chirp3-HD Umbriel (편안하고 여유로운 라디오톤 · 남성)', gender: 'male', lang: 'ko-KR', isChirp3: true },
+      { id: 'ko-KR-Chirp3-HD-Zubenelgenubi', name: '✨🇰🇷 Chirp3-HD Zubenelgenubi (여유롭고 따뜻한 중음 남성 · 남성)', gender: 'male', lang: 'ko-KR', isChirp3: true },
+      { id: 'ko-KR-Chirp3-HD-Kore', name: '✨🇰🇷 Chirp3-HD Kore (또렷하고 신뢰감 있는 아나운서톤 · 여성)', gender: 'female', lang: 'ko-KR', isChirp3: true },
+      { id: 'ko-KR-Chirp3-HD-Aoede', name: '✨🇰🇷 Chirp3-HD Aoede (산뜻하고 부드러운 라디오톤 · 여성)', gender: 'female', lang: 'ko-KR', isChirp3: true },
+      { id: 'ko-KR-Chirp3-HD-Leda', name: '✨🇰🇷 Chirp3-HD Leda (맑고 젊은 감성 내레이션 · 여성)', gender: 'female', lang: 'ko-KR', isChirp3: true },
+      { id: 'ko-KR-Chirp3-HD-Achernar', name: '✨🇰🇷 Chirp3-HD Achernar (차분하고 부드러운 여성 · 여성)', gender: 'female', lang: 'ko-KR', isChirp3: true },
+      { id: 'ko-KR-Chirp3-HD-Autonoe', name: '✨🇰🇷 Chirp3-HD Autonoe (밝고 긍정적인 전달력 · 여성)', gender: 'female', lang: 'ko-KR', isChirp3: true },
+      { id: 'ko-KR-Chirp3-HD-Callirrhoe', name: '✨🇰🇷 Chirp3-HD Callirrhoe (편안하고 자연스러운 대화톤 · 여성)', gender: 'female', lang: 'ko-KR', isChirp3: true },
+      { id: 'ko-KR-Chirp3-HD-Despina', name: '✨🇰🇷 Chirp3-HD Despina (매끄럽고 우아한 해설톤 · 여성)', gender: 'female', lang: 'ko-KR', isChirp3: true },
+      { id: 'ko-KR-Chirp3-HD-Erinome', name: '✨🇰🇷 Chirp3-HD Erinome (선명하고 정돈된 여성 · 여성)', gender: 'female', lang: 'ko-KR', isChirp3: true },
+      { id: 'ko-KR-Chirp3-HD-Gacrux', name: '✨🇰🇷 Chirp3-HD Gacrux (성숙하고 깊은 다큐톤 · 여성)', gender: 'female', lang: 'ko-KR', isChirp3: true },
+      { id: 'ko-KR-Chirp3-HD-Laomedeia', name: '✨🇰🇷 Chirp3-HD Laomedeia (경쾌하고 생동감 있는 여성 · 여성)', gender: 'female', lang: 'ko-KR', isChirp3: true },
+      { id: 'ko-KR-Chirp3-HD-Pulcherrima', name: '✨🇰🇷 Chirp3-HD Pulcherrima (또렷하고 당당한 프레젠테이션톤 · 여성)', gender: 'female', lang: 'ko-KR', isChirp3: true },
+      { id: 'ko-KR-Chirp3-HD-Sulafat', name: '✨🇰🇷 Chirp3-HD Sulafat (따뜻하고 포근한 스토리텔링 · 여성)', gender: 'female', lang: 'ko-KR', isChirp3: true },
+      { id: 'ko-KR-Chirp3-HD-Vindemiatrix', name: '✨🇰🇷 Chirp3-HD Vindemiatrix (온화하고 부드러운 위로톤 · 여성)', gender: 'female', lang: 'ko-KR', isChirp3: true },
+      { id: 'ko-KR-Chirp3-HD-Zephyr', name: '✨🇰🇷 Chirp3-HD Zephyr (화사하고 맑은 여성 · 여성)', gender: 'female', lang: 'ko-KR', isChirp3: true }
     ];
 
     const ELEVENLABS_TTS_VOICES = [
@@ -2574,7 +2610,7 @@
         autoSyncTimes: !!document.getElementById('ttsAutoSyncCueTimesCheck')?.checked,
         autoSyncGap: Math.max(0, Math.min(3, parseFloat(document.getElementById('ttsAutoSyncGapInput')?.value ?? '0.2') || 0))
       };
-      try { localStorage.setItem(TTS_SETTINGS_KEY, JSON.stringify(data)); } catch (e) {}
+      try { safeStorageSet(TTS_SETTINGS_KEY, JSON.stringify(data)); } catch (e) {}
       if (showFeedback) {
         const gLabel = data.gender === 'male' ? '남성' : (data.gender === 'female' ? '여성' : '전체');
         const vSel = document.getElementById('ttsVoiceSelect');
@@ -2585,7 +2621,7 @@
 
     function loadTtsSettings() {
       let raw = null;
-      try { raw = localStorage.getItem(TTS_SETTINGS_KEY); } catch (e) {}
+      try { raw = safeStorageGet(TTS_SETTINGS_KEY); } catch (e) {}
       if (!raw) return;
       let s = null;
       try { s = JSON.parse(raw); } catch (e) { return; }
@@ -2596,9 +2632,9 @@
       const pitchEl = document.getElementById('ttsPitchRange');
       const bgmEl = document.getElementById('bgmMixVolRange');
       const ttsEl = document.getElementById('ttsMixVolRange');
-      const _savedOpenAiKey = (localStorage.getItem('naia_openai_tts_key') || '').trim();
-      const _savedGoogleKey = (localStorage.getItem('naia_google_tts_key') || '').trim();
-      const _savedElKey = (localStorage.getItem('naia_elevenlabs_tts_key') || '').trim();
+      const _savedOpenAiKey = (safeStorageGet('naia_openai_tts_key') || '').trim();
+      const _savedGoogleKey = (safeStorageGet('naia_google_tts_key') || '').trim();
+      const _savedElKey = (safeStorageGet('naia_elevenlabs_tts_key') || '').trim();
       if (engEl) {
         if (s.engine === 'google' && _savedGoogleKey) engEl.value = 'google';
         else if (s.engine === 'elevenlabs' && _savedElKey) engEl.value = 'elevenlabs';
@@ -2633,6 +2669,18 @@
       if (typeof applyMixerVolumes === 'function') applyMixerVolumes();
     }
 
+    function updateGoogleVoiceHint() {
+      const eng = document.getElementById('ttsEngineSelect')?.value || 'browser';
+      const hintEl = document.getElementById('ttsVoiceGenderHint');
+      const sel = document.getElementById('ttsVoiceSelect');
+      if (eng !== 'google' || !hintEl || !sel) return;
+      const curId = sel.value || '';
+      hintEl.textContent = curId.includes('Chirp3-HD')
+        ? '✨ 최신 Chirp 3: HD 한국어 성우(30종) · 매우 자연스러운 억양을 자체 생성합니다. (호환성 유지를 위해 속도·억양 슬라이더는 자동 생략됩니다.)'
+        : '🇰🇷 한국어 Chirp 3: HD(30종) + Neural2·WaveNet(7종) + 영어(2종) = 총 39종 · 최종 MP4에 BGM+자막과 함께 완전 합성됩니다.';
+      hintEl.classList.remove('hidden');
+    }
+
     function syncTtsProviderPanels(eng) {
       const gRow = document.getElementById('googleTtsKeyRow');
       const eRow = document.getElementById('elevenLabsTtsKeyRow');
@@ -2645,9 +2693,9 @@
       const gInp = document.getElementById('googleTtsApiKeyInput');
       const eInp = document.getElementById('elevenLabsTtsApiKeyInput');
       const oInp = document.getElementById('openaiTtsApiKeyInput');
-      const gSaved = localStorage.getItem('naia_google_tts_key') || '';
-      const eSaved = localStorage.getItem('naia_elevenlabs_tts_key') || '';
-      const oSaved = localStorage.getItem('naia_openai_tts_key') || '';
+      const gSaved = safeStorageGet('naia_google_tts_key') || '';
+      const eSaved = safeStorageGet('naia_elevenlabs_tts_key') || '';
+      const oSaved = safeStorageGet('naia_openai_tts_key') || '';
       if (gInp && gSaved && !gInp.value) gInp.value = gSaved;
       if (eInp && eSaved && !eInp.value) eInp.value = eSaved;
       if (oInp && oSaved && !oInp.value) oInp.value = oSaved;
@@ -2687,21 +2735,21 @@
     function saveGoogleTtsKey() {
       const val = (document.getElementById('googleTtsApiKeyInput')?.value || '').trim();
       if (!val) { alert('Google Cloud TTS API Key(AIza...)를 입력해 주세요.'); return; }
-      try { localStorage.setItem('naia_google_tts_key', val); } catch (e) {}
+      try { safeStorageSet('naia_google_tts_key', val); } catch (e) {}
       setTtsStatus('Google Cloud TTS API Key 저장 완료 (이 브라우저에만 안전 보관)', 'ok');
     }
 
     function saveElevenLabsTtsKey() {
       const val = (document.getElementById('elevenLabsTtsApiKeyInput')?.value || '').trim();
       if (!val) { alert('ElevenLabs API Key를 입력해 주세요.'); return; }
-      try { localStorage.setItem('naia_elevenlabs_tts_key', val); } catch (e) {}
+      try { safeStorageSet('naia_elevenlabs_tts_key', val); } catch (e) {}
       setTtsStatus('ElevenLabs API Key 저장 완료 (이 브라우저에만 안전 보관)', 'ok');
     }
 
     function saveOpenAiTtsKey() {
       const val = (document.getElementById('openaiTtsApiKeyInput')?.value || '').trim();
       if (!val) { alert('OpenAI API Key(sk-...)를 입력해 주세요.'); return; }
-      try { localStorage.setItem('naia_openai_tts_key', val); } catch (e) {}
+      try { safeStorageSet('naia_openai_tts_key', val); } catch (e) {}
       setTtsStatus('OpenAI API Key 저장 완료 (이 브라우저에만 보관)', 'ok');
     }
 
@@ -2727,7 +2775,10 @@
         sel.innerHTML = list.map(v => `<option value="${v.id}">${v.gender === 'female' ? '👩' : '👨'} ${v.name}</option>`).join('');
         if (desiredVal && list.some(v => v.id === desiredVal)) sel.value = desiredVal;
         if (hintEl) {
-          hintEl.textContent = '🇰🇷 한국어 Neural2·WaveNet 고음질 성우(남성/여성) 및 미국 영어 성우 지원 · 최종 MP4에 BGM+자막과 함께 완전 합성됩니다.';
+          const curId = sel.value || '';
+          hintEl.textContent = curId.includes('Chirp3-HD')
+            ? '✨ 최신 Chirp 3: HD 한국어 성우(30종) · 매우 자연스러운 억양을 자체 생성합니다. (호환성 유지를 위해 속도·억양 슬라이더는 자동 생략됩니다.)'
+            : '🇰🇷 한국어 Chirp 3: HD(30종) + Neural2·WaveNet(7종) + 영어(2종) = 총 39종 · 최종 MP4에 BGM+자막과 함께 완전 합성됩니다.';
           hintEl.classList.remove('hidden');
         }
         return;
@@ -2919,7 +2970,7 @@
       const voiceId = document.getElementById('ttsVoiceSelect')?.value || '';
 
       if (eng === 'google') {
-        const key = (document.getElementById('googleTtsApiKeyInput')?.value || localStorage.getItem('naia_google_tts_key') || '').trim();
+        const key = (document.getElementById('googleTtsApiKeyInput')?.value || safeStorageGet('naia_google_tts_key') || '').trim();
         if (!key) throw new Error('먼저 Google Cloud TTS API Key(AIza...)를 입력하고 [저장]을 눌러 주세요.');
         const vObj = GOOGLE_TTS_VOICES.find(v => v.id === voiceId) || GOOGLE_TTS_VOICES[0];
         // Map pitch range [0.5, 1.8] around 1.0 -> Google Cloud semitone pitch [-8, +8]
@@ -2930,7 +2981,7 @@
           body: JSON.stringify({
             input: { text },
             voice: { languageCode: vObj.lang || 'ko-KR', name: vObj.id },
-            audioConfig: { audioEncoding: 'MP3', speakingRate: Math.max(0.25, Math.min(4.0, rate)), pitch: stPitch }
+            audioConfig: vObj.isChirp3 ? { audioEncoding: 'MP3' } : { audioEncoding: 'MP3', speakingRate: Math.max(0.25, Math.min(4.0, rate)), pitch: stPitch }
           })
         });
         if (!res.ok) {
@@ -2947,7 +2998,7 @@
       }
 
       if (eng === 'elevenlabs') {
-        const key = (document.getElementById('elevenLabsTtsApiKeyInput')?.value || localStorage.getItem('naia_elevenlabs_tts_key') || '').trim();
+        const key = (document.getElementById('elevenLabsTtsApiKeyInput')?.value || safeStorageGet('naia_elevenlabs_tts_key') || '').trim();
         if (!key) throw new Error('먼저 ElevenLabs API Key를 입력하고 [저장]을 눌러 주세요.');
         const customVid = (document.getElementById('elevenLabsCustomVoiceInput')?.value || '').trim();
         const finalVid = customVid || voiceId || ELEVENLABS_TTS_VOICES[0].id;
@@ -2973,7 +3024,7 @@
       }
 
       // OpenAI fallback
-      const key = (document.getElementById('openaiTtsApiKeyInput')?.value || localStorage.getItem('naia_openai_tts_key') || '').trim();
+      const key = (document.getElementById('openaiTtsApiKeyInput')?.value || safeStorageGet('naia_openai_tts_key') || '').trim();
       if (!key) throw new Error('먼저 OpenAI API Key(sk-...)를 입력하고 [저장]을 눌러 주세요.');
       const vName = voiceId || 'nova';
       const res = await fetch('https://api.openai.com/v1/audio/speech', {
@@ -3124,7 +3175,7 @@
     }
 
     async function generateMixedTtsTrackFromOpenAi() {
-      const key = (document.getElementById('openaiTtsApiKeyInput')?.value || localStorage.getItem('naia_openai_tts_key') || '').trim();
+      const key = (document.getElementById('openaiTtsApiKeyInput')?.value || safeStorageGet('naia_openai_tts_key') || '').trim();
       if (!key) { alert('먼저 OpenAI API Key(sk-...)를 입력해 주세요.'); return; }
       if (!Array.isArray(cues) || !cues.length) { alert('먼저 가사·나레이션 자막을 입력해 주세요.'); return; }
       const voice = document.getElementById('ttsVoiceSelect')?.value || 'nova';
@@ -3557,7 +3608,7 @@
         const eng = document.getElementById('ttsEngineSelect')?.value || 'browser';
         if (eng === 'browser') {
           let savedVoice = '';
-          try { savedVoice = (JSON.parse(localStorage.getItem(TTS_SETTINGS_KEY) || '{}') || {}).voice || ''; } catch (e) {}
+          try { savedVoice = (JSON.parse(safeStorageGet(TTS_SETTINGS_KEY) || '{}') || {}).voice || ''; } catch (e) {}
           populateTtsVoices(savedVoice);
         }
       };
@@ -3565,7 +3616,7 @@
         const eng = document.getElementById('ttsEngineSelect')?.value || 'browser';
         if (eng === 'browser') {
           let savedVoice = '';
-          try { savedVoice = (JSON.parse(localStorage.getItem(TTS_SETTINGS_KEY) || '{}') || {}).voice || ''; } catch (e) {}
+          try { savedVoice = (JSON.parse(safeStorageGet(TTS_SETTINGS_KEY) || '{}') || {}).voice || ''; } catch (e) {}
           populateTtsVoices(savedVoice);
         }
       }, 450);
@@ -3573,7 +3624,7 @@
         const eng = document.getElementById('ttsEngineSelect')?.value || 'browser';
         if (eng === 'browser') {
           let savedVoice = '';
-          try { savedVoice = (JSON.parse(localStorage.getItem(TTS_SETTINGS_KEY) || '{}') || {}).voice || ''; } catch (e) {}
+          try { savedVoice = (JSON.parse(safeStorageGet(TTS_SETTINGS_KEY) || '{}') || {}).voice || ''; } catch (e) {}
           populateTtsVoices(savedVoice);
         }
       }, 1200);
