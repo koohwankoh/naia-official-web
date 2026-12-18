@@ -38,7 +38,7 @@
         <button type="button" onclick="scrollToHistory()" title="현재 로그인 ID로 저장된 최근 프로젝트(최대 10건)와 Google 드라이브 백업 영역으로 이동합니다." class="px-3 py-1.5 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-600 text-cyan-300 text-xs font-bold transition">🕒 작업 히스토리 (<span id="historyCountBadge">0</span>)</button>
         <button type="button" onclick="loadSampleAutumnLetter()" title="처음 사용하시는 분을 위해 샘플 가사와 구성을 한 번에 불러와 바로 테스트해 볼 수 있습니다." class="px-3 py-1.5 rounded-full bg-indigo-600/80 hover:bg-indigo-500 text-white text-xs font-bold transition">🍂 가을 아침의 연애편지 샘플</button>
         <a href="https://www.naia.kr/" class="px-3.5 py-1.5 rounded-full bg-[#F7A81B] text-[#0A2246] text-xs font-extrabold hover:bg-amber-400 transition">NAIA 홈 ↗</a>
-        <span class="ml-1 text-[10px] font-medium text-slate-200/95 select-none whitespace-nowrap">version 8.0.12</span>
+        <span class="ml-1 text-[10px] font-medium text-slate-200/95 select-none whitespace-nowrap">version 8.0.13</span>
       </div>
     </div>
   </header>
@@ -381,7 +381,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex flex-wrap items-center gap-2">
             <span class="text-xs font-extrabold text-fuchsia-300">🎙️ 자막 → TTS 음성 나레이션 · BGM/TTS 믹싱 · MP4 합성</span>
-            <span class="px-2 py-0.5 rounded-full bg-fuchsia-950/80 border border-fuchsia-500/40 text-[10px] font-bold text-fuchsia-200">version 8.0.12</span>
+            <span class="px-2 py-0.5 rounded-full bg-fuchsia-950/80 border border-fuchsia-500/40 text-[10px] font-bold text-fuchsia-200">version 8.0.13</span>
           </div>
           <span id="ttsStatusLabel" class="text-[11px] font-bold text-slate-400">대기 중</span>
         </div>
@@ -733,7 +733,19 @@
       const bgLbl = document.getElementById('subBgAlphaLabel');
       if (bgLbl) bgLbl.textContent = bgAlphaPct + '%';
       refreshPreviewMode();
+      if (typeof autoSizeAllCueTextareas === 'function') autoSizeAllCueTextareas();
       updateLiveSubtitle(videoEl.paused);
+    }
+
+    function autoSizeCueTextarea(el) {
+      if (!el) return;
+      el.style.height = 'auto';
+      const targetH = Math.max(48, Math.min(220, el.scrollHeight));
+      el.style.height = targetH + 'px';
+    }
+
+    function autoSizeAllCueTextareas() {
+      document.querySelectorAll('#cueTableBody textarea.cue-text-area').forEach(autoSizeCueTextarea);
     }
 
     function updateLiveSubtitle(forcePreviewSelected = false) {
@@ -1268,8 +1280,8 @@
               <button type="button" onclick="event.stopPropagation(); selectCue(${i}); stampCurrentRow('end')" class="px-1.5 py-0.5 rounded bg-indigo-600/80 hover:bg-indigo-500 text-white text-[10px] font-bold" title="현재 재생 시간에 끝 맞추기">⏹</button>
             </div>
           </td>
-          <td class="py-2 px-3">
-            <input type="text" value="${c.text.replace(/"/g, '&quot;')}" oninput="updateCueField(${i}, 'text', this.value)" onclick="event.stopPropagation(); selectCue(${i})" class="w-full bg-slate-950/70 border border-slate-700 rounded px-2.5 py-1 text-slate-100 focus:border-cyan-400 focus:outline-none" />
+          <td class="py-2 px-3 align-middle">
+            <textarea rows="2" oninput="autoSizeCueTextarea(this); updateCueField(${i}, 'text', this.value)" onclick="event.stopPropagation(); selectCue(${i})" class="cue-text-area w-full min-h-[48px] bg-slate-950/70 border border-slate-700 rounded px-2.5 py-1.5 text-slate-100 text-[13px] leading-relaxed resize-y focus:border-cyan-400 focus:outline-none overflow-hidden" style="word-break: keep-all; overflow-wrap: break-word;">${escapeHtmlSafe(c.text)}</textarea>
           </td>
           <td class="py-2 px-3 text-right whitespace-nowrap space-x-1">
             <button type="button" onclick="event.stopPropagation(); playFromCue(${i})" class="px-2 py-1 rounded bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-bold" title="이 구간부터 재생">▶</button>
@@ -1825,7 +1837,7 @@
           body: JSON.stringify({
             name: fileName,
             parents: [dateFolderId],
-            description: `NAIA lyric-sync v8.0.12 MP4 | ID: ${getCurrentOwnerId()}`
+            description: `NAIA lyric-sync v8.0.13 MP4 | ID: ${getCurrentOwnerId()}`
           })
         });
         if (!initRes.ok) {
@@ -2972,7 +2984,7 @@
 
       const manifest = {
         format: 'naia-lyric-sync-project',
-        version: '8.0.12',
+        version: '8.0.13',
         ownerId: getCurrentOwnerId(),
         projectTitle: title,
         dateKey: fmtDateOnly(now),
@@ -3242,7 +3254,7 @@
         const metadata = {
           name: fileName,
           parents: [dateFolderId],
-          description: `NAIA lyric-sync v8.0.12 project | ID: ${getCurrentOwnerId()}`
+          description: `NAIA lyric-sync v8.0.13 project | ID: ${getCurrentOwnerId()}`
         };
         const form = new FormData();
         form.append('metadata', new Blob([JSON.stringify(metadata)], { type: 'application/json' }));
@@ -4946,7 +4958,7 @@
     applyMixerVolumes();
   </script>
 
-<!-- Floating Right-Side Interactive MV Editing Manual (v8.0.12) -->
+<!-- Floating Right-Side Interactive MV Editing Manual (v8.0.13) -->
 <style>
   @keyframes naiaSpotPulse {
     0%   { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.85), 0 0 24px rgba(56, 189, 248, 0.55); outline: 3px solid rgba(56, 189, 248, 0.95); outline-offset: 4px; }
