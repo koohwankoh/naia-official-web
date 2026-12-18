@@ -38,7 +38,7 @@
         <button type="button" onclick="scrollToHistory()" class="px-3 py-1.5 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-600 text-cyan-300 text-xs font-bold transition">🕒 작업 히스토리 (<span id="historyCountBadge">0</span>)</button>
         <button type="button" onclick="loadSampleAutumnLetter()" class="px-3 py-1.5 rounded-full bg-indigo-600/80 hover:bg-indigo-500 text-white text-xs font-bold transition">🍂 가을 아침의 연애편지 샘플</button>
         <a href="https://www.naia.kr/" class="px-3.5 py-1.5 rounded-full bg-[#F7A81B] text-[#0A2246] text-xs font-extrabold hover:bg-amber-400 transition">NAIA 홈 ↗</a>
-        <span class="ml-1 text-[10px] font-medium text-slate-200/95 select-none whitespace-nowrap">version 8.0.6</span>
+        <span class="ml-1 text-[10px] font-medium text-slate-200/95 select-none whitespace-nowrap">version 8.0.7</span>
       </div>
     </div>
   </header>
@@ -377,7 +377,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex flex-wrap items-center gap-2">
             <span class="text-xs font-extrabold text-fuchsia-300">🎙️ 자막 → TTS 음성 나레이션 · BGM/TTS 믹싱 · MP4 합성</span>
-            <span class="px-2 py-0.5 rounded-full bg-fuchsia-950/80 border border-fuchsia-500/40 text-[10px] font-bold text-fuchsia-200">version 8.0.6</span>
+            <span class="px-2 py-0.5 rounded-full bg-fuchsia-950/80 border border-fuchsia-500/40 text-[10px] font-bold text-fuchsia-200">version 8.0.7</span>
           </div>
           <span id="ttsStatusLabel" class="text-[11px] font-bold text-slate-400">대기 중</span>
         </div>
@@ -606,7 +606,7 @@
             <span class="text-xs font-extrabold text-cyan-300">☁️ 프로젝트 파일 백업 (.naia.zip) &amp; Google Drive 클라우드 연동</span>
             <span id="gdriveStatusBadge" class="px-2 py-0.5 rounded-full bg-slate-800 border border-slate-700 text-[10px] font-bold text-slate-300">드라이브 미연결</span>
           </div>
-          <span class="text-[11px] text-slate-400">저장 경로: <code class="text-cyan-200">NAIA / AI개발 / 뮤직비디오 / lyric-sync / YYYYMMDD</code></span>
+          <span class="text-[11px] text-slate-400">저장 경로: <code class="text-cyan-200">[엔인공지능에이전트연구소] 팀 워크스페이스 (엔지연 · NAIA) / AI개발 / 뮤직비디오 / lyric-sync / YYYYMMDD</code></span>
         </div>
 
         <!-- Step 1: Local .naia.zip export/import (Zero config) -->
@@ -2657,11 +2657,11 @@
 
     // =========================================================
     // v8.0.4: Step 1 (.naia.zip Export/Import) + Step 2 (Google Drive Direct Sync)
-    // Folder path: NAIA / AI개발 / 뮤직비디오 / lyric-sync / YYYYMMDD
+    // Folder path: [엔인공지능에이전트연구소] 팀 워크스페이스 (엔지연 · NAIA) / AI개발 / 뮤직비디오 / lyric-sync / YYYYMMDD
     // =========================================================
     const GDRIVE_CLIENT_ID_KEY = 'naia_gdrive_client_id';
     const GDRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
-    const GDRIVE_FOLDER_CHAIN = ['NAIA', 'AI개발', '뮤직비디오', 'lyric-sync'];
+    const GDRIVE_FOLDER_CHAIN = ['[엔인공지능에이전트연구소] 팀 워크스페이스 (엔지연 · NAIA)', 'AI개발', '뮤직비디오', 'lyric-sync'];
     let _gdriveAccessToken = '';
     let _gdriveTokenExpiresAt = 0;
     let _gdriveLastFolderId = '';
@@ -2746,7 +2746,7 @@
 
       const manifest = {
         format: 'naia-lyric-sync-project',
-        version: '8.0.6',
+        version: '8.0.7',
         ownerId: getCurrentOwnerId(),
         projectTitle: title,
         dateKey: fmtDateOnly(now),
@@ -2945,6 +2945,7 @@
         _gdriveLastFolderId = lyricSyncFolderId;
         const openBtn = document.getElementById('openGdriveFolderBtn');
         if (openBtn) openBtn.classList.remove('hidden');
+        setGdriveBadge('✅ 드라이브 연결됨', 'emerald');
         setGdriveActionStatus('✅ 연결 완료! 이제 바로 저장·불러오기가 가능합니다.');
       } catch (e) {
         setGdriveActionStatus('');
@@ -3015,7 +3016,7 @@
         const metadata = {
           name: fileName,
           parents: [dateFolderId],
-          description: `NAIA lyric-sync v8.0.6 project | ID: ${getCurrentOwnerId()}`
+          description: `NAIA lyric-sync v8.0.7 project | ID: ${getCurrentOwnerId()}`
         };
         const form = new FormData();
         form.append('metadata', new Blob([JSON.stringify(metadata)], { type: 'application/json' }));
@@ -3032,7 +3033,7 @@
         }
         const uploaded = await res.json();
         setGdriveBadge('✅ 드라이브 저장됨', 'emerald');
-        setGdriveActionStatus(`✅ 업로드 완료: NAIA/AI개발/뮤직비디오/lyric-sync/${ymd}/${uploaded.name}`);
+        setGdriveActionStatus(`✅ 업로드 완료: [엔인공지능에이전트연구소] 팀 워크스페이스 (엔지연 · NAIA)/AI개발/뮤직비디오/lyric-sync/${ymd}/${uploaded.name}`);
         listGoogleDriveProjects();
       } catch (e) {
         setGdriveActionStatus('');
