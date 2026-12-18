@@ -38,7 +38,7 @@
         <button type="button" onclick="scrollToHistory()" class="px-3 py-1.5 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-600 text-cyan-300 text-xs font-bold transition">🕒 작업 히스토리 (<span id="historyCountBadge">0</span>)</button>
         <button type="button" onclick="loadSampleAutumnLetter()" class="px-3 py-1.5 rounded-full bg-indigo-600/80 hover:bg-indigo-500 text-white text-xs font-bold transition">🍂 가을 아침의 연애편지 샘플</button>
         <a href="https://www.naia.kr/" class="px-3.5 py-1.5 rounded-full bg-[#F7A81B] text-[#0A2246] text-xs font-extrabold hover:bg-amber-400 transition">NAIA 홈 ↗</a>
-        <span class="ml-1 text-[10px] font-medium text-slate-200/95 select-none whitespace-nowrap">version 8.0.4</span>
+        <span class="ml-1 text-[10px] font-medium text-slate-200/95 select-none whitespace-nowrap">version 8.0.5</span>
       </div>
     </div>
   </header>
@@ -377,7 +377,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex flex-wrap items-center gap-2">
             <span class="text-xs font-extrabold text-fuchsia-300">🎙️ 자막 → TTS 음성 나레이션 · BGM/TTS 믹싱 · MP4 합성</span>
-            <span class="px-2 py-0.5 rounded-full bg-fuchsia-950/80 border border-fuchsia-500/40 text-[10px] font-bold text-fuchsia-200">version 8.0.4</span>
+            <span class="px-2 py-0.5 rounded-full bg-fuchsia-950/80 border border-fuchsia-500/40 text-[10px] font-bold text-fuchsia-200">version 8.0.5</span>
           </div>
           <span id="ttsStatusLabel" class="text-[11px] font-bold text-slate-400">대기 중</span>
         </div>
@@ -2137,7 +2137,7 @@
 
       const manifest = {
         format: 'naia-lyric-sync-project',
-        version: '8.0.4',
+        version: '8.0.5',
         ownerId: getCurrentOwnerId(),
         projectTitle: title,
         dateKey: fmtDateOnly(now),
@@ -2304,9 +2304,25 @@
               setGdriveBadge('연결 취소/실패', 'rose');
               reject(new Error(resp?.error_description || resp?.error || 'Google 드라이브 인증이 취소되었습니다.'));
             }
+          },
+          error_callback: (err) => {
+            setGdriveBadge('연결 오류', 'rose');
+            const errType = err?.type || 'unknown';
+            if (errType === 'popup_closed') {
+              reject(new Error('Google 로그인 창이 닫혔습니다. 다시 [Google 드라이브 연결]을 눌러 허용해 주세요.'));
+            } else if (errType === 'popup_failed_to_open') {
+              reject(new Error('브라우저가 Google 로그인 팝업 창을 차단했습니다. 주소창 오른쪽의 팝업 차단 아이콘을 눌러 허용한 뒤 다시 클릭해 주세요.'));
+            } else {
+              reject(new Error(`Google 인증 창 오류 (${errType}): ${err?.message || 'OAuth 클라이언트 ID 및 승인된 원본(https://www.naia.kr)을 확인해 주세요.'}`));
+            }
           }
         });
-        tokenClient.requestAccessToken({ prompt: interactive ? '' : 'none' });
+        try {
+          tokenClient.requestAccessToken({ prompt: interactive ? 'select_account' : 'none' });
+        } catch (err) {
+          setGdriveBadge('연결 오류', 'rose');
+          reject(new Error(`Google 로그인 호출 오류: ${err?.message || err}`));
+        }
       });
     }
 
@@ -2390,7 +2406,7 @@
         const metadata = {
           name: fileName,
           parents: [dateFolderId],
-          description: `NAIA lyric-sync v8.0.4 project | ID: ${getCurrentOwnerId()}`
+          description: `NAIA lyric-sync v8.0.5 project | ID: ${getCurrentOwnerId()}`
         };
         const form = new FormData();
         form.append('metadata', new Blob([JSON.stringify(metadata)], { type: 'application/json' }));
