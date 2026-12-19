@@ -38,7 +38,7 @@
         <button type="button" onclick="scrollToHistory()" title="현재 로그인 ID로 저장된 최근 프로젝트(최대 10건)와 Google 드라이브 백업 영역으로 이동합니다." class="px-3 py-1.5 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-600 text-cyan-300 text-xs font-bold transition">🕒 작업 히스토리 (<span id="historyCountBadge">0</span>)</button>
         <button type="button" onclick="loadSampleAutumnLetter()" title="처음 사용하시는 분을 위해 샘플 가사와 구성을 한 번에 불러와 바로 테스트해 볼 수 있습니다." class="px-3 py-1.5 rounded-full bg-indigo-600/80 hover:bg-indigo-500 text-white text-xs font-bold transition">🍂 가을 아침의 연애편지 샘플</button>
         <a href="https://www.naia.kr/" class="px-3.5 py-1.5 rounded-full bg-[#F7A81B] text-[#0A2246] text-xs font-extrabold hover:bg-amber-400 transition">NAIA 홈 ↗</a>
-        <span class="ml-1 text-[10px] font-medium text-slate-200/95 select-none whitespace-nowrap">version 10.0.0</span>
+        <span class="ml-1 text-[10px] font-medium text-slate-200/95 select-none whitespace-nowrap">version 10.0.2</span>
       </div>
     </div>
   </header>
@@ -58,7 +58,7 @@
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
           <!-- Left: MP3/MP4 + Multi-Image -->
           <div class="lg:col-span-5 space-y-3">
-            <!-- Audio Source Selector: Upload Existing MP3/MP4 OR Built-in Free BGM Generator (v10.0.0) -->
+            <!-- Audio Source Selector: Upload Existing MP3/MP4 OR Built-in Free BGM Generator (v10.0.2) -->
             <div class="space-y-2">
               <div class="flex items-center gap-1.5 p-1 rounded-xl bg-slate-950/90 border border-slate-800 text-[11px]">
                 <button type="button" id="audioSourceTabUpload" onclick="switchAudioSourceTab('upload')" class="flex-1 px-2.5 py-1.5 rounded-lg bg-[#1D63DC] text-white font-extrabold transition whitespace-nowrap">📂 기존 MP3/MP4 불러오기</button>
@@ -91,7 +91,7 @@
                   <button type="button" onclick="recommendBgmFromLyrics()" title="입력된 자막(가사·내레이션)의 키워드를 분석해 어울리는 분위기와 템포(BPM)를 자동 추천합니다." class="px-2 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/50 text-amber-200 text-[10px] font-extrabold transition">✨ 자막으로 분위기 자동 추천</button>
                 </div>
 
-                <!-- Mode Toggle: Auto BGM vs Vocal Song (v10.0.0) -->
+                <!-- Mode Toggle: Auto BGM vs Vocal Song (v10.0.2) -->
                 <div class="flex items-center gap-1 p-1 rounded-lg bg-slate-900/90 border border-slate-700/80 text-[10px]">
                   <button type="button" id="bgmModeInstBtn" onclick="setAutoBgmCreationMode('bgm')" class="flex-1 px-2 py-1.5 rounded-md bg-fuchsia-600 text-white font-extrabold transition whitespace-nowrap">🎹 자동 BGM (연주만)</button>
                   <button type="button" id="bgmModeVocalBtn" onclick="setAutoBgmCreationMode('vocal')" title="노래(보컬) 제작 모드: 별도 [음악 스타일] 입력창이 열리며 [ ] 메타태그를 구조 참조문으로 인식합니다." class="flex-1 px-2 py-1.5 rounded-md bg-transparent hover:bg-slate-800 text-amber-200 font-extrabold transition whitespace-nowrap">🎤 노래(Vocal) 만들기</button>
@@ -516,7 +516,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex flex-wrap items-center gap-2">
             <span class="text-xs font-extrabold text-fuchsia-300">🎙️ 자막 → TTS 음성 나레이션 · BGM/TTS 믹싱 · MP4 합성</span>
-            <span class="px-2 py-0.5 rounded-full bg-fuchsia-950/80 border border-fuchsia-500/40 text-[10px] font-bold text-fuchsia-200">version 10.0.0</span>
+            <span class="px-2 py-0.5 rounded-full bg-fuchsia-950/80 border border-fuchsia-500/40 text-[10px] font-bold text-fuchsia-200">version 10.0.2</span>
           </div>
           <span id="ttsStatusLabel" class="text-[11px] font-bold text-slate-400">대기 중</span>
         </div>
@@ -1972,7 +1972,7 @@
           body: JSON.stringify({
             name: fileName,
             parents: [dateFolderId],
-            description: `NAIA lyric-sync v10.0.0 MP4 | ID: ${getCurrentOwnerId()}`
+            description: `NAIA lyric-sync v10.0.2 MP4 | ID: ${getCurrentOwnerId()}`
           })
         });
         if (!initRes.ok) {
@@ -3133,7 +3133,7 @@
 
       const manifest = {
         format: 'naia-lyric-sync-project',
-        version: '10.0.0',
+        version: '10.0.2',
         ownerId: getCurrentOwnerId(),
         projectTitle: title,
         dateKey: fmtDateOnly(now),
@@ -3403,7 +3403,7 @@
         const metadata = {
           name: fileName,
           parents: [dateFolderId],
-          description: `NAIA lyric-sync v10.0.0 project | ID: ${getCurrentOwnerId()}`
+          description: `NAIA lyric-sync v10.0.2 project | ID: ${getCurrentOwnerId()}`
         };
         const form = new FormData();
         form.append('metadata', new Blob([JSON.stringify(metadata)], { type: 'application/json' }));
@@ -5134,7 +5134,7 @@
     applyMixerVolumes();
   </script>
 
-<!-- Floating Right-Side Interactive MV Editing Manual (v10.0.0) -->
+<!-- Floating Right-Side Interactive MV Editing Manual (v10.0.2) -->
 <style>
   @keyframes naiaSpotPulse {
     0%   { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.85), 0 0 24px rgba(56, 189, 248, 0.55); outline: 3px solid rgba(56, 189, 248, 0.95); outline-offset: 4px; }
@@ -5168,7 +5168,7 @@
       <div class="min-w-0">
         <div class="flex items-center gap-1.5 flex-wrap">
           <span class="text-xs font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-sky-200 to-fuchsia-300">뮤직비디오 편집 매뉴얼</span>
-          <span class="px-1.5 py-0.5 rounded-full bg-fuchsia-950/90 border border-fuchsia-400/50 text-[9px] font-extrabold text-fuchsia-200 font-mono">v10.0.0</span>
+          <span class="px-1.5 py-0.5 rounded-full bg-fuchsia-950/90 border border-fuchsia-400/50 text-[9px] font-extrabold text-fuchsia-200 font-mono">v10.0.2</span>
         </div>
         <div class="text-[10px] text-slate-400">순서대로 클릭하면 해당 위치로 바로 이동</div>
       </div>
@@ -5342,7 +5342,7 @@
 
 
 <script>
-  // ===== Built-in Zero-Cost Web Audio BGM Generator (v10.0.0) =====
+  // ===== Built-in Zero-Cost Web Audio BGM Generator (v10.0.2) =====
   let _autoBgmSeed = 1;
   let _lastGeneratedBgmBlob = null;
   let _lastGeneratedBgmName = '';
