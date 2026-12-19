@@ -542,7 +542,7 @@
         <button id="btnThemeToggle" class="hidden p-1 px-2 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs border border-slate-700" title="다크/라이트 테마 전환">
           <i class="fa-solid fa-moon" id="themeIcon"></i>
         </button>
-        <span class="ml-1 text-[10px] font-medium text-slate-200/95 select-none whitespace-nowrap">version 10.0.0</span>
+        <span class="ml-1 text-[10px] font-medium text-slate-200/95 select-none whitespace-nowrap">version 10.0.2</span>
       </div>
     </div>
   </aside>
@@ -591,23 +591,15 @@
 
           <!-- 2. [AI기획특집] -->
           <div class="relative group">
-            <button onclick="navigateMenuDriven('trends', 'all')" class="top-nav-item px-2.5 py-2 rounded-xl hover:bg-white/15 hover:text-amber-300 transition flex items-center gap-1" data-nav="trends">
+            <button onclick="showWakeupPage('special', event)" class="top-nav-item px-2.5 py-2 rounded-xl hover:bg-white/15 hover:text-amber-300 transition flex items-center gap-1" data-nav="trends">
               <span>AI기획특집</span>
               <i class="fa-solid fa-chevron-down text-[9px] text-slate-400 group-hover:rotate-180 transition"></i>
             </button>
-            <div class="invisible opacity-0 group-hover:visible group-hover:opacity-100 transition-all duration-150 absolute left-0 mt-1 min-w-[290px] w-max max-w-[400px] rounded-2xl bg-white border border-slate-200 shadow-2xl text-slate-800 py-2 px-2 z-50 space-y-1">
-              <div class="px-3 py-1 text-[10px] font-extrabold text-amber-400 uppercase tracking-wider border-b border-slate-200 mb-1">AI SPECIAL SERIES</div>
-              <button onclick="navigateMenuDriven('trends', 'AI트랜드')" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-amber-500/15 text-slate-700 hover:text-amber-700 hover:bg-amber-50 text-xs font-medium transition text-left">
-                <i class="fa-solid fa-bolt text-amber-400 w-4 text-center"></i> <span>AI트랜드</span>
-              </button>
-              <button onclick="navigateMenuDriven('trends', 'AI신기술동향')" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-amber-500/15 text-slate-700 hover:text-amber-700 hover:bg-amber-50 text-xs font-medium transition text-left">
-                <i class="fa-solid fa-microchip text-cyan-400 w-4 text-center"></i> <span>AI신기술동향</span>
-              </button>
-              <div class="border-t border-slate-200 pt-1 mt-1">
-                <a href="#sec-media" onclick="showWakeupPage('special', event)" class="flex items-center gap-2 px-3 py-1.5 rounded-lg hover:bg-white/15 text-[11px] text-amber-300 font-semibold">
-                  <i class="fa-solid fa-newspaper"></i> 웨이크업뉴스 기획특집 10선
-                </a>
-              </div>
+            <div class="invisible opacity-0 group-hover:visible group-hover:opacity-100 transition-all duration-150 absolute left-0 mt-1 min-w-[260px] w-max max-w-[360px] rounded-2xl bg-white border border-slate-200 shadow-2xl text-slate-800 py-2 px-2 z-50 space-y-1">
+              <div class="px-3 py-1 text-[10px] font-extrabold text-amber-500 uppercase tracking-wider border-b border-slate-200 mb-1">AI SPECIAL SERIES</div>
+              <a href="#sec-media" onclick="showWakeupPage('special', event)" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-amber-50 text-slate-800 hover:text-amber-700 text-xs font-bold transition text-left">
+                <i class="fa-solid fa-newspaper text-amber-500 w-4 text-center"></i> <span>웨이크업뉴스 AI퍼스트 10선</span>
+              </a>
             </div>
           </div>
 
@@ -937,8 +929,7 @@
                 <span class="text-[10px] text-slate-400">전체보기 →</span>
               </div>
               <div class="flex flex-wrap gap-1.5 pt-1">
-                <button onclick="navigateMenuDriven('trends', 'AI트랜드')" class="px-2.5 py-1 rounded-lg bg-slate-950 hover:bg-amber-500/20 border border-slate-700 text-[11px] text-slate-200">· AI트랜드</button>
-                <button onclick="navigateMenuDriven('trends', 'AI신기술동향')" class="px-2.5 py-1 rounded-lg bg-slate-950 hover:bg-amber-500/20 border border-slate-700 text-[11px] text-slate-200">· AI신기술동향</button>
+                <button onclick="showWakeupPage('special', event); toggleMobileMenu(false);" class="px-2.5 py-1 rounded-lg bg-slate-950 hover:bg-amber-500/20 border border-slate-700 text-[11px] text-amber-300 font-semibold">· 웨이크업뉴스 AI퍼스트 10선</button>
               </div>
             </div>
 
@@ -1554,7 +1545,7 @@
           </p>
         </div>
 
-        <!-- 1. 기획특집 [AI퍼스트 & AI 브라우저] (최근 10편) -->
+        <!-- 1. 웨이크업뉴스 AI퍼스트 10선 (최근 10편) -->
         <div class="space-y-6 bg-slate-900/40 p-6 sm:p-8 rounded-3xl border border-amber-500/20 shadow-xl">
           <div class="flex items-center justify-between flex-wrap gap-2 border-b border-slate-800 pb-4">
             <div class="flex items-center gap-3">
@@ -1578,7 +1569,7 @@
           <div class="pt-1">
             <button id="btnToggleSpecial" onclick="toggleMoreSection('special')" class="w-full py-3.5 px-4 rounded-2xl border border-amber-500/40 bg-gradient-to-r from-amber-500/10 via-amber-500/20 to-amber-500/10 hover:from-amber-500/20 hover:to-amber-500/30 text-amber-300 font-extrabold text-xs sm:text-sm transition flex items-center justify-center gap-3 shadow-lg shadow-amber-500/5 group">
               <i class="fa-solid fa-ellipsis text-amber-400"></i>
-              <span id="lblToggleSpecial">..... more (기획특집 최근 연재 10편 보기) .....</span>
+              <span id="lblToggleSpecial">..... 펼치기 (웨이크업뉴스 AI퍼스트 10선 보기) .....</span>
               <i id="icoToggleSpecial" class="fa-solid fa-chevron-down group-hover:translate-y-0.5 transition"></i>
             </button>
           </div>
@@ -1934,19 +1925,19 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
           </div>
 
           <!-- Tier 4: 7-step Workflow -->
-          <div class="p-4 rounded-xl bg-gradient-to-r from-blue-950/40 via-slate-900/90 to-cyan-950/40 border border-cyan-500/30 space-y-3">
+          <div class="p-4 rounded-xl border space-y-3" style="background: linear-gradient(90deg, rgba(239,246,255,0.95) 0%, rgba(248,250,252,0.98) 50%, rgba(236,254,255,0.95) 100%); border-color: rgba(59,130,246,0.35);">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="text-xs font-extrabold text-cyan-300"><i class="fa-solid fa-gear mr-1"></i> 한빛 중심 업무자동화 프로세스 (7단계)</span>
-              <span class="text-[11px] italic text-slate-300">“지시는 지식이 되고, 지식은 콘텐츠가 되고, 콘텐츠는 자산이 된다.”</span>
+              <span class="text-xs font-extrabold" style="color: #1d4ed8;"><i class="fa-solid fa-gear mr-1"></i> 한빛 중심 업무자동화 프로세스 (7단계)</span>
+              <span class="text-[11px] italic font-medium" style="color: #334155;">“지시는 지식이 되고, 지식은 콘텐츠가 되고, 콘텐츠는 자산이 된다.”</span>
             </div>
             <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2 text-center text-[11px]">
-              <div class="p-2 rounded-lg bg-slate-950/80 border border-slate-800"><div class="font-bold text-cyan-300">01 지시 접수</div><div class="text-slate-400 text-[10px]">대표 → 한빛</div></div>
-              <div class="p-2 rounded-lg bg-slate-950/80 border border-slate-800"><div class="font-bold text-white">02 원문 기록</div><div class="text-slate-400 text-[10px]">지식자산 저장</div></div>
-              <div class="p-2 rounded-lg bg-slate-950/80 border border-slate-800"><div class="font-bold text-white">03 분석·배정</div><div class="text-slate-400 text-[10px]">에이전트 지정</div></div>
-              <div class="p-2 rounded-lg bg-slate-950/80 border border-slate-800"><div class="font-bold text-white">04 업무 수행</div><div class="text-slate-400 text-[10px]">콘텐츠 제작·개발</div></div>
-              <div class="p-2 rounded-lg bg-slate-950/80 border border-slate-800"><div class="font-bold text-white">05 품질 검증</div><div class="text-slate-400 text-[10px]">내용·파일·링크</div></div>
-              <div class="p-2 rounded-lg bg-slate-950/80 border border-slate-800"><div class="font-bold text-white">06 승인·실행</div><div class="text-slate-400 text-[10px]">게시·발송·운영</div></div>
-              <div class="p-2 rounded-lg bg-slate-950/80 border border-slate-800"><div class="font-bold text-emerald-300">07 보고·자산화</div><div class="text-slate-400 text-[10px]">이력·성과·개선</div></div>
+              <div class="p-2.5 rounded-lg shadow-sm" style="background: rgba(255,255,255,0.95); border: 1.5px solid rgba(37,99,235,0.35);"><div class="font-extrabold" style="color: #1d4ed8;">01 지시 접수</div><div class="text-[10px] mt-0.5 font-medium" style="color: #334155;">대표 → 한빛</div></div>
+              <div class="p-2.5 rounded-lg shadow-sm" style="background: rgba(255,255,255,0.95); border: 1px solid rgba(148,163,184,0.45);"><div class="font-extrabold" style="color: #0f172a;">02 원문 기록</div><div class="text-[10px] mt-0.5 font-medium" style="color: #475569;">지식자산 저장</div></div>
+              <div class="p-2.5 rounded-lg shadow-sm" style="background: rgba(255,255,255,0.95); border: 1px solid rgba(148,163,184,0.45);"><div class="font-extrabold" style="color: #0f172a;">03 분석·배정</div><div class="text-[10px] mt-0.5 font-medium" style="color: #475569;">에이전트 지정</div></div>
+              <div class="p-2.5 rounded-lg shadow-sm" style="background: rgba(255,255,255,0.95); border: 1px solid rgba(148,163,184,0.45);"><div class="font-extrabold" style="color: #0f172a;">04 업무 수행</div><div class="text-[10px] mt-0.5 font-medium" style="color: #475569;">콘텐츠 제작·개발</div></div>
+              <div class="p-2.5 rounded-lg shadow-sm" style="background: rgba(255,255,255,0.95); border: 1px solid rgba(148,163,184,0.45);"><div class="font-extrabold" style="color: #0f172a;">05 품질 검증</div><div class="text-[10px] mt-0.5 font-medium" style="color: #475569;">내용·파일·링크</div></div>
+              <div class="p-2.5 rounded-lg shadow-sm" style="background: rgba(255,255,255,0.95); border: 1px solid rgba(148,163,184,0.45);"><div class="font-extrabold" style="color: #0f172a;">06 승인·실행</div><div class="text-[10px] mt-0.5 font-medium" style="color: #475569;">게시·발송·운영</div></div>
+              <div class="p-2.5 rounded-lg shadow-sm" style="background: rgba(255,255,255,0.95); border: 1.5px solid rgba(5,150,105,0.35);"><div class="font-extrabold" style="color: #047857;">07 보고·자산화</div><div class="text-[10px] mt-0.5 font-medium" style="color: #334155;">이력·성과·개선</div></div>
             </div>
           </div>
         </div>
@@ -4213,7 +4204,7 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
 
     const SUB_CATEGORIES_MAP = {
       about: ['CEO 인사말', '회사 조직도', 'CI 로고 소개', '미래 비전', '3개년 사업 성장 목표'],
-      trends: ['AI트랜드', 'AI신기술동향'],
+      trends: ['웨이크업뉴스 AI퍼스트 10선'],
       edu: ['AI교육 설계 및 강의', 'AI컨설팅', 'AI교육진행중', 'AI교육실습', 'AI앱모음'],
       media: ['AI 도서출판 컨설팅', '만화와 노래로 배우는 노자의 도덕경', 'AI eBook Player · 나만의 PDF 리더기'],
       music: ['AI영상 제작', '동북아공동체재단', 'AI 작사·작곡·뮤직비디오 제작', 'AI 뮤직카페', '인류의 영혼을 담은 전 세계 전통음악'],
@@ -4928,8 +4919,8 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
         desc: '연구소 브랜드 아이덴티티 및 대표이사 나인빛 + 5인 AI(한빛·글빛·예빛·새빛·온빛) V2.0 슬림 조직 체계를 안내합니다.'
       },
       trends: {
-        title: '[AI기획특집] AI트랜드 · AI신기술동향',
-        desc: '챗봇을 넘어선 AI 워커(Worker), 업무 설계 패러다임, AI 브라우저 전쟁 및 환각 검증 체계를 다룹니다.'
+        title: '[AI기획특집] 웨이크업뉴스 AI퍼스트 10선',
+        desc: '웨이크업뉴스 기획특집 중 나인빛·고구환 기자가 작성한 최신 AI퍼스트 기사 10편을 날짜순(신규 등록 시 10번째 자동 교체)으로 제공합니다.'
       },
       edu: {
         title: '[AI교육·컨설팅] AI교육 설계 및 강의 · AI컨설팅 · AI교육진행중 · AI교육실습 · AI앱모음',
@@ -6327,8 +6318,67 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
 
     
     // ===== WAKEUP NEWS SPECIAL & LITERATURE 20 ARTICLES (GO KU-HWAN / NINEBEAT) =====
-    const SPECIAL_ARTICLES_10 = [{"title": "[AI퍼스트] ChatGPT Chat과 Work의 차이, 대화형 AI에서 실행형 에이전트로 업무 혁신", "author": "고구환 기자", "date": "2026.10.29", "url": "https://www.wakeupnews.co.kr/news/articleView.html?idxno=2027", "summary": ["단순 질의응답 중심의 대화형 AI(Chat)를 넘어 실제 업무 도구를 연동해 과업을 완결하는 실행형(Work) 에이전트 패러다임을 비교 분석합니다.", "ChatGPT Work 활용법과 Codex와의 구조적 차이, 기업 내 보안 및 사용량 통제 방안을 구체적으로 제시합니다.", "자료에 없는 수치를 임의로 추정하지 않고 검증 기준을 세워 기업 생산성을 안전하게 극대화하는 전략을 다룹니다."]}, {"title": "[AI퍼스트] 봇(Bot)의 시대가 다시 온다(3) AI에게 내 일을 맡겨라", "author": "고구환 기자", "date": "2026.10.28", "url": "https://www.wakeupnews.co.kr/news/articleView.html?idxno=2015", "summary": ["반복 데이터 처리와 대량 자료 조사는 AI 워커에게 맡기고, 인간은 목표 설정과 최종 판단·검증에 집중하는 AI퍼스트 업무 방식을 제안합니다.", "챗봇에게 질문하는 시대를 지나 AI에게 목표를 전달하고 결과를 책임 있게 관리·평가하는 역량의 중요성을 강조합니다.", "작은 업무 자동화에서 시작해 여러 AI 워커를 연결하는 새로운 디지털 조직 설계 전략을 제시합니다."]}, {"title": "[AI퍼스트] 봇(Bot)의 시대가 다시 온다(2) 챗봇 다음은 AI 워커다", "author": "고구환 기자", "date": "2026.10.26", "url": "https://www.wakeupnews.co.kr/news/articleView.html?idxno=2014", "summary": ["대답만 하는 AI 봇에서 스스로 판단하고 행동하는 AI 에이전트·AI 워커로 진화하는 디지털 노동의 미래를 조망합니다.", "단순 문답형 자동화의 한계를 극복하고 실제 업무 프로세스를 수행하는 워커 아키텍처의 변화를 짚어봅니다.", "기업과 실무자가 변화하는 디지털 노동 환경에 맞춰 직무 역량을 재구성해야 할 방향을 제시합니다."]}, {"title": "[AI퍼스트] 봇(Bot)의 시대가 다시 온다(1) 챗봇을 넘어 AI 워커로 진화하는 봇의 역사와 미래", "author": "고구환 기자", "date": "2026.10.22", "url": "https://www.wakeupnews.co.kr/news/articleView.html?idxno=2013", "summary": ["사람이 하던 반복 업무를 대신해 온 소프트웨어 '봇(Bot)'의 기원과 발전 과정을 역사적으로 짚어봅니다.", "규칙 기반 챗봇이 생성형 AI와 결합해 자율적으로 도구를 다루는 AI 에이전트와 AI 워커로 도약하는 전환점을 설명합니다.", "봇 전성시대에 맞춰 개인과 조직이 AI를 동료로 활용하기 위한 기초 프레임워크를 안내합니다."]}, {"title": "[AI퍼스트] AI 브라우저 전쟁 시작됐다(3) AI가 브라우저를 사용하는 시대", "author": "고구환 기자", "date": "2026.10.19", "url": "https://www.wakeupnews.co.kr/news/articleView.html?idxno=2012", "summary": ["연결과 검색을 넘어 AI가 웹 브라우저 위에서 직접 행동하며 업무를 처리하는 브라우저 운영체제 혁신을 분석합니다.", "Aside와 Comet을 중심으로 AI에게 어디까지 권한을 부여하고 결과를 어떻게 검증할 것인지 기준 수립의 중요성을 다룹니다.", "매일 사용하는 브라우저에서 시작되는 AI 업무 자동화와 실무 경쟁력 확보 방안을 제시합니다."]}, {"title": "[AI퍼스트] AI 브라우저 전쟁 시작됐다(2) Aside vs Comet, 무엇이 다른가", "author": "고구환 기자", "date": "2026.10.18", "url": "https://www.wakeupnews.co.kr/news/articleView.html?idxno=2011", "summary": ["AI 검색과 리서치에 강점을 가진 Comet과 실제 웹 업무 실행에 집중하는 Aside의 핵심 기능을 전격 비교합니다.", "두 브라우저의 작업 처리 방식, 장단점, 가격 및 실무 적용 시나리오를 객관적인 기준으로 정리합니다.", "사용 목적에 따라 리서치용 도구와 실행형 에이전트 브라우저를 구분해 선택하는 실전 가이드를 제공합니다."]}, {"title": "[AI퍼스트] AI 브라우저 전쟁 시작됐다(1) Aside와 Comet 무엇이 다른가?", "author": "고구환 기자", "date": "2026.10.14", "url": "https://www.wakeupnews.co.kr/news/articleView.html?idxno=2006", "summary": ["Perplexity가 선보인 AI 브라우저 Comet과 워킹 에이전트 시대에 맞춘 Aside Browser의 등장을 집중 조명합니다.", "로그인된 웹사이트에서 자료를 찾고 문서와 스프레드시트까지 직접 처리하는 에이전트형 브라우저의 작동 원리를 소개합니다.", "한국계 창업자들이 샌프란시스코에 설립한 Aside Computer의 혁신성과 웹 인터페이스의 변화를 짚어봅니다."]}, {"title": "[AI퍼스트] 100% AI 영화 스틸레이: 대한민국 최초 장편 AI 영화 선언", "author": "고구환 기자", "date": "2026.09.11", "url": "https://www.wakeupnews.co.kr/news/articleView.html?idxno=1911", "summary": ["전통적인 3D CG 도움 없이 순수 AI 도구만으로 제작해 CGV 용산아이파크몰 시사회를 연 장편 AI 영화 '스틸레이'를 조명합니다.", "상영 시간 90분을 위해 13,000컷을 정교하게 다듬어낸 AI 프로덕션 공정과 여성 제작진의 리더십을 소개합니다.", "인공지능이 영화 산업의 제작 문법과 창작 패러다임을 어떻게 전환하고 있는지 실증 사례로 보여줍니다."]}, {"title": "[AI퍼스트] 인공지능 시대의 새로운 화폐 토큰(TOKEN)이 만드는 부의 미래", "author": "고구환 기자", "date": "2026.07.12", "url": "https://www.wakeupnews.co.kr/news/articleView.html?idxno=1675", "summary": ["AI 데이터센터에서 생산되는 디지털 레고 블록 '토큰(Token)'이 새로운 경제 화폐로 부상하는 구조를 분석합니다.", "적은 토큰으로 고품질 결과를 도출하는 토큰 최적화 역량이 기업의 생존과 수익성을 가르는 핵심 잣대임을 설명합니다.", "자체 토큰 생산 인프라와 데이터센터 확보가 곧 국가 경쟁력과 토큰 주권을 좌우하는 전략 자산임을 강조합니다."]}, {"title": "[AI퍼스트] AI G3 대한민국 도약의 골든타임: 소버린 AI 미래 전략", "author": "나인빛 기자", "date": "2026.03.12", "url": "https://www.wakeupnews.co.kr/news/articleView.html?idxno=1275", "summary": ["미국·중국 양강 구도를 넘어 대한민국이 AI G3로 도약하기 위한 국가적 골든타임과 전략 과제를 진단합니다.", "GPU 인프라 확충과 독자적 파운데이션 모델(소버린 AI) 확보가 산업 전반의 AX 대전환에 미치는 파급력을 분석합니다.", "한국의 제조·IT 역량에 에이전트 기술을 결합해 제2의 한강의 기적을 일구기 위한 민관 협력 방향을 제시합니다."]}];
+    const SPECIAL_ARTICLES_10 = [{"title": "[AI퍼스트] 대화하는 챗봇에서 행동하는 비서로, 메타 뮤즈가 여는 자율형 AI 에이전트 시대", "author": "고구환 기자", "date": "2026.12.08", "url": "https://www.wakeupnews.co.kr/news/articleView.html?idxno=2195", "summary": ["전용 보안 가상 머신(Muse Secure VM)에서 브라우저를 직접 조작해 예약·구매·문서 작업을 수행하는 메타 뮤즈의 작동 원리와 글로벌 출시 현황을 분석합니다.", "피클(Pickle), 그록봇(Grok Bot), 오픈AI 닷츠(Dots), 구글 제미나이, 헤르메스 에이전트 등 5대 경쟁 플랫폼과의 핵심 차별점을 명확히 비교합니다.", "무료(Muse Spark 1.3)와 유료 파워·맥시멈(Muse Wonder) 요금제의 추론 성능 및 실제 업무 위임 범위 차이를 정리했습니다."]}, {"title": "[AI퍼스트] 전화와 예약까지 대신하는 '피클 AI', PC 활용 해법부터 명암까지", "author": "고구환 기자", "date": "2026.11.16", "url": "https://www.wakeupnews.co.kr/news/articleView.html?idxno=2110", "summary": ["원격 브라우저 조작과 AI 음성 전화 예약까지 대신 처리하는 생활 밀착형 AI 에이전트 '피클 AI'의 실전 활용법을 소개합니다.", "모바일 중심 환경에서 PC·업무 워크플로우와 연동하는 구체적인 해법과 타 에이전트 대비 차별점을 다룹니다.", "개인정보 보호, 오작동 리스크 및 인간의 최종 승인 기준 등 도입 시 반드시 점검해야 할 명암을 함께 짚었습니다."]}, {"title": "[AI퍼스트] ChatGPT Chat과 Work의 차이, 대화형 AI에서 실행형 에이전트로 업무 혁신", "author": "고구환 기자", "date": "2026.10.29", "url": "https://www.wakeupnews.co.kr/news/articleView.html?idxno=2027", "summary": ["단순 질의응답 중심의 대화형 AI(Chat)를 넘어 실제 업무 도구를 연동해 과업을 완결하는 실행형(Work) 에이전트 패러다임을 비교 분석합니다.", "ChatGPT Work 활용법과 Codex와의 구조적 차이, 기업 내 보안 및 사용량 통제 방안을 구체적으로 제시합니다.", "자료에 없는 수치를 임의로 추정하지 않고 검증 기준을 세워 기업 생산성을 안전하게 극대화하는 전략을 다룹니다."]}, {"title": "[AI퍼스트] 봇(Bot)의 시대가 다시 온다(3) AI에게 내 일을 맡겨라", "author": "고구환 기자", "date": "2026.10.28", "url": "https://www.wakeupnews.co.kr/news/articleView.html?idxno=2015", "summary": ["AI퍼스트는 모든 일을 무작정 맡기는 것이 아니라 AI가 잘하는 일을 먼저 위임하고 인간이 강점 영역에 집중하는 접근입니다.", "반복 데이터 정리·초안 작성·일정 관리 등을 자율형 봇에게 맡겨 실무 시간을 획기적으로 줄이는 사례를 소개합니다.", "1인 기업과 연구소 운영에 즉시 적용 가능한 업무 위임 원칙과 최종 검수 체계를 정리했습니다."]}, {"title": "[AI퍼스트] 봇(Bot)의 시대가 다시 온다(2) 챗봇 다음은 AI 워커다", "author": "고구환 기자", "date": "2026.10.26", "url": "https://www.wakeupnews.co.kr/news/articleView.html?idxno=2014", "summary": ["말만 주고받는 수동적 챗봇 단계를 지나 목표를 부여하면 스스로 절차를 밟아 결과를 내는 AI 워커의 등장을 조명합니다.", "조직 내 반복 행정·리서치·콘텐츠 제작 워크플로우에서 AI 워커가 담당할 역할 분담 모델을 제시합니다.", "인간 팀장과 AI 워커가 협업해 품질과 속도를 동시에 높이는 실전 운영 노하우를 담았습니다."]}, {"title": "[AI퍼스트] 봇(Bot)의 시대가 다시 온다(1) 챗봇을 넘어 AI 워커로 진화하는 봇의 역사와 미래", "author": "고구환 기자", "date": "2026.10.22", "url": "https://www.wakeupnews.co.kr/news/articleView.html?idxno=2013", "summary": ["초기 규칙 기반 챗봇부터 LLM 대화형 AI, 현재의 자율 실행형 에이전트(봇)로 이어지는 진화 과정을 한눈에 정리합니다.", "도구 호출·브라우저 제어·메모리 연결이 결합되며 봇 생태계가 급격히 팽창하는 배경을 짚었습니다.", "미래 일자리와 비즈니스 모델이 어떻게 재편될지 핵심 관전 포인트를 제시합니다."]}, {"title": "[AI퍼스트] AI 브라우저 전쟁 시작됐다(3) AI가 브라우저를 사용하는 시대", "author": "고구환 기자", "date": "2026.10.19", "url": "https://www.wakeupnews.co.kr/news/articleView.html?idxno=2012", "summary": ["사람이 직접 검색하고 클릭하던 웹 브라우저가 이제 AI 에이전트가 대신 탐색하고 실행하는 인터페이스로 전환되고 있습니다.", "다단계 리서치·폼 입력·정보 취합이 자동화되는 실전 브라우저 활용 시나리오를 분석합니다.", "차세대 웹 환경에서 보안·권한 통제와 생산성 극대화를 균형 있게 달성하는 방법을 다룹니다."]}, {"title": "[AI퍼스트] AI 브라우저 전쟁 시작됐다(2) Aside vs Comet, 무엇이 다른가", "author": "고구환 기자", "date": "2026.10.18", "url": "https://www.wakeupnews.co.kr/news/articleView.html?idxno=2011", "summary": ["대표적인 AI 네이티브 브라우저 Aside와 Comet의 핵심 아키텍처, 워크플로우 자동화 방식 및 UX 차이를 비교합니다.", "실무자 관점에서 어떤 목적과 환경에 각 브라우저가 더 적합한지 구체적인 선택 기준을 제시합니다.", "기존 확장 프로그램 방식과 네이티브 AI 브라우저 간의 생산성 격차를 실증 관점에서 살펴봅니다."]}, {"title": "[AI퍼스트] AI 브라우저 전쟁 시작됐다(1) Aside와 Comet 무엇이 다른가?", "author": "고구환 기자", "date": "2026.10.14", "url": "https://www.wakeupnews.co.kr/news/articleView.html?idxno=2006", "summary": ["글로벌 빅테크와 AI 스타트업이 동시에 뛰어든 차세대 AI 브라우저 시장 경쟁의 서막을 조명합니다.", "검색 엔진을 대체하는 답변형·실행형 브라우저의 핵심 개념과 Aside·Comet의 첫인상을 비교합니다.", "정보 탐색 비용을 줄이고 업무 흐름을 끊김 없이 연결하는 새로운 웹 패러다임을 전망합니다."]}, {"title": "[AI퍼스트] 대한민국 AI 경쟁력(1) Frontier AI 확보와 독파모의 시너지", "author": "나인빛·고구환 기자", "date": "2026.10.07", "url": "https://www.wakeupnews.co.kr/news/articleView.html?idxno=2010", "summary": ["독자 AI 파운데이션 모델(독파모) 2~3차 고도화 성과와 세계 최고 수준의 프론티어 AI 확보 간 선순환 시너지를 분석합니다.", "피지컬 AI 확산 시대에 전력·통신·금융·국방 인프라를 지키는 사이버안보 자립과 방어 AI의 중요성을 강조합니다.", "신약·신소재·반도체·핵융합 난제를 돌파하는 K-문샷 전략으로 AI 3강 도약 로드맵을 제시합니다."]}];
     const LIT_ARTICLES_10 = [{"title": "[만화로 배우는 천자문] 제33화 '아득한 대자연과 삶을 일구는 농사의 근본' (曠遠綿邈)", "author": "고구환 기자", "date": "2026.11.23", "url": "https://www.wakeupnews.co.kr/news/articleView.html?idxno=2148", "summary": ["태극사부와 민수·수빈이 광원면막(曠遠綿邈)과 암수요명(岩岫杳冥)을 통해 끝없이 펼쳐진 대자연의 신비를 탐험합니다.", "치본어농(治本於農)·무자가색(務玆稼穡)·숙재남무(俶載南畝) 구절을 통해 백성의 먹거리와 농사의 근본 가치를 배웁니다.", "봄에 씨앗을 심고 정성껏 가꾸어야 가을 열매를 거두듯, 모든 성취가 부지런한 준비와 땀방울에서 비롯됨을 일깨웁니다."]}, {"title": "[만화로 배우는 천자문] 제32화 '하늘에 올린 약속과 천하를 품은 대자연' (禪主云亭)", "author": "고구환 기자", "date": "2026.10.23", "url": "https://www.wakeupnews.co.kr/news/articleView.html?idxno=2041", "summary": ["태산 아래 운산과 정산에서 천하의 평화를 기원하던 선주운정(禪主云亭)의 엄숙한 의식과 책임감을 풀어냅니다.", "기러기 날아 넘는 국경 요새부터 드넓은 호수와 명산까지, 스무 글자 속에 담긴 대자연의 파노라마를 생생히 전합니다.", "웅장한 산과 바다 같은 호수를 본받아 공동체를 품는 넓은 마음과 리더의 책임을 되새깁니다."]}, {"title": "[만화로 배우는 천자문] 제31화 '드넓은 세상과 영원히 빛나는 이름' (宣威沙漠)", "author": "고구환 기자", "date": "2026.10.19", "url": "https://www.wakeupnews.co.kr/news/articleView.html?idxno=2040", "summary": ["선위사막(宣威沙漠)과 치예단청(馳譽丹靑)을 통해 공동체를 지키며 역사에 빛나는 이름을 남긴 영웅들의 발자취를 배웁니다.", "홍수를 다스려 아홉 고을을 나눈 우임금(九州禹跡)과 천하를 아우른 진나라(百郡秦并), 항산과 태산의 기상을 소개합니다.", "현장에서 발로 뛰는 헌신과 큰 중심을 품고 살아가는 태도의 중요성을 태극사부의 문답으로 풀어냅니다."]}, {"title": "[만화로 배우는 천자문] 제30화 '천하를 움직인 약속과 법의 힘' (踐土會盟)", "author": "고구환 기자", "date": "2026.10.15", "url": "https://www.wakeupnews.co.kr/news/articleView.html?idxno=2026", "summary": ["춘추전국시대의 치열한 패권 다툼 속에서 나라와 백성을 지키기 위해 맺었던 천토회맹(踐土會盟)의 의미를 살펴봅니다.", "사회 질서를 유지하는 약속의 무게와 법을 공정하게 다루는 지혜를 어린이와 청소년 눈높이에서 쉽게 설명합니다.", "신뢰와 원칙이 무너지지 않을 때 공동체가 평화롭게 번영할 수 있다는 고전의 교훈을 전합니다."]}, {"title": "[만화로 배우는 천자문] 제28화 '영웅과 지혜로운 보좌관들' (微旦孰營)", "author": "고구환 기자", "date": "2026.09.08", "url": "https://www.wakeupnews.co.kr/news/articleView.html?idxno=1906", "summary": ["미단숙영(微旦孰營) 구절을 중심으로 뛰어난 리더 곁에서 지혜롭게 돕는 훌륭한 조력자들의 역할을 조명합니다.", "혼자서는 세상을 바꿀 수 없으며, 쓰러진 친구를 돕고 지혜로운 조언을 경청하는 것이 진정한 리더십임을 강조합니다.", "서로의 다름을 존중하고 힘을 모을 때 위대한 성취가 가능하다는 협력의 가치를 들려줍니다."]}, {"title": "[만화로 배우는 천자문] 제27화 '역사를 빛낸 영웅들의 발자취' (策功茂實)", "author": "고구환 기자", "date": "2026.09.04", "url": "https://www.wakeupnews.co.kr/news/articleView.html?idxno=1885", "summary": ["나라가 어려울 때 지혜와 용기로 세상을 구한 공로를 돌에 새겨 기린 책공무실(策功茂實)의 뜻을 배웁니다.", "강태공과 이윤처럼 당장 눈에 띄지 않더라도 자신의 자리에서 실력을 기르며 때를 기다린 지혜로운 인물을 소개합니다.", "묵묵히 최선을 다해 알찬 열매를 맺는 성실함이 결국 역사의 빛나는 발자취가 됨을 일깨웁니다."]}, {"title": "[만화로 배우는 천자문] 제26화 '권력과 부귀영화의 풍경' (家給千兵)", "author": "고구환 기자", "date": "2026.08.16", "url": "https://www.wakeupnews.co.kr/news/articleView.html?idxno=1818", "summary": ["높은 벼슬아치들의 위풍당당한 행진과 풍요로운 생활을 그린 가급천병(家給千兵) 구절을 알기 쉽게 풀어냅니다.", "화려한 지위와 넉넉한 녹봉 뒤에는 반드시 나라와 백성을 바르게 다스려야 하는 막중한 책임감이 따름을 강조합니다.", "겉으로 드러난 부귀보다 그에 걸맞은 바른 행동과 품격이 진정한 어른의 모습임을 전합니다."]}, {"title": "[노래로 즐기는 한국음식] 설렁탕 이야기 – 뚝배기에 고인 하얀 세월의 노래", "author": "나인빛 기자", "date": "2026.05.30", "url": "https://www.wakeupnews.co.kr/news/articleView.html?idxno=1429", "summary": ["가마솥에서 밤새 고아낸 뽀얀 국물 속에 새벽 장꾼과 고단한 아버지들의 어깨를 다독이던 위로의 정서를 담아냅니다.", "조선 시대 임금과 백성이 같은 솥의 국물을 나누어 먹던 선농단(先農壇)에서 비롯된 평등과 상생의 미학을 조명합니다.", "양지·설깃살과 국수사리가 어우러진 뚝배기 한 그릇이 전하는 담백한 평안과 인생의 깊이를 노래와 함께 풀어냅니다."]}, {"title": "[노래로 즐기는 한국음식] 열한 번째 홍어찜 이야기 – 코끝을 찌르는 진한 인생의 맛", "author": "나인빛 기자", "date": "2025.11.04", "url": "https://www.wakeupnews.co.kr/news/articleView.html?idxno=726", "summary": ["처음엔 낯설지만 한 번 맛들이면 잊을 수 없는 삭힌 홍어찜의 강렬한 매력을 인생의 경험에 빗대어 풀어냅니다.", "남도 잔칫상에서 손님을 향한 최고의 예우로 대접하던 홍어삼합의 역사와 발효 음식 문화의 지혜를 소개합니다.", "톡 쏘는 향을 피하지 않고 받아들이는 태도 속에서 시련을 정면으로 마주하는 한국인의 기질과 미학을 전합니다."]}, {"title": "[노래로 즐기는 한국음식] 불고기 이야기 – 달콤하고 짭짤한 인연", "author": "나인빛 기자", "date": "2025.08.19", "url": "https://www.wakeupnews.co.kr/news/articleView.html?idxno=479", "summary": ["가족과 손님이 불판 앞에 둘러앉아 고기를 나누며 정을 잇는 한국적 환대와 소통의 음식, 불고기의 의미를 조명합니다.", "고려·조선 시대 궁중과 양반가에서 시작해 지역별 특색 있는 국민 음식으로 변주되어 온 불고기의 역사를 따라갑니다.", "간장·설탕·마늘·참기름이 어우러진 단짠의 조화처럼 솔직함과 배려가 공존하는 한국인의 인간관계를 노래합니다."]}];
+
+    
+    function extractWakeupIdx(url) {
+      const m = String(url || '').match(/idxno=(\d+)/);
+      return m ? m[1] : String(url || '').trim();
+    }
+
+    function normalizeWakeupDateNum(dateStr) {
+      const digits = String(dateStr || '').replace(/[^0-9]/g, '');
+      return digits.length >= 8 ? parseInt(digits.slice(0, 8), 10) : 0;
+    }
+
+    function getMergedSpecialArticles10() {
+      const merged = [];
+      const seen = new Set();
+
+      const pushIfValid = (item) => {
+        if (!item || !item.url) return;
+        const key = extractWakeupIdx(item.url);
+        if (!key || seen.has(key)) return;
+        const author = String(item.author || '');
+        if (!author.includes('나인빛') && !author.includes('고구환')) return;
+        seen.add(key);
+        merged.push(item);
+      };
+
+      // Merge newly synced CMS/RSS catalog items first (if any)
+      if (typeof catalog !== 'undefined' && Array.isArray(catalog)) {
+        catalog.forEach(c => {
+          if (!c) return;
+          const isTrend = c.category === 'trends' || String(c.title || '').includes('[AI퍼스트]');
+          if (!isTrend) return;
+          const metaStr = String(c.target || '') + ' ' + (Array.isArray(c.tags) ? c.tags.join(' ') : '');
+          if (!metaStr.includes('나인빛') && !metaStr.includes('고구환')) return;
+          const dMatch = String(c.target || '').match(/(\d{4}[.\-]\d{2}[.\-]\d{2})/);
+          const aMatch = metaStr.includes('나인빛') && metaStr.includes('고구환')
+            ? '나인빛·고구환 기자'
+            : (metaStr.includes('나인빛') ? '나인빛 기자' : '고구환 기자');
+          pushIfValid({
+            title: c.title,
+            author: aMatch,
+            date: dMatch ? dMatch[1].replace(/-/g, '.') : '',
+            url: c.link || c.url || '',
+            summary: Array.isArray(c.highlights) && c.highlights.length ? c.highlights.slice(0, 3) : [c.desc || '웨이크업뉴스 기획특집 연재 기사입니다.']
+          });
+        });
+      }
+
+      // Add baseline latest 10 articles
+      SPECIAL_ARTICLES_10.forEach(pushIfValid);
+
+      // Strictly sort newest date first, then keep only top 10 (10th oldest auto-drops on new article)
+      merged.sort((a, b) => {
+        const diff = normalizeWakeupDateNum(b.date) - normalizeWakeupDateNum(a.date);
+        if (diff !== 0) return diff;
+        return (parseInt(extractWakeupIdx(b.url), 10) || 0) - (parseInt(extractWakeupIdx(a.url), 10) || 0);
+      });
+      return merged.slice(0, 10);
+    }
 
     let isSpecialMoreOpen = false;
     let isLitMoreOpen = false;
@@ -6373,11 +6423,12 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
       const litFeatured = document.getElementById('featuredLitArticleContainer');
       const litMore = document.getElementById('gridMoreLit');
 
-      if (specFeatured && SPECIAL_ARTICLES_10.length > 0) {
-        specFeatured.innerHTML = buildWakeupCardHtml(SPECIAL_ARTICLES_10[0], 'amber', true);
+      const latestSpecial10 = getMergedSpecialArticles10();
+      if (specFeatured && latestSpecial10.length > 0) {
+        specFeatured.innerHTML = buildWakeupCardHtml(latestSpecial10[0], 'amber', true);
       }
-      if (specMore && SPECIAL_ARTICLES_10.length > 1) {
-        specMore.innerHTML = SPECIAL_ARTICLES_10.slice(1).map(a => buildWakeupCardHtml(a, 'amber', false)).join('');
+      if (specMore && latestSpecial10.length > 1) {
+        specMore.innerHTML = latestSpecial10.slice(1).map(a => buildWakeupCardHtml(a, 'amber', false)).join('');
       }
       if (litFeatured && LIT_ARTICLES_10.length > 0) {
         litFeatured.innerHTML = buildWakeupCardHtml(LIT_ARTICLES_10[0], 'purple', true);
@@ -6394,7 +6445,7 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
         const lbl = document.getElementById('lblToggleSpecial');
         const ico = document.getElementById('icoToggleSpecial');
         if (panel) panel.classList.toggle('hidden', !isSpecialMoreOpen);
-        if (lbl) lbl.textContent = isSpecialMoreOpen ? '..... 접기 (기획특집 10편 닫기) .....' : '..... more (기획특집 최근 연재 10편 보기) .....';
+        if (lbl) lbl.textContent = isSpecialMoreOpen ? '..... 접기 (기획특집 10편 닫기) .....' : '..... 펼치기 (웨이크업뉴스 AI퍼스트 10선 보기) .....';
         if (ico) ico.className = isSpecialMoreOpen ? 'fa-solid fa-chevron-up transition' : 'fa-solid fa-chevron-down transition';
       } else if (kind === 'lit') {
         isLitMoreOpen = !isLitMoreOpen;
@@ -7389,8 +7440,7 @@ function closeArticleModal() {
         { key: 'sec-growth', label: '3개년 사업 성장 목표', color: '#334155', access: 'public', url: '', isCustom: false, items: [] }
       ]},
       { key: 'trends', label: 'AI기획특집', color: '#ffffff', access: 'public', isCustom: false, subs: [
-        { key: 'AI트랜드', label: 'AI트랜드', color: '#334155', access: 'public', url: '', isCustom: false, items: [] },
-        { key: 'AI신기술동향', label: 'AI신기술동향', color: '#334155', access: 'public', url: '', isCustom: false, items: [] }
+        { key: '웨이크업뉴스 AI퍼스트 10선', label: '웨이크업뉴스 AI퍼스트 10선', color: '#334155', access: 'public', url: '#sec-media', isCustom: false, items: [] }
       ]},
       { key: 'edu', label: 'AI교육·컨설팅', color: '#ffffff', access: 'public', isCustom: false, subs: [
         { key: 'AI교육 설계 및 강의', label: 'AI교육 설계 및 강의', color: '#334155', access: 'public', url: '', isCustom: false, items: [] },
