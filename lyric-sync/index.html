@@ -38,7 +38,7 @@
         <button type="button" onclick="scrollToHistory()" title="현재 로그인 ID로 저장된 최근 프로젝트(최대 10건)와 Google 드라이브 백업 영역으로 이동합니다." class="px-3 py-1.5 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-600 text-cyan-300 text-xs font-bold transition">🕒 작업 히스토리 (<span id="historyCountBadge">0</span>)</button>
         <button type="button" onclick="loadSampleAutumnLetter()" title="처음 사용하시는 분을 위해 샘플 가사와 구성을 한 번에 불러와 바로 테스트해 볼 수 있습니다." class="px-3 py-1.5 rounded-full bg-indigo-600/80 hover:bg-indigo-500 text-white text-xs font-bold transition">🍂 가을 아침의 연애편지 샘플</button>
         <a href="https://www.naia.kr/" class="px-3.5 py-1.5 rounded-full bg-[#F7A81B] text-[#0A2246] text-xs font-extrabold hover:bg-amber-400 transition">NAIA 홈 ↗</a>
-        <span class="ml-1 text-[10px] font-medium text-slate-200/95 select-none whitespace-nowrap">version 9.0.0</span>
+        <span class="ml-1 text-[10px] font-medium text-slate-200/95 select-none whitespace-nowrap">version 9.0.1</span>
       </div>
     </div>
   </header>
@@ -58,7 +58,7 @@
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
           <!-- Left: MP3/MP4 + Multi-Image -->
           <div class="lg:col-span-5 space-y-3">
-            <!-- Audio Source Selector: Upload Existing MP3/MP4 OR Built-in Free BGM Generator (v9.0.0) -->
+            <!-- Audio Source Selector: Upload Existing MP3/MP4 OR Built-in Free BGM Generator (v9.0.1) -->
             <div class="space-y-2">
               <div class="flex items-center gap-1.5 p-1 rounded-xl bg-slate-950/90 border border-slate-800 text-[11px]">
                 <button type="button" id="audioSourceTabUpload" onclick="switchAudioSourceTab('upload')" class="flex-1 px-2.5 py-1.5 rounded-lg bg-[#1D63DC] text-white font-extrabold transition whitespace-nowrap">📂 기존 MP3/MP4 불러오기</button>
@@ -91,7 +91,7 @@
                   <button type="button" onclick="recommendBgmFromLyrics()" title="입력된 자막(가사·내레이션)의 키워드를 분석해 어울리는 분위기와 템포(BPM)를 자동 추천합니다." class="px-2 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/50 text-amber-200 text-[10px] font-extrabold transition">✨ 자막으로 분위기 자동 추천</button>
                 </div>
 
-                <!-- Mode Toggle: Auto BGM vs Vocal Song (v9.0.0) -->
+                <!-- Mode Toggle: Auto BGM vs Vocal Song (v9.0.1) -->
                 <div class="flex items-center gap-1 p-1 rounded-lg bg-slate-900/90 border border-slate-700/80 text-[10px]">
                   <button type="button" id="bgmModeInstBtn" onclick="setAutoBgmCreationMode('bgm')" class="flex-1 px-2 py-1.5 rounded-md bg-fuchsia-600 text-white font-extrabold transition whitespace-nowrap">🎹 자동 BGM (연주만)</button>
                   <button type="button" id="bgmModeVocalBtn" onclick="setAutoBgmCreationMode('vocal')" title="노래(보컬) 제작 모드: 별도 [음악 스타일] 입력창이 열리며 [ ] 메타태그를 구조 참조문으로 인식합니다." class="flex-1 px-2 py-1.5 rounded-md bg-transparent hover:bg-slate-800 text-amber-200 font-extrabold transition whitespace-nowrap">🎤 노래(Vocal) 만들기</button>
@@ -112,7 +112,21 @@
                     <button type="button" onclick="applyVocalStylePreset('Modern K-pop mid-tempo, clean synth pad, groovy bass, bright vocal, 102 BPM')" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200">K-팝 미디엄</button>
                     <button type="button" onclick="applyVocalStylePreset('Classic Korean trot fusion, expressive vocal, brass accents, emotional melody, 96 BPM')" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200">트로트 감성</button>
                   </div>
-                  <div class="text-[9px] text-slate-400 leading-snug">※ 자막의 <b>[Intro]·[Verse]·[Chorus]</b> 같은 <b>[ ]</b> 메타태그는 가사/자막·TTS에서 자동 제외되고 반주 강약 및 프롬프트 참조 태그로만 사용됩니다. (실제 AI 보컬 음성은 위 복사 버튼으로 Suno·Gemini에 붙여넣기 가능)</div>
+                  <div class="flex flex-wrap items-center gap-1 pt-0.5 text-[9px]">
+                    <button type="button" onclick="autoCompleteVocalMusicStyle(true)" title="성별(남성·여성·듀엣), 연령(20·30대), 장르(발라드·트로트 등), BPM, 악기 중 빠진 항목을 가사·[ ] 태그 기준으로 자동 완성합니다." class="px-2 py-0.5 rounded bg-emerald-600/80 hover:bg-emerald-500 text-white font-extrabold transition">✨ 누락 스타일 자동 완성 (성별·연령·장르·BPM·악기)</button>
+                    <select id="vocalGenderOverrideSelect" title="스타일 창에 성별이 없을 때 사용할 기본 보컬 구성" class="px-1.5 py-0.5 rounded bg-slate-900 border border-slate-700 text-amber-200 font-bold">
+                      <option value="auto">자동 감지 (가사 [ ] 태그)</option>
+                      <option value="male">남성 보컬</option>
+                      <option value="female">여성 보컬</option>
+                      <option value="duet">남녀 듀엣 (Duet)</option>
+                    </select>
+                    <select id="vocalAgeOverrideSelect" title="스타일 창에 연령대가 없을 때 사용할 보컬 연령" class="px-1.5 py-0.5 rounded bg-slate-900 border border-slate-700 text-cyan-200 font-bold">
+                      <option value="20s">20대</option>
+                      <option value="30s" selected>30대</option>
+                      <option value="40s">40대</option>
+                    </select>
+                  </div>
+                  <div class="text-[9px] text-amber-200/85 leading-snug">※ <b>안내:</b> 브라우저 자체 엔진은 <b>반주 + 보컬 가이드(내레이션)</b>를 생성합니다. 실제 가수가 멜로디로 노래하는 음원(Suno급)은 위 <b>[📋 Suno/Gemini 프롬프트 복사]</b>로 생성한 MP3를 불러오시면 가장 자연스럽습니다.</div>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -167,12 +181,18 @@
                   </div>
                 </div>
 
-                <div class="flex flex-wrap items-center gap-1.5 pt-1">
-                  <button type="button" id="generateAutoBgmBtn" onclick="generateAndApplyAutoBgm(false)" class="flex-1 min-w-[150px] px-3 py-2 rounded-lg bg-gradient-to-r from-fuchsia-600 via-indigo-600 to-cyan-600 hover:opacity-95 disabled:opacity-60 text-white text-[11px] font-extrabold shadow transition">🎹 BGM 생성 &amp; 바로 적용</button>
-                  <button type="button" id="previewAutoBgmBtn" onclick="toggleAutoBgmPreview()" disabled title="생성한 배경음악을 바로 들어봅니다. 마음에 안 들면 오른쪽 [재생성]을 누르세요." class="px-2.5 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 disabled:opacity-45 disabled:cursor-not-allowed text-white text-[11px] font-bold transition whitespace-nowrap">▶ 미리듣기</button>
-                  <button type="button" onclick="generateAndApplyAutoBgm(true)" title="마음에 들지 않을 때 다른 코드·멜로디 변주로 새로 생성해 적용합니다." class="px-2.5 py-2 rounded-lg bg-amber-600/85 hover:bg-amber-500 text-white text-[11px] font-bold transition whitespace-nowrap">🎲 재생성</button>
-                  <button type="button" id="downloadAutoBgmBtn" onclick="downloadLastGeneratedBgm()" class="hidden px-2.5 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-[11px] font-bold transition whitespace-nowrap">📥 WAV 저장</button>
-                  <button type="button" id="downloadAutoBgmMp3Btn" onclick="downloadLastGeneratedBgmMp3()" class="hidden px-2.5 py-2 rounded-lg bg-indigo-700 hover:bg-indigo-600 disabled:opacity-60 text-white text-[11px] font-bold transition whitespace-nowrap">📥 MP3 저장</button>
+                <div class="space-y-1.5 pt-1">
+                  <button type="button" id="generateAutoBgmBtn" onclick="generateAndApplyAutoBgm(false)" class="w-full px-3 py-2 rounded-lg bg-gradient-to-r from-fuchsia-600 via-indigo-600 to-cyan-600 hover:opacity-95 disabled:opacity-60 text-white text-[11px] font-extrabold shadow transition">🎹 BGM 생성 &amp; 바로 적용</button>
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <button type="button" id="previewAutoBgmBtn" onclick="toggleAutoBgmPreview()" disabled title="생성한 음원을 바로 들어봅니다." class="flex-1 min-w-[78px] px-2 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 disabled:opacity-45 disabled:cursor-not-allowed text-white text-[11px] font-bold transition whitespace-nowrap">▶ 미리듣기</button>
+                    <button type="button" onclick="generateAndApplyAutoBgm(true)" title="마음에 들지 않을 때 다른 코드·멜로디 변주로 새로 생성합니다." class="flex-1 min-w-[72px] px-2 py-1.5 rounded-lg bg-amber-600/85 hover:bg-amber-500 text-white text-[11px] font-bold transition whitespace-nowrap">🎲 재생성</button>
+                    <button type="button" id="downloadAutoBgmBtn" onclick="downloadLastGeneratedBgm()" class="hidden flex-1 min-w-[78px] px-2 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-[11px] font-bold transition whitespace-nowrap">📥 WAV 저장</button>
+                    <button type="button" id="downloadAutoBgmMp3Btn" onclick="downloadLastGeneratedBgmMp3()" class="hidden flex-1 min-w-[78px] px-2 py-1.5 rounded-lg bg-indigo-700 hover:bg-indigo-600 disabled:opacity-60 text-white text-[11px] font-bold transition whitespace-nowrap">📥 MP3 저장</button>
+                  </div>
+                </div>
+                <div id="vocalSeparatePreviewWrap" class="hidden rounded-lg p-2 bg-amber-950/35 border border-amber-400/40 space-y-1">
+                  <div class="text-[10px] font-extrabold text-amber-200">🎤 보컬 가이드 트랙 별도 미리듣기</div>
+                  <audio id="vocalSeparatePreviewAudio" controls class="w-full h-8 rounded-lg"></audio>
                 </div>
                 <!-- Gradient Progress Bar (0% -> 100% + right-side '완료' label, always visible!) -->
                 <div id="autoBgmProgressWrap" style="display: flex;" class="pt-1.5 items-center gap-2">
@@ -496,7 +516,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex flex-wrap items-center gap-2">
             <span class="text-xs font-extrabold text-fuchsia-300">🎙️ 자막 → TTS 음성 나레이션 · BGM/TTS 믹싱 · MP4 합성</span>
-            <span class="px-2 py-0.5 rounded-full bg-fuchsia-950/80 border border-fuchsia-500/40 text-[10px] font-bold text-fuchsia-200">version 9.0.0</span>
+            <span class="px-2 py-0.5 rounded-full bg-fuchsia-950/80 border border-fuchsia-500/40 text-[10px] font-bold text-fuchsia-200">version 9.0.1</span>
           </div>
           <span id="ttsStatusLabel" class="text-[11px] font-bold text-slate-400">대기 중</span>
         </div>
@@ -1952,7 +1972,7 @@
           body: JSON.stringify({
             name: fileName,
             parents: [dateFolderId],
-            description: `NAIA lyric-sync v9.0.0 MP4 | ID: ${getCurrentOwnerId()}`
+            description: `NAIA lyric-sync v9.0.1 MP4 | ID: ${getCurrentOwnerId()}`
           })
         });
         if (!initRes.ok) {
@@ -3113,7 +3133,7 @@
 
       const manifest = {
         format: 'naia-lyric-sync-project',
-        version: '9.0.0',
+        version: '9.0.1',
         ownerId: getCurrentOwnerId(),
         projectTitle: title,
         dateKey: fmtDateOnly(now),
@@ -3383,7 +3403,7 @@
         const metadata = {
           name: fileName,
           parents: [dateFolderId],
-          description: `NAIA lyric-sync v9.0.0 project | ID: ${getCurrentOwnerId()}`
+          description: `NAIA lyric-sync v9.0.1 project | ID: ${getCurrentOwnerId()}`
         };
         const form = new FormData();
         form.append('metadata', new Blob([JSON.stringify(metadata)], { type: 'application/json' }));
@@ -5114,7 +5134,7 @@
     applyMixerVolumes();
   </script>
 
-<!-- Floating Right-Side Interactive MV Editing Manual (v9.0.0) -->
+<!-- Floating Right-Side Interactive MV Editing Manual (v9.0.1) -->
 <style>
   @keyframes naiaSpotPulse {
     0%   { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.85), 0 0 24px rgba(56, 189, 248, 0.55); outline: 3px solid rgba(56, 189, 248, 0.95); outline-offset: 4px; }
@@ -5148,7 +5168,7 @@
       <div class="min-w-0">
         <div class="flex items-center gap-1.5 flex-wrap">
           <span class="text-xs font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-sky-200 to-fuchsia-300">뮤직비디오 편집 매뉴얼</span>
-          <span class="px-1.5 py-0.5 rounded-full bg-fuchsia-950/90 border border-fuchsia-400/50 text-[9px] font-extrabold text-fuchsia-200 font-mono">v9.0.0</span>
+          <span class="px-1.5 py-0.5 rounded-full bg-fuchsia-950/90 border border-fuchsia-400/50 text-[9px] font-extrabold text-fuchsia-200 font-mono">v9.0.1</span>
         </div>
         <div class="text-[10px] text-slate-400">순서대로 클릭하면 해당 위치로 바로 이동</div>
       </div>
@@ -5201,7 +5221,7 @@
         <div class="text-[11px] font-extrabold text-fuchsia-200 flex items-center justify-between">
           <span>🎹 자체 BGM 자동 생성 <b class="text-[9px] text-emerald-300">무료</b></span><span class="text-[10px] opacity-60 group-hover:opacity-100">이동 →</span>
         </div>
-        <div class="text-[10px] text-slate-300 leading-snug"><b>BGM / 노래(음악 스타일)</b> 선택 · <b>[ ]</b> 메타태그 자동 분리 → <b>0→100% 완료</b> → <b>미리듣기 · WAV/MP3 저장</b></div>
+        <div class="text-[10px] text-slate-300 leading-snug"><b>BGM / 노래(스타일 자동 완성: 성별·연령·장르·BPM·악기)</b> · <b>[ ]</b> 태그 분리 → <b>0→100% 완료</b> → <b>반주·보컬 별도 미리듣기 · WAV/MP3 저장</b></div>
       </div>
     </button>
     <div class="text-center text-[10px] text-slate-500 leading-none py-0.5">↓</div>
@@ -5322,7 +5342,7 @@
 
 
 <script>
-  // ===== Built-in Zero-Cost Web Audio BGM Generator (v9.0.0) =====
+  // ===== Built-in Zero-Cost Web Audio BGM Generator (v9.0.1) =====
   let _autoBgmSeed = 1;
   let _lastGeneratedBgmBlob = null;
   let _lastGeneratedBgmName = '';
@@ -5536,6 +5556,9 @@
     const useRhythm = !!document.getElementById('autoBgmRhythmCheck')?.checked;
     const useFade = !!document.getElementById('autoBgmFadeCheck')?.checked;
 
+    if (_autoBgmCreationMode === 'vocal') {
+      autoCompleteVocalMusicStyle(false);
+    }
     if (reshuffle) _autoBgmSeed += 1;
     const seedState = { v: _autoBgmSeed * 7919 + duration * 13 + mood.length * 97 };
 
@@ -5735,6 +5758,21 @@
       }
       setAutoBgmProgress(100, '완료');
       window._lastGeneratedBgmBuffer = rendered;
+      // Show separate vocal guide preview player when in Vocal mode & TTS track exists
+      const vWrap = document.getElementById('vocalSeparatePreviewWrap');
+      const vAudio = document.getElementById('vocalSeparatePreviewAudio');
+      const ttsMixEl = document.getElementById('ttsMixedAudioEl');
+      if (_autoBgmCreationMode === 'vocal' && vWrap && vAudio) {
+        if (ttsMixEl && ttsMixEl.getAttribute('src')) {
+          vAudio.src = ttsMixEl.src;
+          vAudio.load();
+          vWrap.classList.remove('hidden');
+        } else {
+          vWrap.classList.add('hidden');
+        }
+      } else if (vWrap) {
+        vWrap.classList.add('hidden');
+      }
       if (dlBtn) dlBtn.classList.remove('hidden');
       const mp3Btn = document.getElementById('downloadAutoBgmMp3Btn');
       if (mp3Btn) mp3Btn.classList.remove('hidden');
@@ -5746,7 +5784,10 @@
       if (st) st.textContent = `⚠️ BGM 생성 오류: ${err.message || err}`;
       alert('BGM 생성 중 오류가 발생했습니다: ' + (err.message || err));
     } finally {
-      if (btn) { btn.disabled = false; btn.textContent = '🎹 BGM 생성 & 바로 적용'; }
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = _autoBgmCreationMode === 'vocal' ? '🎤 노래 생성 & 바로 적용' : '🎹 BGM 생성 & 바로 적용';
+      }
     }
   }
 
@@ -5782,6 +5823,86 @@
       ? 'flex-1 px-2 py-1.5 rounded-md bg-amber-600 text-white font-extrabold transition whitespace-nowrap shadow'
       : 'flex-1 px-2 py-1.5 rounded-md bg-transparent hover:bg-slate-800 text-amber-200 font-extrabold transition whitespace-nowrap';
     if (vBox) vBox.classList.toggle('hidden', !isVocal);
+    const genBtn = document.getElementById('generateAutoBgmBtn');
+    if (genBtn && !genBtn.disabled) {
+      genBtn.textContent = isVocal ? '🎤 노래 생성 & 바로 적용' : '🎹 BGM 생성 & 바로 적용';
+      genBtn.className = isVocal
+        ? 'w-full px-3 py-2 rounded-lg bg-gradient-to-r from-amber-500 via-rose-500 to-fuchsia-600 hover:opacity-95 disabled:opacity-60 text-white text-[11px] font-extrabold shadow transition'
+        : 'w-full px-3 py-2 rounded-lg bg-gradient-to-r from-fuchsia-600 via-indigo-600 to-cyan-600 hover:opacity-95 disabled:opacity-60 text-white text-[11px] font-extrabold shadow transition';
+    }
+    if (isVocal) autoCompleteVocalMusicStyle(false);
+  }
+
+  function autoCompleteVocalMusicStyle(showToast = false) {
+    const inp = document.getElementById('vocalMusicStyleInput');
+    if (!inp) return '';
+    const rawLyrics = (document.getElementById('rawLyricsInput')?.value || '').trim()
+      || (Array.isArray(cues) ? cues.map(c => c.text || '').join('\n') : '');
+    const combined = (inp.value || '').trim();
+    const low = combined.toLowerCase();
+    const lyrLow = rawLyrics.toLowerCase();
+    const additions = [];
+
+    // 1. Vocal gender (auto-detect from [Male Vocal]/[Female Vocal]/[Duet] tags if missing)
+    const hasGender = /(male|female|duet|남성|여성|듀엣|혼성)/i.test(low);
+    if (!hasGender) {
+      const ovG = document.getElementById('vocalGenderOverrideSelect')?.value || 'auto';
+      if (ovG === 'male') additions.push('warm male vocal');
+      else if (ovG === 'female') additions.push('sweet female vocal');
+      else if (ovG === 'duet') additions.push('warm male & female duet vocals');
+      else {
+        const hasM = /male vocal|남성/.test(lyrLow);
+        const hasF = /female vocal|여성/.test(lyrLow);
+        if (hasM && hasF) additions.push('warm male & female duet vocals');
+        else if (hasM) additions.push('warm male vocal');
+        else if (hasF) additions.push('sweet female vocal');
+        else additions.push('expressive Korean male vocal');
+      }
+    }
+
+    // 2. Age range (20s / 30s / 40s)
+    const hasAge = /(10s|20s|30s|40s|50s|10대|20대|30대|40대|50대)/.test(low);
+    if (!hasAge) {
+      const ageVal = document.getElementById('vocalAgeOverrideSelect')?.value || '30s';
+      additions.push(`${ageVal} voice tone`);
+    }
+
+    // 3. Genre (trot, ballad, folk, rock, pop, etc.)
+    const hasGenre = /(ballad|trot|folk|rock|pop|jazz|lofi|ambient|cinematic|발라드|트로트|포크|록|팝|재즈|로파이)/.test(low);
+    if (!hasGenre) {
+      const mood = document.getElementById('autoBgmMoodSelect')?.value || 'documentary';
+      const genreMap = {
+        documentary: 'cinematic ballad',
+        emotional: 'Korean emotional ballad',
+        ambient: 'dreamy ambient ballad',
+        corporate: 'uplifting pop rock',
+        lofi: 'warm lo-fi acoustic pop'
+      };
+      additions.push(genreMap[mood] || 'Korean emotional ballad');
+    }
+
+    // 4. BPM
+    const bpmVal = Number(document.getElementById('autoBgmBpmRange')?.value) || 76;
+    if (!/\b\d{2,3}\s*bpm\b/i.test(low)) {
+      additions.push(`${bpmVal} BPM`);
+    }
+
+    // 5. Instruments
+    const hasInst = /(piano|guitar|strings|violin|cello|drum|bass|synth|brass|harmonica|피아노|기타|스트링|드럼|베이스|신스|하모니카)/.test(low);
+    if (!hasInst) {
+      additions.push('acoustic guitar, soft piano, gentle strings');
+    }
+
+    if (additions.length) {
+      inp.value = combined ? `${combined}, ${additions.join(', ')}` : additions.join(', ');
+    }
+    if (showToast) {
+      const st = document.getElementById('autoBgmStatusText');
+      if (st) st.innerHTML = additions.length
+        ? `✨ 누락된 스타일 요소 <b>${additions.length}개</b>를 자동 보완했습니다!`
+        : '✅ 성별·연령·장르·BPM·악기가 이미 모두 입력되어 있습니다.';
+    }
+    return inp.value;
   }
 
   function applyVocalStylePreset(styleText) {
