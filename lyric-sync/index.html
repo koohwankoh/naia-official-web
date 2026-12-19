@@ -38,7 +38,7 @@
         <button type="button" onclick="scrollToHistory()" title="현재 로그인 ID로 저장된 최근 프로젝트(최대 10건)와 Google 드라이브 백업 영역으로 이동합니다." class="px-3 py-1.5 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-600 text-cyan-300 text-xs font-bold transition">🕒 작업 히스토리 (<span id="historyCountBadge">0</span>)</button>
         <button type="button" onclick="loadSampleAutumnLetter()" title="처음 사용하시는 분을 위해 샘플 가사와 구성을 한 번에 불러와 바로 테스트해 볼 수 있습니다." class="px-3 py-1.5 rounded-full bg-indigo-600/80 hover:bg-indigo-500 text-white text-xs font-bold transition">🍂 가을 아침의 연애편지 샘플</button>
         <a href="https://www.naia.kr/" class="px-3.5 py-1.5 rounded-full bg-[#F7A81B] text-[#0A2246] text-xs font-extrabold hover:bg-amber-400 transition">NAIA 홈 ↗</a>
-        <span class="ml-1 text-[10px] font-medium text-slate-200/95 select-none whitespace-nowrap">version 8.0.16</span>
+        <span class="ml-1 text-[10px] font-medium text-slate-200/95 select-none whitespace-nowrap">version 9.0.0</span>
       </div>
     </div>
   </header>
@@ -58,7 +58,7 @@
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
           <!-- Left: MP3/MP4 + Multi-Image -->
           <div class="lg:col-span-5 space-y-3">
-            <!-- Audio Source Selector: Upload Existing MP3/MP4 OR Built-in Free BGM Generator (v8.0.16) -->
+            <!-- Audio Source Selector: Upload Existing MP3/MP4 OR Built-in Free BGM Generator (v9.0.0) -->
             <div class="space-y-2">
               <div class="flex items-center gap-1.5 p-1 rounded-xl bg-slate-950/90 border border-slate-800 text-[11px]">
                 <button type="button" id="audioSourceTabUpload" onclick="switchAudioSourceTab('upload')" class="flex-1 px-2.5 py-1.5 rounded-lg bg-[#1D63DC] text-white font-extrabold transition whitespace-nowrap">📂 기존 MP3/MP4 불러오기</button>
@@ -89,6 +89,30 @@
                     <span class="px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/40 text-[10px] font-bold text-emerald-300">무료 · API 키 불필요</span>
                   </div>
                   <button type="button" onclick="recommendBgmFromLyrics()" title="입력된 자막(가사·내레이션)의 키워드를 분석해 어울리는 분위기와 템포(BPM)를 자동 추천합니다." class="px-2 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/50 text-amber-200 text-[10px] font-extrabold transition">✨ 자막으로 분위기 자동 추천</button>
+                </div>
+
+                <!-- Mode Toggle: Auto BGM vs Vocal Song (v9.0.0) -->
+                <div class="flex items-center gap-1 p-1 rounded-lg bg-slate-900/90 border border-slate-700/80 text-[10px]">
+                  <button type="button" id="bgmModeInstBtn" onclick="setAutoBgmCreationMode('bgm')" class="flex-1 px-2 py-1.5 rounded-md bg-fuchsia-600 text-white font-extrabold transition whitespace-nowrap">🎹 자동 BGM (연주만)</button>
+                  <button type="button" id="bgmModeVocalBtn" onclick="setAutoBgmCreationMode('vocal')" title="노래(보컬) 제작 모드: 별도 [음악 스타일] 입력창이 열리며 [ ] 메타태그를 구조 참조문으로 인식합니다." class="flex-1 px-2 py-1.5 rounded-md bg-transparent hover:bg-slate-800 text-amber-200 font-extrabold transition whitespace-nowrap">🎤 노래(Vocal) 만들기</button>
+                </div>
+
+                <!-- Vocal Music Style Small Editable Window (shown when 노래(Vocal) 만들기 is selected) -->
+                <div id="vocalStyleBox" class="hidden rounded-lg p-2.5 bg-slate-950/90 border border-amber-400/50 space-y-1.5">
+                  <div class="flex flex-wrap items-center justify-between gap-1">
+                    <span class="text-[10px] font-extrabold text-amber-300">🎼 음악 스타일 입력 · 수정 창</span>
+                    <button type="button" onclick="copyVocalMusicPrompt()" title="음악 스타일과 [ ] 메타태그가 포함된 가사를 Suno·Gemini 음악 생성용 프롬프트로 복사합니다." class="px-2 py-0.5 rounded bg-amber-500/25 hover:bg-amber-500/40 border border-amber-400/50 text-amber-100 text-[9px] font-bold transition">📋 Suno/Gemini 프롬프트 복사</button>
+                  </div>
+                  <textarea id="vocalMusicStyleInput" rows="2" placeholder="예: Korean emotional ballad, warm acoustic piano, string orchestra, soulful male vocal, 72 BPM, cinematic chorus" class="w-full px-2 py-1.5 rounded-md bg-slate-900 border border-slate-700 text-[11px] text-white leading-snug resize-y focus:outline-none focus:border-amber-400">Korean emotional documentary ballad, warm piano, soft strings, inspiring chorus, 74 BPM</textarea>
+                  <div class="flex flex-wrap items-center gap-1 text-[9px]">
+                    <span class="text-slate-400 font-bold">빠른 스타일:</span>
+                    <button type="button" onclick="applyVocalStylePreset('Korean emotional ballad, warm piano, lush strings, heartfelt vocal, 68 BPM')" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200">감성 발라드</button>
+                    <button type="button" onclick="applyVocalStylePreset('Korean cinematic rock, uplifting electric guitar, dramatic drums, powerful vocal, 108 BPM')" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200">시네마틱 록</button>
+                    <button type="button" onclick="applyVocalStylePreset('Warm Korean acoustic folk, fingerstyle guitar, gentle harmonica, storytelling vocal, 82 BPM')" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200">따뜻한 포크</button>
+                    <button type="button" onclick="applyVocalStylePreset('Modern K-pop mid-tempo, clean synth pad, groovy bass, bright vocal, 102 BPM')" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200">K-팝 미디엄</button>
+                    <button type="button" onclick="applyVocalStylePreset('Classic Korean trot fusion, expressive vocal, brass accents, emotional melody, 96 BPM')" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200">트로트 감성</button>
+                  </div>
+                  <div class="text-[9px] text-slate-400 leading-snug">※ 자막의 <b>[Intro]·[Verse]·[Chorus]</b> 같은 <b>[ ]</b> 메타태그는 가사/자막·TTS에서 자동 제외되고 반주 강약 및 프롬프트 참조 태그로만 사용됩니다. (실제 AI 보컬 음성은 위 복사 버튼으로 Suno·Gemini에 붙여넣기 가능)</div>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -148,13 +172,14 @@
                   <button type="button" id="previewAutoBgmBtn" onclick="toggleAutoBgmPreview()" disabled title="생성한 배경음악을 바로 들어봅니다. 마음에 안 들면 오른쪽 [재생성]을 누르세요." class="px-2.5 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 disabled:opacity-45 disabled:cursor-not-allowed text-white text-[11px] font-bold transition whitespace-nowrap">▶ 미리듣기</button>
                   <button type="button" onclick="generateAndApplyAutoBgm(true)" title="마음에 들지 않을 때 다른 코드·멜로디 변주로 새로 생성해 적용합니다." class="px-2.5 py-2 rounded-lg bg-amber-600/85 hover:bg-amber-500 text-white text-[11px] font-bold transition whitespace-nowrap">🎲 재생성</button>
                   <button type="button" id="downloadAutoBgmBtn" onclick="downloadLastGeneratedBgm()" class="hidden px-2.5 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-[11px] font-bold transition whitespace-nowrap">📥 WAV 저장</button>
+                  <button type="button" id="downloadAutoBgmMp3Btn" onclick="downloadLastGeneratedBgmMp3()" class="hidden px-2.5 py-2 rounded-lg bg-indigo-700 hover:bg-indigo-600 disabled:opacity-60 text-white text-[11px] font-bold transition whitespace-nowrap">📥 MP3 저장</button>
                 </div>
-                <!-- Gradient Progress Bar (0% -> 100% + right-side '완료' label) -->
-                <div id="autoBgmProgressWrap" class="hidden pt-1 flex items-center gap-2">
-                  <div class="flex-1 h-3 rounded-full bg-slate-900/95 border border-slate-700/80 overflow-hidden shadow-inner relative">
-                    <div id="autoBgmProgressBar" class="h-full rounded-full transition-all duration-150 ease-out" style="width: 0%; background: linear-gradient(90deg, #d946ef 0%, #6366f1 38%, #06b6d4 72%, #10b981 100%); box-shadow: 0 0 10px rgba(34,211,238,0.45);"></div>
+                <!-- Gradient Progress Bar (0% -> 100% + right-side '완료' label, always visible!) -->
+                <div id="autoBgmProgressWrap" style="display: flex;" class="pt-1.5 items-center gap-2">
+                  <div class="flex-1 h-3.5 rounded-full bg-slate-900/95 border border-fuchsia-500/35 overflow-hidden shadow-inner relative">
+                    <div id="autoBgmProgressBar" class="h-full rounded-full" style="width: 0%; transition: width 180ms ease-out; background: linear-gradient(90deg, #d946ef 0%, #6366f1 38%, #06b6d4 72%, #10b981 100%); box-shadow: 0 0 12px rgba(34,211,238,0.5);"></div>
                   </div>
-                  <span id="autoBgmProgressLabel" class="min-w-[44px] text-right text-[11px] font-extrabold font-mono text-cyan-300 whitespace-nowrap">0%</span>
+                  <span id="autoBgmProgressLabel" class="min-w-[48px] text-right text-[11px] font-extrabold font-mono text-slate-400 whitespace-nowrap">0%</span>
                 </div>
                 <div id="autoBgmPreviewWrap" class="hidden pt-1 space-y-1">
                   <audio id="autoBgmPreviewAudio" controls class="w-full h-8 rounded-lg" onplay="if (typeof videoEl!=='undefined' && videoEl && !videoEl.paused) videoEl.pause();"></audio>
@@ -471,7 +496,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex flex-wrap items-center gap-2">
             <span class="text-xs font-extrabold text-fuchsia-300">🎙️ 자막 → TTS 음성 나레이션 · BGM/TTS 믹싱 · MP4 합성</span>
-            <span class="px-2 py-0.5 rounded-full bg-fuchsia-950/80 border border-fuchsia-500/40 text-[10px] font-bold text-fuchsia-200">version 8.0.16</span>
+            <span class="px-2 py-0.5 rounded-full bg-fuchsia-950/80 border border-fuchsia-500/40 text-[10px] font-bold text-fuchsia-200">version 9.0.0</span>
           </div>
           <span id="ttsStatusLabel" class="text-[11px] font-bold text-slate-400">대기 중</span>
         </div>
@@ -847,7 +872,7 @@
       const t = videoEl.currentTime || 0;
       const cur = cues.find(c => t >= c.start && t <= c.end);
       if (cur && cur.text) {
-        liveSubText.textContent = cur.text;
+        liveSubText.textContent = stripMetaTags(cur.text);
         liveSubText.classList.remove('hidden');
       } else if (forcePreviewSelected) {
         const previewCue = cues[selectedIdx] || cues[0];
@@ -1927,7 +1952,7 @@
           body: JSON.stringify({
             name: fileName,
             parents: [dateFolderId],
-            description: `NAIA lyric-sync v8.0.16 MP4 | ID: ${getCurrentOwnerId()}`
+            description: `NAIA lyric-sync v9.0.0 MP4 | ID: ${getCurrentOwnerId()}`
           })
         });
         if (!initRes.ok) {
@@ -2125,7 +2150,10 @@
         }
         const cur = !noSub ? cues.find(c => t >= c.start && t <= c.end) : null;
         if (cur && cur.text) {
-          drawWrappedSubtitleOnCanvas(ctx, cur.text, w, h, fontSz, fontFamily, fontColor, subBr, subBg, subBb, subBgAlpha);
+          const cleanSub = stripMetaTags(cur.text);
+          if (cleanSub) {
+            drawWrappedSubtitleOnCanvas(ctx, cleanSub, w, h, fontSz, fontFamily, fontColor, subBr, subBg, subBb, subBgAlpha);
+          }
         }
         const pct = Math.min(100, Math.round((t / dur) * 100));
         bar.style.width = pct + '%';
@@ -2330,6 +2358,17 @@
         .replace(/'/g, '&#39;');
     }
     function escapeHtml(str) { return escapeHtmlSafe(str); }
+    // Treat [Intro], [Verse 1], [Chorus], [Fade Out], etc. as reference tags — never spoken or shown as lyrics
+    function stripMetaTags(str) {
+      return String(str == null ? '' : str)
+        .replace(/\[[^\]]*\]/g, ' ')
+        .replace(/\s{2,}/g, ' ')
+        .trim();
+    }
+    function isPureMetaTagLine(str) {
+      const t = String(str == null ? '' : str).trim();
+      return !!t && /^(\[[^\]]*\]\s*)+$/.test(t);
+    }
 
     function detectCurrentLoginUser() {
       try {
@@ -3074,7 +3113,7 @@
 
       const manifest = {
         format: 'naia-lyric-sync-project',
-        version: '8.0.16',
+        version: '9.0.0',
         ownerId: getCurrentOwnerId(),
         projectTitle: title,
         dateKey: fmtDateOnly(now),
@@ -3344,7 +3383,7 @@
         const metadata = {
           name: fileName,
           parents: [dateFolderId],
-          description: `NAIA lyric-sync v8.0.16 project | ID: ${getCurrentOwnerId()}`
+          description: `NAIA lyric-sync v9.0.0 project | ID: ${getCurrentOwnerId()}`
         };
         const form = new FormData();
         form.append('metadata', new Blob([JSON.stringify(metadata)], { type: 'application/json' }));
@@ -4337,6 +4376,8 @@
     }
 
     async function synthesizeSingleTtsArrayBuffer(eng, text) {
+      text = stripMetaTags(text);
+      if (!text) return { arrayBuffer: new ArrayBuffer(0), label: '메타태그 제외' };
       const rate = Math.max(0.5, Math.min(2.0, parseFloat(document.getElementById('ttsRateRange')?.value || '1.0')));
       const pitch = parseFloat(document.getElementById('ttsPitchRange')?.value || '1.0');
       const voiceId = document.getElementById('ttsVoiceSelect')?.value || '';
@@ -4496,8 +4537,8 @@
 
       try {
         for (let i = 0; i < cues.length; i++) {
-          const text = String(cues[i].text || '').trim();
-          if (!text) continue;
+          const text = stripMetaTags(cues[i].text || '');
+          if (!text) continue; // Skip [Intro], [Chorus], etc. meta-tags
           setTtsStatus(`${engName} 음성 생성 중... (${i + 1}/${cues.length} 컷)${autoSync ? ' · 길이 자동 동기화' : ''}`, 'active');
           if (genBtn) genBtn.textContent = `⏳ 생성 중 (${i + 1}/${cues.length}컷)...`;
           const { arrayBuffer, label } = await synthesizeSingleTtsArrayBuffer(eng, text);
@@ -4653,7 +4694,7 @@
 
     function speakLiveCueAtIndex(idx) {
       if (!('speechSynthesis' in window) || !cues[idx]) return;
-      const text = String(cues[idx].text || '').trim();
+      const text = stripMetaTags(cues[idx].text || '');
       if (!text) return;
 
       if (_liveSpeakTimer) { clearTimeout(_liveSpeakTimer); _liveSpeakTimer = null; }
@@ -5073,7 +5114,7 @@
     applyMixerVolumes();
   </script>
 
-<!-- Floating Right-Side Interactive MV Editing Manual (v8.0.16) -->
+<!-- Floating Right-Side Interactive MV Editing Manual (v9.0.0) -->
 <style>
   @keyframes naiaSpotPulse {
     0%   { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.85), 0 0 24px rgba(56, 189, 248, 0.55); outline: 3px solid rgba(56, 189, 248, 0.95); outline-offset: 4px; }
@@ -5100,110 +5141,132 @@
 
 <!-- Expanded Colorful Manual Drawer -->
 <aside id="naiaManualPanel" aria-label="뮤직비디오 편집 매뉴얼"
-  class="hidden fixed right-3 top-20 z-40 w-[276px] max-h-[calc(100vh-6rem)] overflow-y-auto rounded-2xl bg-slate-950/92 backdrop-blur-md border border-cyan-500/35 shadow-[0_12px_40px_rgba(2,6,23,0.85)] p-3 space-y-2.5">
+  class="hidden fixed right-3 top-20 z-40 w-[292px] max-h-[calc(100vh-6rem)] overflow-y-auto rounded-2xl bg-slate-950/94 backdrop-blur-md border border-cyan-500/40 shadow-[0_12px_40px_rgba(2,6,23,0.9)] p-3 space-y-2">
   <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-800/90">
     <div class="flex items-center gap-1.5 min-w-0">
       <span class="text-base">🎬</span>
       <div class="min-w-0">
-        <div class="text-xs font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-sky-200 to-fuchsia-300 truncate">뮤직비디오 편집 매뉴얼</div>
-        <div class="text-[10px] text-slate-400">각 단계를 누르면 해당 위치로 이동합니다</div>
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <span class="text-xs font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-sky-200 to-fuchsia-300">뮤직비디오 편집 매뉴얼</span>
+          <span class="px-1.5 py-0.5 rounded-full bg-fuchsia-950/90 border border-fuchsia-400/50 text-[9px] font-extrabold text-fuchsia-200 font-mono">v9.0.0</span>
+        </div>
+        <div class="text-[10px] text-slate-400">순서대로 클릭하면 해당 위치로 바로 이동</div>
       </div>
     </div>
     <button type="button" onclick="toggleNaiaManual(false)" title="매뉴얼 접기"
       class="w-6 h-6 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-300 text-xs font-bold flex items-center justify-center shrink-0">✕</button>
   </div>
 
-  <div id="naiaManualStepsList" class="space-y-1.5">
+  <div id="naiaManualStepsList" class="space-y-0.5">
     <button type="button" data-step="1" onclick="jumpToManualStep(1, 'imageFilesInput', true)"
-      class="naia-manual-step w-full text-left flex items-start gap-2 p-2 rounded-xl bg-emerald-950/45 hover:bg-emerald-900/55 border border-emerald-500/35 transition group">
+      class="naia-manual-step w-full text-left flex items-start gap-2 p-2 rounded-xl bg-emerald-950/45 hover:bg-emerald-900/55 border border-emerald-500/40 transition group">
       <span class="w-5 h-5 rounded-full bg-emerald-500 text-slate-950 text-[10px] font-black flex items-center justify-center shrink-0 mt-0.5">1</span>
       <div class="min-w-0 flex-1">
         <div class="text-[11px] font-extrabold text-emerald-300 flex items-center justify-between">
           <span>🖼️ 이미지 업로드</span><span class="text-[10px] opacity-60 group-hover:opacity-100">이동 →</span>
         </div>
-        <div class="text-[10px] text-slate-300 leading-snug"><b>+ 이미지 추가</b>로 여러 장을 올리고 순서를 맞춥니다.</div>
+        <div class="text-[10px] text-slate-300 leading-snug"><b>+ 이미지 추가</b>로 여러 장 등록 · 순서 정렬</div>
       </div>
     </button>
+    <div class="text-center text-[10px] text-slate-500 leading-none py-0.5">↓</div>
 
-    <button type="button" data-step="2" onclick="jumpToManualStep(2, 'mediaFileInput', true)"
-      class="naia-manual-step w-full text-left flex items-start gap-2 p-2 rounded-xl bg-cyan-950/45 hover:bg-cyan-900/55 border border-cyan-500/35 transition group">
-      <span class="w-5 h-5 rounded-full bg-cyan-400 text-slate-950 text-[10px] font-black flex items-center justify-center shrink-0 mt-0.5">2</span>
-      <div class="min-w-0 flex-1">
-        <div class="text-[11px] font-extrabold text-cyan-300 flex items-center justify-between">
-          <span>🎵 MP3 · MP4 업로드</span><span class="text-[10px] opacity-60 group-hover:opacity-100">이동 →</span>
-        </div>
-        <div class="text-[10px] text-slate-300 leading-snug">배경음원(MP3) 또는 원본 영상(MP4)을 첨부합니다.</div>
-      </div>
-    </button>
-
-    <button type="button" data-step="3" onclick="jumpToManualStep(3, 'rawLyricsInput', false)"
-      class="naia-manual-step w-full text-left flex items-start gap-2 p-2 rounded-xl bg-blue-950/45 hover:bg-blue-900/55 border border-blue-500/35 transition group">
-      <span class="w-5 h-5 rounded-full bg-blue-500 text-white text-[10px] font-black flex items-center justify-center shrink-0 mt-0.5">3</span>
+    <button type="button" data-step="2" onclick="jumpToManualStep(2, 'rawLyricsInput', false)"
+      class="naia-manual-step w-full text-left flex items-start gap-2 p-2 rounded-xl bg-blue-950/45 hover:bg-blue-900/55 border border-blue-500/40 transition group">
+      <span class="w-5 h-5 rounded-full bg-blue-500 text-white text-[10px] font-black flex items-center justify-center shrink-0 mt-0.5">2</span>
       <div class="min-w-0 flex-1">
         <div class="text-[11px] font-extrabold text-blue-300 flex items-center justify-between">
           <span>📝 자막 · 가사 입력</span><span class="text-[10px] opacity-60 group-hover:opacity-100">이동 →</span>
         </div>
-        <div class="text-[10px] text-slate-300 leading-snug">한 줄에 한 컷씩 입력 후 <b>자동 싱크</b>를 누릅니다.</div>
+        <div class="text-[10px] text-slate-300 leading-snug">한 줄에 한 컷씩 입력 후 <b>자동 싱크</b> 클릭</div>
       </div>
     </button>
+    <div class="text-center text-[10px] text-slate-500 leading-none py-0.5">↓</div>
 
-    <button type="button" data-step="4" onclick="jumpToManualStep(4, 'uniformCueDurationInput', true)"
-      class="naia-manual-step w-full text-left flex items-start gap-2 p-2 rounded-xl bg-amber-950/45 hover:bg-amber-900/55 border border-amber-500/35 transition group">
-      <span class="w-5 h-5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-black flex items-center justify-center shrink-0 mt-0.5">4</span>
+    <button type="button" data-step="3" onclick="if(typeof switchAudioSourceTab==='function') switchAudioSourceTab('upload'); jumpToManualStep(3, 'audioSourceTabUpload', true)"
+      class="naia-manual-step w-full text-left flex items-start gap-2 p-2 rounded-xl bg-cyan-950/45 hover:bg-cyan-900/55 border border-cyan-500/40 transition group">
+      <span class="w-5 h-5 rounded-full bg-cyan-400 text-slate-950 text-[10px] font-black flex items-center justify-center shrink-0 mt-0.5">3</span>
+      <div class="min-w-0 flex-1">
+        <div class="text-[11px] font-extrabold text-cyan-300 flex items-center justify-between">
+          <span>🎵 음원 선택 (A: 기존 MP3)</span><span class="text-[10px] opacity-60 group-hover:opacity-100">이동 →</span>
+        </div>
+        <div class="text-[10px] text-slate-300 leading-snug">수노 등 보유 MP3·MP4 파일 업로드 <b>(또는 아래 4번)</b></div>
+      </div>
+    </button>
+    <div class="text-center text-[10px] text-fuchsia-400/80 leading-none py-0.5">또는 ↓</div>
+
+    <button type="button" data-step="4" onclick="if(typeof switchAudioSourceTab==='function') switchAudioSourceTab('generate'); jumpToManualStep(4, 'autoBgmGeneratorPanel', false)"
+      class="naia-manual-step w-full text-left flex items-start gap-2 p-2 rounded-xl bg-gradient-to-r from-fuchsia-950/60 to-indigo-950/60 hover:from-fuchsia-900/65 hover:to-indigo-900/65 border border-fuchsia-400/50 transition group">
+      <span class="w-5 h-5 rounded-full bg-fuchsia-500 text-white text-[10px] font-black flex items-center justify-center shrink-0 mt-0.5">4</span>
+      <div class="min-w-0 flex-1">
+        <div class="text-[11px] font-extrabold text-fuchsia-200 flex items-center justify-between">
+          <span>🎹 자체 BGM 자동 생성 <b class="text-[9px] text-emerald-300">무료</b></span><span class="text-[10px] opacity-60 group-hover:opacity-100">이동 →</span>
+        </div>
+        <div class="text-[10px] text-slate-300 leading-snug"><b>BGM / 노래(음악 스타일)</b> 선택 · <b>[ ]</b> 메타태그 자동 분리 → <b>0→100% 완료</b> → <b>미리듣기 · WAV/MP3 저장</b></div>
+      </div>
+    </button>
+    <div class="text-center text-[10px] text-slate-500 leading-none py-0.5">↓</div>
+
+    <button type="button" data-step="5" onclick="jumpToManualStep(5, 'uniformCueDurationInput', true)"
+      class="naia-manual-step w-full text-left flex items-start gap-2 p-2 rounded-xl bg-amber-950/45 hover:bg-amber-900/55 border border-amber-500/40 transition group">
+      <span class="w-5 h-5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-black flex items-center justify-center shrink-0 mt-0.5">5</span>
       <div class="min-w-0 flex-1">
         <div class="text-[11px] font-extrabold text-amber-300 flex items-center justify-between">
-          <span>⏱️ 컷 길이 통일</span><span class="text-[10px] opacity-60 group-hover:opacity-100">이동 →</span>
+          <span>⏱️ 컷 길이 통일 · 편집</span><span class="text-[10px] opacity-60 group-hover:opacity-100">이동 →</span>
         </div>
-        <div class="text-[10px] text-slate-300 leading-snug"><b>통일 길이</b>(예: 10초) 입력 후 <b>적용</b> 클릭!</div>
+        <div class="text-[10px] text-slate-300 leading-snug"><b>통일 길이</b>(예: 10초) → <b>적용</b> (표에서 2~3줄 자동 확장)</div>
       </div>
     </button>
+    <div class="text-center text-[10px] text-slate-500 leading-none py-0.5">↓</div>
 
-    <button type="button" data-step="5" onclick="jumpToManualStep(5, 'ttsEngineSelect', true)"
-      class="naia-manual-step w-full text-left flex items-start gap-2 p-2 rounded-xl bg-fuchsia-950/45 hover:bg-fuchsia-900/55 border border-fuchsia-500/35 transition group">
-      <span class="w-5 h-5 rounded-full bg-fuchsia-500 text-white text-[10px] font-black flex items-center justify-center shrink-0 mt-0.5">5</span>
+    <button type="button" data-step="6" onclick="jumpToManualStep(6, 'ttsEngineSelect', true)"
+      class="naia-manual-step w-full text-left flex items-start gap-2 p-2 rounded-xl bg-pink-950/45 hover:bg-pink-900/55 border border-pink-500/40 transition group">
+      <span class="w-5 h-5 rounded-full bg-pink-500 text-white text-[10px] font-black flex items-center justify-center shrink-0 mt-0.5">6</span>
       <div class="min-w-0 flex-1">
-        <div class="text-[11px] font-extrabold text-fuchsia-300 flex items-center justify-between">
-          <span>🎙️ TTS 성우 · 생성</span><span class="text-[10px] opacity-60 group-hover:opacity-100">이동 →</span>
+        <div class="text-[11px] font-extrabold text-pink-300 flex items-center justify-between">
+          <span>🎙️ TTS 성우 · 전체 생성</span><span class="text-[10px] opacity-60 group-hover:opacity-100">이동 →</span>
         </div>
-        <div class="text-[10px] text-slate-300 leading-snug">성우 선택 → 키 <b>저장</b> → <b>전체 자막 오디오 생성</b></div>
+        <div class="text-[10px] text-slate-300 leading-snug">성우 선택 → 키 <b>저장(✅)</b> → <b>전체 자막 오디오 생성</b></div>
       </div>
     </button>
+    <div class="text-center text-[10px] text-slate-500 leading-none py-0.5">↓</div>
 
-    <button type="button" data-step="6" onclick="jumpToManualStep(6, 'bgmMixVolRange', true)"
-      class="naia-manual-step w-full text-left flex items-start gap-2 p-2 rounded-xl bg-sky-950/45 hover:bg-sky-900/55 border border-sky-500/35 transition group">
-      <span class="w-5 h-5 rounded-full bg-sky-400 text-slate-950 text-[10px] font-black flex items-center justify-center shrink-0 mt-0.5">6</span>
+    <button type="button" data-step="7" onclick="jumpToManualStep(7, 'bgmMixVolRange', true)"
+      class="naia-manual-step w-full text-left flex items-start gap-2 p-2 rounded-xl bg-sky-950/45 hover:bg-sky-900/55 border border-sky-500/40 transition group">
+      <span class="w-5 h-5 rounded-full bg-sky-400 text-slate-950 text-[10px] font-black flex items-center justify-center shrink-0 mt-0.5">7</span>
       <div class="min-w-0 flex-1">
         <div class="text-[11px] font-extrabold text-sky-300 flex items-center justify-between">
-          <span>🎚️ 믹싱 · 미리듣기</span><span class="text-[10px] opacity-60 group-hover:opacity-100">이동 →</span>
+          <span>🎚️ 믹싱 · 동시 미리듣기</span><span class="text-[10px] opacity-60 group-hover:opacity-100">이동 →</span>
         </div>
-        <div class="text-[10px] text-slate-300 leading-snug">음량 조절 후 <b>배경음악+TTS 동시 재생</b> 확인</div>
+        <div class="text-[10px] text-slate-300 leading-snug">BGM·TTS 음량 조절 후 <b>동시 재생 미리듣기</b></div>
       </div>
     </button>
+    <div class="text-center text-[10px] text-slate-500 leading-none py-0.5">↓</div>
 
-    <button type="button" data-step="7" onclick="jumpToManualStep(7, 'renderVideoBtn', false)"
-      class="naia-manual-step w-full text-left flex items-start gap-2 p-2 rounded-xl bg-rose-950/45 hover:bg-rose-900/55 border border-rose-500/35 transition group">
-      <span class="w-5 h-5 rounded-full bg-rose-500 text-white text-[10px] font-black flex items-center justify-center shrink-0 mt-0.5">7</span>
+    <button type="button" data-step="8" onclick="jumpToManualStep(8, 'renderVideoBtn', false)"
+      class="naia-manual-step w-full text-left flex items-start gap-2 p-2 rounded-xl bg-rose-950/45 hover:bg-rose-900/55 border border-rose-500/40 transition group">
+      <span class="w-5 h-5 rounded-full bg-rose-500 text-white text-[10px] font-black flex items-center justify-center shrink-0 mt-0.5">8</span>
       <div class="min-w-0 flex-1">
         <div class="text-[11px] font-extrabold text-rose-300 flex items-center justify-between">
           <span>🎬 MP4 영상 내보내기</span><span class="text-[10px] opacity-60 group-hover:opacity-100">이동 →</span>
         </div>
-        <div class="text-[10px] text-slate-300 leading-snug">FPS·자막 스타일 확인 후 최종 MP4 저장</div>
+        <div class="text-[10px] text-slate-300 leading-snug">양쪽 8% 여백·어절 줄바꿈 → <b>화일명_YYYYMMDDHHmm.mp4</b></div>
       </div>
     </button>
+    <div class="text-center text-[10px] text-slate-500 leading-none py-0.5">↓</div>
 
-    <button type="button" data-step="8" onclick="jumpToManualStep(8, 'historySection', false)"
-      class="naia-manual-step w-full text-left flex items-start gap-2 p-2 rounded-xl bg-violet-950/45 hover:bg-violet-900/55 border border-violet-500/35 transition group">
-      <span class="w-5 h-5 rounded-full bg-violet-500 text-white text-[10px] font-black flex items-center justify-center shrink-0 mt-0.5">8</span>
+    <button type="button" data-step="9" onclick="jumpToManualStep(9, 'historySection', false)"
+      class="naia-manual-step w-full text-left flex items-start gap-2 p-2 rounded-xl bg-violet-950/45 hover:bg-violet-900/55 border border-violet-500/40 transition group">
+      <span class="w-5 h-5 rounded-full bg-violet-500 text-white text-[10px] font-black flex items-center justify-center shrink-0 mt-0.5">9</span>
       <div class="min-w-0 flex-1">
         <div class="text-[11px] font-extrabold text-violet-300 flex items-center justify-between">
           <span>☁️ 저장 · 드라이브 백업</span><span class="text-[10px] opacity-60 group-hover:opacity-100">이동 →</span>
         </div>
-        <div class="text-[10px] text-slate-300 leading-snug">히스토리 · <b>.naia.zip</b> · Google 드라이브 보관</div>
+        <div class="text-[10px] text-slate-300 leading-snug">히스토리 · <b>.naia.zip</b> &amp; MP4 <b>YYYYMMDD 폴더</b></div>
       </div>
     </button>
   </div>
 
-  <div class="pt-1.5 border-t border-slate-800/80 text-[10px] text-amber-200/90 leading-relaxed bg-amber-950/25 rounded-lg p-2 border border-amber-500/20">
+  <div class="pt-1.5 text-[10px] text-amber-200/95 leading-relaxed bg-amber-950/25 rounded-lg p-2 border border-amber-500/25">
     💡 <b>Tip:</b> <b>전체 TTS 위치</b>는 음성 시작 오프셋(보통 0.0초)이고, <b>통일 길이</b>가 모든 컷의 재생 시간입니다.
   </div>
 </aside>
@@ -5259,7 +5322,7 @@
 
 
 <script>
-  // ===== Built-in Zero-Cost Web Audio BGM Generator (v8.0.16) =====
+  // ===== Built-in Zero-Cost Web Audio BGM Generator (v9.0.0) =====
   let _autoBgmSeed = 1;
   let _lastGeneratedBgmBlob = null;
   let _lastGeneratedBgmName = '';
@@ -5481,25 +5544,30 @@
       const bar = document.getElementById('autoBgmProgressBar');
       const lbl = document.getElementById('autoBgmProgressLabel');
       const clamped = Math.max(0, Math.min(100, Math.round(pct)));
-      if (wrap) wrap.classList.remove('hidden');
-      if (bar) bar.style.width = clamped + '%';
+      if (wrap) wrap.style.display = 'flex';
+      if (bar) {
+        bar.style.width = clamped + '%';
+        bar.offsetWidth; // force immediate paint
+      }
       if (lbl) {
         if (clamped >= 100 || labelOverride === '완료') {
           lbl.textContent = '완료';
-          lbl.className = 'min-w-[44px] text-right text-[11px] font-extrabold text-emerald-300 whitespace-nowrap';
+          lbl.className = 'min-w-[48px] text-right text-[11px] font-extrabold text-emerald-300 whitespace-nowrap';
         } else {
           lbl.textContent = labelOverride || (clamped + '%');
-          lbl.className = 'min-w-[44px] text-right text-[11px] font-extrabold font-mono text-cyan-300 whitespace-nowrap';
+          lbl.className = 'min-w-[48px] text-right text-[11px] font-extrabold font-mono text-cyan-300 whitespace-nowrap';
         }
       }
     };
-    const yieldFrame = () => new Promise(r => setTimeout(r, 12));
+    const yieldFrame = (ms = 28) => new Promise(r => setTimeout(r, ms));
 
     try {
       if (btn) { btn.disabled = true; btn.textContent = '⏳ BGM 합성 중...'; }
       if (st) st.textContent = `⏳ [${preset.label}] ${duration}초 · ${bpm} BPM 배경음악 생성 중...`;
-      setAutoBgmProgress(2);
-      await yieldFrame();
+      setAutoBgmProgress(0);
+      await yieldFrame(40);
+      setAutoBgmProgress(5);
+      await yieldFrame(30);
 
       const sampleRate = 24000;
       const totalSamples = Math.ceil(duration * sampleRate);
@@ -5666,7 +5734,10 @@
         await handleMediaUpload(bgmFile);
       }
       setAutoBgmProgress(100, '완료');
+      window._lastGeneratedBgmBuffer = rendered;
       if (dlBtn) dlBtn.classList.remove('hidden');
+      const mp3Btn = document.getElementById('downloadAutoBgmMp3Btn');
+      if (mp3Btn) mp3Btn.classList.remove('hidden');
       if (st) {
         st.innerHTML = `✅ <b>${preset.label}</b> (${duration}초 · ${bpm} BPM · ${(wavBlob.size/1024/1024).toFixed(1)} MB) 생성 &amp; 배경음 트랙에 바로 적용 완료!`;
       }
@@ -5693,6 +5764,116 @@
     } else {
       a.pause();
       if (btn) btn.textContent = '▶ 미리듣기';
+    }
+  }
+
+
+  let _autoBgmCreationMode = 'bgm';
+  function setAutoBgmCreationMode(mode) {
+    _autoBgmCreationMode = mode === 'vocal' ? 'vocal' : 'bgm';
+    const bBtn = document.getElementById('bgmModeInstBtn');
+    const vBtn = document.getElementById('bgmModeVocalBtn');
+    const vBox = document.getElementById('vocalStyleBox');
+    const isVocal = _autoBgmCreationMode === 'vocal';
+    if (bBtn) bBtn.className = isVocal
+      ? 'flex-1 px-2 py-1.5 rounded-md bg-transparent hover:bg-slate-800 text-slate-300 font-extrabold transition whitespace-nowrap'
+      : 'flex-1 px-2 py-1.5 rounded-md bg-fuchsia-600 text-white font-extrabold transition whitespace-nowrap';
+    if (vBtn) vBtn.className = isVocal
+      ? 'flex-1 px-2 py-1.5 rounded-md bg-amber-600 text-white font-extrabold transition whitespace-nowrap shadow'
+      : 'flex-1 px-2 py-1.5 rounded-md bg-transparent hover:bg-slate-800 text-amber-200 font-extrabold transition whitespace-nowrap';
+    if (vBox) vBox.classList.toggle('hidden', !isVocal);
+  }
+
+  function applyVocalStylePreset(styleText) {
+    const inp = document.getElementById('vocalMusicStyleInput');
+    if (inp) { inp.value = styleText; inp.focus(); }
+  }
+
+  function copyVocalMusicPrompt() {
+    const style = (document.getElementById('vocalMusicStyleInput')?.value || '').trim();
+    const rawLyrics = (document.getElementById('rawLyricsInput')?.value || '').trim()
+      || (Array.isArray(cues) ? cues.map(c => c.text || '').join('\n') : '');
+    const prompt = `[Music Style]\n${style || 'Korean emotional ballad, warm piano, soft strings'}\n\n[Lyrics with Meta Tags]\n${rawLyrics || '[Intro]\n[Verse 1]\n여기에 가사를 입력하세요\n[Chorus]\n...'}`;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(prompt).then(() => {
+        alert('✅ Suno / Gemini 음악 생성용 프롬프트가 복사되었습니다!\n\n([음악 스타일] + [ ] 메타태그 포함 가사)');
+      }).catch(() => {
+        promptFallbackCopy(prompt);
+      });
+    } else {
+      promptFallbackCopy(prompt);
+    }
+  }
+  function promptFallbackCopy(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); alert('✅ 프롬프트가 복사되었습니다.'); } catch (e) { alert('복사에 실패했습니다. 수동으로 복사해 주세요.'); }
+    ta.remove();
+  }
+
+  async function ensureLameJsLoaded() {
+    if (window.lamejs && window.lamejs.Mp3Encoder) return true;
+    return new Promise((resolve) => {
+      const sc = document.createElement('script');
+      sc.src = 'https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js';
+      sc.onload = () => resolve(!!(window.lamejs && window.lamejs.Mp3Encoder));
+      sc.onerror = () => resolve(false);
+      document.head.appendChild(sc);
+    });
+  }
+
+  async function downloadLastGeneratedBgmMp3() {
+    const buf = window._lastGeneratedBgmBuffer;
+    const btn = document.getElementById('downloadAutoBgmMp3Btn');
+    if (!buf) {
+      alert('먼저 [🎹 BGM 생성 & 바로 적용]을 눌러 음원을 생성해 주세요.');
+      return;
+    }
+    try {
+      if (btn) { btn.disabled = true; btn.textContent = '⏳ MP3 변환 중...'; }
+      const ok = await ensureLameJsLoaded();
+      if (!ok) {
+        alert('MP3 인코더(lamejs)를 불러오지 못했습니다. 대신 [📥 WAV 저장]을 이용해 주세요.');
+        return;
+      }
+      const ch = Math.min(2, buf.numberOfChannels);
+      const sr = buf.sampleRate;
+      const mp3enc = new window.lamejs.Mp3Encoder(ch, sr, 128);
+      const toInt16 = (f32) => {
+        const out = new Int16Array(f32.length);
+        for (let i = 0; i < f32.length; i++) {
+          const s = Math.max(-1, Math.min(1, f32[i]));
+          out[i] = s < 0 ? s * 0x8000 : s * 0x7FFF;
+        }
+        return out;
+      };
+      const left = toInt16(buf.getChannelData(0));
+      const right = ch > 1 ? toInt16(buf.getChannelData(1)) : left;
+      const chunks = [];
+      const block = 1152;
+      for (let i = 0; i < left.length; i += block) {
+        const lChunk = left.subarray(i, i + block);
+        const rChunk = right.subarray(i, i + block);
+        const mp3buf = ch > 1 ? mp3enc.encodeBuffer(lChunk, rChunk) : mp3enc.encodeBuffer(lChunk);
+        if (mp3buf.length > 0) chunks.push(mp3buf);
+      }
+      const endBuf = mp3enc.flush();
+      if (endBuf.length > 0) chunks.push(endBuf);
+      const mp3Blob = new Blob(chunks, { type: 'audio/mp3' });
+      const fname = (_lastGeneratedBgmName || 'generated_bgm.wav').replace(/\.wav$/i, '.mp3');
+      const url = URL.createObjectURL(mp3Blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fname;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+    } catch (err) {
+      console.error(err);
+      alert('MP3 변환 오류: ' + (err.message || err));
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = '📥 MP3 저장'; }
     }
   }
 
