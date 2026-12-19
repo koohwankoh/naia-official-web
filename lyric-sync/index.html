@@ -38,7 +38,7 @@
         <button type="button" onclick="scrollToHistory()" title="현재 로그인 ID로 저장된 최근 프로젝트(최대 10건)와 Google 드라이브 백업 영역으로 이동합니다." class="px-3 py-1.5 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-600 text-cyan-300 text-xs font-bold transition">🕒 작업 히스토리 (<span id="historyCountBadge">0</span>)</button>
         <button type="button" onclick="loadSampleAutumnLetter()" title="처음 사용하시는 분을 위해 샘플 가사와 구성을 한 번에 불러와 바로 테스트해 볼 수 있습니다." class="px-3 py-1.5 rounded-full bg-indigo-600/80 hover:bg-indigo-500 text-white text-xs font-bold transition">🍂 가을 아침의 연애편지 샘플</button>
         <a href="https://www.naia.kr/" class="px-3.5 py-1.5 rounded-full bg-[#F7A81B] text-[#0A2246] text-xs font-extrabold hover:bg-amber-400 transition">NAIA 홈 ↗</a>
-        <span class="ml-1 text-[10px] font-medium text-slate-200/95 select-none whitespace-nowrap">version 8.0.15</span>
+        <span class="ml-1 text-[10px] font-medium text-slate-200/95 select-none whitespace-nowrap">version 8.0.16</span>
       </div>
     </div>
   </header>
@@ -58,7 +58,7 @@
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
           <!-- Left: MP3/MP4 + Multi-Image -->
           <div class="lg:col-span-5 space-y-3">
-            <!-- Audio Source Selector: Upload Existing MP3/MP4 OR Built-in Free BGM Generator (v8.0.15) -->
+            <!-- Audio Source Selector: Upload Existing MP3/MP4 OR Built-in Free BGM Generator (v8.0.16) -->
             <div class="space-y-2">
               <div class="flex items-center gap-1.5 p-1 rounded-xl bg-slate-950/90 border border-slate-800 text-[11px]">
                 <button type="button" id="audioSourceTabUpload" onclick="switchAudioSourceTab('upload')" class="flex-1 px-2.5 py-1.5 rounded-lg bg-[#1D63DC] text-white font-extrabold transition whitespace-nowrap">📂 기존 MP3/MP4 불러오기</button>
@@ -148,6 +148,13 @@
                   <button type="button" id="previewAutoBgmBtn" onclick="toggleAutoBgmPreview()" disabled title="생성한 배경음악을 바로 들어봅니다. 마음에 안 들면 오른쪽 [재생성]을 누르세요." class="px-2.5 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 disabled:opacity-45 disabled:cursor-not-allowed text-white text-[11px] font-bold transition whitespace-nowrap">▶ 미리듣기</button>
                   <button type="button" onclick="generateAndApplyAutoBgm(true)" title="마음에 들지 않을 때 다른 코드·멜로디 변주로 새로 생성해 적용합니다." class="px-2.5 py-2 rounded-lg bg-amber-600/85 hover:bg-amber-500 text-white text-[11px] font-bold transition whitespace-nowrap">🎲 재생성</button>
                   <button type="button" id="downloadAutoBgmBtn" onclick="downloadLastGeneratedBgm()" class="hidden px-2.5 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-[11px] font-bold transition whitespace-nowrap">📥 WAV 저장</button>
+                </div>
+                <!-- Gradient Progress Bar (0% -> 100% + right-side '완료' label) -->
+                <div id="autoBgmProgressWrap" class="hidden pt-1 flex items-center gap-2">
+                  <div class="flex-1 h-3 rounded-full bg-slate-900/95 border border-slate-700/80 overflow-hidden shadow-inner relative">
+                    <div id="autoBgmProgressBar" class="h-full rounded-full transition-all duration-150 ease-out" style="width: 0%; background: linear-gradient(90deg, #d946ef 0%, #6366f1 38%, #06b6d4 72%, #10b981 100%); box-shadow: 0 0 10px rgba(34,211,238,0.45);"></div>
+                  </div>
+                  <span id="autoBgmProgressLabel" class="min-w-[44px] text-right text-[11px] font-extrabold font-mono text-cyan-300 whitespace-nowrap">0%</span>
                 </div>
                 <div id="autoBgmPreviewWrap" class="hidden pt-1 space-y-1">
                   <audio id="autoBgmPreviewAudio" controls class="w-full h-8 rounded-lg" onplay="if (typeof videoEl!=='undefined' && videoEl && !videoEl.paused) videoEl.pause();"></audio>
@@ -464,7 +471,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex flex-wrap items-center gap-2">
             <span class="text-xs font-extrabold text-fuchsia-300">🎙️ 자막 → TTS 음성 나레이션 · BGM/TTS 믹싱 · MP4 합성</span>
-            <span class="px-2 py-0.5 rounded-full bg-fuchsia-950/80 border border-fuchsia-500/40 text-[10px] font-bold text-fuchsia-200">version 8.0.15</span>
+            <span class="px-2 py-0.5 rounded-full bg-fuchsia-950/80 border border-fuchsia-500/40 text-[10px] font-bold text-fuchsia-200">version 8.0.16</span>
           </div>
           <span id="ttsStatusLabel" class="text-[11px] font-bold text-slate-400">대기 중</span>
         </div>
@@ -1920,7 +1927,7 @@
           body: JSON.stringify({
             name: fileName,
             parents: [dateFolderId],
-            description: `NAIA lyric-sync v8.0.15 MP4 | ID: ${getCurrentOwnerId()}`
+            description: `NAIA lyric-sync v8.0.16 MP4 | ID: ${getCurrentOwnerId()}`
           })
         });
         if (!initRes.ok) {
@@ -3067,7 +3074,7 @@
 
       const manifest = {
         format: 'naia-lyric-sync-project',
-        version: '8.0.15',
+        version: '8.0.16',
         ownerId: getCurrentOwnerId(),
         projectTitle: title,
         dateKey: fmtDateOnly(now),
@@ -3337,7 +3344,7 @@
         const metadata = {
           name: fileName,
           parents: [dateFolderId],
-          description: `NAIA lyric-sync v8.0.15 project | ID: ${getCurrentOwnerId()}`
+          description: `NAIA lyric-sync v8.0.16 project | ID: ${getCurrentOwnerId()}`
         };
         const form = new FormData();
         form.append('metadata', new Blob([JSON.stringify(metadata)], { type: 'application/json' }));
@@ -5066,7 +5073,7 @@
     applyMixerVolumes();
   </script>
 
-<!-- Floating Right-Side Interactive MV Editing Manual (v8.0.15) -->
+<!-- Floating Right-Side Interactive MV Editing Manual (v8.0.16) -->
 <style>
   @keyframes naiaSpotPulse {
     0%   { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.85), 0 0 24px rgba(56, 189, 248, 0.55); outline: 3px solid rgba(56, 189, 248, 0.95); outline-offset: 4px; }
@@ -5252,7 +5259,7 @@
 
 
 <script>
-  // ===== Built-in Zero-Cost Web Audio BGM Generator (v8.0.15) =====
+  // ===== Built-in Zero-Cost Web Audio BGM Generator (v8.0.16) =====
   let _autoBgmSeed = 1;
   let _lastGeneratedBgmBlob = null;
   let _lastGeneratedBgmName = '';
@@ -5469,9 +5476,30 @@
     if (reshuffle) _autoBgmSeed += 1;
     const seedState = { v: _autoBgmSeed * 7919 + duration * 13 + mood.length * 97 };
 
+    const setAutoBgmProgress = (pct, labelOverride = '') => {
+      const wrap = document.getElementById('autoBgmProgressWrap');
+      const bar = document.getElementById('autoBgmProgressBar');
+      const lbl = document.getElementById('autoBgmProgressLabel');
+      const clamped = Math.max(0, Math.min(100, Math.round(pct)));
+      if (wrap) wrap.classList.remove('hidden');
+      if (bar) bar.style.width = clamped + '%';
+      if (lbl) {
+        if (clamped >= 100 || labelOverride === '완료') {
+          lbl.textContent = '완료';
+          lbl.className = 'min-w-[44px] text-right text-[11px] font-extrabold text-emerald-300 whitespace-nowrap';
+        } else {
+          lbl.textContent = labelOverride || (clamped + '%');
+          lbl.className = 'min-w-[44px] text-right text-[11px] font-extrabold font-mono text-cyan-300 whitespace-nowrap';
+        }
+      }
+    };
+    const yieldFrame = () => new Promise(r => setTimeout(r, 12));
+
     try {
       if (btn) { btn.disabled = true; btn.textContent = '⏳ BGM 합성 중...'; }
       if (st) st.textContent = `⏳ [${preset.label}] ${duration}초 · ${bpm} BPM 배경음악 생성 중...`;
+      setAutoBgmProgress(2);
+      await yieldFrame();
 
       const sampleRate = 24000;
       const totalSamples = Math.ceil(duration * sampleRate);
@@ -5502,7 +5530,13 @@
       const nd = noiseBuf.getChannelData(0);
       for (let i = 0; i < nd.length; i++) nd[i] = (bgmRand(seedState) * 2 - 1) * Math.exp(-i / (sampleRate * 0.025));
 
+      const progressStep = Math.max(1, Math.floor(totalBars / 24));
       for (let bar = 0; bar < totalBars; bar++) {
+        if (bar % progressStep === 0) {
+          const pct = 6 + ((bar + 1) / Math.max(1, totalBars)) * 62; // 6% -> 68%
+          setAutoBgmProgress(pct);
+          await yieldFrame();
+        }
         const barStart = bar * barSec;
         if (barStart >= duration) break;
         const chordIdx = (bar + (reshuffle ? (_autoBgmSeed % 4) : 0)) % preset.chords.length;
@@ -5595,8 +5629,14 @@
         }
       }
 
+      setAutoBgmProgress(74);
+      await yieldFrame();
       const rendered = await offline.startRendering();
+      setAutoBgmProgress(88);
+      await yieldFrame();
       const wavBlob = audioBufferToStereoWavBlob(rendered);
+      setAutoBgmProgress(95);
+      await yieldFrame();
       const fname = `BGM_${mood}_${duration}s_${bpm}bpm_v${_autoBgmSeed}.wav`;
       _lastGeneratedBgmBlob = wavBlob;
       _lastGeneratedBgmName = fname;
@@ -5625,6 +5665,7 @@
       if (typeof handleMediaUpload === 'function') {
         await handleMediaUpload(bgmFile);
       }
+      setAutoBgmProgress(100, '완료');
       if (dlBtn) dlBtn.classList.remove('hidden');
       if (st) {
         st.innerHTML = `✅ <b>${preset.label}</b> (${duration}초 · ${bpm} BPM · ${(wavBlob.size/1024/1024).toFixed(1)} MB) 생성 &amp; 배경음 트랙에 바로 적용 완료!`;
