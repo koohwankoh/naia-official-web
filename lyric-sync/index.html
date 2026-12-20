@@ -38,7 +38,7 @@
         <button type="button" onclick="scrollToHistory()" title="현재 로그인 ID로 저장된 최근 프로젝트(최대 10건)와 Google 드라이브 백업 영역으로 이동합니다." class="px-3 py-1.5 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-600 text-cyan-300 text-xs font-bold transition">🕒 작업 히스토리 (<span id="historyCountBadge">0</span>)</button>
         <button type="button" onclick="loadSampleAutumnLetter()" title="처음 사용하시는 분을 위해 샘플 가사와 구성을 한 번에 불러와 바로 테스트해 볼 수 있습니다." class="px-3 py-1.5 rounded-full bg-indigo-600/80 hover:bg-indigo-500 text-white text-xs font-bold transition">🍂 가을 아침의 연애편지 샘플</button>
         <a href="https://www.naia.kr/" class="px-3.5 py-1.5 rounded-full bg-[#F7A81B] text-[#0A2246] text-xs font-extrabold hover:bg-amber-400 transition">NAIA 홈 ↗</a>
-        <span class="ml-1 text-[10px] font-medium text-slate-200/95 select-none whitespace-nowrap">version 10.0.5</span>
+        <span class="ml-1 text-[10px] font-medium text-slate-200/95 select-none whitespace-nowrap">version 10.0.6</span>
       </div>
     </div>
   </header>
@@ -58,7 +58,7 @@
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
           <!-- Left: MP3/MP4 + Multi-Image -->
           <div class="lg:col-span-5 space-y-3">
-            <!-- Audio Source Selector: Upload Existing MP3/MP4 OR Built-in Free BGM Generator (v10.0.5) -->
+            <!-- Audio Source Selector: Upload Existing MP3/MP4 OR Built-in Free BGM Generator (v10.0.6) -->
             <div class="space-y-2">
               <div class="flex items-center gap-1.5 p-1 rounded-xl bg-slate-950/90 border border-slate-800 text-[11px]">
                 <button type="button" id="audioSourceTabUpload" onclick="switchAudioSourceTab('upload')" class="flex-1 px-2.5 py-1.5 rounded-lg bg-[#1D63DC] text-white font-extrabold transition whitespace-nowrap">📂 기존 MP3/MP4 불러오기</button>
@@ -91,7 +91,7 @@
                   <button type="button" onclick="recommendBgmFromLyrics()" title="입력된 자막(가사·내레이션)의 키워드를 분석해 어울리는 분위기와 템포(BPM)를 자동 추천합니다." class="px-2 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/50 text-amber-200 text-[10px] font-extrabold transition">✨ 자막으로 분위기 자동 추천</button>
                 </div>
 
-                <!-- Mode Toggle: Auto BGM vs Vocal Song (v10.0.5) -->
+                <!-- Mode Toggle: Auto BGM vs Vocal Song (v10.0.6) -->
                 <div class="flex items-center gap-1 p-1 rounded-lg bg-slate-900/90 border border-slate-700/80 text-[10px]">
                   <button type="button" id="bgmModeInstBtn" onclick="setAutoBgmCreationMode('bgm')" class="flex-1 px-2 py-1.5 rounded-md bg-fuchsia-600 text-white font-extrabold transition whitespace-nowrap">🎹 자동 BGM (연주만)</button>
                   <button type="button" id="bgmModeVocalBtn" onclick="setAutoBgmCreationMode('vocal')" title="노래(보컬) 제작 모드: 별도 [음악 스타일] 입력창이 열리며 [ ] 메타태그를 구조 참조문으로 인식합니다." class="flex-1 px-2 py-1.5 rounded-md bg-transparent hover:bg-slate-800 text-amber-200 font-extrabold transition whitespace-nowrap">🎤 노래(Vocal) 만들기</button>
@@ -350,6 +350,10 @@
           <!-- Playback & Stamp Buttons -->
           <div class="flex flex-wrap items-center gap-1.5">
             <button type="button" onclick="togglePlay()" id="playPauseBtn" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold transition">▶ 재생</button>
+            <button type="button" id="btnToggleNarrationQuick" onclick="toggleNarrationMode()" title="노래 MP3인 경우 성우 나레이션 OFF (자막은 유지)" class="inline-flex items-center gap-1 px-2.5 py-2 rounded-xl bg-emerald-700/80 hover:bg-emerald-600 border border-emerald-400/50 text-white text-xs font-extrabold transition whitespace-nowrap">
+              <span id="btnToggleNarrationQuickIcon">🎙️</span>
+              <span id="btnToggleNarrationQuickText">성우 ON</span>
+            </button>
             <button type="button" onclick="seekRelative(-2)" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold">-2초</button>
             <button type="button" onclick="seekRelative(2)" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold">+2초</button>
             <button type="button" onclick="stampCurrentRow('start')" class="px-2.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-extrabold transition">⏱ 시작(S)</button>
@@ -516,9 +520,19 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex flex-wrap items-center gap-2">
             <span class="text-xs font-extrabold text-fuchsia-300">🎙️ 자막 → TTS 음성 나레이션 · BGM/TTS 믹싱 · MP4 합성</span>
-            <span class="px-2 py-0.5 rounded-full bg-fuchsia-950/80 border border-fuchsia-500/40 text-[10px] font-bold text-fuchsia-200">version 10.0.5</span>
+            <span class="px-2 py-0.5 rounded-full bg-fuchsia-950/80 border border-fuchsia-500/40 text-[10px] font-bold text-fuchsia-200">version 10.0.6</span>
           </div>
-          <span id="ttsStatusLabel" class="text-[11px] font-bold text-slate-400">대기 중</span>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="btnToggleNarration" onclick="toggleNarrationMode()" title="노래 MP3 사용 시 성우 나레이션을 끄면 자막은 그대로 표시되고 성우 목소리만 재생·MP4 합성에서 제외됩니다." class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-600 hover:bg-emerald-500 border border-emerald-400/60 text-white text-[11px] font-extrabold transition shadow-sm whitespace-nowrap">
+              <span id="btnToggleNarrationIcon">🎙️</span>
+              <span id="btnToggleNarrationText">성우 나레이션 ON</span>
+            </button>
+            <span id="ttsStatusLabel" class="text-[11px] font-bold text-slate-400">대기 중</span>
+          </div>
+        </div>
+        <div id="narrationOffNotice" class="hidden rounded-lg px-3 py-2 bg-amber-950/55 border border-amber-500/45 text-[11px] font-semibold text-amber-200 flex items-center justify-between gap-2">
+          <span>🔇 노래 MP3 모드: 성우 나레이션이 꺼져 있습니다. 재생 및 MP4 저장 시 <b>자막만 표시</b>되고 성우 목소리는 들어가지 않습니다.</span>
+          <button type="button" onclick="toggleNarrationMode(true)" class="shrink-0 px-2 py-0.5 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-bold transition">다시 켜기</button>
         </div>
 
         <!-- TTS Engine & Voice Row -->
@@ -1972,7 +1986,7 @@
           body: JSON.stringify({
             name: fileName,
             parents: [dateFolderId],
-            description: `NAIA lyric-sync v10.0.5 MP4 | ID: ${getCurrentOwnerId()}`
+            description: `NAIA lyric-sync v10.0.6 MP4 | ID: ${getCurrentOwnerId()}`
           })
         });
         if (!initRes.ok) {
@@ -2019,9 +2033,9 @@
       if (!videoEl.src) { alert('먼저 영상(MP4) 또는 음원(MP3)을 불러와 주세요.'); return; }
       if (!noSub && !cues.length) { alert('가사 자막이 없습니다. 가사를 추출/입력하거나 [🚫 자막 없이(무자막) MP4 저장]을 체크해 주세요.'); return; }
       const _expTtsEl = document.getElementById('ttsMixedAudioEl');
-      const _hasMixedTts = !!(_expTtsEl && _expTtsEl.src);
+      const _hasMixedTts = _narrationEnabled && !!(_expTtsEl && _expTtsEl.src);
       let _useLiveTtsDuringExport = false;
-      if (!_hasMixedTts && cues.length && 'speechSynthesis' in window) {
+      if (_narrationEnabled && !_hasMixedTts && cues.length && 'speechSynthesis' in window) {
         const go = confirm(
           '현재 합성용 TTS 오디오 파일(MP3/WAV)이 연결되지 않았습니다.\n\n' +
           '브라우저 내장 음성(Web Speech API)은 보안 정책상 MP4 파일 내부에 직접 녹음할 수 없습니다.\n\n' +
@@ -2138,8 +2152,10 @@
 
       videoEl.currentTime = 0;
       const _ttsElForRender = document.getElementById('ttsMixedAudioEl');
-      if (_ttsElForRender && _ttsElForRender.src) {
-        try { _ttsElForRender.currentTime = 0; _ttsElForRender.play().catch(()=>{}); } catch (e) {}
+      if (_narrationEnabled && _ttsElForRender && _ttsElForRender.src) {
+        try { _ttsElForRender.muted = false; _ttsElForRender.currentTime = 0; _ttsElForRender.play().catch(()=>{}); } catch (e) {}
+      } else if (_ttsElForRender) {
+        try { _ttsElForRender.pause(); _ttsElForRender.muted = true; } catch (e) {}
       }
       await videoEl.play();
       rec.start(250);
@@ -3133,7 +3149,7 @@
 
       const manifest = {
         format: 'naia-lyric-sync-project',
-        version: '10.0.5',
+        version: '10.0.6',
         ownerId: getCurrentOwnerId(),
         projectTitle: title,
         dateKey: fmtDateOnly(now),
@@ -3403,7 +3419,7 @@
         const metadata = {
           name: fileName,
           parents: [dateFolderId],
-          description: `NAIA lyric-sync v10.0.5 project | ID: ${getCurrentOwnerId()}`
+          description: `NAIA lyric-sync v10.0.6 project | ID: ${getCurrentOwnerId()}`
         };
         const form = new FormData();
         form.append('metadata', new Blob([JSON.stringify(metadata)], { type: 'application/json' }));
@@ -3999,7 +4015,70 @@
     const TTS_SETTINGS_KEY = 'naia_tts_settings_v1';
     let _lastSpokenCueIdx = -1;
     let _liveTtsEnabledDuringPlayback = true;
+    let _narrationEnabled = true;
     let _ttsMalePitchFallback = false;
+
+    function updateNarrationToggleUi() {
+      const on = !!_narrationEnabled;
+      const btn = document.getElementById('btnToggleNarration');
+      const icon = document.getElementById('btnToggleNarrationIcon');
+      const txt = document.getElementById('btnToggleNarrationText');
+      if (btn) {
+        btn.className = on
+          ? 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-600 hover:bg-emerald-500 border border-emerald-400/60 text-white text-[11px] font-extrabold transition shadow-sm whitespace-nowrap'
+          : 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-700 hover:bg-slate-600 border border-amber-400/70 text-amber-200 text-[11px] font-extrabold transition shadow-sm whitespace-nowrap';
+        btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      }
+      if (icon) icon.textContent = on ? '🎙️' : '🔇';
+      if (txt) txt.textContent = on ? '성우 나레이션 ON' : '성우 OFF (자막만)';
+
+      const qBtn = document.getElementById('btnToggleNarrationQuick');
+      const qIcon = document.getElementById('btnToggleNarrationQuickIcon');
+      const qTxt = document.getElementById('btnToggleNarrationQuickText');
+      if (qBtn) {
+        qBtn.className = on
+          ? 'inline-flex items-center gap-1 px-2.5 py-2 rounded-xl bg-emerald-700/80 hover:bg-emerald-600 border border-emerald-400/50 text-white text-xs font-extrabold transition whitespace-nowrap'
+          : 'inline-flex items-center gap-1 px-2.5 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 border border-amber-400/70 text-amber-200 text-xs font-extrabold transition whitespace-nowrap';
+        qBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      }
+      if (qIcon) qIcon.textContent = on ? '🎙️' : '🔇';
+      if (qTxt) qTxt.textContent = on ? '성우 ON' : '성우 OFF';
+
+      const notice = document.getElementById('narrationOffNotice');
+      if (notice) notice.classList.toggle('hidden', on);
+    }
+
+    function toggleNarrationMode(forceState) {
+      _narrationEnabled = (typeof forceState === 'boolean') ? forceState : !_narrationEnabled;
+      updateNarrationToggleUi();
+      applyMixerVolumes();
+      const ttsEl = document.getElementById('ttsMixedAudioEl');
+      if (!_narrationEnabled) {
+        try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
+        if (ttsEl) {
+          try { ttsEl.pause(); ttsEl.muted = true; } catch (e) {}
+        }
+        window._liveExportTtsActive = false;
+        setTtsStatus('🔇 성우 나레이션 OFF — 자막만 표시·저장됩니다 (노래 MP3 권장)', 'warn');
+      } else {
+        if (ttsEl) {
+          try { ttsEl.muted = false; } catch (e) {}
+        }
+        if (typeof videoEl !== 'undefined' && videoEl && !videoEl.paused) {
+          if (hasLoadedMixedTtsTrack()) {
+            try {
+              if (Math.abs(ttsEl.currentTime - videoEl.currentTime) > 0.25) ttsEl.currentTime = videoEl.currentTime;
+              ttsEl.play().catch(() => {});
+            } catch (e) {}
+          } else {
+            _lastSpokenCueIdx = -1;
+            checkLiveCueTtsSync(videoEl.currentTime || 0);
+          }
+        }
+        setTtsStatus('🎙️ 성우 나레이션 ON — 자막과 성우 목소리가 함께 동작합니다', 'ok');
+      }
+      if (typeof saveTtsSettings === 'function' && window._ttsInitialized) saveTtsSettings(false);
+    }
 
     function saveTtsSettings(showFeedback) {
       const data = {
@@ -4013,7 +4092,8 @@
         bgmVol: Number(document.getElementById('bgmMixVolRange')?.value ?? 35),
         ttsVol: Number(document.getElementById('ttsMixVolRange')?.value ?? 100),
         autoSyncTimes: !!document.getElementById('ttsAutoSyncCueTimesCheck')?.checked,
-        autoSyncGap: Math.max(0, Math.min(3, parseFloat(document.getElementById('ttsAutoSyncGapInput')?.value ?? '0.2') || 0))
+        autoSyncGap: Math.max(0, Math.min(3, parseFloat(document.getElementById('ttsAutoSyncGapInput')?.value ?? '0.2') || 0)),
+        narrationEnabled: !!_narrationEnabled
       };
       try { safeStorageSet(TTS_SETTINGS_KEY, JSON.stringify(data)); } catch (e) {}
       if (showFeedback) {
@@ -4067,6 +4147,8 @@
       if (syncChk && typeof s.autoSyncTimes === 'boolean') syncChk.checked = s.autoSyncTimes;
       const gapInp = document.getElementById('ttsAutoSyncGapInput');
       if (gapInp && isFinite(s.autoSyncGap)) gapInp.value = String(s.autoSyncGap);
+      if (typeof s.narrationEnabled === 'boolean') _narrationEnabled = s.narrationEnabled;
+      updateNarrationToggleUi();
 
       syncTtsProviderPanels(engEl ? engEl.value : 'browser');
 
@@ -4314,7 +4396,7 @@
       if (ttsLbl) ttsLbl.textContent = ttsPct + '%';
 
       const bgmGainVal = Math.max(0, Math.min(2, bgmPct / 100));
-      const ttsGainVal = Math.max(0, Math.min(2, ttsPct / 100));
+      const ttsGainVal = _narrationEnabled ? Math.max(0, Math.min(2, ttsPct / 100)) : 0;
 
       if (window._sharedBgmGain) {
         try { window._sharedBgmGain.gain.value = bgmGainVal; } catch (e) {}
@@ -4322,6 +4404,9 @@
         try { videoEl.volume = Math.min(1, bgmGainVal); } catch (e) {}
       }
       const ttsEl = document.getElementById('ttsMixedAudioEl');
+      if (ttsEl) {
+        try { ttsEl.muted = !_narrationEnabled; } catch (e) {}
+      }
       if (window._sharedTtsGain) {
         try { window._sharedTtsGain.gain.value = ttsGainVal; } catch (e) {}
       } else if (ttsEl) {
@@ -4713,6 +4798,7 @@
     }
 
     function speakLiveCueAtIndex(idx) {
+      if (!_narrationEnabled) return;
       if (!('speechSynthesis' in window) || !cues[idx]) return;
       const text = stripMetaTags(cues[idx].text || '');
       if (!text) return;
@@ -4768,6 +4854,10 @@
     }
     function checkLiveCueTtsSync(t) {
       if (!videoEl || videoEl.paused) return;
+      if (!_narrationEnabled) {
+        try { if ('speechSynthesis' in window && window.speechSynthesis.speaking) window.speechSynthesis.cancel(); } catch (e) {}
+        return;
+      }
       if (hasLoadedMixedTtsTrack()) {
         // Ensure browser speechSynthesis is silent while mixed MP3/WAV plays
         try { if ('speechSynthesis' in window && window.speechSynthesis.speaking) window.speechSynthesis.cancel(); } catch (e) {}
@@ -4807,6 +4897,19 @@
       }
       if (typeof saveTtsSettings === 'function') saveTtsSettings(false);
       stopLiveCueTtsFollower();
+      if (!_narrationEnabled) {
+        _liveTtsEnabledDuringPlayback = false;
+        applyMixerVolumes();
+        if (ttsEl) { try { ttsEl.pause(); ttsEl.muted = true; } catch (e) {} }
+        if (videoEl.src) {
+          videoEl.currentTime = 0;
+          videoEl.play().catch(() => {});
+          setTtsStatus('🔇 성우 나레이션 OFF — 노래 원곡 + 자막만 재생 중', 'warn');
+        } else {
+          alert('성우 나레이션이 꺼져 있습니다. 재생할 노래 MP3 또는 영상 파일을 먼저 불러와 주세요.');
+        }
+        return;
+      }
       _liveTtsEnabledDuringPlayback = true;
       applyMixerVolumes();
       const _mixEng = document.getElementById('ttsEngineSelect')?.value || 'browser';
@@ -5068,6 +5171,11 @@
     if (typeof videoEl !== 'undefined' && videoEl) {
       videoEl.addEventListener('play', () => {
         const ttsEl = document.getElementById('ttsMixedAudioEl');
+        if (!_narrationEnabled) {
+          if (ttsEl) { try { ttsEl.pause(); ttsEl.muted = true; } catch (e) {} }
+          try { if ('speechSynthesis' in window && window.speechSynthesis.speaking) window.speechSynthesis.cancel(); } catch (e) {}
+          return;
+        }
         if (ttsEl && ttsEl.src) {
           try {
             if (Math.abs(ttsEl.currentTime - videoEl.currentTime) > 0.25) ttsEl.currentTime = videoEl.currentTime;
@@ -5084,6 +5192,7 @@
         stopLiveCueTtsFollower();
       });
       videoEl.addEventListener('seeked', () => {
+        if (!_narrationEnabled) return;
         const ttsEl = document.getElementById('ttsMixedAudioEl');
         if (hasLoadedMixedTtsTrack()) {
           try {
@@ -5134,7 +5243,7 @@
     applyMixerVolumes();
   </script>
 
-<!-- Floating Right-Side Interactive MV Editing Manual (v10.0.5) -->
+<!-- Floating Right-Side Interactive MV Editing Manual (v10.0.6) -->
 <style>
   @keyframes naiaSpotPulse {
     0%   { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.85), 0 0 24px rgba(56, 189, 248, 0.55); outline: 3px solid rgba(56, 189, 248, 0.95); outline-offset: 4px; }
@@ -5168,7 +5277,7 @@
       <div class="min-w-0">
         <div class="flex items-center gap-1.5 flex-wrap">
           <span class="text-xs font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-sky-200 to-fuchsia-300">뮤직비디오 편집 매뉴얼</span>
-          <span class="px-1.5 py-0.5 rounded-full bg-fuchsia-950/90 border border-fuchsia-400/50 text-[9px] font-extrabold text-fuchsia-200 font-mono">v10.0.5</span>
+          <span class="px-1.5 py-0.5 rounded-full bg-fuchsia-950/90 border border-fuchsia-400/50 text-[9px] font-extrabold text-fuchsia-200 font-mono">v10.0.6</span>
         </div>
         <div class="text-[10px] text-slate-400">순서대로 클릭하면 해당 위치로 바로 이동</div>
       </div>
@@ -5342,7 +5451,7 @@
 
 
 <script>
-  // ===== Built-in Zero-Cost Web Audio BGM Generator (v10.0.5) =====
+  // ===== Built-in Zero-Cost Web Audio BGM Generator (v10.0.6) =====
   let _autoBgmSeed = 1;
   let _lastGeneratedBgmBlob = null;
   let _lastGeneratedBgmName = '';
