@@ -39,3 +39,10 @@
 - lyric-sync/index.html 기존 10.0.5 확인. 세 파일 인라인 스크립트 node --check 및 메뉴 회귀 검사 통과.
 - 이력 파일 WORKFLOW_CHANGELOG_v3.1.md 갱신.
 - 2026-12-19 23:18 KST 조직도 안내와 대체 텍스트를 V3.0으로 통일하고 재검사 통과.
+
+## v10.0.7 · 2026-12-21 06:30 KST
+- index.html, admin.html: 운영 v10.0.6에서 남은 조직도 메뉴 V2.0·5인 표기를 V3.0으로 바로잡고 버전을 10.0.7로 갱신.
+- lyric-sync/index.html: 화면·메타데이터의 버전을 10.0.7로 통일.
+- 서버 인증/클라우드 DB 실험 패치는 이번 빠른 정적 배포 범위에 포함하지 않음.
+- 변경 파일: index.html, admin.html, lyric-sync/index.html, WORKFLOW_CHANGELOG_v3.1.md.
+- 전체 HTML 인라인 JavaScript node --check 및 index/admin 일치 검사 통과, git diff --check 통과.
