@@ -554,7 +554,7 @@
         <button id="btnThemeToggle" class="hidden p-1 px-2 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs border border-slate-700" title="다크/라이트 테마 전환">
           <i class="fa-solid fa-moon" id="themeIcon"></i>
         </button>
-        <span class="ml-1 text-[10px] font-medium text-slate-200/95 select-none whitespace-nowrap">version 10.0.12</span>
+        <span class="ml-1 text-[10px] font-medium text-slate-200/95 select-none whitespace-nowrap">version 10.0.13</span>
       </div>
     </div>
   </aside>
@@ -5842,6 +5842,7 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
       NAIA_SESSION.update({ member: mem ? { id: mem.id || '', userId: mem.userId || '', email: mem.email || '' } : null });
     }
     let _naiaAdminEntryRestored = false;
+    let pendingDeputyEntryId = null;
     function applyNaiaSession(s, remote) {
       const oldAdmin = isAdminLoggedIn;
       const oldMember = currentMember;
@@ -5866,6 +5867,8 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
       } : null;
       const admin = directAdmin || deputyAdmin;
       currentMember = nextMember || null;
+      const openDeputyAdmin = Boolean(deputyAdmin && pendingDeputyEntryId && deputyAdmin.id === pendingDeputyEntryId);
+      if (openDeputyAdmin || !nextMember) pendingDeputyEntryId = null;
       isAdminLoggedIn = Boolean(admin);
       currentAdminUser = admin ? admin.label : '';
       if (!isAdminLoggedIn && !currentMember && (oldAdmin || oldMember)) {
@@ -5884,7 +5887,10 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
         currentMainView = 'landing';
       }
       // Restore an authorized direct ADMIN page once, even if role sync arrives later.
-      if (isAdminLoggedIn && !_naiaAdminEntryRestored && /\/admin\.html$/.test(location.pathname)) {
+      if (openDeputyAdmin) {
+        closeMemberAuthModal();
+        switchMainView('admin');
+      } else if (isAdminLoggedIn && !_naiaAdminEntryRestored && /\/admin\.html$/.test(location.pathname)) {
         _naiaAdminEntryRestored = true;
         switchMainView('admin');
       }
@@ -8590,14 +8596,13 @@ function closeArticleModal() {
       return Array.from(map.values()).sort((a, b) => String(b.date || b.timestamp || b.joinedAt || '').localeCompare(String(a.date || a.timestamp || a.joinedAt || '')));
     }
 
-    async function syncAllFromGasDb(showFeedback) {
+    async function syncAllFromGasDb(showFeedback, signal) {
       const url = getGasDbUrl();
       if (!url) return;
       try {
-        const res = await fetch(url);
+        const res = await fetch(url, { signal });
         const data = await res.json();
         if (data && data.status === 'ok') {
-          mergeCloudPostsIntoCatalog(data.posts || []);
           if (Array.isArray(data.inquiries)) {
             inquiriesData = mergeCloudArrayById(inquiriesData, data.inquiries);
             saveInquiriesState();
@@ -8615,6 +8620,7 @@ function closeArticleModal() {
           await NAIA_SESSION.ready;
           if (NAIA_SESSION.get().member || NAIA_SESSION.get().admin)
             applyNaiaSession(NAIA_SESSION.get(), false);
+          mergeCloudPostsIntoCatalog(data.posts || []);
           applyCloudMenuConfig1010(data.configs);
           renderAdminTables();
           renderChatLogsTable();
@@ -10367,9 +10373,9 @@ function closeArticleModal() {
             (String(m.userId || '').trim().toLowerCase() === ident || String(m.email || '').trim().toLowerCase() === ident || String(m.name || '').trim().toLowerCase() === ident) &&
             m.passwordHash === pwHash
           );
-          // Refresh designation even for an already-cached member.
+          // Bound login latency while still checking the current deputy designation.
           await NAIA_SESSION.ready;
-          await syncAllFromGasDb(false);
+          await syncAllFromGasDb(false, AbortSignal.timeout(8000));
           const found = membersData.find(matchFn);
           if (!found) {
             showToast('성함(또는 이메일) 또는 비밀번호가 올바르지 않습니다.', 'error');
@@ -10386,7 +10392,10 @@ function closeArticleModal() {
           if (!found.passwordUpdatedAt) found.passwordUpdatedAt = found.joinedAt || getKstNowString();
           found.lastLoginAt = getKstNowString();
           currentMember = found;
+          pendingDeputyEntryId = found.userId || found.email || found.id || null;
+          try { localStorage.setItem('naia_members_v1', JSON.stringify(membersData)); } catch (_) {}
           if (isMemberDeputyAdmin(found)) {
+            pendingDeputyEntryId = null;
             isAdminLoggedIn = true;
             currentAdminUser = `${found.name} (부방장 · naia_admin 동일권한)`;
             saveAdminSession(found.userId || found.email || found.id, currentAdminUser, true);
@@ -10397,9 +10406,6 @@ function closeArticleModal() {
             currentAdminUser = '';
             NAIA_SESSION.update({ admin: null, member: { id: found.id || '', userId: found.userId || '', email: found.email || '' } });
           }
-          try {
-            localStorage.setItem('naia_members_v1', JSON.stringify(membersData));
-          } catch (err) {}
           postToGasDb({ action: 'upsertMember', member: found });
           cloneL.reset();
           if (isAdminLoggedIn) {
