@@ -4198,7 +4198,10 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
 
   <div id="toastContainer" class="fixed top-20 right-6 sm:right-12 z-[9999] flex flex-col gap-3 pointer-events-none"></div>
 
-  <script src="./news.js"></script>
+  <script>
+    // Use a fresh cache key each hour so the daily edition reaches returning readers.
+    document.write('<script src="./news.js?edition=' + Math.floor(Date.now()/3600000) + '"><\/script>');
+  </script>
   <script>
 
     function toggleMobileMenu() {
