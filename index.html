@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
+  <script src="/naia-session-v1010.js"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>엔인공지능에이전트연구소 | N | Artificial Intelligent Agent Laboratory (www.naia.kr)</title>
@@ -542,7 +543,7 @@
         <button id="btnThemeToggle" class="hidden p-1 px-2 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs border border-slate-700" title="다크/라이트 테마 전환">
           <i class="fa-solid fa-moon" id="themeIcon"></i>
         </button>
-        <span class="ml-1 text-[10px] font-medium text-slate-200/95 select-none whitespace-nowrap">version 10.0.9</span>
+        <span class="ml-1 text-[10px] font-medium text-slate-200/95 select-none whitespace-nowrap">version 10.0.10</span>
       </div>
     </div>
   </aside>
@@ -4537,7 +4538,7 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
                 if (badge) badge.textContent = currentAdminUser;
               } else if (!isMemberDeputyAdmin(currentMember) && isAdminLoggedIn) {
                 try {
-                  const s = JSON.parse(volatileAdminSession || '{}');
+                  const s = (NAIA_SESSION.get().admin || {});
                   if (s && s.isDeputy) {
                     isAdminLoggedIn = false;
                     currentAdminUser = '';
@@ -4549,19 +4550,7 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
             }
             if (typeof renderDeputyAdminPanel === 'function') renderDeputyAdminPanel();
           }
-          if (data.configs && Array.isArray(data.configs.menu_config_v4) && data.configs.menu_config_v4.length) {
-            const localTs = Number(localStorage.getItem('naia_menu_config_updated_at') || '0');
-            const cloudTs = Number((data.configs && data.configs.menu_config_updated_at) || '0');
-            if (!localTs || cloudTs >= localTs) {
-              reconcileBuiltInMenuItems(data.configs.menu_config_v4);
-              _menuConfigState = data.configs.menu_config_v4;
-              if (cloudTs) localStorage.setItem('naia_menu_config_updated_at', String(cloudTs));
-            }
-            try { localStorage.setItem(MENU_CONFIG_STORAGE_KEY, JSON.stringify(_menuConfigState)); } catch (e) {}
-            applyMenuConfigToDom();
-            if (typeof renderAdminMenuManager === 'function') renderAdminMenuManager();
-            if (typeof renderPinAccessMatrix === 'function') renderPinAccessMatrix();
-          }
+          applyCloudMenuConfig1010(data.configs);
           showToast(`클라우드 DB 연결 성공! (저장된 글 ${data.count || 0}건 동기화)`, 'success');
         } else {
           showToast('연결 응답을 확인해 주세요.', 'error');
@@ -4621,6 +4610,7 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
       const url = getGasDbUrl();
       const inp = document.getElementById('adminGasDbUrlInput');
       if (inp && url) inp.value = url;
+      await NAIA_SESSION.ready;
       loadChatLogsAndMembersLocal();
       if (url) {
         updateGasDbBadge(true, '클라우드 DB 연결됨');
@@ -5821,9 +5811,6 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
     let isAdminLoggedIn = false;
     let _adminIdleTimer = null;
 
-    const NAIA_ADMIN_SESSION_KEY = 'naia_admin_session_v1';
-    let volatileAdminSession = null;
-    try { localStorage.removeItem(NAIA_ADMIN_SESSION_KEY); localStorage.removeItem('naia_current_member_v1'); sessionStorage.removeItem('naia_current_member_v1'); } catch(e) {}
     const NAIA_DEPUTY_ADMIN_KEY = 'naia_deputy_admin_v1';
 
     function getDeputyAdminInfo() {
@@ -5846,34 +5833,68 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
       return false;
     }
 
+
+    function clearNaiaPinUnlocks() {
+      try {
+        Object.keys(sessionStorage).filter(k => /^naia_(?:unlocked_|.*_unlocked$)/.test(k)).forEach(k => sessionStorage.removeItem(k));
+      } catch (_) {}
+    }
     function saveAdminSession(id, userLabel, isDeputy) {
-      try {
-        volatileAdminSession = JSON.stringify({
-          id: id || 'naia_admin',
-          label: userLabel || 'naia_admin (총괄 마스터)',
-          isDeputy: Boolean(isDeputy),
-          loginAt: new Date().toISOString()
-        });
-      } catch (e) {}
+      NAIA_SESSION.update({ admin: {
+        id: id || 'naia_admin',
+        label: userLabel || 'naia_admin (총괄 마스터)',
+        isDeputy: Boolean(isDeputy)
+      }});
+      if (typeof syncLegacyCloudPins1010 === 'function') syncLegacyCloudPins1010();
     }
-
-    function clearAdminSession() {
-      volatileAdminSession = null;
-      try { localStorage.removeItem(NAIA_ADMIN_SESSION_KEY); } catch (e) {}
-    }
-
+    function clearAdminSession() { NAIA_SESSION.update({ admin: null }); }
     function saveMemberSession(mem) {
-      try {
-        if (mem) {
-          const json = JSON.stringify(mem);
-          localStorage.removeItem('naia_current_member_v1');
-          sessionStorage.removeItem('naia_current_member_v1');
-        } else {
-          localStorage.removeItem('naia_current_member_v1');
-          sessionStorage.removeItem('naia_current_member_v1');
-        }
-      } catch (e) {}
+      NAIA_SESSION.update({ member: mem ? { id: mem.id || '', userId: mem.userId || '', email: mem.email || '' } : null });
     }
+    function applyNaiaSession(s, remote) {
+      const oldAdmin = isAdminLoggedIn;
+      const oldMember = currentMember;
+      let nextMember = null;
+      if (s && s.member) {
+        const key = s.member;
+        const match = m => (key.id && m.id === key.id) || (key.userId && m.userId === key.userId) || (key.email && m.email === key.email);
+        try {
+          const cached = JSON.parse(localStorage.getItem('naia_members_v1') || '[]');
+          if (Array.isArray(cached)) nextMember = cached.find(match);
+        } catch (_) {}
+        if (!nextMember) nextMember = (membersData || []).find(match);
+        if (nextMember && (nextMember.status === '정지' || nextMember.status === '승인대기')) nextMember = null;
+      }
+      const admin = s && s.admin && (!s.admin.isDeputy || (nextMember && isMemberDeputyAdmin(nextMember))) ? s.admin : null;
+      currentMember = nextMember || null;
+      isAdminLoggedIn = Boolean(admin);
+      currentAdminUser = admin ? admin.label : '';
+      if (!isAdminLoggedIn && !currentMember && (oldAdmin || oldMember)) {
+        clearNaiaPinUnlocks();
+        _pendingAdminTarget = null;
+        closeMemberAuthModal();
+        closeAdminLoginModal();
+      }
+      const badge = document.getElementById('adminUserBadge');
+      if (badge) badge.textContent = currentAdminUser || '로그아웃됨';
+      if (currentMainView === 'admin' && !isAdminLoggedIn && !canCurrentMemberWrite()) {
+        document.getElementById('view-admin')?.classList.add('hidden');
+        document.getElementById('view-landing')?.classList.remove('hidden');
+        const label = document.getElementById('switchViewLabel');
+        if (label) label.textContent = '관리자(ADMIN) 전환';
+        currentMainView = 'landing';
+      }
+      updateRoleVisibilityUi();
+      updateMemberAuthUi();
+      if (remote && (oldAdmin || oldMember) && !isAdminLoggedIn && !currentMember)
+        showToast('다른 창에서 로그아웃되어 모든 창의 로그인 세션이 종료되었습니다.', 'info');
+    }
+    NAIA_SESSION.subscribe(s => {
+      if (document.readyState !== 'loading') applyNaiaSession(s, true);
+    });
+    document.addEventListener('DOMContentLoaded', () => {
+      NAIA_SESSION.ready.then(() => applyNaiaSession(NAIA_SESSION.get(), false));
+    });
 
     function resetAdminIdleTimer() {
       // v7.0.10: 수퍼사용자(naia_admin)·부방장·가입자 세션은 명시적 로그아웃 전까지 탭/창 간 유지
@@ -5911,6 +5932,7 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
     }
 
     async function submitAdminLogin() {
+      await NAIA_SESSION.ready;
       const id = (document.getElementById('loginId')?.value || '').trim();
       const pw = (document.getElementById('loginPw')?.value || '').trim();
       const err = document.getElementById('loginErrorMsg');
@@ -5934,6 +5956,8 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
 
       isAdminLoggedIn = true;
       currentAdminUser = userLabel;
+      currentMember = null;
+      saveMemberSession(null);
       saveAdminSession(id, userLabel, false);
       const badge = document.getElementById('adminUserBadge');
       if (badge) badge.textContent = userLabel;
@@ -5958,13 +5982,13 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
     }
 
     function adminLogout(silent) {
-      try { Object.values(EDU_PIN_META).forEach(m=>sessionStorage.removeItem(m.sessionKey)); } catch(e) {}
+      clearNaiaPinUnlocks();
       isAdminLoggedIn = false;
       currentAdminUser = '';
       currentMember = null;
       _pendingAdminTarget = null;
-      clearAdminSession();
-      saveMemberSession(null);
+      NAIA_SESSION.logout();
+      updateMemberAuthUi();
       if (_adminIdleTimer) { clearTimeout(_adminIdleTimer); _adminIdleTimer = null; }
       const idEl = document.getElementById('loginId');
       const pwEl = document.getElementById('loginPw');
@@ -5992,54 +6016,9 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
       }, { passive: true });
     });
 
-    // v7.0.10: 탭/창 전환·새로고침 시 세션을 유지하고, 로그아웃 시에만 모든 탭에서 일반인 권한으로 전환
-    window.addEventListener('storage', (evt) => {
-      if (evt.key === NAIA_ADMIN_SESSION_KEY) {
-        if (!evt.newValue) {
-          isAdminLoggedIn = false;
-          currentAdminUser = '';
-          _pendingAdminTarget = null;
-          if (currentMainView === 'admin' && !canCurrentMemberWrite()) {
-            const adminEl = document.getElementById('view-admin');
-            const landingEl = document.getElementById('view-landing');
-            if (adminEl) adminEl.classList.add('hidden');
-            if (landingEl) landingEl.classList.remove('hidden');
-            currentMainView = 'landing';
-          }
-          const badge = document.getElementById('adminUserBadge');
-          if (badge) badge.textContent = '로그아웃됨';
-          updateRoleVisibilityUi();
-          if (typeof updateMemberAuthUi === 'function') updateMemberAuthUi();
-          showToast('다른 창에서 로그아웃되어 일반인 권한으로 전환되었습니다.', 'info');
-        } else {
-          try {
-            const s = JSON.parse(evt.newValue);
-            isAdminLoggedIn = true;
-            currentAdminUser = s.label || 'naia_admin (총괄 마스터)';
-            const badge = document.getElementById('adminUserBadge');
-            if (badge) badge.textContent = currentAdminUser;
-            updateRoleVisibilityUi();
-            if (typeof updateMemberAuthUi === 'function') updateMemberAuthUi();
-          } catch (e) {}
-        }
-      }
-      if (evt.key === 'naia_current_member_v1') {
-        try {
-          currentMember = evt.newValue ? JSON.parse(evt.newValue) : null;
-          if (typeof updateMemberAuthUi === 'function') updateMemberAuthUi();
-          if (typeof updateRoleVisibilityUi === 'function') updateRoleVisibilityUi();
-          if (!currentMember && currentMainView === 'admin' && !isAdminLoggedIn) {
-            const adminEl = document.getElementById('view-admin');
-            const landingEl = document.getElementById('view-landing');
-            if (adminEl) adminEl.classList.add('hidden');
-            if (landingEl) landingEl.classList.remove('hidden');
-            currentMainView = 'landing';
-          }
-        } catch (e) {}
-      }
-      if (evt.key === NAIA_DEPUTY_ADMIN_KEY && typeof renderDeputyAdminPanel === 'function') {
-        renderDeputyAdminPanel();
-      }
+    window.addEventListener('storage', evt => {
+      if (evt.key === NAIA_DEPUTY_ADMIN_KEY && typeof renderDeputyAdminPanel === 'function') renderDeputyAdminPanel();
+      if (evt.key === 'naia_members_v1' && NAIA_SESSION.get().member) applyNaiaSession(NAIA_SESSION.get(), false);
     });
 
     function switchMainView(view, writerOnly) {
@@ -7362,7 +7341,16 @@ function closeArticleModal() {
     };
 
     function getEduScopePin(scope) {
-      try { if (!localStorage.getItem('naia_pin_migration_1009')) { Object.values(EDU_PIN_META).forEach(m=>{if(m.storageKey) localStorage.removeItem(m.storageKey); if(m.sessionKey) sessionStorage.removeItem(m.sessionKey);}); const cfg=JSON.parse(localStorage.getItem('naia_site_config_v2')||'{}'); cfg.aiAppsPin=DEFAULT_EDU_PIN; localStorage.setItem('naia_site_config_v2',JSON.stringify(cfg)); localStorage.setItem('naia_pin_migration_1009','1'); } } catch(e) {}
+      try {
+        if (!localStorage.getItem('naia_pin_migration_1010')) {
+          Object.values(EDU_PIN_META).forEach(m => { if (m.storageKey) localStorage.removeItem(m.storageKey); });
+          clearNaiaPinUnlocks();
+          const cfg = JSON.parse(localStorage.getItem('naia_site_config_v2') || '{}');
+          cfg.aiAppsPin = DEFAULT_EDU_PIN;
+          localStorage.setItem('naia_site_config_v2', JSON.stringify(cfg));
+          localStorage.setItem('naia_pin_migration_1010', '1');
+        }
+      } catch (_) {}
       const meta = EDU_PIN_META[scope] || EDU_PIN_META.apps;
       try {
         const saved = localStorage.getItem(meta.storageKey);
@@ -7620,6 +7608,79 @@ function closeArticleModal() {
     let _selectedAdminSubKey = 'AI앱모음';
     let _pendingCustomCallback = null;
 
+
+    // V10.0.10: migrate the actual per-item access matrix, not only the common PIN.
+    const NAIA_PIN_SCHEMA = 10010;
+    let _pinMigrationPending = false;
+    let _pinMigrationBusy = false;
+    function migrateIndividualPins(state) {
+      let changed = false;
+      if (!Array.isArray(state)) return changed;
+      state.forEach(m => {
+        (m.subs || []).forEach(sub => {
+          if (!['AI앱모음', 'AI교육실습'].includes(sub.key)) return;
+          (sub.items || []).forEach(item => {
+            if (item.pinVersion !== NAIA_PIN_SCHEMA) {
+              item.pin = DEFAULT_EDU_PIN;
+              item.pinVersion = NAIA_PIN_SCHEMA;
+              changed = true;
+            } else if (!/^\d{4}$/.test(String(item.pin || ''))) {
+              item.pin = DEFAULT_EDU_PIN;
+              changed = true;
+            }
+          });
+        });
+      });
+      return changed;
+    }
+    function applyCloudMenuConfig1010(configs) {
+      if (!configs || !Array.isArray(configs.menu_config_v4) || !configs.menu_config_v4.length) return;
+      const cloud = configs.menu_config_v4;
+      const migrated = migrateIndividualPins(cloud);
+      _pinMigrationPending = _pinMigrationPending || migrated;
+      const localTs = Number(localStorage.getItem('naia_menu_config_updated_at') || '0');
+      const cloudTs = Number(configs.menu_config_updated_at || '0');
+      if (!localTs || cloudTs >= localTs) {
+        reconcileBuiltInMenuItems(cloud);
+        migrateIndividualPins(cloud);
+        _menuConfigState = cloud;
+        if (cloudTs) localStorage.setItem('naia_menu_config_updated_at', String(cloudTs));
+      }
+      migrateIndividualPins(_menuConfigState);
+      try { localStorage.setItem(MENU_CONFIG_STORAGE_KEY, JSON.stringify(_menuConfigState)); } catch (_) {}
+      applyMenuConfigToDom();
+      if (typeof renderAdminMenuManager === 'function') renderAdminMenuManager();
+      if (typeof renderPinAccessMatrix === 'function') renderPinAccessMatrix();
+      if (isAdminLoggedIn) syncLegacyCloudPins1010();
+    }
+    async function syncLegacyCloudPins1010() {
+      if (!_pinMigrationPending || _pinMigrationBusy || !isAdminLoggedIn) return;
+      _pinMigrationBusy = true;
+      const run = async () => {
+        try {
+          const url = getGasDbUrl();
+          if (!url || !isAdminLoggedIn) return;
+          // Read latest cloud state immediately before writing; never substitute default menu structure.
+          const response = await fetch(url, { cache: 'no-store' });
+          const data = await response.json();
+          const cloud = data && data.status === 'ok' && data.configs && data.configs.menu_config_v4;
+          if (!Array.isArray(cloud) || !cloud.length || !isAdminLoggedIn) return;
+          if (!migrateIndividualPins(cloud)) { _pinMigrationPending = false; return; }
+          const result = await postToGasDb({ action: 'saveConfig', key: 'menu_config_v4', value: cloud });
+          if (result && result.status === 'ok') {
+            _pinMigrationPending = false;
+            showToast('개별 4자리 PIN 0009 클라우드 초기화 완료', 'success');
+          } else showToast('개별 PIN은 로컬에 적용되었습니다. 클라우드 저장을 다시 시도해 주세요.', 'info');
+        } catch (_) {
+          showToast('개별 PIN은 로컬에 적용되었습니다. 클라우드 동기화를 확인해 주세요.', 'info');
+        }
+      };
+      try {
+        if (navigator.locks) await navigator.locks.request('naia-pin-migrate-1010', run);
+        else await run();
+      } finally { _pinMigrationBusy = false; }
+    }
+
     function reconcileBuiltInMenuItems(state) {
       // v10.0.6: Remove deprecated duplicate submenus (AI트랜드/AI트렌드/AI신기술동향) from cloud & localStorage state
       const deprecatedTrendSubs = new Set(['AI트랜드', 'AI트렌드', 'AI신기술동향']);
@@ -7685,7 +7746,9 @@ function closeArticleModal() {
             _menuConfigState = parsed;
           }
         }
-      } catch (e) {}
+        migrateIndividualPins(_menuConfigState);
+        localStorage.setItem(MENU_CONFIG_STORAGE_KEY, JSON.stringify(_menuConfigState));
+      } catch (_) { migrateIndividualPins(_menuConfigState); }
     }
 
     function runWithMenuPermission(accessType, label, actionFn) {
@@ -8299,6 +8362,7 @@ function closeArticleModal() {
     }
 
     function saveAndApplyMenuConfig() {
+      migrateIndividualPins(_menuConfigState);
       try {
         localStorage.setItem(MENU_CONFIG_STORAGE_KEY, JSON.stringify(_menuConfigState));
       } catch (e) {}
@@ -8312,6 +8376,7 @@ function closeArticleModal() {
 
     function resetMenuConfigToDefault() {
       _menuConfigState = JSON.parse(JSON.stringify(DEFAULT_MENU_CONFIG_V4));
+      migrateIndividualPins(_menuConfigState);
       _selectedAdminMenuKey = 'edu';
       _selectedAdminSubKey = 'AI앱모음';
       try { localStorage.removeItem(MENU_CONFIG_STORAGE_KEY); } catch (e) {}
@@ -8542,34 +8607,7 @@ function closeArticleModal() {
         const savedMems = localStorage.getItem('naia_members_v1');
         membersData = savedMems ? JSON.parse(savedMems) : [];
       } catch (e) { membersData = []; }
-      try {
-        const curMem = null;
-        currentMember = curMem ? JSON.parse(curMem) : null;
-        if (currentMember) {
-          saveMemberSession(currentMember);
-          if (typeof isMemberDeputyAdmin === 'function' && isMemberDeputyAdmin(currentMember)) {
-            isAdminLoggedIn = true;
-            currentAdminUser = `${currentMember.name || currentMember.userId} (부방장 · naia_admin 동일권한)`;
-            saveAdminSession(currentMember.userId || currentMember.email || currentMember.id, currentAdminUser, true);
-            const badge = document.getElementById('adminUserBadge');
-            if (badge) badge.textContent = currentAdminUser;
-          }
-        }
-      } catch (e) { currentMember = null; }
-      try {
-        const savedAdmin = null;
-        if (savedAdmin) {
-          const s = JSON.parse(savedAdmin);
-          if (s && s.id) {
-            isAdminLoggedIn = true;
-            currentAdminUser = s.label || 'naia_admin (총괄 마스터)';
-            const badge = document.getElementById('adminUserBadge');
-            if (badge) badge.textContent = currentAdminUser;
-          }
-        }
-      } catch (e) {}
-      if (typeof updateRoleVisibilityUi === 'function') updateRoleVisibilityUi();
-      updateMemberAuthUi();
+      applyNaiaSession(NAIA_SESSION.get(), false);
       renderChatLogsTable();
       renderMembersTable();
     }
@@ -8590,6 +8628,7 @@ function closeArticleModal() {
         const data = await res.json();
         if (data && data.status === 'ok') {
           mergeCloudPostsIntoCatalog(data.posts || []);
+          applyCloudMenuConfig1010(data.configs);
           if (Array.isArray(data.inquiries)) {
             inquiriesData = mergeCloudArrayById(inquiriesData, data.inquiries);
             saveInquiriesState();
@@ -8798,21 +8837,7 @@ function closeArticleModal() {
     }
 
     function logoutMember() {
-      try { Object.values(EDU_PIN_META).forEach(m=>sessionStorage.removeItem(m.sessionKey)); } catch(e) {}
-      currentMember = null;
-      saveMemberSession(null);
-      if (isAdminLoggedIn) {
-        isAdminLoggedIn = false;
-        currentAdminUser = '';
-        clearAdminSession();
-        const adminEl = document.getElementById('view-admin');
-        const landingEl = document.getElementById('view-landing');
-        if (adminEl) adminEl.classList.add('hidden');
-        if (landingEl) landingEl.classList.remove('hidden');
-        currentMainView = 'landing';
-      }
-      updateMemberAuthUi();
-      if (typeof updateRoleVisibilityUi === 'function') updateRoleVisibilityUi();
+      adminLogout(true);
       closeMemberAuthModal();
       showToast('모든 창에서 로그아웃되어 일반인 권한으로 전환되었습니다.', 'info');
     }
@@ -8995,7 +9020,7 @@ function closeArticleModal() {
       }
       tbody.innerHTML = rows.map(({ subKey, idx, item }) => {
         const mode = (item.access === 'student' || item.access === 'pin' || item.access === 'public') ? item.access : 'public';
-        const customPin = item.pin || '';
+        const customPin = item.pin || DEFAULT_EDU_PIN;
         const safeSub = subKey.replace(/'/g, '');
         const selCls = mode === 'pin'
           ? 'bg-amber-950 text-amber-300 border-amber-500/60'
@@ -9057,7 +9082,8 @@ function closeArticleModal() {
       const eduMenu = _menuConfigState.find(m => m.key === 'edu');
       const sub = eduMenu && eduMenu.subs ? eduMenu.subs.find(s => s.key === subKey) : null;
       if (!sub || !sub.items || !sub.items[idx]) return;
-      sub.items[idx].pin = val;
+      sub.items[idx].pin = val || DEFAULT_EDU_PIN;
+      sub.items[idx].pinVersion = NAIA_PIN_SCHEMA;
       saveAndApplyMenuConfig();
     }
 
@@ -9080,7 +9106,8 @@ function closeArticleModal() {
         label,
         color: '#4338ca',
         access: access || 'public',
-        pin: pin || '',
+        pin: pin || DEFAULT_EDU_PIN,
+        pinVersion: NAIA_PIN_SCHEMA,
         url,
         isCustom: true
       });
@@ -9687,7 +9714,7 @@ function closeArticleModal() {
           if (isAdminLoggedIn) {
             closeMemberAuthModal();
             switchMainView('admin');
-            showToast(`${currentAdminUser} 권한으로 로그인되었습니다. (로그아웃 전까지 모든 탭/창 유지)`, 'success');
+            showToast(`${currentAdminUser} 권한으로 로그인되었습니다. (모든 NAIA 탭 종료 또는 로그아웃 전까지 탭/창 유지)`, 'success');
             return;
           }
           closeMemberAuthModal();
@@ -10358,7 +10385,7 @@ function closeArticleModal() {
             updateRoleVisibilityUi();
             switchMainView('admin');
             resetAdminIdleTimer();
-            showToast(`${adminLabel} 관리자 계정으로 로그인되었습니다. (로그아웃 전까지 모든 탭/창 권한 유지)`, 'success');
+            showToast(`${adminLabel} 관리자 계정으로 로그인되었습니다. (모든 NAIA 탭 종료 또는 로그아웃 전까지 탭/창 권한 유지)`, 'success');
             return;
           }
 
@@ -10409,7 +10436,7 @@ function closeArticleModal() {
           if (isAdminLoggedIn) {
             closeMemberAuthModal();
             switchMainView('admin');
-            showToast(`${currentAdminUser} 권한으로 로그인되었습니다. (로그아웃 전까지 모든 탭/창 유지)`, 'success');
+            showToast(`${currentAdminUser} 권한으로 로그인되었습니다. (모든 NAIA 탭 종료 또는 로그아웃 전까지 탭/창 유지)`, 'success');
             return;
           }
 
@@ -10418,7 +10445,7 @@ function closeArticleModal() {
               const expMs = Date.parse(found.tempPasswordExpiresAt);
               if (!isNaN(expMs) && Date.now() > expMs) {
                 currentMember = null;
-                try { sessionStorage.removeItem('naia_current_member_v1'); } catch (ex) {}
+                saveMemberSession(null);
                 updateMemberAuthUi();
                 showToast('임시 비밀번호의 유효기간(7일)이 만료되었습니다. 비밀번호 찾기 또는 관리자에게 재발급을 요청해 주세요.', 'error');
                 return;
@@ -10751,7 +10778,7 @@ function closeArticleModal() {
 
       <div class="p-3 rounded-xl bg-amber-950/40 border border-amber-500/30 text-[11px] text-amber-200 leading-relaxed">
         <i class="fa-solid fa-shield-halved mr-1 text-amber-400"></i>
-        공공장소 PC 보안 강화를 위해 <strong>관리자 아이디와 비밀번호를 직접 입력</strong>해야 접속할 수 있으며, 페이지 이탈·종료 시 자동 로그아웃됩니다.
+        공공장소 PC 보안 강화를 위해 <strong>관리자 아이디와 비밀번호를 직접 입력</strong>해야 접속할 수 있으며, 열린 NAIA 탭끼리 로그인을 공유하며, 모든 NAIA 탭을 닫으면 세션이 종료됩니다.
       </div>
 
       <form id="adminLoginForm" autocomplete="off" class="space-y-3.5" onsubmit="event.preventDefault(); submitAdminLogin();">
@@ -11060,7 +11087,7 @@ function closeArticleModal() {
             <button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 text-slate-950 font-extrabold text-xs shadow-lg transition">로그인하기</button>
             <button type="button" onclick="switchMemberAuthTab('signup')" class="w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-emerald-500/40 font-bold text-xs transition">아직 회원이 아니신가요? 회원가입</button>
             <div class="flex items-center justify-between pt-1 text-[11px]">
-              <span class="text-slate-400">페이지 이탈 시 자동 로그아웃</span>
+              <span class="text-slate-400">모든 NAIA 탭 종료 시 로그아웃</span>
               <button type="button" onclick="switchMemberAuthTab('forgot')" class="text-cyan-300 hover:text-cyan-200 underline font-semibold">비밀번호를 잊으셨나요? (임시 비밀번호 발급)</button>
             </div>
           </form>
