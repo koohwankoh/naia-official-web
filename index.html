@@ -516,6 +516,17 @@
     #chatMessages::-webkit-scrollbar-thumb:hover {
       background: rgba(34, 211, 238, 1);
     }
+    /* V10.0.12: keep authenticated ADMIN control on-screen at phone widths. */
+    #naiaTopAuthControls { flex-wrap: wrap; min-width: 0; max-width: 100%; }
+    #btnSwitchView { flex-shrink: 0; white-space: nowrap; }
+    #btnSwitchView.hidden { display: none !important; }
+    @media (max-width: 639px) {
+      #naiaTopAuthControls { width: 100%; gap: 6px; }
+      #btnSwitchView { order: -2; }
+      #btnMemberAuth { order: -1; min-width: 0; max-width: 100%; }
+      #memberAuthLabel { overflow-wrap: anywhere; }
+      body #view-landing > header { position: relative; top: auto; }
+    }
   </style>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
@@ -527,7 +538,7 @@
   <aside aria-label="도메인 공지" class="bg-[#081426] border-b border-blue-900/60 text-xs py-2 px-4 sticky top-0 z-50 text-white">
     <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-2 flex-wrap"></div>
-      <div class="flex items-center gap-2">
+      <div id="naiaTopAuthControls" class="flex flex-wrap items-center gap-2 min-w-0 max-w-full">
         <button id="btnHeaderWrite" onclick="openAdminEditorShortcut()" class="hidden naia-writer-el px-2.5 py-1 rounded bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold transition text-xs flex items-center gap-1 shadow">
           <i class="fa-solid fa-pen-nib"></i> <span>글쓰기(CMS)</span>
         </button>
@@ -543,7 +554,7 @@
         <button id="btnThemeToggle" class="hidden p-1 px-2 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs border border-slate-700" title="다크/라이트 테마 전환">
           <i class="fa-solid fa-moon" id="themeIcon"></i>
         </button>
-        <span class="ml-1 text-[10px] font-medium text-slate-200/95 select-none whitespace-nowrap">version 10.0.11</span>
+        <span class="ml-1 text-[10px] font-medium text-slate-200/95 select-none whitespace-nowrap">version 10.0.12</span>
       </div>
     </div>
   </aside>
@@ -5832,7 +5843,10 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
       } catch (_) {}
     }
     function saveAdminSession(id, userLabel, isDeputy) {
-      NAIA_SESSION.update({ admin: {
+      const member = isDeputy && currentMember
+        ? { id: currentMember.id || '', userId: currentMember.userId || '', email: currentMember.email || '' }
+        : null;
+      NAIA_SESSION.update({ member, admin: {
         id: id || 'naia_admin',
         label: userLabel || 'naia_admin (총괄 마스터)',
         isDeputy: Boolean(isDeputy)
@@ -5843,6 +5857,7 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
     function saveMemberSession(mem) {
       NAIA_SESSION.update({ member: mem ? { id: mem.id || '', userId: mem.userId || '', email: mem.email || '' } : null });
     }
+    let _naiaAdminEntryRestored = false;
     function applyNaiaSession(s, remote) {
       const oldAdmin = isAdminLoggedIn;
       const oldMember = currentMember;
@@ -5884,8 +5899,13 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
         if (label) label.textContent = '관리자(ADMIN) 전환';
         currentMainView = 'landing';
       }
-      updateRoleVisibilityUi();
-      updateMemberAuthUi();
+      // Restore an authorized direct ADMIN page once, even if role sync arrives later.
+      if (isAdminLoggedIn && !_naiaAdminEntryRestored && /\/admin\.html$/.test(location.pathname)) {
+        _naiaAdminEntryRestored = true;
+        switchMainView('admin');
+      }
+      try { updateMemberAuthUi(); } catch (e) { console.warn('NAIA member UI refresh failed', e); }
+      try { updateRoleVisibilityUi(); } catch (e) { console.warn('NAIA role UI refresh failed', e); }
       if (remote && (oldAdmin || oldMember) && !isAdminLoggedIn && !currentMember)
         showToast('다른 창에서 로그아웃되어 모든 창의 로그인 세션이 종료되었습니다.', 'info');
     }
@@ -5957,22 +5977,13 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
       isAdminLoggedIn = true;
       currentAdminUser = userLabel;
       currentMember = null;
-      saveMemberSession(null);
       saveAdminSession(id, userLabel, false);
       const badge = document.getElementById('adminUserBadge');
       if (badge) badge.textContent = userLabel;
 
       closeAdminLoginModal();
-      currentMainView = 'admin';
-      const landing = document.getElementById('view-landing');
-      const admin = document.getElementById('view-admin');
-      const label = document.getElementById('switchViewLabel');
-      if (landing) landing.classList.add('hidden');
-      if (admin) admin.classList.remove('hidden');
-      if (label) label.textContent = '공식 홈페이지 (Landing) 전환';
-      renderAdminTables();
+      switchMainView('admin');
       resetAdminIdleTimer();
-      updateRoleVisibilityUi();
       if (_pendingAdminTarget) {
         executePendingAdminTarget();
       } else {
@@ -6039,7 +6050,16 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
         landing.classList.add('hidden');
         admin.classList.remove('hidden');
         label.textContent = '공식 홈페이지 (Landing) 전환';
-        renderAdminTables();
+        // The authorized shell and navigation must not depend on optional table rendering.
+        if (isAdminLoggedIn) {
+          _naiaAdminEntryRestored = true;
+          try { updateMemberAuthUi(); } catch (e) { console.warn('NAIA member UI refresh failed', e); }
+          try { updateRoleVisibilityUi(); } catch (e) { console.warn('NAIA role UI refresh failed', e); }
+        }
+        try { renderAdminTables(); } catch (e) {
+          console.warn('NAIA admin table refresh failed', e);
+          showToast('관리자 화면은 열렸으나 일부 데이터 표시를 다시 시도해야 합니다.', 'info');
+        }
         window.scrollTo({ top: 0, behavior: 'smooth' });
       } else {
         admin.classList.add('hidden');
@@ -9700,7 +9720,6 @@ function closeArticleModal() {
           }
           found.lastLoginAt = getKstNowString();
           currentMember = found;
-          saveMemberSession(currentMember);
           if (isMemberDeputyAdmin(found)) {
             isAdminLoggedIn = true;
             currentAdminUser = `${found.name} (부방장 · naia_admin 동일권한)`;
@@ -9710,21 +9729,21 @@ function closeArticleModal() {
           } else {
             isAdminLoggedIn = false;
             currentAdminUser = '';
-            clearAdminSession();
+            NAIA_SESSION.update({ admin: null, member: { id: found.id || '', userId: found.userId || '', email: found.email || '' } });
           }
           try {
             localStorage.setItem('naia_members_v1', JSON.stringify(membersData));
           } catch (err) {}
           postToGasDb({ action: 'upsertMember', member: found });
           cloneL.reset();
-          updateMemberAuthUi();
-          if (typeof updateRoleVisibilityUi === 'function') updateRoleVisibilityUi();
           if (isAdminLoggedIn) {
             closeMemberAuthModal();
             switchMainView('admin');
             showToast(`${currentAdminUser} 권한으로 로그인되었습니다. (모든 NAIA 탭 종료 또는 로그아웃 전까지 탭/창 유지)`, 'success');
             return;
           }
+          updateMemberAuthUi();
+          updateRoleVisibilityUi();
           closeMemberAuthModal();
           showToast(`${found.name}님 (${found.tier || '일반회원'}), 환영합니다!`, 'success');
         });
@@ -9815,8 +9834,8 @@ function closeArticleModal() {
 
     if (typeof switchMainView === 'function') {
       const _v604OrigSwitchView = switchMainView;
-      switchMainView = function(view) {
-        const res = _v604OrigSwitchView(view);
+      switchMainView = function(view, writerOnly) {
+        const res = _v604OrigSwitchView(view, writerOnly);
         if (view === 'landing') {
           applyMenuConfigToDom();
         }
@@ -10381,16 +10400,15 @@ function closeArticleModal() {
             adminLabel = 'pr_editor (홍보·미디어 관리자)';
           }
           if (adminLabel) {
+            await NAIA_SESSION.ready;
             isAdminLoggedIn = true;
             currentAdminUser = adminLabel;
             currentMember = null;
-            saveMemberSession(null);
             saveAdminSession(identRaw, adminLabel, false);
             const badge = document.getElementById('adminUserBadge');
             if (badge) badge.textContent = adminLabel;
             cloneL.reset();
             closeMemberAuthModal();
-            updateRoleVisibilityUi();
             switchMainView('admin');
             resetAdminIdleTimer();
             showToast(`${adminLabel} 관리자 계정으로 로그인되었습니다. (모든 NAIA 탭 종료 또는 로그아웃 전까지 탭/창 권한 유지)`, 'success');
@@ -10421,7 +10439,6 @@ function closeArticleModal() {
           if (!found.passwordUpdatedAt) found.passwordUpdatedAt = found.joinedAt || getKstNowString();
           found.lastLoginAt = getKstNowString();
           currentMember = found;
-          saveMemberSession(currentMember);
           if (isMemberDeputyAdmin(found)) {
             isAdminLoggedIn = true;
             currentAdminUser = `${found.name} (부방장 · naia_admin 동일권한)`;
@@ -10431,21 +10448,21 @@ function closeArticleModal() {
           } else {
             isAdminLoggedIn = false;
             currentAdminUser = '';
-            clearAdminSession();
+            NAIA_SESSION.update({ admin: null, member: { id: found.id || '', userId: found.userId || '', email: found.email || '' } });
           }
           try {
             localStorage.setItem('naia_members_v1', JSON.stringify(membersData));
           } catch (err) {}
           postToGasDb({ action: 'upsertMember', member: found });
           cloneL.reset();
-          updateMemberAuthUi();
-          if (typeof updateRoleVisibilityUi === 'function') updateRoleVisibilityUi();
           if (isAdminLoggedIn) {
             closeMemberAuthModal();
             switchMainView('admin');
             showToast(`${currentAdminUser} 권한으로 로그인되었습니다. (모든 NAIA 탭 종료 또는 로그아웃 전까지 탭/창 유지)`, 'success');
             return;
           }
+          updateMemberAuthUi();
+          updateRoleVisibilityUi();
 
           if (found.mustChangePassword === true || found.mustChangePassword === 'true') {
             if (found.tempPasswordExpiresAt) {
