@@ -542,7 +542,7 @@
         <button id="btnThemeToggle" class="hidden p-1 px-2 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs border border-slate-700" title="다크/라이트 테마 전환">
           <i class="fa-solid fa-moon" id="themeIcon"></i>
         </button>
-        <span class="ml-1 text-[10px] font-medium text-slate-200/95 select-none whitespace-nowrap">version 10.0.8</span>
+        <span class="ml-1 text-[10px] font-medium text-slate-200/95 select-none whitespace-nowrap">version 10.0.9</span>
       </div>
     </div>
   </aside>
@@ -3172,8 +3172,8 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
                 <i class="fa-solid fa-lock mr-1"></i> AI앱모음 접속 4자리 비밀번호 (PIN)
               </label>
               <div class="flex flex-wrap items-center gap-3">
-                <input type="text" id="cfgAiAppsPin" maxlength="4" pattern="\d{4}" inputmode="numeric" class="w-32 px-3 py-2 rounded-lg bg-slate-900 border border-indigo-400/50 text-white text-center font-extrabold tracking-[0.35em] text-sm" value="3650" />
-                <span class="text-[11px] text-slate-400">숫자 4자리 (기본값: 3650). 저장 시 즉시 변경되며 승인된 사용자만 AI앱모음에 접속할 수 있습니다.</span>
+                <input type="text" id="cfgAiAppsPin" maxlength="4" pattern="\d{4}" inputmode="numeric" class="w-32 px-3 py-2 rounded-lg bg-slate-900 border border-indigo-400/50 text-white text-center font-extrabold tracking-[0.35em] text-sm" value="0009" />
+                <span class="text-[11px] text-slate-400">숫자 4자리 (기본값: 0009). 저장 시 즉시 변경되며 승인된 사용자만 AI앱모음에 접속할 수 있습니다.</span>
               </div>
             </div>
             <div class="flex items-center gap-3 pt-2">
@@ -3832,19 +3832,19 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <span class="px-2.5 py-1 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-300 text-[11px] font-bold">
-                AI교육실습: <span id="adminPracticePinBadge">3650</span>
+                AI교육실습: <span id="adminPracticePinBadge">0009</span>
               </span>
               <span class="px-2.5 py-1 rounded-full bg-indigo-500/20 border border-indigo-500/40 text-indigo-300 text-[11px] font-bold">
-                AI앱모음(기본): <span id="adminCurrentPinBadge">3650</span>
+                AI앱모음(기본): <span id="adminCurrentPinBadge">0009</span>
               </span>
               <span class="px-2.5 py-1 rounded-full bg-cyan-500/20 border border-cyan-500/40 text-cyan-300 text-[11px] font-bold">
-                슬라이드: <span id="adminAppSlidePinBadge">3650</span>
+                슬라이드: <span id="adminAppSlidePinBadge">0009</span>
               </span>
               <span class="px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-[11px] font-bold">
-                이미지: <span id="adminAppImagePinBadge">3650</span>
+                이미지: <span id="adminAppImagePinBadge">0009</span>
               </span>
               <span class="px-2.5 py-1 rounded-full bg-rose-500/20 border border-rose-500/40 text-rose-300 text-[11px] font-bold">
-                AI영상실습: <span id="adminAppVideoPinBadge">3650</span>
+                AI영상실습: <span id="adminAppVideoPinBadge">0009</span>
               </span>
             </div>
           </div>
@@ -3859,6 +3859,7 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
                 <button type="button" id="pinScopeBtn-apps" onclick="selectEduPinScope('apps')" class="px-3 py-2.5 rounded-xl border border-slate-700 bg-slate-900 text-slate-300 font-bold hover:border-indigo-400 transition flex items-center justify-center gap-1.5">
                   <i class="fa-solid fa-cubes"></i> AI앱모음 (기본)
                 </button>
+                <button type="button" id="pinScopeBtn-music" onclick="selectEduPinScope('music')" class="px-3 py-2.5 rounded-xl border border-slate-700 bg-slate-900 text-slate-300">AI작사작곡뮤직비디오</button>
                 <button type="button" id="pinScopeBtn-app_slide" onclick="selectEduPinScope('app_slide')" class="px-3 py-2.5 rounded-xl border border-slate-700 bg-slate-900 text-slate-300 font-bold hover:border-cyan-400 transition flex items-center justify-center gap-1.5">
                   <i class="fa-solid fa-desktop"></i> 슬라이드·인포그래픽
                 </button>
@@ -3874,19 +3875,19 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
             <form onsubmit="saveSelectedEduPin(event)" class="p-4 rounded-2xl bg-slate-900/90 border border-slate-800 space-y-4">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <span class="font-bold text-slate-200">선택 대상: <span id="pinSelectedScopeLabel" class="text-amber-300">AI교육실습</span></span>
-                <span class="text-[11px] text-slate-400">기본 비밀번호: 3650 (미지정 앱은 AI앱모음 기본값 따름)</span>
+                <span class="text-[11px] text-slate-400">기본 비밀번호: 0009 (미지정 앱은 AI앱모음 기본값 따름)</span>
               </div>
               <div>
                 <label for="adminNewAiAppsPin" class="block font-medium text-slate-300 mb-1.5">2. 새 4자리 숫자 비밀번호 (PIN)</label>
                 <input type="text" id="adminNewAiAppsPin" maxlength="4" pattern="\d{4}" inputmode="numeric" required
-                  class="w-44 px-4 py-2.5 rounded-xl bg-slate-950 border border-amber-500/50 text-white text-center font-extrabold tracking-[0.45em] text-base" value="3650" />
+                  class="w-44 px-4 py-2.5 rounded-xl bg-slate-950 border border-amber-500/50 text-white text-center font-extrabold tracking-[0.45em] text-base" value="0009" />
               </div>
               <div class="flex flex-wrap items-center gap-2">
                 <button type="submit" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs transition shadow">
                   <i class="fa-solid fa-check mr-1"></i> 선택한 대상 비밀번호 저장
                 </button>
                 <button type="button" onclick="resetSelectedEduPinToDefault()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs border border-slate-700 transition">
-                  <i class="fa-solid fa-rotate-left mr-1"></i> 기본값(3650) 초기화
+                  <i class="fa-solid fa-rotate-left mr-1"></i> 기본값(0009) 초기화
                 </button>
                 <button type="button" onclick="resetSelectedEduSession()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs border border-slate-700 transition">
                   <i class="fa-solid fa-lock mr-1"></i> 현재 브라우저 잠금 재적용
@@ -3952,7 +3953,7 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
               </div>
               <div class="sm:col-span-2">
                 <label class="block text-[11px] text-slate-300 mb-1">PIN (선택)</label>
-                <input id="quickAppPin" type="text" maxlength="4" pattern="\d{4}" placeholder="3650" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white text-center" />
+                <input id="quickAppPin" type="text" maxlength="4" pattern="\d{4}" placeholder="0009" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white text-center" />
               </div>
             </div>
             <div class="flex justify-end">
@@ -4536,7 +4537,7 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
                 if (badge) badge.textContent = currentAdminUser;
               } else if (!isMemberDeputyAdmin(currentMember) && isAdminLoggedIn) {
                 try {
-                  const s = JSON.parse(localStorage.getItem(NAIA_ADMIN_SESSION_KEY) || '{}');
+                  const s = JSON.parse(volatileAdminSession || '{}');
                   if (s && s.isDeputy) {
                     isAdminLoggedIn = false;
                     currentAdminUser = '';
@@ -5459,6 +5460,13 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
     }
 
     function navigateMenuDriven(catKey, subKey = 'all') {
+      if (catKey === 'music' && (subKey === 'all' || /작사.*작곡/.test(subKey))) {
+        const meta = EDU_PIN_META.music;
+        if (sessionStorage.getItem(meta.sessionKey) !== getEduScopePin('music')) {
+          _pendingCustomCallback = () => navigateMenuDriven(catKey, subKey);
+          openProtectedEduItem('music', '', meta.label); return;
+        }
+      }
       if (catKey === 'edu' && (subKey === 'AI교육진행' || subKey === 'AI교육진행중')) { showEduProgressPage(); return; }
       if (catKey === 'music' && subKey === '동북아공동체재단') { showVideoNeaPage(); return; }
       if (catKey === 'music' && subKey === 'AI 뮤직카페') { showMusicCafePage(); return; }
@@ -5814,6 +5822,8 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
     let _adminIdleTimer = null;
 
     const NAIA_ADMIN_SESSION_KEY = 'naia_admin_session_v1';
+    let volatileAdminSession = null;
+    try { localStorage.removeItem(NAIA_ADMIN_SESSION_KEY); localStorage.removeItem('naia_current_member_v1'); sessionStorage.removeItem('naia_current_member_v1'); } catch(e) {}
     const NAIA_DEPUTY_ADMIN_KEY = 'naia_deputy_admin_v1';
 
     function getDeputyAdminInfo() {
@@ -5838,16 +5848,17 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
 
     function saveAdminSession(id, userLabel, isDeputy) {
       try {
-        localStorage.setItem(NAIA_ADMIN_SESSION_KEY, JSON.stringify({
+        volatileAdminSession = JSON.stringify({
           id: id || 'naia_admin',
           label: userLabel || 'naia_admin (총괄 마스터)',
           isDeputy: Boolean(isDeputy),
           loginAt: new Date().toISOString()
-        }));
+        });
       } catch (e) {}
     }
 
     function clearAdminSession() {
+      volatileAdminSession = null;
       try { localStorage.removeItem(NAIA_ADMIN_SESSION_KEY); } catch (e) {}
     }
 
@@ -5855,8 +5866,8 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
       try {
         if (mem) {
           const json = JSON.stringify(mem);
-          localStorage.setItem('naia_current_member_v1', json);
-          sessionStorage.setItem('naia_current_member_v1', json);
+          localStorage.removeItem('naia_current_member_v1');
+          sessionStorage.removeItem('naia_current_member_v1');
         } else {
           localStorage.removeItem('naia_current_member_v1');
           sessionStorage.removeItem('naia_current_member_v1');
@@ -5947,6 +5958,7 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
     }
 
     function adminLogout(silent) {
+      try { Object.values(EDU_PIN_META).forEach(m=>sessionStorage.removeItem(m.sessionKey)); } catch(e) {}
       isAdminLoggedIn = false;
       currentAdminUser = '';
       currentMember = null;
@@ -6997,7 +7009,7 @@ function closeArticleModal() {
           const email = document.getElementById('cfgEmail').value.trim();
 
           const pinInput = document.getElementById('cfgAiAppsPin');
-          const aiAppsPin = pinInput ? pinInput.value.trim() : '3650';
+          const aiAppsPin = pinInput ? pinInput.value.trim() : '0009';
           if (!/^\d{4}$/.test(aiAppsPin)) {
             showToast('AI앱모음 비밀번호는 숫자 4자리로 입력해 주세요.', 'error');
             return;
@@ -7335,12 +7347,13 @@ function closeArticleModal() {
 
   
     // v5.1.6: AI교육비밀번호 통합 관리 (AI교육실습 / AI앱모음 개별 4자리 PIN 설정 및 초기화)
-    const DEFAULT_EDU_PIN = '3650';
+    const DEFAULT_EDU_PIN = '0009';
     let _pendingProtectedUrl = '';
     let _pendingProtectedScope = 'apps';
     let _adminPinScope = 'practice';
 
     const EDU_PIN_META = {
+      music: { label: 'AI작사작곡뮤직비디오', storageKey: 'naia_music_pin', sessionKey: 'naia_music_unlocked', color: 'text-pink-300', border: 'border-pink-400 bg-pink-500/20 text-pink-200' },
       practice: { label: 'AI교육실습', storageKey: 'naia_edu_practice_pin', sessionKey: 'naia_edu_practice_unlocked', color: 'text-amber-300', border: 'border-amber-400 bg-amber-500/20 text-amber-200' },
       apps: { label: 'AI앱모음 (기본)', storageKey: 'naia_ai_apps_pin', sessionKey: 'naia_ai_apps_unlocked', color: 'text-indigo-300', border: 'border-indigo-400 bg-indigo-500/20 text-indigo-200' },
       app_slide: { label: '슬라이드·인포그래픽 디자인', storageKey: 'naia_ai_app_pin_slide', sessionKey: 'naia_unlocked_app_slide', color: 'text-cyan-300', border: 'border-cyan-400 bg-cyan-500/20 text-cyan-200' },
@@ -7349,6 +7362,7 @@ function closeArticleModal() {
     };
 
     function getEduScopePin(scope) {
+      try { if (!localStorage.getItem('naia_pin_migration_1009')) { Object.values(EDU_PIN_META).forEach(m=>{if(m.storageKey) localStorage.removeItem(m.storageKey); if(m.sessionKey) sessionStorage.removeItem(m.sessionKey);}); const cfg=JSON.parse(localStorage.getItem('naia_site_config_v2')||'{}'); cfg.aiAppsPin=DEFAULT_EDU_PIN; localStorage.setItem('naia_site_config_v2',JSON.stringify(cfg)); localStorage.setItem('naia_pin_migration_1009','1'); } } catch(e) {}
       const meta = EDU_PIN_META[scope] || EDU_PIN_META.apps;
       try {
         const saved = localStorage.getItem(meta.storageKey);
@@ -7481,6 +7495,7 @@ function closeArticleModal() {
 
     function saveSelectedEduPin(e) {
       if (e) e.preventDefault();
+      if (!isAdminLoggedIn) return;
       const inp = document.getElementById('adminNewAiAppsPin');
       const newPin = inp ? inp.value.trim() : '';
       if (!/^\d{4}$/.test(newPin)) {
@@ -7503,6 +7518,7 @@ function closeArticleModal() {
     }
 
     function resetSelectedEduPinToDefault() {
+      if (!isAdminLoggedIn) return;
       const meta = EDU_PIN_META[_adminPinScope] || EDU_PIN_META.apps;
       try {
         localStorage.removeItem(meta.storageKey);
@@ -8527,7 +8543,7 @@ function closeArticleModal() {
         membersData = savedMems ? JSON.parse(savedMems) : [];
       } catch (e) { membersData = []; }
       try {
-        const curMem = localStorage.getItem('naia_current_member_v1') || sessionStorage.getItem('naia_current_member_v1');
+        const curMem = null;
         currentMember = curMem ? JSON.parse(curMem) : null;
         if (currentMember) {
           saveMemberSession(currentMember);
@@ -8541,7 +8557,7 @@ function closeArticleModal() {
         }
       } catch (e) { currentMember = null; }
       try {
-        const savedAdmin = localStorage.getItem(NAIA_ADMIN_SESSION_KEY);
+        const savedAdmin = null;
         if (savedAdmin) {
           const s = JSON.parse(savedAdmin);
           if (s && s.id) {
@@ -8782,6 +8798,7 @@ function closeArticleModal() {
     }
 
     function logoutMember() {
+      try { Object.values(EDU_PIN_META).forEach(m=>sessionStorage.removeItem(m.sessionKey)); } catch(e) {}
       currentMember = null;
       saveMemberSession(null);
       if (isAdminLoggedIn) {
@@ -8999,7 +9016,7 @@ function closeArticleModal() {
               </select>
             </td>
             <td class="py-2.5 px-3 text-center whitespace-nowrap">
-              <input type="text" maxlength="4" inputmode="numeric" value="${escapeHtml(customPin)}" placeholder="기본(3650)"
+              <input type="text" maxlength="4" inputmode="numeric" value="${escapeHtml(customPin)}" placeholder="기본(0009)"
                 onchange="updatePinMatrixCode('${safeSub}', ${idx}, this.value)"
                 class="w-24 px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 text-center text-xs text-white font-bold tracking-widest ${mode === 'pin' ? '' : 'opacity-45'}" />
             </td>
