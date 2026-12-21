@@ -542,7 +542,7 @@
         <button id="btnThemeToggle" class="hidden p-1 px-2 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs border border-slate-700" title="다크/라이트 테마 전환">
           <i class="fa-solid fa-moon" id="themeIcon"></i>
         </button>
-        <span class="ml-1 text-[10px] font-medium text-slate-200/95 select-none whitespace-nowrap">version 10.0.7</span>
+        <span class="ml-1 text-[10px] font-medium text-slate-200/95 select-none whitespace-nowrap">version 10.0.8</span>
       </div>
     </div>
   </aside>
@@ -1541,7 +1541,7 @@
             웨이크업뉴스 <span class="gradient-text-gold">기획특집 [AI퍼스트] &amp; 생활문학</span>&nbsp;20선
           </h2>
           <p class="text-slate-400 text-xs sm:text-sm leading-relaxed">
-            나인빛·고구환 기자의 <a href="https://www.wakeupnews.co.kr" target="_blank" class="text-amber-300 hover:underline">웨이크업뉴스</a> 심층 연재 기사입니다. 초기 화면을 단순하게 유지하기 위해 기본 접힘 상태로 제공되며, <strong class="text-white">.....more.....</strong>를 클릭하시면 최신 기사 및 지난 연재 10편의 3줄 요약과 원문 직통 링크를 모두 확인하실 수 있습니다.
+            나인빛·고구환 기자의 <a href="https://www.wakeupnews.co.kr" target="_blank" class="text-amber-300 hover:underline">웨이크업뉴스</a> 심층 연재 기사입니다. 최근 발행한 기사부터 보여드립니다. 펼치기를 누르면 지난 연재와 원문 링크를 볼 수 있습니다.
           </p>
         </div>
 
@@ -1574,9 +1574,10 @@
             </button>
           </div>
 
+            <div id="featuredSpecialArticleContainer"></div>
           <!-- Collapsible Panel: Hidden on initial load, opens on click -->
           <div id="panelMoreSpecial" class="hidden space-y-6 pt-2 animate-fade-in">
-            <div id="featuredSpecialArticleContainer"></div>
+
             <div id="gridMoreSpecial" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
           </div>
         </div>
@@ -1610,9 +1611,10 @@
             </button>
           </div>
 
+            <div id="featuredLitArticleContainer"></div>
           <!-- Collapsible Panel: Hidden on initial load, opens on click -->
           <div id="panelMoreLit" class="hidden space-y-6 pt-2 animate-fade-in">
-            <div id="featuredLitArticleContainer"></div>
+
             <div id="gridMoreLit" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
           </div>
         </div>
@@ -2394,7 +2396,7 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
           <a href="https://www.wakeupnews.co.kr/news/articleView.html?idxno=2210" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl bg-indigo-100 text-indigo-800 text-xs font-bold hover:bg-indigo-200 transition whitespace-nowrap">🌏 최신 연재 원문 보기 ↗</a>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div id="news-music" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           <!-- 기사 3 (최신 idxno=2210) -->
           <article class="bg-white border border-slate-200 rounded-2xl shadow-sm p-6 space-y-4 flex flex-col justify-between">
             <div class="space-y-3">
@@ -2476,10 +2478,12 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
           </div>
         </div>
 
+        <div id="news-tao" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
         <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden grid grid-cols-1 lg:grid-cols-12">
           <div class="lg:col-span-7 bg-[#06152d] flex items-center justify-center p-4 sm:p-6">
             <img src="./assets/tao_te_ching_cover.jpg" alt="만화와 노래로 배우는 노자의 도덕경 - 앞표지·책등·뒤표지 전체 시안" class="w-full h-auto max-h-[520px] object-contain rounded-xl shadow-lg">
           </div>
+
           <div class="lg:col-span-5 p-6 sm:p-7 flex flex-col justify-between space-y-5">
             <div class="space-y-4">
               <div>
@@ -4194,6 +4198,7 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
 
   <div id="toastContainer" class="fixed top-20 right-6 sm:right-12 z-[9999] flex flex-col gap-3 pointer-events-none"></div>
 
+  <script src="./news.js"></script>
   <script>
 
     function toggleMobileMenu() {
@@ -6128,7 +6133,29 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
       return '';
     }
 
+    const seriesMenus = {
+      ai: ['trends','웨이크업뉴스 AI퍼스트 10선'],
+      health: ['wellness','건강한 삶'],
+      han: ['humanities','만화로 배우는 천자문'],
+      tao: ['humanities','만화·노래로 배우는 도덕경'],
+      food: ['humanities','노래로 즐기는 한국음식'],
+      music: ['music','인류의 영혼을 담은 전 세계 전통음악']
+    };
+    const news = window.naiaNews || [];
     function renderCatalog() {
+      const byUrl = new Map(catalogData.map(x=>[x.articleUrl,x]));
+      const articles = news.map(a=>{
+        const [category,subCategory] = seriesMenus[a.group];
+        const prior = byUrl.get(a.url);
+        return {...prior, id: prior?.id || 'wakeup_'+extractWakeupIdx(a.url),
+          category,subCategory,categoryName:CATEGORY_NAMES_MAP[category],
+          title:a.title, desc:a.summary.join(' '), date:a.date, author:a.author,
+          badge:subCategory, tags:[subCategory],highlight:a.date,thumbUrl:a.thumbnail,
+          articleUrl:a.url, articleRef:'웨이크업뉴스', target:a.author, newsGroup:a.group};
+      });
+      const urls = new Set(articles.map(a=>a.articleUrl));
+      const ids = new Set(articles.map(a=>a.id));
+      catalogData = articles.concat(catalogData.filter(x=>!urls.has(x.articleUrl) && !ids.has(x.id)));
       const grid = document.getElementById('catalogGrid');
       const emptyState = document.getElementById('catalogEmptyState');
       const countEl = document.getElementById('catalogCount');
@@ -6142,7 +6169,7 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
         const matchCat = currentCategory === 'all'
           ? (q || isUserCmsPost ? true : (item.category !== 'trends' && item.category !== 'humanities'))
           : item.category === currentCategory;
-        const matchSub = currentSubCategory === 'all' || item.subCategory === currentSubCategory || (item.badge && item.badge.includes(currentSubCategory));
+        const matchSub = (item.newsGroup === 'health' && currentSubCategory === '웰니스') || currentSubCategory === 'all' || item.subCategory === currentSubCategory || (item.badge && item.badge.includes(currentSubCategory));
         const matchSearch = !q || 
           item.title.toLowerCase().includes(q) || 
           item.desc.toLowerCase().includes(q) || 
@@ -6189,6 +6216,7 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
           return `
             <div class="px-5 py-4 hover:bg-blue-50/50 transition flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div class="flex items-center gap-3 min-w-0 cursor-pointer flex-1" onclick="${openAction}">
+                ${item.newsGroup && item.thumbUrl ? `<img src="${item.thumbUrl}" alt="" loading="lazy" class="w-16 h-12 rounded object-cover shrink-0">` : ''}
                 <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-[11px] font-bold shrink-0">${item.subCategory || item.categoryName}</span>
                 <span class="font-bold text-slate-900 hover:text-[#1D63DC] text-sm sm:text-base truncate">${item.title}</span>
               </div>
@@ -6479,18 +6507,30 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
       const litFeatured = document.getElementById('featuredLitArticleContainer');
       const litMore = document.getElementById('gridMoreLit');
 
-      const latestSpecial10 = getMergedSpecialArticles10();
+      const ai = news.filter(a=>a.group==='ai');
+      const lit = news.filter(a=>['han','tao','food'].includes(a.group));
+      const latestSpecial10 = ai.length ? ai.slice(0,10) : getMergedSpecialArticles10();
+      const literature = lit.length ? lit.slice(0,10) : LIT_ARTICLES_10;
+      for (const group of ['music','tao']) {
+        const items = news.filter(a=>a.group===group);
+        const box = document.getElementById('news-'+group);
+        if (!box || !items.length) continue;
+        if (group==='music') document.querySelector('#sec-world-music a').href=items[0].url;
+        box.innerHTML=items.map(a=>`<a href="${a.url}" target="_blank" rel="noopener noreferrer" class="block rounded-xl p-4 bg-white shadow-sm text-slate-900">
+          ${a.thumbnail ? `<img class="w-full h-44 object-cover rounded-lg mb-3" loading="lazy" src="${a.thumbnail}" alt="">` : ''}
+          <small>${a.date} · ${a.author}</small><h3 class="font-bold mt-2">${a.title}</h3></a>`).join('');
+      }
       if (specFeatured && latestSpecial10.length > 0) {
         specFeatured.innerHTML = buildWakeupCardHtml(latestSpecial10[0], 'amber', true, 0);
       }
       if (specMore && latestSpecial10.length > 1) {
         specMore.innerHTML = latestSpecial10.slice(1).map(a => buildWakeupCardHtml(a, 'amber', false)).join('');
       }
-      if (litFeatured && LIT_ARTICLES_10.length > 0) {
-        litFeatured.innerHTML = buildWakeupCardHtml(LIT_ARTICLES_10[0], 'purple', true);
+      if (litFeatured && literature.length > 0) {
+        litFeatured.innerHTML = buildWakeupCardHtml(literature[0], 'purple', true);
       }
-      if (litMore && LIT_ARTICLES_10.length > 1) {
-        litMore.innerHTML = LIT_ARTICLES_10.slice(1).map(a => buildWakeupCardHtml(a, 'purple', false)).join('');
+      if (litMore && literature.length > 1) {
+        litMore.innerHTML = literature.slice(1).map(a => buildWakeupCardHtml(a, 'purple', false)).join('');
       }
     }
 
