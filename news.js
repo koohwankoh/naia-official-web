@@ -1,5 +1,17 @@
 window.naiaNews = [
  {
+  "url": "https://www.wakeupnews.co.kr/news/articleView.html?idxno=2239",
+  "title": "[기획연재 : 만화로 배우는 천자문 | 과거에서 배우는 삶의 지혜] 제36화 ‘바른 행실을 세우고 겸손히 물러나는 지혜’. 勉其祗植(면기지식)",
+  "author": "고구환",
+  "date": "2026.12.21 21:42",
+  "stamp": 1797856970,
+  "thumbnail": "https://cdn.wakeupnews.co.kr/news/photo/202612/2239_5457_4254.jpg",
+  "summary": [
+   "우주의 문을 여는 천자문(千字文) 36번째 시간!상이나 칭찬을 한껏 받았을 때 기분이 하늘까지 날아갈 것 같았던 적이 있니? 반대로 친구가 내 실수를 콕 집어 말"
+  ],
+  "group": "han"
+ },
+ {
   "url": "https://www.wakeupnews.co.kr/news/articleView.html?idxno=2236",
   "title": "[AI퍼스트] ‘모두의 AI’, 1990년대 국산 주전산기 타이컴(TICOM)의 재판이 될 것인가?",
   "author": "고구환",
