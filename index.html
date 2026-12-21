@@ -543,7 +543,7 @@
         <button id="btnThemeToggle" class="hidden p-1 px-2 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs border border-slate-700" title="다크/라이트 테마 전환">
           <i class="fa-solid fa-moon" id="themeIcon"></i>
         </button>
-        <span class="ml-1 text-[10px] font-medium text-slate-200/95 select-none whitespace-nowrap">version 10.0.10</span>
+        <span class="ml-1 text-[10px] font-medium text-slate-200/95 select-none whitespace-nowrap">version 10.0.11</span>
       </div>
     </div>
   </aside>
@@ -4521,33 +4521,8 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
           if (data.configs && data.configs.admin_pw_hash && data.configs.admin_pw_hash.hash) {
             try { localStorage.setItem('naia_admin_pw_hash', data.configs.admin_pw_hash.hash); } catch (ex) {}
           }
-          if (data.configs && Object.prototype.hasOwnProperty.call(data.configs, 'deputy_admin')) {
-            try {
-              if (data.configs.deputy_admin && (data.configs.deputy_admin.id || data.configs.deputy_admin.email || data.configs.deputy_admin.userId)) {
-                localStorage.setItem(NAIA_DEPUTY_ADMIN_KEY, JSON.stringify(data.configs.deputy_admin));
-              } else {
-                localStorage.removeItem(NAIA_DEPUTY_ADMIN_KEY);
-              }
-            } catch (ex) {}
-            if (typeof currentMember !== 'undefined' && currentMember && typeof isMemberDeputyAdmin === 'function') {
-              if (isMemberDeputyAdmin(currentMember) && !isAdminLoggedIn) {
-                isAdminLoggedIn = true;
-                currentAdminUser = `${currentMember.name || currentMember.userId} (부방장 · naia_admin 동일권한)`;
-                if (typeof saveAdminSession === 'function') saveAdminSession(currentMember.userId || currentMember.email || currentMember.id, currentAdminUser, true);
-                const badge = document.getElementById('adminUserBadge');
-                if (badge) badge.textContent = currentAdminUser;
-              } else if (!isMemberDeputyAdmin(currentMember) && isAdminLoggedIn) {
-                try {
-                  const s = (NAIA_SESSION.get().admin || {});
-                  if (s && s.isDeputy) {
-                    isAdminLoggedIn = false;
-                    currentAdminUser = '';
-                    if (typeof clearAdminSession === 'function') clearAdminSession();
-                  }
-                } catch (ex) {}
-              }
-              if (typeof updateRoleVisibilityUi === 'function') updateRoleVisibilityUi();
-            }
+          if (cacheCloudDeputyConfig1011(data.configs)) {
+            applyNaiaSession(NAIA_SESSION.get(), false);
             if (typeof renderDeputyAdminPanel === 'function') renderDeputyAdminPanel();
           }
           applyCloudMenuConfig1010(data.configs);
@@ -5820,8 +5795,25 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
       } catch (e) { return null; }
     }
 
+
+    // V10.0.11: read the existing designated deputy role on every normal cloud sync.
+    // Missing config is not an authorization; an explicit empty role revokes the cached assignment.
+    function cacheCloudDeputyConfig1011(configs) {
+      if (!configs || !Object.prototype.hasOwnProperty.call(configs, 'deputy_admin')) return false;
+      const dep = configs.deputy_admin;
+      try {
+        if (dep && typeof dep === 'object' && (dep.id || dep.email || dep.userId)) {
+          const value = JSON.stringify(dep);
+          if (localStorage.getItem(NAIA_DEPUTY_ADMIN_KEY) !== value)
+            localStorage.setItem(NAIA_DEPUTY_ADMIN_KEY, value);
+        } else {
+          localStorage.removeItem(NAIA_DEPUTY_ADMIN_KEY);
+        }
+      } catch (_) { return false; }
+      return true;
+    }
     function isMemberDeputyAdmin(mem) {
-      if (!mem) return false;
+      if (!mem || !isMemberApproved(mem)) return false;
       const dep = getDeputyAdminInfo();
       if (!dep) return false;
       const mId = String(mem.id || '').trim();
@@ -5865,7 +5857,15 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
         if (!nextMember) nextMember = (membersData || []).find(match);
         if (nextMember && (nextMember.status === '정지' || nextMember.status === '승인대기')) nextMember = null;
       }
-      const admin = s && s.admin && (!s.admin.isDeputy || (nextMember && isMemberDeputyAdmin(nextMember))) ? s.admin : null;
+      // A registered, approved deputy must regain the same role even if an earlier
+      // login recorded only member identity before cloud designation finished loading.
+      const directAdmin = s && s.admin && !s.admin.isDeputy ? s.admin : null;
+      const deputyAdmin = nextMember && isMemberDeputyAdmin(nextMember) ? {
+        id: nextMember.userId || nextMember.email || nextMember.id,
+        label: `${nextMember.name || nextMember.userId || '부방장'} (부방장 · naia_admin 동일권한)`,
+        isDeputy: true
+      } : null;
+      const admin = directAdmin || deputyAdmin;
       currentMember = nextMember || null;
       isAdminLoggedIn = Boolean(admin);
       currentAdminUser = admin ? admin.label : '';
@@ -6017,7 +6017,10 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
     });
 
     window.addEventListener('storage', evt => {
-      if (evt.key === NAIA_DEPUTY_ADMIN_KEY && typeof renderDeputyAdminPanel === 'function') renderDeputyAdminPanel();
+      if (evt.key === NAIA_DEPUTY_ADMIN_KEY) {
+        if (typeof renderDeputyAdminPanel === 'function') renderDeputyAdminPanel();
+        if (NAIA_SESSION.get().member) applyNaiaSession(NAIA_SESSION.get(), false);
+      }
       if (evt.key === 'naia_members_v1' && NAIA_SESSION.get().member) applyNaiaSession(NAIA_SESSION.get(), false);
     });
 
@@ -8628,7 +8631,6 @@ function closeArticleModal() {
         const data = await res.json();
         if (data && data.status === 'ok') {
           mergeCloudPostsIntoCatalog(data.posts || []);
-          applyCloudMenuConfig1010(data.configs);
           if (Array.isArray(data.inquiries)) {
             inquiriesData = mergeCloudArrayById(inquiriesData, data.inquiries);
             saveInquiriesState();
@@ -8641,6 +8643,12 @@ function closeArticleModal() {
             membersData = mergeCloudArrayById(membersData, data.members);
             try { localStorage.setItem('naia_members_v1', JSON.stringify(membersData)); } catch (e) {}
           }
+          cacheCloudDeputyConfig1011(data.configs);
+          // Refresh the role after member and designation caches are both updated.
+          await NAIA_SESSION.ready;
+          if (NAIA_SESSION.get().member || NAIA_SESSION.get().admin)
+            applyNaiaSession(NAIA_SESSION.get(), false);
+          applyCloudMenuConfig1010(data.configs);
           renderAdminTables();
           renderChatLogsTable();
           renderMembersTable();
@@ -10394,11 +10402,10 @@ function closeArticleModal() {
             (String(m.userId || '').trim().toLowerCase() === ident || String(m.email || '').trim().toLowerCase() === ident || String(m.name || '').trim().toLowerCase() === ident) &&
             m.passwordHash === pwHash
           );
-          let found = membersData.find(matchFn);
-          if (!found) {
-            await syncAllFromGasDb(false);
-            found = membersData.find(matchFn);
-          }
+          // Refresh designation even for an already-cached member.
+          await NAIA_SESSION.ready;
+          await syncAllFromGasDb(false);
+          const found = membersData.find(matchFn);
           if (!found) {
             showToast('성함(또는 이메일) 또는 비밀번호가 올바르지 않습니다.', 'error');
             return;
