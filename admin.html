@@ -565,7 +565,7 @@
         <button id="btnThemeToggle" class="hidden p-1 px-2 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs border border-slate-700" title="다크/라이트 테마 전환">
           <i class="fa-solid fa-moon" id="themeIcon"></i>
         </button>
-        <span class="ml-1 text-[10px] font-medium text-slate-200/95 select-none whitespace-nowrap">version 10.0.15</span>
+        <span class="ml-1 text-[10px] font-medium text-slate-200/95 select-none whitespace-nowrap">version 10.0.16</span>
       </div>
     </div>
   </aside>
@@ -4530,7 +4530,11 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
           updateGasDbBadge(true, '클라우드 DB 연결됨');
           mergeCloudPostsIntoCatalog(data.posts || []);
           if (data.configs && data.configs.admin_pw_hash && data.configs.admin_pw_hash.hash) {
-            try { localStorage.setItem('naia_admin_pw_hash', data.configs.admin_pw_hash.hash); } catch (ex) {}
+            try {
+              if (!localStorage.getItem('naia_admin_pw_hash') && !localStorage.getItem('naia_admin_pw')) {
+                localStorage.setItem('naia_admin_pw_hash', data.configs.admin_pw_hash.hash);
+              }
+            } catch (ex) {}
           }
           if (cacheCloudDeputyConfig1011(data.configs)) {
             applyNaiaSession(NAIA_SESSION.get(), false);
@@ -5953,7 +5957,7 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
     async function submitAdminLogin() {
       await NAIA_SESSION.ready;
       const id = (document.getElementById('loginId')?.value || '').trim();
-      const pw = (document.getElementById('loginPw')?.value || '').trim();
+      const pw = document.getElementById('loginPw')?.value || '';
       const err = document.getElementById('loginErrorMsg');
 
       const savedMasterPw = localStorage.getItem('naia_admin_pw') || 'NaiaLab@2026!';
@@ -7086,6 +7090,11 @@ function closeArticleModal() {
           const newPwConfirm = document.getElementById('newPwConfirm').value;
           const errEl = document.getElementById('adminPwError');
           if (errEl) { errEl.classList.add('hidden'); errEl.textContent = ''; }
+          const admin = NAIA_SESSION.get().admin;
+          if (!isAdminLoggedIn || admin?.id !== 'naia_admin' || admin.isDeputy) {
+            if (errEl) { errEl.textContent = '이 화면에서는 현재 최고관리자 계정의 비밀번호만 변경할 수 있습니다.'; errEl.classList.remove('hidden'); }
+            return;
+          }
 
           const savedMasterPw = localStorage.getItem('naia_admin_pw') || 'NaiaLab@2026!';
           const savedMasterHash = localStorage.getItem('naia_admin_pw_hash') || '';
@@ -7116,14 +7125,15 @@ function closeArticleModal() {
           }
 
           const newHash = await hashAdminPassword(newPw);
-          window._pendingAdminPwVerifyHash = newHash;
+          if (NAIA_SESSION.get().admin !== admin) return;
           try {
-            localStorage.setItem('naia_admin_pw', newPw);
             localStorage.setItem('naia_admin_pw_hash', newHash);
-          } catch (ex) {}
-          if (typeof postToGasDb === 'function') {
-            postToGasDb({ action: 'saveConfig', key: 'admin_pw_hash', value: { hash: newHash, updatedAt: new Date().toISOString() } });
+            localStorage.removeItem('naia_admin_pw');
+          } catch (ex) {
+            if (errEl) { errEl.textContent = '이 브라우저에 새 비밀번호를 저장하지 못했습니다.'; errEl.classList.remove('hidden'); }
+            return;
           }
+          window._pendingAdminPwVerifyHash = newHash;
 
           document.getElementById('curPw').value = '';
           document.getElementById('newPw').value = '';
@@ -7136,7 +7146,7 @@ function closeArticleModal() {
             document.getElementById('adminPwMemoryInput').value = '';
             document.getElementById('adminPwMemoryInput').focus();
           }
-          showToast('새 비밀번호가 저장되었습니다. 아래에서 한 번 더 입력해 기억 확인을 완료해 주세요.', 'info');
+          showToast('이 브라우저에 새 비밀번호가 저장되었습니다. 아래에서 한 번 더 입력해 기억 확인을 완료해 주세요.', 'info');
         });
       }
 
@@ -11148,7 +11158,7 @@ function closeArticleModal() {
 
         <div id="memberAuthTabsWrap" class="space-y-4">
           <form id="memberLoginForm" class="space-y-4">
-            <div><label for="memLoginEmail" class="block text-sm mb-1">아이디 또는 이메일</label><input id="memLoginEmail" type="text" autocomplete="username" required class="w-full px-3 py-3 rounded-lg bg-slate-950 border border-slate-600 text-white" /></div>
+            <div><label for="memLoginEmail" class="block text-sm mb-1">아이디</label><input id="memLoginEmail" type="text" autocomplete="username" required class="w-full px-3 py-3 rounded-lg bg-slate-950 border border-slate-600 text-white" /></div>
             <div><label for="memLoginPw" class="block text-sm mb-1">비밀번호</label><input id="memLoginPw" type="password" autocomplete="current-password" required class="w-full px-3 py-3 rounded-lg bg-slate-950 border border-slate-600 text-white" /></div>
             <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
               <label class="flex items-center gap-2"><input id="memRememberId" type="checkbox" /> 아이디저장</label>
@@ -11161,7 +11171,7 @@ function closeArticleModal() {
           </form>
           <section id="naiaIdRecovery" hidden class="space-y-4 text-sm">
             <p id="naiaSavedId" aria-live="polite"></p>
-            <p>가입한 이메일 주소로 로그인할 수 있습니다. 아이디 확인이 필요하면 가입 시 사용한 이메일 계정에서 문의해 주세요.</p>
+            <p>아이디 확인이 필요하면 가입 시 사용한 이메일 계정에서 문의해 주세요.</p>
             <a href="mailto:contact@naia.kr?subject=NAIA%20아이디%20찾기" class="inline-block text-cyan-300 underline">아이디 확인 문의</a>
             <button type="button" onclick="switchMemberAuthTab('login')" class="block text-slate-200 underline">로그인 화면으로 돌아가기</button>
           </section>
