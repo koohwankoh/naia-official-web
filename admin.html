@@ -527,6 +527,17 @@
       #memberAuthLabel { overflow-wrap: anywhere; }
       body #view-landing > header { position: relative; top: auto; }
     }
+    .naia-nav-icon { display:inline-grid; place-items:center; inline-size:44px; block-size:44px; flex:none; border-radius:.75rem; color:#fff; background:#123d88; border:1px solid #83b4ff; }
+    .naia-nav-icon:hover { background:#102f66; }
+    .naia-nav-icon:focus-visible { outline:2px solid #fff; outline-offset:2px; }
+    .naia-nav-icon[hidden] { display:none; }
+    #btnMemberAuth:not(.naia-account-active) { display:none; }
+    #memberAuthModal .naia-auth-brand { position:relative; isolation:isolate; overflow:hidden; width:fit-content; max-width:100%; }
+    #memberAuthModal .naia-auth-brand::after { content:''; position:absolute; inset:0 auto 0 0; width:26%; pointer-events:none; background:linear-gradient(90deg,transparent,#fff 48%,transparent); animation:naia-brand-sweep 6s ease-in-out infinite; }
+    @keyframes naia-brand-sweep { 0%,18% { transform:translateX(-115%); } 72%,100% { transform:translateX(500%); } }
+    @media (prefers-reduced-motion:reduce) { #memberAuthModal .naia-auth-brand::after { animation:none; display:none; } }
+    #naiaArticleSearch { color:#f1f5f9; background:#0f172a; border:1px solid #64748b; border-radius:1rem; width:min(32rem, calc(100% - 2rem)); padding:1.25rem; margin:auto; }
+    #naiaArticleSearch::backdrop { background:#020617cc; }
   </style>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
@@ -546,7 +557,7 @@
           <i class="fa-solid fa-file-excel"></i> <span class="hidden sm:inline">상담 엑셀시트</span>
         </button>
         <button id="btnMemberAuth" onclick="openMemberAuthModal()" class="px-2.5 py-1 rounded bg-emerald-600/20 hover:bg-emerald-600/40 text-emerald-300 border border-emerald-500/40 font-medium transition text-xs flex items-center gap-1.5">
-          <i class="fa-solid fa-user-check"></i> <span id="memberAuthLabel">로그인</span>
+          <i class="fa-solid fa-circle-user" aria-hidden="true"></i> <span id="memberAuthLabel">로그인</span>
         </button>
         <button id="btnSwitchView" type="button" onclick="switchMainView(currentMainView === 'landing' ? 'admin' : 'landing')" class="hidden naia-admin-only-el px-2.5 py-1 rounded bg-cyan-600/30 hover:bg-cyan-600/50 text-cyan-300 border border-cyan-500/40 font-medium transition text-xs flex items-center gap-1.5">
           <i class="fa-solid fa-user-shield" aria-hidden="true"></i> <span id="switchViewLabel">ADMIN 관리자</span>
@@ -554,7 +565,7 @@
         <button id="btnThemeToggle" class="hidden p-1 px-2 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs border border-slate-700" title="다크/라이트 테마 전환">
           <i class="fa-solid fa-moon" id="themeIcon"></i>
         </button>
-        <span class="ml-1 text-[10px] font-medium text-slate-200/95 select-none whitespace-nowrap">version 10.0.14</span>
+        <span class="ml-1 text-[10px] font-medium text-slate-200/95 select-none whitespace-nowrap">version 10.0.15</span>
       </div>
     </div>
   </aside>
@@ -891,14 +902,16 @@
           <a href="#sec-contact" onclick="showContactPage(event)" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-extrabold text-xs shadow-lg shadow-cyan-500/20 transition">
             <i class="fa-solid fa-paper-plane"></i> 상담신청
           </a>
-          <button id="btnMobileMenu" onclick="toggleMobileMenu()" class="lg:hidden p-2.5 rounded-xl bg-slate-900/90 border border-slate-700 text-slate-200 hover:text-cyan-400 hover:border-cyan-500/50 transition focus:outline-none shadow-md" aria-label="모바일 메뉴 열기">
+          <button type="button" class="naia-nav-icon" aria-label="기사 검색" onclick="document.getElementById('naiaArticleSearch').showModal()"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></button>
+          <button id="naiaMenuAccount" type="button" hidden class="naia-nav-icon" aria-label="로그인 및 내 계정" onclick="openAccountFromMenu()"><i class="fa-solid fa-user" aria-hidden="true"></i></button>
+          <button id="btnMobileMenu" type="button" aria-controls="mobileMenu" aria-expanded="false" onclick="toggleMobileMenu()" class="naia-nav-icon p-2.5 rounded-xl bg-slate-900/90 border border-slate-700 text-slate-200 hover:text-cyan-400 hover:border-cyan-500/50 transition focus:outline-none shadow-md" aria-label="메뉴 열기">
             <i class="fa-solid fa-bars text-xl" id="iconMobileBars"></i>
           </button>
         </div>
       </div>
 
       <!-- Mobile Menu-Driven Drawer Navigation (All 8 Categories & Subcategories) -->
-      <div id="mobileMenu" class="hidden lg:hidden border-t border-slate-800 bg-slate-950/98 backdrop-blur-xl px-4 py-5 space-y-5 shadow-2xl max-h-[85vh] overflow-y-auto">
+      <div id="mobileMenu" class="hidden border-t border-slate-800 bg-slate-950/98 backdrop-blur-xl px-4 py-5 space-y-5 shadow-2xl max-h-[85vh] overflow-y-auto">
         
         <!-- 1. [NAIA소개] -->
         <div class="space-y-2">
@@ -4209,27 +4222,22 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
   <script>
 
     function toggleMobileMenu() {
-      const m = document.getElementById('mobileMenu');
-      if (!m) return;
-      m.classList.toggle('hidden');
-      const icon = document.getElementById('iconMobileBars');
-      if (icon) {
-        if (m.classList.contains('hidden')) {
-          icon.className = 'fa-solid fa-bars text-xl';
-        } else {
-          icon.className = 'fa-solid fa-xmark text-xl text-cyan-400';
-        }
-      }
+      const menu = document.getElementById('mobileMenu');
+      if (menu) setNaiaMenuOpen(menu.classList.contains('hidden'));
     }
 
-    function closeMobileMenu() {
-      const m = document.getElementById('mobileMenu');
-      if (m && !m.classList.contains('hidden')) {
-        m.classList.add('hidden');
-        const icon = document.getElementById('iconMobileBars');
-        if (icon) icon.className = 'fa-solid fa-bars text-xl';
-      }
+    function setNaiaMenuOpen(open) {
+      document.getElementById('mobileMenu')?.classList.toggle('hidden', !open);
+      const account = document.getElementById('naiaMenuAccount');
+      if (account) account.hidden = !open;
+      const button = document.getElementById('btnMobileMenu');
+      button?.setAttribute('aria-expanded', String(open));
+      button?.setAttribute('aria-label', open ? '메뉴 닫기' : '메뉴 열기');
+      const icon = document.getElementById('iconMobileBars');
+      if (icon) icon.className = open ? 'fa-solid fa-xmark text-xl' : 'fa-solid fa-bars text-xl';
     }
+
+    function closeMobileMenu() { setNaiaMenuOpen(false); }
 
     
     
@@ -6162,7 +6170,8 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
           item.categoryName.toLowerCase().includes(q) || 
           (item.subCategory && item.subCategory.toLowerCase().includes(q)) ||
           item.tags.some(t => t.toLowerCase().includes(q)) ||
-          item.highlight.toLowerCase().includes(q);
+          String(item.highlight || '').toLowerCase().includes(q) ||
+          String(item.details || '').replace(/<[^>]*>/g, ' ').toLowerCase().includes(q);
         return matchCat && matchSub && matchSearch;
       });
 
@@ -8698,20 +8707,68 @@ function closeArticleModal() {
       }
     }
 
-    function openMemberAuthModal() {
-      if (isAdminLoggedIn) {
-        if (currentMainView !== 'admin') {
-          switchMainView('admin');
-        } else if (confirm('현재 관리자(' + currentAdminUser + ')로 로그인되어 있습니다. 로그아웃하시겠습니까?')) {
-          adminLogout(false);
+    const savedLoginIdKey = 'naia_saved_login_id';
+    function readSavedLoginId() {
+      try { return localStorage.getItem(savedLoginIdKey) || ''; } catch (_) { return ''; }
+    }
+    function rememberLoginId() {
+      const control = document.getElementById('memRememberId');
+      if (!control) return;
+      try {
+        if (control.checked) localStorage.setItem(savedLoginIdKey, document.getElementById('memLoginEmail').value.trim());
+        else localStorage.removeItem(savedLoginIdKey);
+      } catch (_) {}
+    }
+    function openAccountFromMenu() {
+      closeMobileMenu();
+      openMemberAuthModal();
+    }
+    function showAccountEdit(mode) {
+      if (!currentMember) {
+        if (!isAdminLoggedIn) return;
+        if (mode === 'profile') {
+          document.getElementById('signedInMemberMeta').textContent = '이 관리자 계정에 연결된 회원 프로필이 없습니다.';
+          return;
         }
+        closeMemberAuthModal();
+        switchMainView('admin');
+        switchAdminTab(null, 'tab-security');
         return;
       }
+      toggleMemberPwChangeBox(true, mode);
+      document.getElementById(mode === 'password' ? 'memOldPw' : 'memEditEmail')?.focus();
+    }
+    function searchSiteArticles(event) {
+      event.preventDefault();
+      const input = document.getElementById('naiaArticleQuery');
+      const query = input.value.trim();
+      if (!query) { input.focus(); return; }
+      document.getElementById('naiaArticleSearch').close();
+      navigateMenuDriven('all', 'all');
+      searchQuery = query;
+      const catalogInput = document.getElementById('catalogSearchInput');
+      if (catalogInput) catalogInput.value = query;
+      renderCatalog();
+      catalogInput?.focus();
+    }
+    function openMemberAuthModal() {
       const modal = document.getElementById('memberAuthModal');
       if (!modal) return;
       updateMemberAuthUi();
+      const title = document.getElementById('naiaAccountTitle');
+      if (currentMember || isAdminLoggedIn) {
+        title.textContent = '내 계정';
+        document.getElementById('memberPwChangeForm')?.classList.add('hidden');
+        document.getElementById('memberPwMemoryVerifyForm')?.classList.add('hidden');
+      } else {
+        switchMemberAuthTab('login');
+        const savedId = readSavedLoginId();
+        document.getElementById('memLoginEmail').value = savedId;
+        document.getElementById('memRememberId').checked = Boolean(savedId);
+      }
       modal.classList.remove('hidden');
       modal.classList.add('flex');
+      document.getElementById(currentMember || isAdminLoggedIn ? 'naiaProfileEdit' : 'memLoginEmail')?.focus();
     }
 
     function closeMemberAuthModal() {
@@ -8728,6 +8785,16 @@ function closeArticleModal() {
       const btnL = document.getElementById('tabBtnMemberLogin');
       const btnS = document.getElementById('tabBtnMemberSignup');
       if (forgotForm) forgotForm.classList.add('hidden');
+      const idPanel = document.getElementById('naiaIdRecovery');
+      idPanel.hidden = tab !== 'id';
+      document.getElementById('naiaAccountTitle').textContent = ({login:'회원로그인', signup:'회원가입', forgot:'비밀번호찾기', id:'아이디찾기'})[tab] || '회원로그인';
+      if (tab === 'id') {
+        const saved = readSavedLoginId();
+        document.getElementById('naiaSavedId').textContent = saved ? '이 브라우저에 저장한 아이디: ' + saved : '이 브라우저에 저장한 아이디가 없습니다.';
+        loginForm?.classList.add('hidden');
+        signupForm?.classList.add('hidden');
+        return;
+      }
       if (tab === 'login') {
         if (loginForm) loginForm.classList.remove('hidden');
         if (signupForm) signupForm.classList.add('hidden');
@@ -8788,6 +8855,7 @@ function closeArticleModal() {
 
     function updateMemberAuthUi() {
       const label = document.getElementById('memberAuthLabel');
+      document.getElementById('btnMemberAuth')?.classList.toggle('naia-account-active', Boolean(currentMember || isAdminLoggedIn));
       const signedBox = document.getElementById('memberSignedInBox');
       const tabsWrap = document.getElementById('memberAuthTabsWrap');
       if (currentMember) {
@@ -8801,8 +8869,12 @@ function closeArticleModal() {
         prefillInquiryFromMember();
       } else {
         if (label) label.textContent = '로그인 / 회원가입';
-        if (signedBox) signedBox.classList.add('hidden');
-        if (tabsWrap) tabsWrap.classList.remove('hidden');
+        if (isAdminLoggedIn) {
+          document.getElementById('signedInMemberName').textContent = currentAdminUser;
+          document.getElementById('signedInMemberMeta').textContent = '';
+        }
+        signedBox?.classList.toggle('hidden', !isAdminLoggedIn);
+        tabsWrap?.classList.toggle('hidden', isAdminLoggedIn);
       }
     }
 
@@ -9355,6 +9427,7 @@ function closeArticleModal() {
 
     // Upgrade updateMemberAuthUi to show tier badge & writing status
     updateMemberAuthUi = function() {
+      document.getElementById('btnMemberAuth')?.classList.toggle('naia-account-active', Boolean(currentMember || isAdminLoggedIn));
       const label = document.getElementById('memberAuthLabel');
       const signedBox = document.getElementById('memberSignedInBox');
       const tabsWrap = document.getElementById('memberAuthTabsWrap');
@@ -9371,8 +9444,12 @@ function closeArticleModal() {
         prefillInquiryFromMember();
       } else {
         if (label) label.textContent = '로그인 / 회원가입';
-        if (signedBox) signedBox.classList.add('hidden');
-        if (tabsWrap) tabsWrap.classList.remove('hidden');
+        if (isAdminLoggedIn) {
+          document.getElementById('signedInMemberName').textContent = currentAdminUser;
+          document.getElementById('signedInMemberMeta').textContent = '';
+        }
+        signedBox?.classList.toggle('hidden', !isAdminLoggedIn);
+        tabsWrap?.classList.toggle('hidden', isAdminLoggedIn);
       }
     };
 
@@ -10079,13 +10156,18 @@ function closeArticleModal() {
       if (err) err.classList.add('hidden');
     }
 
-    function toggleMemberPwChangeBox(forceOpen) {
+    function toggleMemberPwChangeBox(forceOpen, mode = 'both') {
       const f = document.getElementById('memberPwChangeForm');
       const vForm = document.getElementById('memberPwMemoryVerifyForm');
       if (vForm) vForm.classList.add('hidden');
       if (!f) return;
       if (forceOpen === true) {
         populateMemberEditFields();
+        const profile = document.getElementById('naiaProfileFields');
+        profile.hidden = mode === 'password';
+        profile.disabled = mode === 'password';
+        document.getElementById('naiaPasswordFields').hidden = mode === 'profile';
+        f.dataset.editMode = mode;
         f.classList.remove('hidden');
       } else {
         const willOpen = f.classList.contains('hidden');
@@ -10111,11 +10193,12 @@ function closeArticleModal() {
       const newAddressDetail = (document.getElementById('memEditAddressDetail')?.value || '').trim();
       const newInterest = document.getElementById('memEditInterest')?.value || currentMember.interest || '';
 
-      if (!newEmail || !newName || !newPhone || !newCompany || !newPosition) {
+      const passwordOnly = e.currentTarget.dataset.editMode === 'password';
+      if (!passwordOnly && (!newEmail || !newName || !newPhone || !newCompany || !newPosition)) {
         if (errEl) { errEl.textContent = '대표 이메일, 본명, 연락처, 소속, 직책·직위는 필수 입력 항목입니다.'; errEl.classList.remove('hidden'); }
         return;
       }
-      if (newBirth && !/^(19|20)\d{2}\.(0[1-9]|1[0-2])\.(0[1-9]|[12]\d|3[01])$/.test(newBirth)) {
+      if (!passwordOnly && newBirth && !/^(19|20)\d{2}\.(0[1-9]|1[0-2])\.(0[1-9]|[12]\d|3[01])$/.test(newBirth)) {
         if (errEl) { errEl.textContent = '생년월일은 YYYY.MM.DD 형식(예: 1985.03.15)으로 입력해 주세요.'; errEl.classList.remove('hidden'); }
         return;
       }
@@ -10123,7 +10206,7 @@ function closeArticleModal() {
       const oldPw = document.getElementById('memOldPw')?.value || '';
       const newPw = document.getElementById('memNewPw')?.value || '';
       const newPw2 = document.getElementById('memNewPwConfirm')?.value || '';
-      const wantsPwChange = Boolean(oldPw || newPw || newPw2);
+      const wantsPwChange = passwordOnly || Boolean(oldPw || newPw || newPw2);
 
       let newHash = '';
       if (wantsPwChange) {
@@ -10153,16 +10236,18 @@ function closeArticleModal() {
       }
 
       const nowStr = getKstNowString();
-      currentMember.email = newEmail;
-      currentMember.name = newName;
-      currentMember.phone = newPhone;
-      currentMember.company = newCompany;
-      currentMember.position = newPosition;
-      currentMember.gender = newGender;
-      currentMember.birthDate = newBirth;
-      currentMember.address = newAddress;
-      currentMember.addressDetail = newAddressDetail;
-      currentMember.interest = newInterest;
+      if (!passwordOnly) {
+        currentMember.email = newEmail;
+        currentMember.name = newName;
+        currentMember.phone = newPhone;
+        currentMember.company = newCompany;
+        currentMember.position = newPosition;
+        currentMember.gender = newGender;
+        currentMember.birthDate = newBirth;
+        currentMember.address = newAddress;
+        currentMember.addressDetail = newAddressDetail;
+        currentMember.interest = newInterest;
+      }
       if (wantsPwChange) {
         currentMember.passwordHash = newHash;
         currentMember.passwordUpdatedAt = nowStr;
@@ -10361,6 +10446,7 @@ function closeArticleModal() {
             saveAdminSession(identRaw, adminLabel, false);
             const badge = document.getElementById('adminUserBadge');
             if (badge) badge.textContent = adminLabel;
+            rememberLoginId();
             cloneL.reset();
             closeMemberAuthModal();
             switchMainView('admin');
@@ -10408,6 +10494,7 @@ function closeArticleModal() {
             NAIA_SESSION.update({ admin: null, member: { id: found.id || '', userId: found.userId || '', email: found.email || '' } });
           }
           postToGasDb({ action: 'upsertMember', member: found });
+          rememberLoginId();
           cloneL.reset();
           if (isAdminLoggedIn) {
             closeMemberAuthModal();
@@ -10931,16 +11018,25 @@ function closeArticleModal() {
   </div>
 
   <!-- MEMBER AUTH MODAL (v6.0.0) -->
-  <div id="memberAuthModal" class="fixed inset-0 z-[120] hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+  <dialog id="naiaArticleSearch" aria-labelledby="naiaArticleSearchTitle">
+    <form onsubmit="searchSiteArticles(event)" class="space-y-4">
+      <div class="flex items-center justify-between"><h2 id="naiaArticleSearchTitle" class="text-lg font-bold">홈페이지 기사 검색</h2><button type="button" class="naia-nav-icon" aria-label="검색 닫기" onclick="this.closest('dialog').close()">×</button></div>
+      <label for="naiaArticleQuery" class="sr-only">검색어</label>
+      <input type="search" id="naiaArticleQuery" required autofocus placeholder="찾으려는 단어를 입력하세요" class="w-full rounded-lg bg-slate-950 border border-slate-500 p-3" />
+      <button type="submit" class="w-full rounded-lg bg-cyan-300 text-slate-950 font-bold py-3">검색</button>
+    </form>
+  </dialog>
+  <div id="memberAuthModal" role="dialog" aria-modal="true" aria-labelledby="naiaAccountTitle" class="fixed inset-0 z-[120] hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
     <div class="w-full max-w-lg rounded-2xl bg-slate-900 border border-slate-700 shadow-2xl overflow-hidden text-slate-100">
       <div class="flex items-center justify-between px-5 py-4 border-b border-slate-800 bg-slate-950/60">
         <div class="flex items-center gap-2">
           <i class="fa-solid fa-user-shield text-emerald-400"></i>
-          <h3 class="text-sm font-extrabold text-white">NAIA 로그인</h3>
+          <div class="naia-auth-brand flex flex-wrap items-center gap-2 rounded-lg bg-white px-2 py-1 text-slate-900"><img src="assets/logo_horizontal.png" alt="연지연 로고" class="h-9 w-auto max-w-[100px] object-contain" /><span class="text-sm font-extrabold">엔인공지능에이전트연구소</span></div>
         </div>
-        <button onclick="closeMemberAuthModal()" class="text-slate-400 hover:text-white text-lg leading-none">&times;</button>
+        <button type="button" aria-label="계정 창 닫기" onclick="closeMemberAuthModal()" class="text-slate-400 hover:text-white text-lg leading-none">&times;</button>
       </div>
-      <div class="p-5 space-y-4 max-h-[82vh] overflow-y-auto">
+      <div class="p-5 space-y-4 max-h-[78vh] overflow-y-auto">
+        <h2 id="naiaAccountTitle" class="text-xl font-extrabold text-white">회원로그인</h2>
         <div id="memberSignedInBox" class="hidden space-y-3 text-center py-2 max-h-[75vh] overflow-y-auto pr-1">
           <div class="w-12 h-12 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center mx-auto text-lg">
             <i class="fa-solid fa-user-check"></i>
@@ -10957,10 +11053,12 @@ function closeArticleModal() {
             <i class="fa-solid fa-pen-nib mr-1"></i> 글쓰기(CMS) 페이지 열기
           </button>
           <div class="flex gap-2">
-            <button type="button" onclick="toggleMemberPwChangeBox()" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 font-bold text-xs transition">개인정보 수정 · 비밀번호 변경</button>
+            <button id="naiaProfileEdit" type="button" onclick="showAccountEdit('profile')" class="flex-1 py-2.5 rounded-xl bg-slate-800 text-cyan-300 font-bold text-xs">정보수정</button>
+            <button type="button" onclick="showAccountEdit('password')" class="flex-1 py-2.5 rounded-xl bg-slate-800 text-cyan-300 font-bold text-xs">비밀번호수정</button>
             <button type="button" onclick="logoutMember()" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs transition">로그아웃</button>
           </div>
           <form id="memberPwChangeForm" onsubmit="handleMemberPwChange(event)" autocomplete="off" class="hidden text-left space-y-2.5 pt-3 border-t border-slate-800">
+            <fieldset id="naiaProfileFields" class="space-y-2.5">
             <div class="text-[11px] font-bold text-cyan-300">개인정보 수정 (영문 아이디 제외 기본 정보)</div>
             <div class="grid grid-cols-2 gap-2">
               <div>
@@ -11028,7 +11126,8 @@ function closeArticleModal() {
               </select>
             </div>
 
-            <div class="pt-2 border-t border-slate-800 space-y-2">
+            </fieldset>
+            <div id="naiaPasswordFields" class="pt-2 border-t border-slate-800 space-y-2">
               <div class="text-[11px] font-bold text-amber-300">비밀번호 변경 (변경 시에만 입력 · 2회 입력 후 기억 확인)</div>
               <input id="memOldPw" type="password" autocomplete="current-password" placeholder="현재 비밀번호" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white" />
               <input id="memNewPw" type="password" minlength="6" autocomplete="new-password" placeholder="새 비밀번호 (6자 이상)" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white" />
@@ -11048,27 +11147,24 @@ function closeArticleModal() {
         </div>
 
         <div id="memberAuthTabsWrap" class="space-y-4">
-          <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-slate-950 border border-slate-800">
-            <button id="tabBtnMemberLogin" onclick="switchMemberAuthTab('login')" class="py-2 rounded-lg text-xs font-bold bg-cyan-500 text-slate-950 transition">로그인</button>
-            <button id="tabBtnMemberSignup" onclick="switchMemberAuthTab('signup')" class="py-2 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition">회원가입</button>
-          </div>
-
-          <form id="memberLoginForm" autocomplete="off" class="space-y-3">
-            <div>
-              <label class="block text-xs text-slate-300 mb-1">아이디(영문) 또는 이메일 주소 *</label>
-              <input id="memLoginEmail" type="text" autocomplete="off" required placeholder="영문 아이디 또는 name@company.com" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-cyan-400" />
+          <form id="memberLoginForm" class="space-y-4">
+            <div><label for="memLoginEmail" class="block text-sm mb-1">아이디 또는 이메일</label><input id="memLoginEmail" type="text" autocomplete="username" required class="w-full px-3 py-3 rounded-lg bg-slate-950 border border-slate-600 text-white" /></div>
+            <div><label for="memLoginPw" class="block text-sm mb-1">비밀번호</label><input id="memLoginPw" type="password" autocomplete="current-password" required class="w-full px-3 py-3 rounded-lg bg-slate-950 border border-slate-600 text-white" /></div>
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+              <label class="flex items-center gap-2"><input id="memRememberId" type="checkbox" /> 아이디저장</label>
+              <button type="button" onclick="switchMemberAuthTab('id')" class="text-cyan-300 underline">아이디찾기</button>
+              <button type="button" onclick="switchMemberAuthTab('forgot')" class="text-cyan-300 underline">비밀번호찾기</button>
             </div>
-            <div>
-              <label class="block text-xs text-slate-300 mb-1">비밀번호 *</label>
-              <input id="memLoginPw" type="password" autocomplete="new-password" required placeholder="비밀번호 입력" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-cyan-400" />
-            </div>
-            <button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 text-slate-950 font-extrabold text-xs shadow-lg transition">로그인하기</button>
-            <button type="button" onclick="switchMemberAuthTab('signup')" class="w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-emerald-500/40 font-bold text-xs transition">아직 회원이 아니신가요? 회원가입</button>
-            <div class="flex items-center justify-between pt-1 text-[11px]">
-              <span class="text-slate-400">모든 NAIA 탭 종료 시 로그아웃</span>
-              <button type="button" onclick="switchMemberAuthTab('forgot')" class="text-cyan-300 hover:text-cyan-200 underline font-semibold">비밀번호를 잊으셨나요? (임시 비밀번호 발급)</button>
-            </div>
+            <button type="submit" class="w-full py-3 rounded-xl bg-cyan-300 text-slate-950 font-extrabold">로그인</button>
+            <p class="text-center text-sm">아직 엔인공지능연구소 회원이 아니신가요? <button type="button" onclick="switchMemberAuthTab('signup')" class="text-emerald-300 font-bold underline">회원가입</button></p>
+            <p class="text-center text-xs text-slate-400">@엔인공지능에이전트연구소 All rights reserved</p>
           </form>
+          <section id="naiaIdRecovery" hidden class="space-y-4 text-sm">
+            <p id="naiaSavedId" aria-live="polite"></p>
+            <p>가입한 이메일 주소로 로그인할 수 있습니다. 아이디 확인이 필요하면 가입 시 사용한 이메일 계정에서 문의해 주세요.</p>
+            <a href="mailto:contact@naia.kr?subject=NAIA%20아이디%20찾기" class="inline-block text-cyan-300 underline">아이디 확인 문의</a>
+            <button type="button" onclick="switchMemberAuthTab('login')" class="block text-slate-200 underline">로그인 화면으로 돌아가기</button>
+          </section>
 
           <form id="memberForgotPwForm" onsubmit="handleMemberForgotPassword(event)" class="hidden space-y-3">
             <div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800 text-[11px] text-slate-300 leading-relaxed">
@@ -11175,6 +11271,7 @@ function closeArticleModal() {
               </label>
             </div>
             <button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 text-slate-950 font-extrabold text-xs shadow-lg transition">회원가입 완료하기</button>
+            <button type="button" onclick="switchMemberAuthTab('login')" class="w-full py-2 text-slate-200 underline">로그인 화면으로 돌아가기</button>
           </form>
         </div>
       </div>
