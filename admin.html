@@ -565,7 +565,7 @@
         <button id="btnThemeToggle" class="hidden p-1 px-2 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs border border-slate-700" title="다크/라이트 테마 전환">
           <i class="fa-solid fa-moon" id="themeIcon"></i>
         </button>
-        <span class="ml-1 text-[10px] font-medium text-slate-200/95 select-none whitespace-nowrap">version 10.0.16</span>
+        <span class="ml-1 text-[10px] font-medium text-slate-200/95 select-none whitespace-nowrap">version 10.0.17</span>
       </div>
     </div>
   </aside>
@@ -2943,7 +2943,7 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
         </span>
       </div>
       <div class="flex items-center gap-3">
-        <span class="text-xs text-slate-400 hidden sm:inline">현재 계정: <strong class="text-white" id="adminUserBadge">naia_admin (총괄 마스터)</strong></span>
+        <span class="text-xs text-slate-400 hidden sm:inline">현재 계정: <strong class="text-white" id="adminUserBadge">admin (총괄 마스터)</strong></span>
         <button onclick="adminLogout()" class="px-3 py-1.5 rounded-lg bg-rose-950/60 hover:bg-rose-900 text-rose-300 border border-rose-700 text-xs font-medium flex items-center gap-1.5 transition">
           <i class="fa-solid fa-arrow-right-from-bracket"></i> 로그아웃
         </button>
@@ -3986,9 +3986,9 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
 
         <div id="tab-security" class="admin-tab-pane hidden glass-card p-6 rounded-2xl border-slate-800 space-y-5">
           <h4 class="text-base font-bold text-white flex items-center gap-2">
-            <i class="fa-solid fa-shield-halved text-rose-400"></i> 관리자 보안 설정 (naia_admin 비밀번호 변경)
+            <i class="fa-solid fa-shield-halved text-rose-400"></i> 관리자 보안 설정 (admin 비밀번호 변경)
           </h4>
-          <p class="text-xs text-slate-400">총괄 마스터(<code class="text-cyan-300">naia_admin</code>) 비밀번호를 변경할 때는 현재 비밀번호 확인 후 신규 비밀번호를 2회 입력하고, 변경 직후 기억 확인 절차를 거칩니다.</p>
+          <p class="text-xs text-slate-400">총괄 마스터(<code class="text-cyan-300">admin</code>) 비밀번호를 변경할 때는 현재 비밀번호 확인 후 신규 비밀번호를 2회 입력하고, 변경 직후 기억 확인 절차를 거칩니다.</p>
           <form id="adminPwForm" autocomplete="off" class="space-y-4 max-w-md text-xs">
             <div>
               <label class="block font-medium text-slate-300 mb-1">현재 비밀번호 *</label>
@@ -4022,14 +4022,14 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
             </button>
           </form>
 
-          <!-- v7.0.10: 부방장 (위임 관리자, 1인 한정 · naia_admin 동일 권한) 지정/해지 -->
+          <!-- v7.0.10: 부방장 (위임 관리자, 1인 한정 · admin 동일 권한) 지정/해지 -->
           <div class="pt-6 border-t border-slate-800 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h5 class="text-sm font-extrabold text-amber-300 flex items-center gap-2">
                   <i class="fa-solid fa-user-shield text-amber-400"></i> 부방장(위임 관리자) 권한 지정 · 해지 (1명 한정)
                 </h5>
-                <p class="text-[11px] text-slate-400 mt-0.5"><code class="text-cyan-300">naia_admin</code> 부재 시 동일한 전체 권한(root)을 행사할 승인 가입자 1명을 지정하거나 해지합니다. (동시 1명만 유지)</p>
+                <p class="text-[11px] text-slate-400 mt-0.5"><code class="text-cyan-300">admin</code> 부재 시 동일한 전체 권한(root)을 행사할 승인 가입자 1명을 지정하거나 해지합니다. (동시 1명만 유지)</p>
               </div>
               <span id="deputyAdminStatusBadge" class="px-3 py-1 rounded-full bg-slate-800 border border-slate-700 text-[11px] font-bold text-slate-300">현재 부방장: 미지정</span>
             </div>
@@ -4366,7 +4366,7 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
           return;
         }
         openMemberAuthModal();
-        showToast('글쓰기 권한이 있는 계정 또는 관리자(naia_admin)로 로그인해 주세요.', 'info');
+        showToast('글쓰기 권한이 있는 계정 또는 관리자(admin)로 로그인해 주세요.', 'info');
         return;
       }
       switchMainView('admin');
@@ -5844,8 +5844,8 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
         ? { id: currentMember.id || '', userId: currentMember.userId || '', email: currentMember.email || '' }
         : null;
       NAIA_SESSION.update({ member, admin: {
-        id: id || 'naia_admin',
-        label: userLabel || 'naia_admin (총괄 마스터)',
+        id: id || 'admin',
+        label: userLabel || 'admin (총괄 마스터)',
         isDeputy: Boolean(isDeputy)
       }});
       if (typeof syncLegacyCloudPins1010 === 'function') syncLegacyCloudPins1010();
@@ -5872,10 +5872,10 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
       }
       // A registered, approved deputy must regain the same role even if an earlier
       // login recorded only member identity before cloud designation finished loading.
-      const directAdmin = s && s.admin && !s.admin.isDeputy ? s.admin : null;
+      const directAdmin = s?.admin && !s.admin.isDeputy && s.admin.id !== 'naia_admin' ? s.admin : null;
       const deputyAdmin = nextMember && isMemberDeputyAdmin(nextMember) ? {
         id: nextMember.userId || nextMember.email || nextMember.id,
-        label: `${nextMember.name || nextMember.userId || '부방장'} (부방장 · naia_admin 동일권한)`,
+        label: `${nextMember.name || nextMember.userId || '부방장'} (부방장 · admin 동일권한)`,
         isDeputy: true
       } : null;
       const admin = directAdmin || deputyAdmin;
@@ -5920,7 +5920,7 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
     });
 
     function resetAdminIdleTimer() {
-      // v7.0.10: 수퍼사용자(naia_admin)·부방장·가입자 세션은 명시적 로그아웃 전까지 탭/창 간 유지
+      // v7.0.10: 수퍼사용자(admin)·부방장·가입자 세션은 명시적 로그아웃 전까지 탭/창 간 유지
       if (_adminIdleTimer) { clearTimeout(_adminIdleTimer); _adminIdleTimer = null; }
     }
 
@@ -5964,8 +5964,8 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
       const savedMasterHash = localStorage.getItem('naia_admin_pw_hash') || '';
       let userLabel = '';
 
-      if (id === 'naia_admin' && (savedMasterHash ? (await hashAdminPassword(pw)) === savedMasterHash : pw === savedMasterPw)) {
-        userLabel = 'naia_admin (총괄 마스터)';
+      if (id === 'admin' && (savedMasterHash ? (await hashAdminPassword(pw)) === savedMasterHash : pw === savedMasterPw)) {
+        userLabel = 'admin (총괄 마스터)';
       } else if (id === 'dev_manager' && pw === 'AgentDev#2026') {
         userLabel = 'dev_manager (개발·기술 관리자)';
       } else if (id === 'pr_editor' && pw === 'WakeUp@2026') {
@@ -6040,7 +6040,7 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
 
     function switchMainView(view, writerOnly) {
       if (view === 'admin' && !isAdminLoggedIn && !(writerOnly && canCurrentMemberWrite())) {
-        showToast('일반 가입자는 관리자 페이지를 볼 수 없습니다. 관리자 계정(naia_admin)으로 로그인해 주세요.', 'error');
+        showToast('일반 가입자는 관리자 페이지를 볼 수 없습니다. 관리자 계정(admin)으로 로그인해 주세요.', 'error');
         openMemberAuthModal();
         return;
       }
@@ -7091,7 +7091,7 @@ function closeArticleModal() {
           const errEl = document.getElementById('adminPwError');
           if (errEl) { errEl.classList.add('hidden'); errEl.textContent = ''; }
           const admin = NAIA_SESSION.get().admin;
-          if (!isAdminLoggedIn || admin?.id !== 'naia_admin' || admin.isDeputy) {
+          if (!isAdminLoggedIn || admin?.id !== 'admin' || admin.isDeputy) {
             if (errEl) { errEl.textContent = '이 화면에서는 현재 최고관리자 계정의 비밀번호만 변경할 수 있습니다.'; errEl.classList.remove('hidden'); }
             return;
           }
@@ -9763,7 +9763,7 @@ function closeArticleModal() {
           currentMember = found;
           if (isMemberDeputyAdmin(found)) {
             isAdminLoggedIn = true;
-            currentAdminUser = `${found.name} (부방장 · naia_admin 동일권한)`;
+            currentAdminUser = `${found.name} (부방장 · admin 동일권한)`;
             saveAdminSession(found.userId || found.email || found.id, currentAdminUser, true);
             const badge = document.getElementById('adminUserBadge');
             if (badge) badge.textContent = currentAdminUser;
@@ -10091,7 +10091,8 @@ function closeArticleModal() {
         return;
       }
       if (st) { st.textContent = '아이디 중복 여부를 확인하는 중입니다...'; st.className = 'text-[10px] text-slate-300 mt-1'; }
-      let taken = membersData.some(m => String(m.userId || '').trim().toLowerCase() === uid.toLowerCase());
+      let taken = ['admin', 'naia_admin'].includes(uid.toLowerCase()) ||
+        membersData.some(m => String(m.userId || '').trim().toLowerCase() === uid.toLowerCase());
       if (!taken) {
         const res = await postToGasDb({ action: 'checkMemberId', userId: uid });
         if (res && res.status === 'ok' && res.available === false) taken = true;
@@ -10354,7 +10355,7 @@ function closeArticleModal() {
       if (label) {
         if (isAdmin) {
           const isDep = currentAdminUser && currentAdminUser.includes('부방장');
-          label.textContent = (currentAdminUser ? currentAdminUser.split(' ')[0] : 'naia_admin') + (isDep ? ' (부방장·관리자)' : ' (관리자)');
+          label.textContent = (currentAdminUser ? currentAdminUser.split(' ')[0] : 'admin') + (isDep ? ' (부방장·관리자)' : ' (관리자)');
         } else if (currentMember) label.textContent = (currentMember.name || currentMember.userId || '회원') + '님';
         else label.textContent = '로그인';
       }
@@ -10437,12 +10438,12 @@ function closeArticleModal() {
           const ident = identRaw.toLowerCase();
           const pw = document.getElementById('memLoginPw').value;
 
-          // Check Admin credentials first (naia_admin, dev_manager, pr_editor)
+          // Check Admin credentials first (admin, dev_manager, pr_editor)
           const savedMasterPw = localStorage.getItem('naia_admin_pw') || 'NaiaLab@2026!';
           const savedMasterHash = localStorage.getItem('naia_admin_pw_hash') || '';
           let adminLabel = '';
-          if (identRaw === 'naia_admin' && (savedMasterHash ? (await hashAdminPassword(pw)) === savedMasterHash : pw === savedMasterPw)) {
-            adminLabel = 'naia_admin (총괄 마스터)';
+          if (identRaw === 'admin' && (savedMasterHash ? (await hashAdminPassword(pw)) === savedMasterHash : pw === savedMasterPw)) {
+            adminLabel = 'admin (총괄 마스터)';
           } else if (identRaw === 'dev_manager' && pw === 'AgentDev#2026') {
             adminLabel = 'dev_manager (개발·기술 관리자)';
           } else if (identRaw === 'pr_editor' && pw === 'WakeUp@2026') {
@@ -10466,6 +10467,10 @@ function closeArticleModal() {
           }
 
           const pwHash = await hashMemberPassword(pw);
+          if (ident === 'admin' || ident === 'naia_admin') {
+            showToast('관리자 아이디 또는 비밀번호를 확인해 주세요.', 'error');
+            return;
+          }
           const matchFn = (m) => (
             (String(m.userId || '').trim().toLowerCase() === ident || String(m.email || '').trim().toLowerCase() === ident || String(m.name || '').trim().toLowerCase() === ident) &&
             m.passwordHash === pwHash
@@ -10494,7 +10499,7 @@ function closeArticleModal() {
           if (isMemberDeputyAdmin(found)) {
             pendingDeputyEntryId = null;
             isAdminLoggedIn = true;
-            currentAdminUser = `${found.name} (부방장 · naia_admin 동일권한)`;
+            currentAdminUser = `${found.name} (부방장 · admin 동일권한)`;
             saveAdminSession(found.userId || found.email || found.id, currentAdminUser, true);
             const badge = document.getElementById('adminUserBadge');
             if (badge) badge.textContent = currentAdminUser;
@@ -11304,7 +11309,7 @@ function closeArticleModal() {
       }
       if (box) {
         if (dep && dep.name) {
-          box.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2"><div><strong class="text-amber-300">${escapeHtml(dep.name)}</strong> <span class="text-slate-400">(ID: ${escapeHtml(dep.userId || '-')} · ${escapeHtml(dep.email || '-')})</span></div><span class="text-[11px] text-slate-400">지정일: ${escapeHtml(dep.assignedAt || '-')}</span></div><div class="mt-1 text-[11px] text-emerald-300">※ 해당 가입자가 로그인하면 naia_admin과 동일한 전체 권한(PIN·재로그인 생략, 모든 관리 메뉴 접근)이 로그아웃 전까지 모든 탭/창에서 유지됩니다.</div>`;
+          box.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2"><div><strong class="text-amber-300">${escapeHtml(dep.name)}</strong> <span class="text-slate-400">(ID: ${escapeHtml(dep.userId || '-')} · ${escapeHtml(dep.email || '-')})</span></div><span class="text-[11px] text-slate-400">지정일: ${escapeHtml(dep.assignedAt || '-')}</span></div><div class="mt-1 text-[11px] text-emerald-300">※ 해당 가입자가 로그인하면 admin과 동일한 전체 권한(PIN·재로그인 생략, 모든 관리 메뉴 접근)이 로그아웃 전까지 모든 탭/창에서 유지됩니다.</div>`;
         } else {
           box.textContent = '현재 지정된 부방장이 없습니다. 아래에서 승인 완료된 가입자 중 1명을 선택해 권한을 부여하세요.';
         }
@@ -11337,7 +11342,7 @@ function closeArticleModal() {
         email: mem.email || '',
         name: mem.name || '',
         assignedAt: (typeof getKstNowString === 'function') ? getKstNowString() : new Date().toISOString().slice(0, 16).replace('T', ' '),
-        assignedBy: currentAdminUser || 'naia_admin'
+        assignedBy: currentAdminUser || 'admin'
       };
       try { localStorage.setItem(NAIA_DEPUTY_ADMIN_KEY, JSON.stringify(depObj)); } catch (e) {}
       if (typeof postToGasDb === 'function') {
@@ -11345,12 +11350,12 @@ function closeArticleModal() {
       }
       if (currentMember && ((depObj.id && depObj.id === currentMember.id) || (depObj.email && depObj.email === currentMember.email))) {
         isAdminLoggedIn = true;
-        currentAdminUser = `${mem.name} (부방장 · naia_admin 동일권한)`;
+        currentAdminUser = `${mem.name} (부방장 · admin 동일권한)`;
         saveAdminSession(mem.userId || mem.email || mem.id, currentAdminUser, true);
         if (typeof updateRoleVisibilityUi === 'function') updateRoleVisibilityUi();
       }
       renderDeputyAdminPanel();
-      showToast(`[${mem.name}]님에게 부방장(naia_admin 동일) 권한이 부여되었습니다.`, 'success');
+      showToast(`[${mem.name}]님에게 부방장(admin 동일) 권한이 부여되었습니다.`, 'success');
     }
 
     function revokeDeputyAdmin() {
@@ -11402,7 +11407,7 @@ function closeArticleModal() {
       }
       if (box) {
         if (dep && dep.name) {
-          box.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2"><div><strong class="text-amber-300">${escapeHtml(dep.name)}</strong> <span class="text-slate-400">(ID: ${escapeHtml(dep.userId || '-')} · ${escapeHtml(dep.email || '-')})</span></div><span class="text-[11px] text-slate-400">지정일: ${escapeHtml(dep.assignedAt || '-')}</span></div><div class="mt-1 text-[11px] text-emerald-300">※ 해당 가입자가 로그인하면 naia_admin과 동일한 전체 권한(PIN·재로그인 생략, 모든 관리 메뉴 접근)이 로그아웃 전까지 모든 탭/창에서 유지됩니다.</div>`;
+          box.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2"><div><strong class="text-amber-300">${escapeHtml(dep.name)}</strong> <span class="text-slate-400">(ID: ${escapeHtml(dep.userId || '-')} · ${escapeHtml(dep.email || '-')})</span></div><span class="text-[11px] text-slate-400">지정일: ${escapeHtml(dep.assignedAt || '-')}</span></div><div class="mt-1 text-[11px] text-emerald-300">※ 해당 가입자가 로그인하면 admin과 동일한 전체 권한(PIN·재로그인 생략, 모든 관리 메뉴 접근)이 로그아웃 전까지 모든 탭/창에서 유지됩니다.</div>`;
         } else {
           box.textContent = '현재 지정된 부방장이 없습니다. 아래에서 승인 완료된 가입자 중 1명을 선택해 권한을 부여하세요.';
         }
@@ -11435,14 +11440,14 @@ function closeArticleModal() {
         email: mem.email || '',
         name: mem.name || '',
         assignedAt: (typeof getKstNowString === 'function') ? getKstNowString() : new Date().toISOString().slice(0, 16).replace('T', ' '),
-        assignedBy: currentAdminUser || 'naia_admin'
+        assignedBy: currentAdminUser || 'admin'
       };
       try { localStorage.setItem(NAIA_DEPUTY_ADMIN_KEY, JSON.stringify(depObj)); } catch (e) {}
       if (typeof postToGasDb === 'function') {
         postToGasDb({ action: 'saveConfig', key: 'deputy_admin', value: depObj });
       }
       renderDeputyAdminPanel();
-      showToast(`[${mem.name}]님에게 부방장(naia_admin 동일) 권한이 부여되었습니다.`, 'success');
+      showToast(`[${mem.name}]님에게 부방장(admin 동일) 권한이 부여되었습니다.`, 'success');
     }
 
     function revokeDeputyAdmin() {
