@@ -518,7 +518,7 @@
     }
     /* V10.0.12: keep authenticated ADMIN control on-screen at phone widths. */
     #naiaTopAuthControls { flex-wrap: wrap; min-width: 0; max-width: 100%; }
-    #btnSwitchView { flex-shrink: 0; white-space: nowrap; }
+    #btnSwitchView { flex-shrink: 0; white-space: nowrap; min-height: 44px; padding-inline: .75rem; font-weight: 800; }
     #btnSwitchView.hidden { display: none !important; }
     @media (max-width: 639px) {
       #naiaTopAuthControls { width: 100%; gap: 6px; }
@@ -548,13 +548,13 @@
         <button id="btnMemberAuth" onclick="openMemberAuthModal()" class="px-2.5 py-1 rounded bg-emerald-600/20 hover:bg-emerald-600/40 text-emerald-300 border border-emerald-500/40 font-medium transition text-xs flex items-center gap-1.5">
           <i class="fa-solid fa-user-check"></i> <span id="memberAuthLabel">로그인</span>
         </button>
-        <button id="btnSwitchView" onclick="switchMainView(currentMainView === 'landing' ? 'admin' : 'landing')" class="hidden naia-admin-only-el px-2.5 py-1 rounded bg-cyan-600/30 hover:bg-cyan-600/50 text-cyan-300 border border-cyan-500/40 font-medium transition text-xs flex items-center gap-1.5">
-          <i class="fa-solid fa-sliders"></i> <span id="switchViewLabel">관리자(ADMIN) 전환</span>
+        <button id="btnSwitchView" type="button" onclick="switchMainView(currentMainView === 'landing' ? 'admin' : 'landing')" class="hidden naia-admin-only-el px-2.5 py-1 rounded bg-cyan-600/30 hover:bg-cyan-600/50 text-cyan-300 border border-cyan-500/40 font-medium transition text-xs flex items-center gap-1.5">
+          <i class="fa-solid fa-user-shield" aria-hidden="true"></i> <span id="switchViewLabel">ADMIN 관리자</span>
         </button>
         <button id="btnThemeToggle" class="hidden p-1 px-2 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs border border-slate-700" title="다크/라이트 테마 전환">
           <i class="fa-solid fa-moon" id="themeIcon"></i>
         </button>
-        <span class="ml-1 text-[10px] font-medium text-slate-200/95 select-none whitespace-nowrap">version 10.0.13</span>
+        <span class="ml-1 text-[10px] font-medium text-slate-200/95 select-none whitespace-nowrap">version 10.0.14</span>
       </div>
     </div>
   </aside>
@@ -2945,7 +2945,7 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
     </header>
 
     <div class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6">
-      <aside class="lg:col-span-3 space-y-2">
+      <aside id="adminPortalSidebar" class="hidden lg:col-span-3 space-y-2">
         <div class="glass-card p-3 rounded-2xl border-slate-800 space-y-1 text-xs font-medium">
           <button onclick="switchAdminTab(this, 'tab-dash')" class="admin-nav-btn w-full px-3 py-2.5 rounded-lg text-left flex items-center gap-2.5 bg-cyan-500 text-slate-950 font-bold transition" data-tab="tab-dash">
             <i class="fa-solid fa-chart-pie w-4 text-center"></i> 대시보드 요약
@@ -4295,6 +4295,7 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
     }
 
     function switchAdminTab(btnEl, tabId) {
+      if (!isAdminLoggedIn && (tabId !== 'tab-editor' || !canCurrentMemberWrite())) return;
       document.querySelectorAll('.admin-nav-btn').forEach(b => {
         b.classList.remove('bg-cyan-500', 'text-slate-950', 'font-bold');
         b.classList.add('text-slate-300');
@@ -10305,7 +10306,7 @@ function closeArticleModal() {
       const switchLbl = document.getElementById('switchViewLabel');
       if (switchLbl) {
         if (currentMainView === 'admin') switchLbl.textContent = '공식 홈페이지 전환';
-        else switchLbl.textContent = (currentAdminUser && currentAdminUser.includes('부방장')) ? '부방장 관리자(ADMIN) 전환' : '관리자(ADMIN) 전환';
+        else switchLbl.textContent = currentAdminUser.includes('부방장') ? 'ADMIN 부방장' : 'ADMIN 관리자';
       }
       const label = document.getElementById('memberAuthLabel');
       if (label) {
