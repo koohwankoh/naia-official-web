@@ -1,5 +1,29 @@
 window.naiaNews = [
  {
+  "url": "https://www.wakeupnews.co.kr/news/articleView.html?idxno=2244",
+  "title": "[건강생활] 앉기조차 힘들다면 ‘이곳’ 근육부터 깨워야",
+  "author": "윤태기",
+  "date": "2026.12.23 22:22",
+  "stamp": 1798032167,
+  "thumbnail": "https://cdn.wakeupnews.co.kr/news/photo/202612/2244_5470_3733.jpg",
+  "summary": [
+   "– 상·하체 연결하는 핵심 근육 ‘대둔근’, 허리 통증 완화 및 낙상 예방에 필수– 힙 브릿지·스쿼트·런지 등 일상에서 안전하게 따라 하는 동작 수칙며칠 전 시니"
+  ],
+  "group": "health"
+ },
+ {
+  "url": "https://www.wakeupnews.co.kr/news/articleView.html?idxno=2240",
+  "title": "[기획연재 | 노래로 즐기는 한국음식] 대구뽈찜 – 쫄깃한 볼살과 얼큰한 땀방울이 빚어낸 화끈한 위로 생활문학 연재 – 음식의 문화, 삶, 그리고 노래를 담다",
+  "author": "고구환",
+  "date": "2026.12.23 17:23",
+  "stamp": 1798014193,
+  "thumbnail": "https://cdn.wakeupnews.co.kr/news/photo/202612/2240_5467_1442.jpg",
+  "summary": [
+   "찬 바람이 불어와 얼큰하고 뜨거운 음식이 그리워지는 저녁, 커다란 접시에 붉은 양념이 윤기 나게 버무려진 채 수북이 담겨 나오는 요리가 있다. 바로 아삭한 콩나물"
+  ],
+  "group": "food"
+ },
+ {
   "url": "https://www.wakeupnews.co.kr/news/articleView.html?idxno=2239",
   "title": "[기획연재 : 만화로 배우는 천자문 | 과거에서 배우는 삶의 지혜] 제36화 ‘바른 행실을 세우고 겸손히 물러나는 지혜’. 勉其祗植(면기지식)",
   "author": "고구환",
