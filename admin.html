@@ -520,8 +520,8 @@
     /* V10.0.12: keep authenticated ADMIN control on-screen at phone widths. */
     #naiaTopAuthControls { flex-wrap: wrap; min-width: 0; max-width: 100%; }
     #btnSwitchView { flex-shrink: 0; white-space: nowrap; min-height: 44px; padding-inline: .75rem; font-weight: 800; }
-    #btnSwitchView.hidden, #btnDeputyAdmin.hidden { display: none !important; }
-    #btnDeputyAdmin { position: fixed; right: 1rem; bottom: max(5.5rem, env(safe-area-inset-bottom)); z-index: 40; min-height: 44px; }
+    #btnSwitchView.hidden, #btnNaiaAdminShortcut.hidden { display: none !important; }
+    #btnNaiaAdminShortcut { position: fixed; right: 1rem; bottom: max(5.5rem, env(safe-area-inset-bottom)); z-index: 40; min-height: 44px; }
     @media (max-width: 639px) {
       #naiaTopAuthControls { width: 100%; gap: 6px; }
       #btnSwitchView { order: -2; }
@@ -608,7 +608,7 @@
 </head>
 <body class="koist-theme min-h-screen flex flex-col antialiased selection:bg-blue-600 selection:text-white">
 
-  <button id="btnDeputyAdmin" type="button" onclick="switchMainView('admin')" class="hidden inline-flex items-center gap-2 px-4 rounded-full bg-blue-700 hover:bg-blue-800 text-white font-bold shadow-lg" aria-label="부방장 관리자 페이지 열기">
+  <button id="btnNaiaAdminShortcut" type="button" onclick="switchMainView('admin')" class="hidden inline-flex items-center gap-2 px-4 rounded-full bg-blue-700 hover:bg-blue-800 text-white font-bold shadow-lg" aria-label="관리자 페이지 열기">
     <i class="fa-solid fa-user-shield" aria-hidden="true"></i> ADMIN
   </button>
 
@@ -5934,6 +5934,7 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
         admin.classList.add('hidden');
         landing.classList.remove('hidden');
         label.textContent = '관리자(ADMIN) 전환';
+        updateRoleVisibilityUi();
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
     }
@@ -10198,8 +10199,12 @@ function closeArticleModal() {
     function updateRoleVisibilityUi() {
       const isAdmin = Boolean(isAdminLoggedIn);
       const canWrite = isAdmin || canCurrentMemberWrite();
-      const showDeputyShortcut = isAdmin && currentMainView !== 'admin' && isMemberDeputyAdmin(currentMember);
-      document.getElementById('btnDeputyAdmin')?.classList.toggle('hidden', !showDeputyShortcut);
+      const signedInAdmin = NAIA_SESSION.get()?.admin;
+      const isMaster = signedInAdmin?.id === 'admin' && !signedInAdmin.isDeputy;
+      const isDesignatedDeputy = String(currentMember?.userId || '').trim().toLowerCase() === 'khkoh220'
+        && isMemberDeputyAdmin(currentMember);
+      const showAdminShortcut = isAdmin && currentMainView === 'landing' && (isMaster || isDesignatedDeputy);
+      document.getElementById('btnNaiaAdminShortcut')?.classList.toggle('hidden', !showAdminShortcut);
       document.querySelectorAll('.naia-admin-only-el').forEach(el => {
         if (isAdmin) el.classList.remove('hidden');
         else el.classList.add('hidden');
