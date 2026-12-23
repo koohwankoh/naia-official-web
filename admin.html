@@ -559,11 +559,11 @@
     .naia11-action:hover { background:#244a74; }
     .naia11-primary { background:#f5c86a; border-color:#f5c86a; color:#132743; }
     .naia11-primary:hover { background:#ffe0a0; }
-    .naia11-mark { min-height:18rem; position:relative; isolation:isolate; overflow:hidden; display:grid; place-content:center; text-align:center; border:1px solid #6486af; border-radius:1.75rem; background:linear-gradient(155deg,#183d65,#0d2747); }
-    .naia11-mark::before, .naia11-mark::after { content:''; position:absolute; z-index:-1; inset:21% 8%; border:1px solid #7798c36e; border-radius:50%; transform:rotate(-24deg); }
-    .naia11-mark::after { inset:23% 11%; border:2px solid #f5c86a; transform:rotate(23deg); }
-    .naia11-mark strong { font:italic 800 clamp(4.5rem,9vw,8rem)/1 'Space Grotesk',sans-serif; letter-spacing:-.09em; color:#fff; }
-    .naia11-mark span { color:#f7d48a; font-size:.9rem; font-weight:700; margin-top:1rem; }
+
+
+
+
+
     .naia11-directory { padding-block:clamp(2.25rem,5vw,4.5rem); }
     .naia11-section { padding-block:clamp(2.5rem,6vw,5.25rem); }
     .naia11-section h2,.naia11-directory h2 { font-size:clamp(1.65rem,3vw,2.45rem); font-weight:800; letter-spacing:-.055em; margin:0 0 .6rem; }
@@ -580,12 +580,30 @@
     .naia11-section > .naia11-wrap > .naia11-card { margin-top:1.25rem; }
     .naia11-card:focus-visible,.naia11-action:focus-visible,.naia11-brand:focus-visible { outline:3px solid #d59327; outline-offset:3px; }
     @media(max-width: 1220px) { #desktopMainNav { display:none !important; } }
-    @media(max-width: 850px) { .naia11-hero-grid {grid-template-columns:1fr;} .naia11-mark {min-height:15rem;} .naia11-grid,.naia11-flow {grid-template-columns:repeat(2,minmax(0,1fr));} }
+    @media(max-width: 850px) { .naia11-hero-grid {grid-template-columns:1fr;} .naia11-grid,.naia11-flow {grid-template-columns:repeat(2,minmax(0,1fr));} }
     @media(max-width: 520px) { .naia11-grid,.naia11-flow {grid-template-columns:1fr;} .naia11-header-name {font-size:.75rem;} }
 
+
+    .naia-original-lockup { position:relative; display:inline-block; width:clamp(9rem,16vw,13rem); container-type:inline-size; line-height:1; background:#fefefe; border-radius:.4rem; overflow:hidden; }
+    .naia-original-lockup img { display:block; width:100%; height:auto; }
+    .naia-original-lockup > span { position:absolute; left:44.8%; top:62.25%; width:45%; height:13%; display:flex; align-items:center; padding-left:.65%; background:#fefefe; color:#404653; font-size:3.65cqw; font-weight:800; white-space:nowrap; }
+    .naia-classic-hero { min-width:0; text-align:center; color:#fff; }
+    .naia-classic-visual { position:relative; display:grid; place-items:center; min-height:clamp(13rem,24vw,20rem); isolation:isolate; }
+    .naia-classic-visual::before,.naia-classic-visual::after { content:''; position:absolute; z-index:-1; border-radius:50%; pointer-events:none; }
+    .naia-classic-visual::before { width:min(51%,13rem); aspect-ratio:1; background:radial-gradient(circle at 36% 33%,#61e9ff95,#0874ce75 44%,#061b4360 68%,transparent 73%); }
+    .naia-classic-visual::after { width:min(82%,21rem); aspect-ratio:2.15; border:1px solid #56d6ff80; box-shadow:0 0 1rem #29adff44; animation:naia-legacy-orbit 8s ease-in-out infinite alternate; }
+    .naia-classic-visual.naia-has-webgl::before,.naia-classic-visual.naia-has-webgl::after { display:none; }
+    @keyframes naia-legacy-orbit { from { transform:rotate(-32deg); } to { transform:rotate(32deg); } }
+    #hero3dCanvas { position:absolute; inset:0; z-index:-1; width:100%; height:100%; pointer-events:none; }
+    #heroNaLogo { width:min(53%,14rem); height:clamp(6rem,13vw,9rem); object-fit:contain; filter:drop-shadow(0 8px 18px #16bade66); }
+    .naia-classic-hero h2 { font-size:clamp(1rem,1.45vw,1.2rem); font-weight:800; line-height:1.45; }
+    .naia-classic-hero p { margin-top:.4rem; color:#b6d9fe; font-size:.9rem; font-weight:700; }
+    .naia-classic-aaa { display:flex; justify-content:center; flex-wrap:wrap; gap:.45rem 1.15rem; border-top:1px solid #8ab0da66; margin-top:1rem; padding-top:.75rem; color:#e3eefb; font-size:.9rem; }
+    @media(prefers-reduced-motion:reduce) { .naia-classic-visual::after { animation:none; transform:rotate(-20deg); } }
   </style>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
   <script defer src="https://t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
 </head>
 <body class="koist-theme min-h-screen flex flex-col antialiased selection:bg-blue-600 selection:text-white">
 
@@ -609,7 +627,7 @@
         <button id="btnThemeToggle" class="hidden p-1 px-2 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs border border-slate-700" title="다크/라이트 테마 전환">
           <i class="fa-solid fa-moon" id="themeIcon"></i>
         </button>
-        <span class="ml-1 text-[10px] font-medium text-slate-200/95 select-none whitespace-nowrap">version 11.0.0</span>
+        <span class="ml-1 text-[10px] font-medium text-slate-200/95 select-none whitespace-nowrap">version 11.0.1</span>
       </div>
     </div>
   </aside>
@@ -623,7 +641,7 @@
       <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-2">
         <!-- Logo -->
         <a href="#sec-hero" onclick="showHomePage(event)" class="flex items-center shrink-0" aria-label="NAIA 나이아 홈페이지">
-          <span class="naia11-brand"><strong>NAIA</strong><span class="naia11-header-name">엔인공지능연구소</span></span>
+          <span class="naia-original-lockup"><img src="./assets/logo_horizontal.png" alt="NAIA CI" width="660" height="220" /><span>엔인공지능연구소</span></span>
         </a>
 
         <!-- Desktop 8 Menu-Driven Dropdown Navigation -->
@@ -1198,9 +1216,18 @@
               <button id="btnOpenChatFromHero" type="button" class="naia11-action">한빛 AI 상담</button>
             </div>
           </div>
-          <div class="naia11-mark">
-            <strong>NAIA</strong>
-            <span>아홉 가지 빛으로 인공지능의 미래를 밝히다</span>
+          <div class="naia-classic-hero">
+            <div id="naiaHeroVisual" class="naia-classic-visual">
+              <canvas id="hero3dCanvas" aria-hidden="true"></canvas>
+              <img id="heroNaLogo" src="./assets/na_monogram_bg.png" alt="NA CI 심볼" width="224" height="144" />
+            </div>
+            <h2 lang="en">N | Artificial Intelligent Agent Laboratory</h2>
+            <p>엔인공지능연구소 (NAIA)</p>
+            <ul class="naia-classic-aaa" aria-label="AAA" lang="en">
+              <li><i class="fa-solid fa-palette text-amber-400" aria-hidden="true"></i> Artist</li>
+              <li><i class="fa-solid fa-cubes text-blue-400" aria-hidden="true"></i> Architect</li>
+              <li><i class="fa-solid fa-microchip text-cyan-400" aria-hidden="true"></i> Agent</li>
+            </ul>
           </div>
         </div>
       </div>
@@ -2614,7 +2641,7 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
         <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
           <div class="md:col-span-4 space-y-3">
             <div class="flex items-center gap-3">
-              <span class="naia11-brand"><strong>NAIA</strong><span class="naia11-header-name">엔인공지능연구소</span></span>
+              <span class="naia-original-lockup"><img src="./assets/logo_horizontal.png" alt="NAIA CI" width="660" height="220" /><span>엔인공지능연구소</span></span>
             </div>
             <p class="text-[11px] text-slate-500 font-mono">N Artificial Intelligence Research Institute (NAIA)</p>
 
@@ -2663,7 +2690,7 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
   <div id="view-admin" class="hidden flex-1 flex flex-col bg-slate-950">
     <header class="border-b border-slate-800 bg-slate-900/90 px-6 py-4 flex items-center justify-between sticky top-9 z-40">
       <div class="flex items-center gap-3">
-        <span class="naia11-brand"><strong>NAIA</strong><span class="naia11-header-name">엔인공지능연구소</span></span>
+        <span class="naia-original-lockup"><img src="./assets/logo_horizontal.png" alt="NAIA CI" width="660" height="220" /><span>엔인공지능연구소</span></span>
         <span class="px-2.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300 font-bold text-xs border border-cyan-500/40">
           ADMIN PORTAL CMS v7.1.16
         </span>
@@ -6893,6 +6920,156 @@ function closeArticleModal() {
     let _pendingProtectedScope = 'apps';
     let _adminPinScope = 'practice';
 
+    function initHero3DScene() {
+      const canvas = document.getElementById('hero3dCanvas');
+      const hero = document.getElementById('naiaHeroVisual');
+      if (!canvas || !hero || typeof THREE === 'undefined') return;
+
+      let renderer;
+      try { renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true }); }
+      catch (_) { return; }
+      hero.classList.add('naia-has-webgl');
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
+      camera.position.set(0, 0, 9.2);
+
+      const group = new THREE.Group();
+      group.position.set(2.75, 0.15, 0);
+      scene.add(group);
+
+      const ambient = new THREE.AmbientLight(0xffffff, 1.0);
+      scene.add(ambient);
+      const keyLight = new THREE.DirectionalLight(0x38bdf8, 1.8);
+      keyLight.position.set(5, 6, 7);
+      scene.add(keyLight);
+      const rimLight = new THREE.PointLight(0x22d3ee, 2.0, 28);
+      rimLight.position.set(-4, -3, 6);
+      scene.add(rimLight);
+
+      // 선명한 3D 블루 코어 구형
+      const coreGeo = new THREE.IcosahedronGeometry(1.65, 2);
+      const coreMat = new THREE.MeshPhysicalMaterial({
+        color: 0x0ea5e9,
+        emissive: 0x1d4ed8,
+        emissiveIntensity: 0.55,
+        roughness: 0.15,
+        metalness: 0.4,
+        transparent: true,
+        opacity: 0.85
+      });
+      const coreMesh = new THREE.Mesh(coreGeo, coreMat);
+      group.add(coreMesh);
+
+      // 외곽 와이어프레임 다면체
+      const shellGeo = new THREE.IcosahedronGeometry(2.1, 1);
+      const shellMat = new THREE.MeshBasicMaterial({
+        color: 0x22d3ee,
+        wireframe: true,
+        transparent: true,
+        opacity: 0.52
+      });
+      const shellMesh = new THREE.Mesh(shellGeo, shellMat);
+      group.add(shellMesh);
+
+      // 이중 3D 궤도 링
+      const ringGeo1 = new THREE.TorusGeometry(2.75, 0.045, 16, 100);
+      const ringMat1 = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.65 });
+      const ring1 = new THREE.Mesh(ringGeo1, ringMat1);
+      ring1.rotation.x = Math.PI * 0.36;
+      ring1.rotation.y = Math.PI * 0.15;
+      group.add(ring1);
+
+      const ringGeo2 = new THREE.TorusGeometry(3.25, 0.032, 16, 100);
+      const ringMat2 = new THREE.MeshBasicMaterial({ color: 0x60a5fa, transparent: true, opacity: 0.48 });
+      const ring2 = new THREE.Mesh(ringGeo2, ringMat2);
+      ring2.rotation.x = -Math.PI * 0.32;
+      ring2.rotation.y = -Math.PI * 0.22;
+      group.add(ring2);
+
+      // 부유 파티클
+      const pCount = 110;
+      const pPos = new Float32Array(pCount * 3);
+      for (let i = 0; i < pCount; i++) {
+        pPos[i * 3] = (Math.random() - 0.5) * 14;
+        pPos[i * 3 + 1] = (Math.random() - 0.5) * 8;
+        pPos[i * 3 + 2] = (Math.random() - 0.5) * 5;
+      }
+      const pGeo = new THREE.BufferGeometry();
+      pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+      const pMat = new THREE.PointsMaterial({ color: 0x38bdf8, size: 0.085, transparent: true, opacity: 0.62 });
+      const particles = new THREE.Points(pGeo, pMat);
+      scene.add(particles);
+
+      let mouseX = 0, mouseY = 0;
+      hero.addEventListener('mousemove', (e) => {
+        const rect = hero.getBoundingClientRect();
+        mouseX = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+        mouseY = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+      });
+
+      let baseX = 2.75, baseY = 0.5;
+      function syncCenterToLogo() {
+        const w = hero.clientWidth || 1200;
+        const h = hero.clientHeight || 600;
+        const logoEl = document.getElementById('heroNaLogo');
+        if (logoEl && w > 0 && h > 0) {
+          const heroRect = hero.getBoundingClientRect();
+          const logoRect = logoEl.getBoundingClientRect();
+          if (logoRect.width > 0 && logoRect.height > 0 && heroRect.width > 0 && heroRect.height > 0) {
+            // N자와 A자가 만나는 중심(로고 가로 약 52%, 세로 약 54% 지점)에 구형 중심 일치
+            const anchorX = logoRect.left + logoRect.width * 0.52;
+            const anchorY = logoRect.top + logoRect.height * 0.54;
+            const ndcX = ((anchorX - heroRect.left) / heroRect.width) * 2 - 1;
+            const ndcY = -(((anchorY - heroRect.top) / heroRect.height) * 2 - 1);
+            const halfH = Math.tan(THREE.MathUtils.degToRad(45 / 2)) * camera.position.z;
+            const halfW = halfH * camera.aspect;
+            baseX = ndcX * halfW;
+            baseY = ndcY * halfH;
+            group.position.x = baseX;
+            group.position.y = baseY;
+          }
+        }
+      }
+
+      function resize() {
+        const w = hero.clientWidth || 1200;
+        const h = hero.clientHeight || 600;
+        renderer.setSize(w, h, false);
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        group.scale.setScalar(w < 640 ? 0.78 : 1.0);
+        syncCenterToLogo();
+      }
+      resize();
+      if (typeof ResizeObserver === 'function') new ResizeObserver(() => { if (hero.clientWidth && hero.clientHeight) resize(); }).observe(hero);
+      else window.addEventListener('resize', resize);
+      setTimeout(syncCenterToLogo, 150);
+
+      let t = 0;
+      function animate() {
+        if (!reduceMotion) requestAnimationFrame(animate);
+        if (!hero.getClientRects().length) return;
+        t += 0.008;
+        coreMesh.rotation.y += 0.006;
+        coreMesh.rotation.x += 0.0025;
+        shellMesh.rotation.y -= 0.004;
+        shellMesh.rotation.z += 0.0025;
+        ring1.rotation.z += 0.0045;
+        ring2.rotation.z -= 0.0035;
+        particles.rotation.y = t * 0.12;
+        group.position.x = baseX;
+        group.position.y = baseY + Math.sin(t * 1.4) * 0.12;
+        group.rotation.y += (mouseX * 0.28 - group.rotation.y) * 0.045;
+        group.rotation.x += (-mouseY * 0.2 - group.rotation.x) * 0.045;
+        renderer.render(scene, camera);
+      }
+      animate();
+    }
+    window.addEventListener('load', initHero3DScene);
+
     const EDU_PIN_META = {
       music: { label: 'AI작사작곡뮤직비디오', storageKey: 'naia_music_pin', sessionKey: 'naia_music_unlocked', color: 'text-pink-300', border: 'border-pink-400 bg-pink-500/20 text-pink-200' },
       practice: { label: 'AI교육실습', storageKey: 'naia_edu_practice_pin', sessionKey: 'naia_edu_practice_unlocked', color: 'text-amber-300', border: 'border-amber-400 bg-amber-500/20 text-amber-200' },
@@ -10610,7 +10787,7 @@ function closeArticleModal() {
       <div class="flex items-center justify-between px-5 py-4 border-b border-slate-800 bg-slate-950/60">
         <div class="flex items-center gap-2">
           <i class="fa-solid fa-user-shield text-emerald-400"></i>
-          <div class="naia-auth-brand flex flex-wrap items-center gap-2 rounded-lg bg-white px-2 py-1 text-slate-900"><span class="naia11-brand"><strong>NAIA</strong><span class="naia11-header-name">엔인공지능연구소</span></span></div>
+          <div class="naia-auth-brand flex flex-wrap items-center gap-2 rounded-lg bg-white px-2 py-1 text-slate-900"><span class="naia-original-lockup"><img src="./assets/logo_horizontal.png" alt="NAIA CI" width="660" height="220" /><span>엔인공지능연구소</span></span></div>
         </div>
         <button type="button" aria-label="계정 창 닫기" onclick="closeMemberAuthModal()" class="text-slate-400 hover:text-white text-lg leading-none">&times;</button>
       </div>
