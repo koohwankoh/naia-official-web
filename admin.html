@@ -534,6 +534,26 @@
     .naia-nav-icon:focus-visible { outline:2px solid #fff; outline-offset:2px; }
     .naia-nav-icon[hidden] { display:none; }
     #btnMemberAuth { display:inline-flex; } /* v11.0.4: always show Login button next to 회원가입 */
+    /* v11.0.5: Mouse-resizable member management window & full-width admin layout */
+    .naia-resizable-window {
+      resize: both;
+      overflow: auto;
+      min-width: 320px;
+      min-height: 300px;
+      max-width: 100%;
+    }
+    .naia-resizable-window::-webkit-resizer {
+      background: linear-gradient(135deg, transparent 42%, #38bdf8 42%, #38bdf8 54%, transparent 54%, transparent 68%, #a78bfa 68%, #a78bfa 82%, transparent 82%);
+      border-radius: 0 0 8px 0;
+    }
+    .naia-members-table th { white-space: nowrap; }
+    .naia-members-table td { vertical-align: middle; }
+    .naia-members-table td:nth-child(1),
+    .naia-members-table td:nth-child(4),
+    .naia-members-table td:nth-child(5),
+    .naia-members-table td:nth-child(6),
+    .naia-members-table td:nth-child(7),
+    .naia-members-table td:nth-child(8) { white-space: nowrap; }
     #memberAuthModal .naia-auth-brand { position:relative; isolation:isolate; overflow:hidden; width:fit-content; max-width:100%; }
     #memberAuthModal .naia-auth-brand::after { content:''; position:absolute; inset:0 auto 0 0; width:26%; pointer-events:none; background:linear-gradient(90deg,transparent,#fff 48%,transparent); animation:naia-brand-sweep 6s ease-in-out infinite; }
     @keyframes naia-brand-sweep { 0%,18% { transform:translateX(-115%); } 72%,100% { transform:translateX(500%); } }
@@ -620,7 +640,7 @@
   <div id="view-landing" class="flex-1 flex flex-col">
     <!-- NAVIGATION BAR (MENU-DRIVEN ARCHITECTURE: www.koist.ai.kr STYLE) -->
     <header class="border-b border-blue-800/80 bg-[#0A2246] sticky top-0 z-40 shadow-lg text-white">
-      <!-- Row 1: NAIA CI Logo (left) & 로그인 / 회원가입 / 검색 / version 11.0.4 (right, same height) -->
+      <!-- Row 1: NAIA CI Logo (left) & 로그인 / 회원가입 / 검색 / version 11.0.5 (right, same height) -->
       <div class="bg-[#1D63DC] border-b border-white/15">
         <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-[68px] flex items-center justify-between gap-3">
           <!-- Logo -->
@@ -628,7 +648,7 @@
             <span class="naia-original-lockup"><img src="./assets/logo_horizontal.png" alt="NAIA CI" width="660" height="220" /><span>엔인공지능연구소</span></span>
           </a>
 
-          <!-- Right utility bar: exact order 로그인 / 회원가입 / 검색 돋보기 / version 11.0.4 -->
+          <!-- Right utility bar: exact order 로그인 / 회원가입 / 검색 돋보기 / version 11.0.5 -->
           <div id="naiaTopAuthControls" class="flex items-center justify-end gap-1.5 sm:gap-2 min-w-0 shrink-0">
             <button id="btnHeaderWrite" onclick="openAdminEditorShortcut()" class="hidden naia-writer-el px-2.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold transition text-xs flex items-center gap-1 shadow whitespace-nowrap">
               <i class="fa-solid fa-pen-nib"></i> <span class="hidden md:inline">글쓰기(CMS)</span>
@@ -652,7 +672,7 @@
             <button type="button" class="naia-nav-icon w-9 h-9 rounded-lg bg-white/15 hover:bg-white/25 border border-white/25 text-white flex items-center justify-center transition" aria-label="기사 검색" title="기사 검색" onclick="document.getElementById('naiaArticleSearch').showModal()">
               <i class="fa-solid fa-magnifying-glass text-sm" aria-hidden="true"></i>
             </button>
-            <span class="hidden sm:inline-block ml-0.5 text-[11px] font-semibold text-blue-100 select-none whitespace-nowrap">version 11.0.4</span>
+            <span class="hidden sm:inline-block ml-0.5 text-[11px] font-semibold text-blue-100 select-none whitespace-nowrap">version 11.0.5</span>
             <button id="btnMobileMenu" type="button" aria-controls="mobileMenu" aria-expanded="false" onclick="toggleMobileMenu()" class="lg:hidden naia-nav-icon w-9 h-9 rounded-lg bg-slate-900/90 border border-slate-600 text-white hover:text-cyan-300 flex items-center justify-center transition" aria-label="메뉴 열기">
               <i class="fa-solid fa-bars text-base" id="iconMobileBars"></i>
             </button>
@@ -1925,8 +1945,11 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
               <div>• 기업 및 금융·병원·학교·물류업체 등 개인정보 처리 기관</div>
             </div>
 
-            <div class="overflow-x-auto rounded-xl border border-slate-800">
-              <table class="w-full text-left text-xs">
+            <div class="flex items-center justify-between text-[11px] text-slate-400 px-1">
+              <span><i class="fa-solid fa-up-down-left-right text-cyan-400 mr-1"></i>창이나 표의 <strong>오른쪽 아래 모서리</strong>를 마우스로 끌어 좌우·상하 크기를 자유롭게 조절할 수 있습니다.</span>
+            </div>
+            <div class="overflow-auto rounded-xl border border-slate-700/90 naia-resizable-window w-full" style="min-height: 360px;">
+              <table class="w-full min-w-[1100px] text-left text-xs naia-members-table">
                 <thead class="bg-slate-900 text-teal-300 font-bold">
                   <tr>
                     <th class="px-3 py-2">등급</th>
@@ -2820,7 +2843,7 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
   <!-- MAIN VIEW CONTAINER: ADMIN PORTAL -->
   <!-- ========================================== -->
   <div id="view-admin" class="hidden flex-1 flex flex-col bg-slate-950">
-    <header class="border-b border-slate-800 bg-slate-900/90 px-6 py-4 flex items-center justify-between sticky top-9 z-40">
+    <header class="border-b border-slate-800 bg-slate-900/95 px-4 py-3 flex items-center justify-between sticky top-0 z-40">
       <div class="flex items-center gap-3">
         <span class="naia-original-lockup"><img src="./assets/logo_horizontal.png" alt="NAIA CI" width="660" height="220" /><span>엔인공지능연구소</span></span>
         <span class="px-2.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300 font-bold text-xs border border-cyan-500/40">
@@ -2838,8 +2861,8 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
       </div>
     </header>
 
-    <div class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6">
-      <aside id="adminPortalSidebar" class="hidden lg:col-span-3 space-y-2">
+    <div class="flex-1 w-full max-w-none p-2 sm:p-3 lg:p-4 flex flex-col lg:flex-row items-start gap-4">
+      <aside id="adminPortalSidebar" class="hidden w-full lg:w-56 xl:w-60 shrink-0 space-y-2 lg:sticky lg:top-[76px]">
         <div class="glass-card p-3 rounded-2xl border-slate-800 space-y-1 text-xs font-medium">
           <button onclick="switchAdminTab(this, 'tab-dash')" class="admin-nav-btn w-full px-3 py-2.5 rounded-lg text-left flex items-center gap-2.5 bg-cyan-500 text-slate-950 font-bold transition" data-tab="tab-dash">
             <i class="fa-solid fa-chart-pie w-4 text-center"></i> 대시보드 요약
@@ -2880,7 +2903,7 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
         </div>
       </aside>
 
-      <main class="lg:col-span-9 space-y-6">
+      <main class="flex-1 min-w-0 w-full space-y-6">
         <div id="tab-dash" class="admin-tab-pane space-y-6">
           <!-- Quick CMS & Excel Action Banner in Dashboard -->
           <div class="p-5 rounded-2xl bg-gradient-to-r from-emerald-950/80 via-slate-900 to-cyan-950/80 border border-emerald-500/40 flex flex-wrap items-center justify-between gap-4 shadow-xl">
@@ -3460,8 +3483,8 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
           </div>
         </div>
 
-        <div id="tab-members" class="admin-tab-pane hidden space-y-4">
-          <div class="glass-card p-5 rounded-2xl border-violet-500/30 space-y-4">
+        <div id="tab-members" class="admin-tab-pane hidden space-y-4 w-full">
+          <div class="glass-card p-4 sm:p-5 rounded-2xl border-violet-500/30 space-y-4 naia-resizable-window w-full" style="min-height: 540px;">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-4">
               <div>
                 <span class="px-2.5 py-0.5 rounded-full bg-violet-500/20 text-violet-300 border border-violet-500/40 text-[10px] font-bold">
