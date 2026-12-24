@@ -612,45 +612,59 @@
     <i class="fa-solid fa-user-shield" aria-hidden="true"></i> ADMIN
   </button>
 
-  <!-- TOP DOMAIN & STAGING NOTIFICATION BAR -->
-  <aside aria-label="도메인 공지" class="bg-[#081426] border-b border-blue-900/60 text-xs py-2 px-4 sticky top-0 z-50 text-white">
-    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
-      <div class="flex items-center gap-2 flex-wrap"></div>
-      <div id="naiaTopAuthControls" class="flex flex-wrap items-center gap-2 min-w-0 max-w-full">
-        <button id="btnHeaderWrite" onclick="openAdminEditorShortcut()" class="hidden naia-writer-el px-2.5 py-1 rounded bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold transition text-xs flex items-center gap-1 shadow">
-          <i class="fa-solid fa-pen-nib"></i> <span>글쓰기(CMS)</span>
-        </button>
-        <button id="btnHeaderCrm" onclick="openAdminCrmShortcut()" class="hidden naia-admin-only-el px-2.5 py-1 rounded bg-amber-500/30 hover:bg-amber-500/50 text-amber-300 border border-amber-500/40 font-bold transition text-xs flex items-center gap-1">
-          <i class="fa-solid fa-file-excel"></i> <span class="hidden sm:inline">상담 엑셀시트</span>
-        </button>
-        <button id="btnMemberAuth" onclick="openMemberAuthModal()" class="px-2.5 py-1 rounded bg-emerald-600/20 hover:bg-emerald-600/40 text-emerald-300 border border-emerald-500/40 font-medium transition text-xs flex items-center gap-1.5">
-          <i class="fa-solid fa-circle-user" aria-hidden="true"></i> <span id="memberAuthLabel">로그인</span>
-        </button>
-        <button id="btnSwitchView" type="button" onclick="switchMainView(currentMainView === 'landing' ? 'admin' : 'landing')" class="hidden naia-admin-only-el px-2.5 py-1 rounded bg-cyan-600/30 hover:bg-cyan-600/50 text-cyan-300 border border-cyan-500/40 font-medium transition text-xs flex items-center gap-1.5">
-          <i class="fa-solid fa-user-shield" aria-hidden="true"></i> <span id="switchViewLabel">ADMIN 관리자</span>
-        </button>
-        <button id="btnThemeToggle" class="hidden p-1 px-2 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs border border-slate-700" title="다크/라이트 테마 전환">
-          <i class="fa-solid fa-moon" id="themeIcon"></i>
-        </button>
-        <span class="ml-1 text-[10px] font-medium text-slate-200/95 select-none whitespace-nowrap">version 11.0.2</span>
-      </div>
-    </div>
-  </aside>
+
 
   <!-- ========================================== -->
   <!-- MAIN VIEW CONTAINER: LANDING PAGE -->
   <!-- ========================================== -->
   <div id="view-landing" class="flex-1 flex flex-col">
     <!-- NAVIGATION BAR (MENU-DRIVEN ARCHITECTURE: www.koist.ai.kr STYLE) -->
-    <header class="border-b border-blue-700 bg-[#1D63DC] sticky top-9 z-40 shadow-md text-white">
-      <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-2">
-        <!-- Logo -->
-        <a href="#sec-hero" onclick="showHomePage(event)" class="flex items-center shrink-0" aria-label="NAIA 나이아 홈페이지">
-          <span class="naia-original-lockup"><img src="./assets/logo_horizontal.png" alt="NAIA CI" width="660" height="220" /><span>엔인공지능연구소</span></span>
-        </a>
+    <header class="border-b border-blue-800/80 bg-[#0A2246] sticky top-0 z-40 shadow-lg text-white">
+      <!-- Row 1: NAIA CI Logo (left) & Login / 회원가입 / 검색 / version 11.0.3 (right, same height) -->
+      <div class="bg-[#1D63DC] border-b border-white/15">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-[68px] flex items-center justify-between gap-3">
+          <!-- Logo -->
+          <a href="#sec-hero" onclick="showHomePage(event)" class="flex items-center shrink-0" aria-label="NAIA 나이아 홈페이지">
+            <span class="naia-original-lockup"><img src="./assets/logo_horizontal.png" alt="NAIA CI" width="660" height="220" /><span>엔인공지능연구소</span></span>
+          </a>
 
-        <!-- Desktop 8 Menu-Driven Dropdown Navigation -->
-        <nav id="desktopMainNav" class="hidden lg:flex items-center gap-0.5 xl:gap-1 text-xs xl:text-[13px] font-bold text-slate-200 whitespace-nowrap">
+          <!-- Right utility bar: exact order Login / 회원가입 / 검색 돋보기 / version 11.0.3 -->
+          <div id="naiaTopAuthControls" class="flex items-center justify-end gap-1.5 sm:gap-2 min-w-0 shrink-0">
+            <button id="btnHeaderWrite" onclick="openAdminEditorShortcut()" class="hidden naia-writer-el px-2.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold transition text-xs flex items-center gap-1 shadow whitespace-nowrap">
+              <i class="fa-solid fa-pen-nib"></i> <span class="hidden md:inline">글쓰기(CMS)</span>
+            </button>
+            <button id="btnHeaderCrm" onclick="openAdminCrmShortcut()" class="hidden naia-admin-only-el px-2.5 py-1.5 rounded-lg bg-amber-500/30 hover:bg-amber-500/50 text-amber-200 border border-amber-400/50 font-bold transition text-xs flex items-center gap-1 whitespace-nowrap">
+              <i class="fa-solid fa-file-excel"></i> <span class="hidden md:inline">상담 엑셀시트</span>
+            </button>
+            <button id="btnSwitchView" type="button" onclick="switchMainView(currentMainView === 'landing' ? 'admin' : 'landing')" class="hidden naia-admin-only-el px-2.5 py-1.5 rounded-lg bg-cyan-500/25 hover:bg-cyan-500/45 text-cyan-100 border border-cyan-300/50 font-bold transition text-xs flex items-center gap-1 whitespace-nowrap">
+              <i class="fa-solid fa-user-shield" aria-hidden="true"></i> <span id="switchViewLabel">ADMIN</span>
+            </button>
+            <button id="btnThemeToggle" class="hidden p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs border border-slate-700" title="다크/라이트 테마 전환">
+              <i class="fa-solid fa-moon" id="themeIcon"></i>
+            </button>
+
+            <button id="btnMemberAuth" type="button" onclick="openMemberAuthModal(); if(!currentMember && !isAdminLoggedIn) switchMemberAuthTab('login');" class="px-2.5 sm:px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white border border-white/30 font-bold transition text-xs flex items-center gap-1.5 whitespace-nowrap">
+              <i class="fa-solid fa-circle-user" aria-hidden="true"></i> <span id="memberAuthLabel">Login</span>
+            </button>
+            <button id="btnMemberSignup" type="button" onclick="openMemberAuthModal(); switchMemberAuthTab('signup');" class="px-2.5 sm:px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold transition text-xs flex items-center gap-1 whitespace-nowrap shadow-sm">
+              <span>회원가입</span>
+            </button>
+            <button type="button" class="naia-nav-icon w-9 h-9 rounded-lg bg-white/15 hover:bg-white/25 border border-white/25 text-white flex items-center justify-center transition" aria-label="기사 검색" title="기사 검색" onclick="document.getElementById('naiaArticleSearch').showModal()">
+              <i class="fa-solid fa-magnifying-glass text-sm" aria-hidden="true"></i>
+            </button>
+            <span class="hidden sm:inline-block ml-0.5 text-[11px] font-semibold text-blue-100 select-none whitespace-nowrap">version 11.0.3</span>
+            <button id="btnMobileMenu" type="button" aria-controls="mobileMenu" aria-expanded="false" onclick="toggleMobileMenu()" class="lg:hidden naia-nav-icon w-9 h-9 rounded-lg bg-slate-900/90 border border-slate-600 text-white hover:text-cyan-300 flex items-center justify-center transition" aria-label="메뉴 열기">
+              <i class="fa-solid fa-bars text-base" id="iconMobileBars"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Row 2: ONLY the 9 Main Menus on a single crisp horizontal line -->
+      <div class="bg-[#0A2246]">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-12 hidden lg:flex items-center justify-center">
+        <!-- Desktop 9 Menu-Driven Dropdown Navigation -->
+        <nav id="desktopMainNav" class="flex items-center justify-between w-full max-w-6xl gap-1 xl:gap-2 text-[13px] font-bold text-slate-100 whitespace-nowrap flex-nowrap">
           
           <!-- 1. [NAIA소개] -->
           <div class="relative group">
@@ -960,20 +974,6 @@
             </div>
           </div>
         </nav>
-
-        <!-- Right Action Button & Mobile Hamburger -->
-        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          <button onclick="openAdminEditorShortcut()" class="hidden naia-writer-el inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-extrabold text-xs transition shadow-lg shadow-amber-500/20">
-            <i class="fa-solid fa-pen-to-square"></i> <span>글쓰기</span>
-          </button>
-          <a href="#sec-contact" onclick="showContactPage(event)" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-extrabold text-xs shadow-lg shadow-cyan-500/20 transition">
-            <i class="fa-solid fa-paper-plane"></i> 상담신청
-          </a>
-          <button type="button" class="naia-nav-icon" aria-label="기사 검색" onclick="document.getElementById('naiaArticleSearch').showModal()"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></button>
-          <button id="naiaMenuAccount" type="button" hidden class="naia-nav-icon" aria-label="로그인 및 내 계정" onclick="openAccountFromMenu()"><i class="fa-solid fa-user" aria-hidden="true"></i></button>
-          <button id="btnMobileMenu" type="button" aria-controls="mobileMenu" aria-expanded="false" onclick="toggleMobileMenu()" class="naia-nav-icon p-2.5 rounded-xl bg-slate-900/90 border border-slate-700 text-slate-200 hover:text-cyan-400 hover:border-cyan-500/50 transition focus:outline-none shadow-md" aria-label="메뉴 열기">
-            <i class="fa-solid fa-bars text-xl" id="iconMobileBars"></i>
-          </button>
         </div>
       </div>
 
@@ -1218,7 +1218,7 @@
             <div class="naia11-actions">
               <button type="button" class="naia11-action naia11-primary" onclick="navigateMenuDriven('all', 'all')">사업 카탈로그 보기</button>
               <a href="#sec-contact" class="naia11-action" onclick="showContactPage(event)">교육·컨설팅 문의</a>
-              <button id="btnOpenChatFromHero" type="button" class="naia11-action">한빛 AI 상담</button>
+              <button id="btnOpenChatFromHero" type="button" class="naia11-action">한빛 AI 질문</button>
             </div>
           </div>
           <div class="naia-classic-hero">
@@ -1835,6 +1835,13 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
         <h2>NAIA 조직과 업무분장</h2>
         <p class="naia11-lead">대표이사와 6개 AI 에이전트 팀이 연구소 운영과 프로젝트를 함께 수행합니다.</p>
         <article class="naia11-card">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2 mb-2 border-b border-slate-200/80">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-blue-700">Founder &amp; CEO</span>
+            <button type="button" id="btnOpenOrgImageModal" onclick="openOrgImageModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#1D63DC] hover:bg-blue-700 text-white text-xs font-bold shadow-sm transition whitespace-nowrap">
+              <i class="fa-solid fa-sitemap" aria-hidden="true"></i>
+              <span>조직도 이미지</span>
+            </button>
+          </div>
           <h3>대표이사·총괄 고구환 (나인빛)</h3>
           <p>NAIA의 비전·전략을 결정하고, 주요 프로젝트와 대외 협력, 브랜드·조직·홈페이지의 최종 승인을 맡습니다.</p>
         </article>
@@ -4079,11 +4086,17 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
       </form>
     </div>
 
-    <button id="btnFloatingChat" onclick="toggleChat()" class="h-14 px-5 rounded-full bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-bold text-sm shadow-2xl shadow-cyan-500/40 flex items-center gap-2.5 transition transform hover:scale-105">
-      <i class="fa-solid fa-comments text-lg"></i>
-      <span class="hidden sm:inline">한빛 AI 상담</span>
-      <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
-    </button>
+    <div id="floatingActionStack" class="flex flex-col items-end gap-2">
+      <a href="#sec-contact" id="btnFloatingConsult" onclick="showContactPage(event)" class="h-11 px-4 rounded-full bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-extrabold text-xs shadow-xl shadow-amber-500/30 flex items-center gap-2 transition transform hover:scale-105 whitespace-nowrap">
+        <i class="fa-solid fa-paper-plane text-xs"></i>
+        <span>상담신청</span>
+      </a>
+      <button id="btnFloatingChat" onclick="toggleChat()" class="h-14 px-5 rounded-full bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-bold text-sm shadow-2xl shadow-cyan-500/40 flex items-center gap-2.5 transition transform hover:scale-105 whitespace-nowrap">
+        <i class="fa-solid fa-comments text-lg"></i>
+        <span class="hidden sm:inline">한빛 AI 질문</span>
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+      </button>
+    </div>
   </div>
 
   <div id="toastContainer" class="fixed top-20 right-6 sm:right-12 z-[9999] flex flex-col gap-3 pointer-events-none"></div>
@@ -8792,6 +8805,8 @@ function closeArticleModal() {
       document.getElementById('btnMemberAuth')?.classList.toggle('naia-account-active', Boolean(currentMember || isAdminLoggedIn));
       const signedBox = document.getElementById('memberSignedInBox');
       const tabsWrap = document.getElementById('memberAuthTabsWrap');
+      const signupBtn = document.getElementById('btnMemberSignup');
+      if (signupBtn) signupBtn.classList.toggle('hidden', Boolean(currentMember || isAdminLoggedIn));
       if (currentMember) {
         if (label) label.textContent = currentMember.name + '님';
         if (signedBox) signedBox.classList.remove('hidden');
@@ -8802,7 +8817,7 @@ function closeArticleModal() {
         if (mEl) mEl.textContent = currentMember.email + ' · ' + (currentMember.interest || '일반');
         prefillInquiryFromMember();
       } else {
-        if (label) label.textContent = '로그인 / 회원가입';
+        if (label) label.textContent = 'Login';
         if (isAdminLoggedIn) {
           document.getElementById('signedInMemberName').textContent = currentAdminUser;
           document.getElementById('signedInMemberMeta').textContent = '';
@@ -9377,7 +9392,7 @@ function closeArticleModal() {
         if (mEl) mEl.textContent = `${currentMember.email} · 등급: ${tierTxt} · ${writeBadge}`;
         prefillInquiryFromMember();
       } else {
-        if (label) label.textContent = '로그인 / 회원가입';
+        if (label) label.textContent = 'Login';
         if (isAdminLoggedIn) {
           document.getElementById('signedInMemberName').textContent = currentAdminUser;
           document.getElementById('signedInMemberMeta').textContent = '';
@@ -9822,7 +9837,7 @@ function closeArticleModal() {
       if (!dock || !btn) return;
 
       btn.style.cursor = 'grab';
-      btn.title = '클릭: 한빛 AI 상담 열기 / 드래그: 원하는 위치에 고정 이동';
+      btn.title = '클릭: 한빛 AI 질문 열기 / 드래그: 원하는 위치에 고정 이동';
 
       let userPinned = false;
       let atLeftCorner = false;
@@ -11420,6 +11435,46 @@ function closeArticleModal() {
           renderDeputyAdminPanel();
         };
       }
+    });
+  </script>
+
+  <!-- v11.0.3: 최신 NAIA 조직도 이미지 뷰어 모달 -->
+  <div id="orgImageModal" class="hidden fixed inset-0 z-[10000] bg-slate-950/85 backdrop-blur-sm items-center justify-center p-4" onclick="if(event.target===this) closeOrgImageModal()">
+    <div class="relative w-full max-w-6xl max-h-[92vh] bg-white rounded-2xl shadow-2xl overflow-hidden flex flex-col border border-slate-200">
+      <div class="px-5 py-3 bg-[#0A2246] text-white flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2 min-w-0">
+          <i class="fa-solid fa-sitemap text-cyan-300"></i>
+          <h3 class="text-sm sm:text-base font-extrabold truncate">NAIA 조직도 및 업무분장 R&amp;R (최신 이미지)</h3>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <a href="./assets/naia_org_v4.png" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-bold transition whitespace-nowrap">
+            <i class="fa-solid fa-up-right-from-square mr-1"></i>원본 확대
+          </a>
+          <button type="button" onclick="closeOrgImageModal()" class="w-8 h-8 rounded-lg bg-white/15 hover:bg-rose-500 text-white font-bold flex items-center justify-center transition" aria-label="닫기">×</button>
+        </div>
+      </div>
+      <div class="p-3 sm:p-5 bg-slate-100 overflow-auto flex-1 flex items-center justify-center">
+        <img src="./assets/naia_org_v4.png" alt="NAIA 최신 조직도 및 업무분장 R&amp;R 인포그래픽" class="max-w-full h-auto rounded-xl shadow-md bg-white" />
+      </div>
+    </div>
+  </div>
+  <script>
+    function openOrgImageModal() {
+      const m = document.getElementById('orgImageModal');
+      if (!m) return;
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+    }
+    function closeOrgImageModal() {
+      const m = document.getElementById('orgImageModal');
+      if (!m) return;
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeOrgImageModal();
     });
   </script>
 </body>
