@@ -10354,6 +10354,16 @@ function closeArticleModal() {
       }
     };
 
+    document.addEventListener('keydown', (event) => {
+      if (event.key !== 'Enter' || event.isComposing || event.keyCode === 229) return;
+      const field = event.target;
+      if (!(field instanceof HTMLInputElement) || !['memLoginPw', 'loginPw'].includes(field.id)) return;
+      const form = field.form;
+      if (!form || !['memberLoginForm', 'adminLoginForm'].includes(form.id)) return;
+      event.preventDefault();
+      if (!event.repeat) form.requestSubmit();
+    });
+
     // Replace login & signup listeners to support Name or Email + passwordUpdatedAt + 3/6 month prompt
     document.addEventListener('DOMContentLoaded', () => {
       prefillCmsAuthorFromMember();
