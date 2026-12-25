@@ -640,7 +640,7 @@
   <div id="view-landing" class="flex-1 flex flex-col">
     <!-- NAVIGATION BAR (MENU-DRIVEN ARCHITECTURE: www.koist.ai.kr STYLE) -->
     <header class="border-b border-blue-800/80 bg-[#0A2246] sticky top-0 z-40 shadow-lg text-white">
-      <!-- Row 1: NAIA CI Logo (left) & 로그인 / 회원가입 / 검색 / version 11.0.6 (right, same height) -->
+      <!-- Row 1: NAIA CI Logo (left) & 로그인 / 회원가입 / 검색 / version 11.0.7 (right, same height) -->
       <div class="bg-[#1D63DC] border-b border-white/15">
         <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-[68px] flex items-center justify-between gap-3">
           <!-- Logo -->
@@ -648,7 +648,7 @@
             <span class="naia-original-lockup"><img src="./assets/logo_horizontal.png" alt="NAIA CI" width="660" height="220" /><span>엔인공지능연구소</span></span>
           </a>
 
-          <!-- Right utility bar: exact order 로그인 / 회원가입 / 검색 돋보기 / version 11.0.6 -->
+          <!-- Right utility bar: exact order 로그인 / 회원가입 / 검색 돋보기 / version 11.0.7 -->
           <div id="naiaTopAuthControls" class="flex items-center justify-end gap-1.5 sm:gap-2 min-w-0 shrink-0">
             <button id="btnHeaderWrite" onclick="openAdminEditorShortcut()" class="hidden naia-writer-el px-2.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold transition text-xs flex items-center gap-1 shadow whitespace-nowrap">
               <i class="fa-solid fa-pen-nib"></i> <span class="hidden md:inline">글쓰기(CMS)</span>
@@ -672,7 +672,7 @@
             <button type="button" class="naia-nav-icon w-9 h-9 rounded-lg bg-white/15 hover:bg-white/25 border border-white/25 text-white flex items-center justify-center transition" aria-label="기사 검색" title="기사 검색" onclick="document.getElementById('naiaArticleSearch').showModal()">
               <i class="fa-solid fa-magnifying-glass text-sm" aria-hidden="true"></i>
             </button>
-            <span class="hidden sm:inline-block ml-0.5 text-[11px] font-semibold text-blue-100 select-none whitespace-nowrap">version 11.0.6</span>
+            <span class="hidden sm:inline-block ml-0.5 text-[11px] font-semibold text-blue-100 select-none whitespace-nowrap">version 11.0.7</span>
             <button id="btnMobileMenu" type="button" aria-controls="mobileMenu" aria-expanded="false" onclick="toggleMobileMenu()" class="lg:hidden naia-nav-icon w-9 h-9 rounded-lg bg-slate-900/90 border border-slate-600 text-white hover:text-cyan-300 flex items-center justify-center transition" aria-label="메뉴 열기">
               <i class="fa-solid fa-bars text-base" id="iconMobileBars"></i>
             </button>
@@ -816,10 +816,6 @@
                       <span class="flex items-center gap-2 whitespace-nowrap"><i class="fa-solid fa-file-excel text-emerald-600"></i> <span>엑셀 파일 하나로 끝내는 AI 데이터 분석·시각화 실전</span></span>
                       <span class="shrink-0 whitespace-nowrap px-1.5 py-0.5 rounded bg-sky-100 text-[10px] text-sky-700 font-bold">김숙명강사 제공 ↗</span>
                     </a>
-                    <a href="https://www.naia.kr/lyric-sync" target="_blank" rel="noopener noreferrer" onclick="return handleMusicVideoNavClick(event)" class="flex items-center justify-between gap-2.5 px-3 py-2 rounded-xl text-slate-700 hover:text-cyan-700 hover:bg-cyan-50 text-xs font-semibold transition">
-                      <span class="flex items-center gap-2 whitespace-nowrap"><i class="fa-solid fa-sliders text-cyan-600"></i> <span>가사·음원 자동 동기화 스튜디오</span></span>
-                      <span class="shrink-0 whitespace-nowrap px-1.5 py-0.5 rounded bg-cyan-100 text-[10px] text-cyan-700 font-bold">싱크 편집 ↗</span>
-                    </a>
                   </div>
                 </div>
               </div>
@@ -907,8 +903,8 @@
                       <span class="shrink-0 whitespace-nowrap px-1.5 py-0.5 rounded bg-indigo-100 text-[10px] text-indigo-700 font-bold">2선</span>
                     </button>
                     <a href="https://www.naia.kr/lyric-sync" target="_blank" rel="noopener noreferrer" onclick="return handleMusicVideoNavClick(event)" class="w-full text-left flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-slate-700 hover:text-cyan-700 hover:bg-cyan-50 text-xs font-semibold transition">
-                      <span class="flex items-center gap-2 whitespace-nowrap"><i class="fa-solid fa-sliders text-cyan-600"></i> <span>가사·음원 자동 동기화 스튜디오</span></span>
-                      <span class="shrink-0 whitespace-nowrap px-1.5 py-0.5 rounded bg-cyan-100 text-[10px] text-cyan-700 font-bold">NEW ↗</span>
+                      <span class="flex items-center gap-2 whitespace-nowrap"><i class="fa-solid fa-sliders text-cyan-600"></i> <span>뮤직비디오 제작</span></span>
+                      <span class="shrink-0 flex items-center gap-1.5 whitespace-nowrap"><span class="px-1.5 py-0.5 rounded bg-cyan-100 text-[10px] text-cyan-700 font-bold">NEW ↗</span><i class="fa-solid fa-lock text-amber-500 text-[11px]" title="4자리 PIN 입력 후 이용"></i></span>
                     </a>
                   </div>
                 </div>
@@ -1105,10 +1101,6 @@
                   <span><i class="fa-solid fa-file-excel text-emerald-400 mr-1"></i> 엑셀 파일 하나로 끝내는 AI 데이터 분석·시각화 실전 <span class="text-amber-300">(김숙명강사 제공)</span></span>
                   <i class="fa-solid fa-arrow-up-right-from-square text-[10px] shrink-0"></i>
                 </a>
-                <a href="https://www.naia.kr/lyric-sync" target="_blank" rel="noopener noreferrer" onclick="return handleMusicVideoNavClick(event)" onclick="closeMobileMenu()" class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-[11px] font-bold text-cyan-300 hover:bg-cyan-500/15">
-                  <span><i class="fa-solid fa-sliders text-cyan-400 mr-1"></i> 가사·음원 자동 동기화 스튜디오</span>
-                  <i class="fa-solid fa-arrow-up-right-from-square text-[10px] shrink-0"></i>
-                </a>
               </div>
             </div>
 
@@ -1137,7 +1129,7 @@
                 <button onclick="navigateMenuDriven('music', 'AI 작사·작곡·뮤직비디오 제작')" class="px-2.5 py-1 rounded-lg bg-slate-950 hover:bg-pink-500/20 border border-slate-700 text-[11px] text-slate-200">· AI 작사·작곡·뮤직비디오 제작</button>
                 <button onclick="showMusicCafePage()" class="px-2.5 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-[11px] text-amber-300 font-bold">· AI 뮤직카페 (생활문학 2선)</button>
                 <button type="button" onclick="showWorldMusicPage()" class="w-full text-left px-2.5 py-1.5 rounded-lg bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-500/40 text-[11px] text-indigo-300 font-bold">· 인류의 영혼을 담은 전 세계 전통음악</button>
-                <a href="https://www.naia.kr/lyric-sync" target="_blank" rel="noopener noreferrer" onclick="return handleMusicVideoNavClick(event)" onclick="closeMobileMenu()" class="block w-full text-left px-2.5 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 text-[11px] text-cyan-300 font-bold">· 가사·음원 자동 동기화 스튜디오 ↗</a>
+                <a href="https://www.naia.kr/lyric-sync" target="_blank" rel="noopener noreferrer" onclick="closeMobileMenu(); return handleMusicVideoNavClick(event);" class="flex items-center justify-between w-full text-left px-2.5 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 text-[11px] text-cyan-300 font-bold"><span>· 뮤직비디오 제작 ↗</span><i class="fa-solid fa-lock text-amber-400 text-[10px]" title="4자리 PIN 입력 후 이용"></i></a>
               </div>
             </div>
 
@@ -7340,6 +7332,7 @@ function closeArticleModal() {
       if (u.includes('slide_design') || n.includes('슬라이드')) return 'app_slide';
       if (u.includes('image-generation') || n.includes('이미지')) return 'app_image';
       if (u.includes('video-practice') || n.includes('영상')) return 'app_video';
+      if (u.includes('lyric-sync') || n.includes('뮤직비디오') || n.includes('가사·음원')) return 'music';
       return 'apps';
     }
 
@@ -7525,8 +7518,7 @@ function closeArticleModal() {
           { key: 'app-slide', label: '슬라이드·인포그래픽 디자인', color: '#4338ca', access: 'pin', url: 'https://www.naia.kr/slide_design/', isCustom: false },
           { key: 'app-image', label: '아이디어를 이미지로', color: '#4338ca', access: 'pin', url: 'https://www.naia.kr/image-generation/', isCustom: false },
           { key: 'app-video', label: 'AI영상실습', color: '#047857', access: 'pin', url: '', isCustom: false },
-          { key: 'app-data-analysis', label: '엑셀 파일 하나로 끝내는 AI 데이터 분석·시각화 실전 (김숙명강사 제공)', color: '#0369a1', access: 'public', url: 'https://www.naia.kr/excel-ai-data-analyst', isCustom: false },
-          { key: 'app-lyric-sync', label: '가사·음원 자동 동기화 스튜디오', color: '#0891b2', access: 'public', url: 'https://www.naia.kr/lyric-sync', isCustom: false }
+          { key: 'app-data-analysis', label: '엑셀 파일 하나로 끝내는 AI 데이터 분석·시각화 실전 (김숙명강사 제공)', color: '#0369a1', access: 'public', url: 'https://www.naia.kr/excel-ai-data-analyst', isCustom: false }
         ]}
       ]},
       { key: 'media', label: 'AI출판지원', color: '#ffffff', access: 'public', isCustom: false, subs: [
@@ -7544,7 +7536,7 @@ function closeArticleModal() {
         { key: 'AI 작사·작곡·뮤직비디오 제작', label: 'AI 작사·작곡·뮤직비디오 제작', color: '#334155', access: 'public', url: '', isCustom: false, items: [
           { key: 'ai-music-cafe', label: 'AI 뮤직카페', color: '#334155', access: 'public', url: '', isCustom: false },
           { key: 'world-music', label: '인류의 영혼을 담은 전 세계 전통음악', color: '#4338ca', access: 'public', url: '', isCustom: false },
-          { key: 'lyric-sync', label: '가사·음원 자동 동기화 스튜디오', color: '#0891b2', access: 'public', url: 'https://www.naia.kr/lyric-sync', isCustom: false }
+          { key: 'lyric-sync', label: '뮤직비디오 제작', color: '#0891b2', access: 'pin', url: 'https://www.naia.kr/lyric-sync', isCustom: false }
         ]}
       ]},
       { key: 'wellness', label: '건강·웰니스', color: '#ffffff', access: 'public', isCustom: false, subs: [
@@ -7650,6 +7642,30 @@ function closeArticleModal() {
         state.forEach(m => {
           if (m && Array.isArray(m.subs)) {
             m.subs = m.subs.filter(sub => sub && !deprecatedTrendSubs.has(sub.key) && !deprecatedTrendSubs.has(sub.label));
+            // v11.0.7: Remove duplicate 뮤직비디오 제작 under AI앱모음 & enforce 4-digit PIN under AI영상·뮤직비디오
+            m.subs.forEach(sub => {
+              if (!sub || !Array.isArray(sub.items)) return;
+              if (sub.key === 'AI앱모음' || sub.label === 'AI앱모음') {
+                sub.items = sub.items.filter(it => {
+                  if (!it) return false;
+                  const u = String(it.url || '').toLowerCase();
+                  const lbl = String(it.label || '');
+                  return it.key !== 'app-lyric-sync' && !u.includes('lyric-sync') && !lbl.includes('뮤직비디오 제작') && !lbl.includes('가사·음원 자동 동기화');
+                });
+              }
+              if (sub.key === 'AI 작사·작곡·뮤직비디오 제작' || /작사.*작곡/.test(String(sub.label || ''))) {
+                sub.items.forEach(it => {
+                  if (!it) return;
+                  const u = String(it.url || '').toLowerCase();
+                  const lbl = String(it.label || '');
+                  if (it.key === 'lyric-sync' || u.includes('lyric-sync') || lbl.includes('뮤직비디오') || lbl.includes('가사·음원')) {
+                    it.label = '뮤직비디오 제작';
+                    it.access = 'pin';
+                    it.url = 'https://www.naia.kr/lyric-sync';
+                  }
+                });
+              }
+            });
           }
         });
       }
@@ -9283,11 +9299,17 @@ function closeArticleModal() {
     }
 
     function handleMusicVideoNavClick(ev) {
-      if (!checkMemberFeatureAccess('musicvideo', '뮤직비디오 제작 (가사·음원 동기화 스튜디오)')) {
-        if (ev) ev.preventDefault();
-        return false;
+      // v11.0.7: Allow general users via 4-digit PIN (managed in Admin > AI교육비밀번호 > AI작사작곡뮤직비디오)
+      if (typeof isAdminLoggedIn !== 'undefined' && isAdminLoggedIn) return true;
+      const mvUrl = 'https://www.naia.kr/lyric-sync';
+      if (ev) ev.preventDefault();
+      const mvItem = { key: 'lyric-sync', label: '뮤직비디오 제작', url: mvUrl, access: 'pin' };
+      if (typeof openItemPinModal === 'function') {
+        openItemPinModal(mvItem, () => window.open(mvUrl, '_blank', 'noopener,noreferrer'));
+      } else {
+        openProtectedEduItem('music', mvUrl, '뮤직비디오 제작');
       }
-      return true;
+      return false;
     }
 
     // v7.0.9: Unified 3-tier access control (public / student / pin) independent of login for PIN items
