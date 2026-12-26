@@ -1,5 +1,17 @@
 window.naiaNews = [
  {
+  "url": "https://www.wakeupnews.co.kr/news/articleView.html?idxno=2251",
+  "title": "겨울만 되면 뒤척이는 밤, 무엇이 숙면을 방해할까?",
+  "author": "정여울",
+  "date": "2026.12.26 11:55",
+  "stamp": 1798253729,
+  "thumbnail": "https://cdn.wakeupnews.co.kr/news/photo/202612/2251_5479_5550.png",
+  "summary": [
+   "날씨가 추워지면서 밤에 쉽게 잠들지 못하거나 자다가 자주 깨는 등 수면에 어려움을 겪는 사람들이 있다. 충분히 잠을 잔 것 같아도 개운하지 않고 낮 동안 피로감과"
+  ],
+  "group": "health"
+ },
+ {
   "url": "https://www.wakeupnews.co.kr/news/articleView.html?idxno=2244",
   "title": "[건강생활] 앉기조차 힘들다면 ‘이곳’ 근육부터 깨워야",
   "author": "윤태기",
