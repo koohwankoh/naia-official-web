@@ -640,7 +640,7 @@
   <div id="view-landing" class="flex-1 flex flex-col">
     <!-- NAVIGATION BAR (MENU-DRIVEN ARCHITECTURE: www.koist.ai.kr STYLE) -->
     <header class="border-b border-blue-800/80 bg-[#0A2246] sticky top-0 z-40 shadow-lg text-white">
-      <!-- Row 1: NAIA CI Logo (left) & 로그인 / 회원가입 / 검색 / version 11.0.8 (right, same height) -->
+      <!-- Row 1: NAIA CI Logo (left) & 로그인 / 회원가입 / 검색 / version 11.0.9 (right, same height) -->
       <div class="bg-[#1D63DC] border-b border-white/15">
         <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-[68px] flex items-center justify-between gap-3">
           <!-- Logo -->
@@ -648,7 +648,7 @@
             <span class="naia-original-lockup"><img src="./assets/logo_horizontal.png" alt="NAIA CI" width="660" height="220" /><span>엔인공지능연구소</span></span>
           </a>
 
-          <!-- Right utility bar: exact order 로그인 / 회원가입 / 검색 돋보기 / version 11.0.8 -->
+          <!-- Right utility bar: exact order 로그인 / 회원가입 / 검색 돋보기 / version 11.0.9 -->
           <div id="naiaTopAuthControls" class="flex items-center justify-end gap-1.5 sm:gap-2 min-w-0 shrink-0">
             <button id="btnHeaderWrite" onclick="openAdminEditorShortcut()" class="hidden naia-writer-el px-2.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold transition text-xs flex items-center gap-1 shadow whitespace-nowrap">
               <i class="fa-solid fa-pen-nib"></i> <span class="hidden md:inline">글쓰기(CMS)</span>
@@ -672,7 +672,7 @@
             <button type="button" class="naia-nav-icon w-9 h-9 rounded-lg bg-white/15 hover:bg-white/25 border border-white/25 text-white flex items-center justify-center transition" aria-label="기사 검색" title="기사 검색" onclick="document.getElementById('naiaArticleSearch').showModal()">
               <i class="fa-solid fa-magnifying-glass text-sm" aria-hidden="true"></i>
             </button>
-            <span class="hidden sm:inline-block ml-0.5 text-[11px] font-semibold text-blue-100 select-none whitespace-nowrap">version 11.0.8</span>
+            <span class="hidden sm:inline-block ml-0.5 text-[11px] font-semibold text-blue-100 select-none whitespace-nowrap">version 11.0.9</span>
             <button id="btnMobileMenu" type="button" aria-controls="mobileMenu" aria-expanded="false" onclick="toggleMobileMenu()" class="lg:hidden naia-nav-icon w-9 h-9 rounded-lg bg-slate-900/90 border border-slate-600 text-white hover:text-cyan-300 flex items-center justify-center transition" aria-label="메뉴 열기">
               <i class="fa-solid fa-bars text-base" id="iconMobileBars"></i>
             </button>
@@ -1254,6 +1254,47 @@
           </div>
         </div>
       </div>
+      <!-- v11.0.9: 오늘의 뉴스 (AIT뉴스 & 조간신문 당일 1일치 전용 코너) -->
+      <div id="sec-daily-news" class="naia11-wrap" style="padding-top: 28px; padding-bottom: 6px;">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div class="flex items-center gap-2.5 flex-wrap">
+            <h2 class="text-lg sm:text-xl font-black tracking-tight" style="margin:0; color:#0f172a;">오늘의 뉴스</h2>
+            <span id="dailyNewsDateBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-100 text-sky-800 border border-sky-200">
+              <i class="fa-regular fa-calendar-check"></i> 당일 브리핑
+            </span>
+          </div>
+          <span class="text-xs font-medium text-slate-500">매일 그날 하루의 뉴스만 공개됩니다 (AIT 07:00 · 조간 08:00)</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <button type="button" onclick="openDailyNewsModal('ait')" class="group text-left rounded-2xl p-4 sm:p-5 bg-white border border-sky-200 hover:border-sky-400 shadow-sm hover:shadow-md transition flex items-center gap-4">
+            <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-sky-500 to-indigo-600 text-white flex items-center justify-center text-2xl shadow-md shrink-0 group-hover:scale-105 transition-transform">
+              <i class="fa-solid fa-microchip" aria-hidden="true"></i>
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-2 flex-wrap">
+                <strong class="text-base sm:text-lg font-black text-slate-900">AIT뉴스</strong>
+                <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-sky-50 text-sky-700 border border-sky-200">07:00 발행</span>
+              </div>
+              <p class="text-xs sm:text-sm text-slate-600 mt-1 truncate">AI · 반도체 · 보안 · IT 테크 핵심 21선</p>
+              <span id="dailyNewsAitStatus" class="inline-block text-[11px] font-semibold text-sky-700 mt-1.5">오늘의 브리핑 보기 <i class="fa-solid fa-arrow-right ml-0.5"></i></span>
+            </div>
+          </button>
+          <button type="button" onclick="openDailyNewsModal('morning')" class="group text-left rounded-2xl p-4 sm:p-5 bg-white border border-amber-200 hover:border-amber-400 shadow-sm hover:shadow-md transition flex items-center gap-4">
+            <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-600 text-white flex items-center justify-center text-2xl shadow-md shrink-0 group-hover:scale-105 transition-transform">
+              <i class="fa-solid fa-newspaper" aria-hidden="true"></i>
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-2 flex-wrap">
+                <strong class="text-base sm:text-lg font-black text-slate-900">조간신문</strong>
+                <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200">08:00 발행</span>
+              </div>
+              <p class="text-xs sm:text-sm text-slate-600 mt-1 truncate">정치 · 경제 · 사회 · 기업 · 부동산 · 연예·스포츠 21선</p>
+              <span id="dailyNewsMorningStatus" class="inline-block text-[11px] font-semibold text-amber-700 mt-1.5">오늘의 브리핑 보기 <i class="fa-solid fa-arrow-right ml-0.5"></i></span>
+            </div>
+          </button>
+        </div>
+      </div>
+
       <div class="naia11-wrap naia11-directory">
         <h2>사업영역</h2>
         <div class="naia11-grid">
@@ -11473,6 +11514,234 @@ function closeArticleModal() {
     }
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') closeOrgImageModal();
+    });
+  </script>
+  <!-- v11.0.9: 오늘의 뉴스 (AIT뉴스 & 조간신문) 뷰어 모달 -->
+  <script src="./daily_news.js?v=11.0.9"></script>
+  <div id="dailyNewsModal" class="hidden fixed inset-0 z-[10001] bg-slate-950/85 backdrop-blur-sm items-center justify-center p-2 sm:p-4" onclick="if(event.target===this) closeDailyNewsModal()">
+    <div class="relative w-full max-w-4xl max-h-[92vh] bg-white rounded-2xl shadow-2xl overflow-hidden flex flex-col border border-slate-200">
+      <div class="px-4 sm:px-6 py-3.5 bg-[#0A2246] text-white flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <i id="dailyNewsModalIcon" class="fa-solid fa-newspaper text-amber-300 text-lg shrink-0"></i>
+          <div class="min-w-0">
+            <h3 id="dailyNewsModalTitle" class="text-sm sm:text-base font-extrabold truncate">오늘의 뉴스</h3>
+            <p id="dailyNewsModalSubtitle" class="text-[11px] text-slate-200 truncate">매일 당일 1일치 뉴스만 제공됩니다</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeDailyNewsModal()" class="w-8 h-8 rounded-lg bg-white/15 hover:bg-rose-500 text-white font-bold flex items-center justify-center transition shrink-0" aria-label="닫기">×</button>
+      </div>
+      <div class="px-4 sm:px-6 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-2 flex-wrap">
+        <div class="flex items-center gap-2">
+          <button id="btnTabDailyAit" type="button" onclick="renderDailyNewsModal('ait')" class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition whitespace-nowrap">
+            <i class="fa-solid fa-microchip mr-1"></i>AIT뉴스
+          </button>
+          <button id="btnTabDailyMorning" type="button" onclick="renderDailyNewsModal('morning')" class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition whitespace-nowrap">
+            <i class="fa-solid fa-newspaper mr-1"></i>조간신문
+          </button>
+        </div>
+        <span id="dailyNewsModalDate" class="text-xs font-bold text-slate-600"></span>
+      </div>
+      <div id="dailyNewsModalBody" class="p-4 sm:p-6 overflow-y-auto flex-1 space-y-5 bg-white text-slate-800"></div>
+    </div>
+  </div>
+  <script>
+    // Google Apps Script 웹 앱 배포 후 URL을 아래 변수에 넣으면 매일 드라이브에서 당일 뉴스를 자동 실시간 조회합니다.
+    const NAIA_DAILY_NEWS_GAS_URL = '';
+    let _naiaDailyNewsState = {
+      data: window.NAIA_DAILY_NEWS || null,
+      loading: false,
+      fetchedLive: false,
+      activeEdition: 'ait'
+    };
+
+    function getKstTodayInfo() {
+      const parts = new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Asia/Seoul',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        weekday: 'short'
+      }).formatToParts(new Date());
+      const map = {};
+      parts.forEach(p => { map[p.type] = p.value; });
+      const wdMap = { Sun: '일', Mon: '월', Tue: '화', Wed: '수', Thu: '목', Fri: '금', Sat: '토' };
+      const iso = `${map.year}-${map.month}-${map.day}`;
+      const label = `${map.year}년 ${map.month}월 ${map.day}일 (${wdMap[map.weekday] || ''})`;
+      return { iso, label };
+    }
+
+    function escapeDailyNewsHtml(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function safeNewsUrl(url) {
+      const s = String(url || '').trim();
+      return /^https?:\/\//i.test(s) ? s : '';
+    }
+
+    function updateDailyNewsBadges() {
+      const today = getKstTodayInfo();
+      const badge = document.getElementById('dailyNewsDateBadge');
+      if (badge) {
+        badge.innerHTML = `<i class="fa-regular fa-calendar-check"></i> ${escapeDailyNewsHtml(today.label)}`;
+      }
+      const d = _naiaDailyNewsState.data;
+      const isToday = Boolean(d && d.date === today.iso);
+      const aitEl = document.getElementById('dailyNewsAitStatus');
+      const mornEl = document.getElementById('dailyNewsMorningStatus');
+      if (aitEl) {
+        aitEl.innerHTML = isToday && d.ait
+          ? '오늘의 브리핑 보기 <i class="fa-solid fa-arrow-right ml-0.5"></i>'
+          : '발행 대기 중 (07:00 KST) <i class="fa-regular fa-clock ml-0.5"></i>';
+      }
+      if (mornEl) {
+        mornEl.innerHTML = isToday && d.morning
+          ? '오늘의 브리핑 보기 <i class="fa-solid fa-arrow-right ml-0.5"></i>'
+          : '발행 대기 중 (08:00 KST) <i class="fa-regular fa-clock ml-0.5"></i>';
+      }
+    }
+
+    async function loadDailyNewsLiveIfConfigured() {
+      if (!NAIA_DAILY_NEWS_GAS_URL || _naiaDailyNewsState.fetchedLive || _naiaDailyNewsState.loading) return;
+      _naiaDailyNewsState.loading = true;
+      try {
+        const res = await fetch(NAIA_DAILY_NEWS_GAS_URL + (NAIA_DAILY_NEWS_GAS_URL.includes('?') ? '&' : '?') + 't=' + Date.now(), { cache: 'no-store' });
+        if (res.ok) {
+          const json = await res.json();
+          if (json && json.date) {
+            _naiaDailyNewsState.data = json;
+            _naiaDailyNewsState.fetchedLive = true;
+          }
+        }
+      } catch (err) {
+        console.warn('NAIA daily news live fetch skipped:', err);
+      } finally {
+        _naiaDailyNewsState.loading = false;
+        updateDailyNewsBadges();
+      }
+    }
+
+    function openDailyNewsModal(edition) {
+      const m = document.getElementById('dailyNewsModal');
+      if (!m) return;
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+      renderDailyNewsModal(edition || 'ait');
+      if (NAIA_DAILY_NEWS_GAS_URL && !_naiaDailyNewsState.fetchedLive) {
+        loadDailyNewsLiveIfConfigured().then(() => {
+          if (!m.classList.contains('hidden')) renderDailyNewsModal(_naiaDailyNewsState.activeEdition);
+        });
+      }
+    }
+
+    function closeDailyNewsModal() {
+      const m = document.getElementById('dailyNewsModal');
+      if (!m) return;
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+
+    function renderArticleCardHtml(item, accent) {
+      const url = safeNewsUrl(item.url);
+      const titleHtml = url
+        ? `<a href="${escapeDailyNewsHtml(url)}" target="_blank" rel="noopener noreferrer" class="font-extrabold text-slate-900 hover:${accent} hover:underline leading-snug inline-flex items-start gap-1.5"><span>${escapeDailyNewsHtml(item.title)}</span><i class="fa-solid fa-up-right-from-square text-[10px] mt-1 shrink-0 opacity-70"></i></a>`
+        : `<strong class="font-extrabold text-slate-900 leading-snug block">${escapeDailyNewsHtml(item.title)}</strong>`;
+      return `<article class="p-3.5 sm:p-4 rounded-xl border border-slate-200 bg-slate-50/60 hover:bg-white transition">${titleHtml}<p class="text-xs sm:text-sm text-slate-600 leading-relaxed mt-1.5">${escapeDailyNewsHtml(item.summary)}</p></article>`;
+    }
+
+    function renderDailyNewsModal(edition) {
+      const edKey = edition === 'morning' ? 'morning' : 'ait';
+      _naiaDailyNewsState.activeEdition = edKey;
+      const today = getKstTodayInfo();
+      const d = _naiaDailyNewsState.data;
+      const isAit = edKey === 'ait';
+      const accentText = isAit ? 'text-sky-700' : 'text-amber-700';
+
+      const btnAit = document.getElementById('btnTabDailyAit');
+      const btnMorning = document.getElementById('btnTabDailyMorning');
+      if (btnAit) {
+        btnAit.className = isAit
+          ? 'px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition whitespace-nowrap bg-sky-600 text-white shadow-sm'
+          : 'px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition whitespace-nowrap bg-white text-slate-600 border border-slate-200 hover:bg-sky-50';
+      }
+      if (btnMorning) {
+        btnMorning.className = !isAit
+          ? 'px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition whitespace-nowrap bg-amber-500 text-white shadow-sm'
+          : 'px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition whitespace-nowrap bg-white text-slate-600 border border-slate-200 hover:bg-amber-50';
+      }
+
+      const iconEl = document.getElementById('dailyNewsModalIcon');
+      const titleEl = document.getElementById('dailyNewsModalTitle');
+      const subEl = document.getElementById('dailyNewsModalSubtitle');
+      const dateEl = document.getElementById('dailyNewsModalDate');
+      const bodyEl = document.getElementById('dailyNewsModalBody');
+
+      if (iconEl) iconEl.className = isAit ? 'fa-solid fa-microchip text-sky-300 text-lg shrink-0' : 'fa-solid fa-newspaper text-amber-300 text-lg shrink-0';
+      if (titleEl) titleEl.textContent = isAit ? 'AIT뉴스 (당일 브리핑)' : '조간신문 (당일 브리핑)';
+      if (subEl) subEl.textContent = isAit ? 'AI · IT 테크 통합 조간 브리핑 · 매일 07:00 KST 발행' : '6대 분야 주요 조간 헤드라인 브리핑 · 매일 08:00 KST 발행';
+      if (dateEl) dateEl.textContent = today.label;
+      if (!bodyEl) return;
+
+      if (!d || d.date !== today.iso || !d[edKey]) {
+        bodyEl.innerHTML = `<div class="py-12 px-4 text-center space-y-3">
+          <div class="w-14 h-14 mx-auto rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center text-2xl"><i class="fa-regular fa-clock"></i></div>
+          <h4 class="text-base font-extrabold text-slate-800">${escapeDailyNewsHtml(today.label)} ${isAit ? 'AIT뉴스' : '조간신문'} 준비 중입니다</h4>
+          <p class="text-xs sm:text-sm text-slate-500 max-w-md mx-auto leading-relaxed">본 코너는 매일 <strong>당일 하루의 뉴스만</strong> 표시합니다. ${isAit ? '오전 7시' : '오전 8시'} 발행이 완료되면 자동으로 공개됩니다.</p>
+        </div>`;
+        return;
+      }
+
+      const ed = d[edKey];
+      const hotBoxCls = isAit ? 'bg-sky-50 border-sky-200' : 'bg-amber-50 border-amber-200';
+      const hotBadgeCls = isAit ? 'bg-sky-600 text-white' : 'bg-amber-600 text-white';
+
+      let html = '';
+      if (Array.isArray(ed.hotIssues) && ed.hotIssues.length) {
+        html += `<section class="rounded-2xl border ${hotBoxCls} p-4 sm:p-5 space-y-3">
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold ${hotBadgeCls}">오늘의 Hot Issue</span>
+            <span class="text-xs font-semibold text-slate-500">${escapeDailyNewsHtml(ed.docTitle || '')}</span>
+          </div>
+          <div class="space-y-3">
+            ${ed.hotIssues.map((h, i) => `<div class="bg-white/90 rounded-xl p-3.5 border border-white shadow-sm"><strong class="text-sm font-black text-slate-900 block">${i + 1}. ${escapeDailyNewsHtml(h.title)}</strong><p class="text-xs sm:text-sm text-slate-700 leading-relaxed mt-1">${escapeDailyNewsHtml(h.summary)}</p></div>`).join('')}
+          </div>
+        </section>`;
+      }
+
+      if (Array.isArray(ed.part1) && ed.part1.length) {
+        html += `<section class="space-y-3">
+          <h4 class="text-sm sm:text-base font-black text-slate-900 border-b border-slate-200 pb-2">${escapeDailyNewsHtml(ed.part1Title || '제1부: 핵심 이슈')}</h4>
+          <div class="space-y-2.5">${ed.part1.map(item => renderArticleCardHtml(item, accentText)).join('')}</div>
+        </section>`;
+      }
+
+      if (Array.isArray(ed.categories) && ed.categories.length) {
+        html += `<section class="space-y-4">
+          <h4 class="text-sm sm:text-base font-black text-slate-900 border-b border-slate-200 pb-2">${escapeDailyNewsHtml(ed.part2Title || '제2부: 분야별 주요 동향')}</h4>
+          ${ed.categories.map(cat => `<div class="space-y-2">
+            <h5 class="text-xs sm:text-sm font-extrabold ${accentText}">${escapeDailyNewsHtml(cat.name)}</h5>
+            <div class="space-y-2">${(cat.items || []).map(item => renderArticleCardHtml(item, accentText)).join('')}</div>
+          </div>`).join('')}
+        </section>`;
+      }
+
+      bodyEl.innerHTML = html;
+      bodyEl.scrollTop = 0;
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeDailyNewsModal();
+    });
+    document.addEventListener('DOMContentLoaded', () => {
+      updateDailyNewsBadges();
+      loadDailyNewsLiveIfConfigured();
     });
   </script>
 </body>
