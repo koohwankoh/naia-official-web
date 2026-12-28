@@ -640,7 +640,7 @@
   <div id="view-landing" class="flex-1 flex flex-col">
     <!-- NAVIGATION BAR (MENU-DRIVEN ARCHITECTURE: www.koist.ai.kr STYLE) -->
     <header class="border-b border-blue-800/80 bg-[#0A2246] sticky top-0 z-40 shadow-lg text-white">
-      <!-- Row 1: NAIA CI Logo (left) & 로그인 / 회원가입 / 검색 / version 11.0.10 (right, same height) -->
+      <!-- Row 1: NAIA CI Logo (left) & 로그인 / 회원가입 / 검색 / version 11.0.11 (right, same height) -->
       <div class="bg-[#1D63DC] border-b border-white/15">
         <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-[68px] flex items-center justify-between gap-3">
           <!-- Logo -->
@@ -648,7 +648,7 @@
             <span class="naia-original-lockup"><img src="./assets/logo_horizontal.png" alt="NAIA CI" width="660" height="220" /><span>엔인공지능연구소</span></span>
           </a>
 
-          <!-- Right utility bar: exact order 로그인 / 회원가입 / 검색 돋보기 / version 11.0.10 -->
+          <!-- Right utility bar: exact order 로그인 / 회원가입 / 검색 돋보기 / version 11.0.11 -->
           <div id="naiaTopAuthControls" class="flex items-center justify-end gap-1.5 sm:gap-2 min-w-0 shrink-0">
             <button id="btnHeaderWrite" onclick="openAdminEditorShortcut()" class="hidden naia-writer-el px-2.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold transition text-xs flex items-center gap-1 shadow whitespace-nowrap">
               <i class="fa-solid fa-pen-nib"></i> <span class="hidden md:inline">글쓰기(CMS)</span>
@@ -672,7 +672,7 @@
             <button type="button" class="naia-nav-icon w-9 h-9 rounded-lg bg-white/15 hover:bg-white/25 border border-white/25 text-white flex items-center justify-center transition" aria-label="기사 검색" title="기사 검색" onclick="document.getElementById('naiaArticleSearch').showModal()">
               <i class="fa-solid fa-magnifying-glass text-sm" aria-hidden="true"></i>
             </button>
-            <span class="hidden sm:inline-block ml-0.5 text-[11px] font-semibold text-blue-100 select-none whitespace-nowrap">version 11.0.10</span>
+            <span class="hidden sm:inline-block ml-0.5 text-[11px] font-semibold text-blue-100 select-none whitespace-nowrap">version 11.0.11</span>
             <button id="btnMobileMenu" type="button" aria-controls="mobileMenu" aria-expanded="false" onclick="toggleMobileMenu()" class="lg:hidden naia-nav-icon w-9 h-9 rounded-lg bg-slate-900/90 border border-slate-600 text-white hover:text-cyan-300 flex items-center justify-center transition" aria-label="메뉴 열기">
               <i class="fa-solid fa-bars text-base" id="iconMobileBars"></i>
             </button>
@@ -1254,16 +1254,14 @@
           </div>
         </div>
       </div>
-      <!-- v11.0.9: 오늘의 뉴스 (AIT뉴스 & 조간신문 당일 1일치 전용 코너) -->
+      <!-- v11.0.11: 오늘의 뉴스 (AIT뉴스 & 조간신문 당일 1일치 전용 코너) -->
       <div id="sec-daily-news" class="naia11-wrap" style="padding-top: 28px; padding-bottom: 6px;">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-          <div class="flex items-center gap-2.5 flex-wrap">
-            <h2 class="text-lg sm:text-xl font-black tracking-tight" style="margin:0; color:#0f172a;">오늘의 뉴스</h2>
-            <span id="dailyNewsDateBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-100 text-sky-800 border border-sky-200">
-              <i class="fa-regular fa-calendar-check"></i> 당일 브리핑
-            </span>
-          </div>
-          <span class="text-xs font-medium text-slate-500">매일 그날 하루의 뉴스만 공개됩니다 (AIT 07:00 · 조간 08:00)</span>
+        <h2 style="font-size:clamp(1.65rem,3vw,2.45rem); font-weight:800; letter-spacing:-.055em; margin:0 0 .7rem; color:#ffffff;">오늘의 뉴스</h2>
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-3.5">
+          <span id="dailyNewsDateBadge" class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-base sm:text-lg font-extrabold border" style="background:rgba(56,189,248,0.18); border-color:rgba(125,211,252,0.55); color:#e0f2fe; margin-left:0;">
+            <i class="fa-regular fa-calendar-check"></i> 당일 브리핑
+          </span>
+          <span class="text-base sm:text-lg font-bold" style="color:#e0f2fe;">매일 그날 하루의 뉴스만 공개됩니다 (AIT 07:00 · 조간 08:00)</span>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <button type="button" onclick="openDailyNewsModal('ait')" class="group text-left rounded-2xl p-4 sm:p-5 bg-white border border-sky-200 hover:border-sky-400 shadow-sm hover:shadow-md transition flex items-center gap-4">
@@ -1297,16 +1295,82 @@
 
       <div class="naia11-wrap naia11-directory">
         <h2>사업영역</h2>
+        <style>
+          .naia11-directory .naia11-card {
+            display: flex;
+            align-items: center;
+            gap: 0.95rem;
+            padding: 1.05rem 1.2rem;
+            background: var(--biz-bg, #ffffff);
+            border: 1.5px solid var(--biz-border, #cdd9e9);
+            border-radius: 1rem;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+            transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+          }
+          .naia11-directory .naia11-card:hover {
+            transform: translateY(-2px);
+            background: var(--biz-hover, #f8fafc);
+            border-color: var(--biz-accent, #2563eb);
+            box-shadow: 0 10px 22px rgba(15, 23, 42, 0.14);
+          }
+          .naia11-biz-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 14px;
+            background: var(--biz-grad);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.28rem;
+            flex-shrink: 0;
+            box-shadow: 0 6px 14px rgba(15, 23, 42, 0.18);
+            transition: transform 0.18s ease;
+          }
+          .naia11-directory .naia11-card:hover .naia11-biz-icon {
+            transform: scale(1.06);
+          }
+          .naia11-biz-text { min-width: 0; flex: 1; }
+          .naia11-directory .naia11-card strong { color: #0f172a; font-size: 1.12rem; font-weight: 800; line-height: 1.3; }
+          .naia11-directory .naia11-card span { display: block; color: #334155; font-size: 0.94rem; line-height: 1.45; margin-top: 0.2rem; }
+        </style>
         <div class="naia11-grid">
-          <button type="button" class="naia11-card" onclick="navigateMenuDriven('trends', 'all')"><strong>AI기획특집</strong><span>AI 동향과 웨이크업뉴스 기획특집</span></button>
-          <button type="button" class="naia11-card" onclick="navigateMenuDriven('edu', 'all')"><strong>AI교육·컨설팅</strong><span>강의, 실습, 조직의 AI 활용 자문</span></button>
-          <button type="button" class="naia11-card" onclick="navigateMenuDriven('media', 'all')"><strong>AI출판지원</strong><span>원고 기획, 편집, 전자책 제작</span></button>
-          <button type="button" class="naia11-card" onclick="navigateMenuDriven('music', 'all')"><strong>AI영상·뮤직비디오</strong><span>영상, 작사·작곡, 음악 콘텐츠</span></button>
-          <button type="button" class="naia11-card" onclick="navigateMenuDriven('wellness', 'all')"><strong>건강·웰니스</strong><span>건강한 삶과 웰니스 콘텐츠</span></button>
-          <button type="button" class="naia11-card" onclick="navigateMenuDriven('humanities', 'all')"><strong>AI생활문학</strong><span>도덕경, 천자문, 생활문화 콘텐츠</span></button>
-          <button type="button" class="naia11-card" onclick="navigateMenuDriven('webdesign', 'all')"><strong>웹디자인·홈페이지</strong><span>홈페이지와 웹페이지 설계·제작</span></button>
-          <button type="button" class="naia11-card" onclick="navigateMenuDriven('security', 'all')"><strong>정보보호</strong><span>정보보호준비도 평가와 컨설팅</span></button>
-          <button type="button" class="naia11-card" onclick="navigateAboutSub('sec-org')"><strong>조직과 업무분장</strong><span>한빛·글빛·예빛·새빛·온빛·품빛</span></button>
+          <button type="button" class="naia11-card" style="--biz-bg:#f0f9ff; --biz-hover:#e0f2fe; --biz-border:#7dd3fc; --biz-accent:#0284c7; --biz-grad:linear-gradient(135deg,#0284c7,#2563eb);" onclick="navigateMenuDriven('trends', 'all')">
+            <div class="naia11-biz-icon"><i class="fa-solid fa-newspaper" aria-hidden="true"></i></div>
+            <div class="naia11-biz-text"><strong>AI기획특집</strong><span>AI 동향과 웨이크업뉴스 기획특집</span></div>
+          </button>
+          <button type="button" class="naia11-card" style="--biz-bg:#eef2ff; --biz-hover:#e0e7ff; --biz-border:#a5b4fc; --biz-accent:#4f46e5; --biz-grad:linear-gradient(135deg,#4f46e5,#7c3aed);" onclick="navigateMenuDriven('edu', 'all')">
+            <div class="naia11-biz-icon"><i class="fa-solid fa-graduation-cap" aria-hidden="true"></i></div>
+            <div class="naia11-biz-text"><strong>AI교육·컨설팅</strong><span>강의, 실습, 조직의 AI 활용 자문</span></div>
+          </button>
+          <button type="button" class="naia11-card" style="--biz-bg:#fffbeb; --biz-hover:#fef3c7; --biz-border:#fcd34d; --biz-accent:#d97706; --biz-grad:linear-gradient(135deg,#d97706,#ea580c);" onclick="navigateMenuDriven('media', 'all')">
+            <div class="naia11-biz-icon"><i class="fa-solid fa-book-open" aria-hidden="true"></i></div>
+            <div class="naia11-biz-text"><strong>AI출판지원</strong><span>원고 기획, 편집, 전자책 제작</span></div>
+          </button>
+          <button type="button" class="naia11-card" style="--biz-bg:#fdf2f8; --biz-hover:#fce7f3; --biz-border:#f9a8d4; --biz-accent:#db2777; --biz-grad:linear-gradient(135deg,#db2777,#e11d48);" onclick="navigateMenuDriven('music', 'all')">
+            <div class="naia11-biz-icon"><i class="fa-solid fa-film" aria-hidden="true"></i></div>
+            <div class="naia11-biz-text"><strong>AI영상·뮤직비디오</strong><span>영상, 작사·작곡, 음악 콘텐츠</span></div>
+          </button>
+          <button type="button" class="naia11-card" style="--biz-bg:#ecfdf5; --biz-hover:#d1fae5; --biz-border:#6ee7b7; --biz-accent:#059669; --biz-grad:linear-gradient(135deg,#059669,#10b981);" onclick="navigateMenuDriven('wellness', 'all')">
+            <div class="naia11-biz-icon"><i class="fa-solid fa-heart-pulse" aria-hidden="true"></i></div>
+            <div class="naia11-biz-text"><strong>건강·웰니스</strong><span>건강한 삶과 웰니스 콘텐츠</span></div>
+          </button>
+          <button type="button" class="naia11-card" style="--biz-bg:#f0fdfa; --biz-hover:#ccfbf1; --biz-border:#5eead4; --biz-accent:#0d9488; --biz-grad:linear-gradient(135deg,#0d9488,#0891b2);" onclick="navigateMenuDriven('humanities', 'all')">
+            <div class="naia11-biz-icon"><i class="fa-solid fa-feather-pointed" aria-hidden="true"></i></div>
+            <div class="naia11-biz-text"><strong>AI생활문학</strong><span>도덕경, 천자문, 생활문화 콘텐츠</span></div>
+          </button>
+          <button type="button" class="naia11-card" style="--biz-bg:#ecfeff; --biz-hover:#cffafe; --biz-border:#67e8f9; --biz-accent:#0891b2; --biz-grad:linear-gradient(135deg,#06b6d4,#0284c7);" onclick="navigateMenuDriven('webdesign', 'all')">
+            <div class="naia11-biz-icon"><i class="fa-solid fa-laptop-code" aria-hidden="true"></i></div>
+            <div class="naia11-biz-text"><strong>웹디자인·홈페이지</strong><span>홈페이지와 웹페이지 설계·제작</span></div>
+          </button>
+          <button type="button" class="naia11-card" style="--biz-bg:#eff6ff; --biz-hover:#dbeafe; --biz-border:#93c5fd; --biz-accent:#1d4ed8; --biz-grad:linear-gradient(135deg,#334155,#1d4ed8);" onclick="navigateMenuDriven('security', 'all')">
+            <div class="naia11-biz-icon"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i></div>
+            <div class="naia11-biz-text"><strong>정보보호</strong><span>정보보호준비도 평가와 컨설팅</span></div>
+          </button>
+          <button type="button" class="naia11-card" style="--biz-bg:#faf5ff; --biz-hover:#f3e8ff; --biz-border:#d8b4fe; --biz-accent:#7e22ce; --biz-grad:linear-gradient(135deg,#7e22ce,#a21caf);" onclick="navigateAboutSub('sec-org')">
+            <div class="naia11-biz-icon"><i class="fa-solid fa-sitemap" aria-hidden="true"></i></div>
+            <div class="naia11-biz-text"><strong>조직과 업무분장</strong><span>한빛·글빛·예빛·새빛·온빛·품빛</span></div>
+          </button>
         </div>
       </div>
     </section>
