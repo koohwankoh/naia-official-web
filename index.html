@@ -640,7 +640,7 @@
   <div id="view-landing" class="flex-1 flex flex-col">
     <!-- NAVIGATION BAR (MENU-DRIVEN ARCHITECTURE: www.koist.ai.kr STYLE) -->
     <header class="border-b border-blue-800/80 bg-[#0A2246] sticky top-0 z-40 shadow-lg text-white">
-      <!-- Row 1: NAIA CI Logo (left) & 로그인 / 회원가입 / 검색 / version 11.0.9 (right, same height) -->
+      <!-- Row 1: NAIA CI Logo (left) & 로그인 / 회원가입 / 검색 / version 11.0.10 (right, same height) -->
       <div class="bg-[#1D63DC] border-b border-white/15">
         <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-[68px] flex items-center justify-between gap-3">
           <!-- Logo -->
@@ -648,7 +648,7 @@
             <span class="naia-original-lockup"><img src="./assets/logo_horizontal.png" alt="NAIA CI" width="660" height="220" /><span>엔인공지능연구소</span></span>
           </a>
 
-          <!-- Right utility bar: exact order 로그인 / 회원가입 / 검색 돋보기 / version 11.0.9 -->
+          <!-- Right utility bar: exact order 로그인 / 회원가입 / 검색 돋보기 / version 11.0.10 -->
           <div id="naiaTopAuthControls" class="flex items-center justify-end gap-1.5 sm:gap-2 min-w-0 shrink-0">
             <button id="btnHeaderWrite" onclick="openAdminEditorShortcut()" class="hidden naia-writer-el px-2.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold transition text-xs flex items-center gap-1 shadow whitespace-nowrap">
               <i class="fa-solid fa-pen-nib"></i> <span class="hidden md:inline">글쓰기(CMS)</span>
@@ -672,7 +672,7 @@
             <button type="button" class="naia-nav-icon w-9 h-9 rounded-lg bg-white/15 hover:bg-white/25 border border-white/25 text-white flex items-center justify-center transition" aria-label="기사 검색" title="기사 검색" onclick="document.getElementById('naiaArticleSearch').showModal()">
               <i class="fa-solid fa-magnifying-glass text-sm" aria-hidden="true"></i>
             </button>
-            <span class="hidden sm:inline-block ml-0.5 text-[11px] font-semibold text-blue-100 select-none whitespace-nowrap">version 11.0.9</span>
+            <span class="hidden sm:inline-block ml-0.5 text-[11px] font-semibold text-blue-100 select-none whitespace-nowrap">version 11.0.10</span>
             <button id="btnMobileMenu" type="button" aria-controls="mobileMenu" aria-expanded="false" onclick="toggleMobileMenu()" class="lg:hidden naia-nav-icon w-9 h-9 rounded-lg bg-slate-900/90 border border-slate-600 text-white hover:text-cyan-300 flex items-center justify-center transition" aria-label="메뉴 열기">
               <i class="fa-solid fa-bars text-base" id="iconMobileBars"></i>
             </button>
@@ -11570,7 +11570,7 @@ function closeArticleModal() {
     });
   </script>
   <!-- v11.0.9: 오늘의 뉴스 (AIT뉴스 & 조간신문) 뷰어 모달 -->
-  <script src="./daily_news.js?v=11.0.9"></script>
+  <script src="./daily_news.js?v=11.0.10"></script>
   <div id="dailyNewsModal" class="hidden fixed inset-0 z-[10001] bg-slate-950/85 backdrop-blur-sm items-center justify-center p-2 sm:p-4" onclick="if(event.target===this) closeDailyNewsModal()">
     <div class="relative w-full max-w-4xl max-h-[92vh] bg-white rounded-2xl shadow-2xl overflow-hidden flex flex-col border border-slate-200">
       <div class="px-4 sm:px-6 py-3.5 bg-[#0A2246] text-white flex items-center justify-between gap-3">
@@ -11598,13 +11598,16 @@ function closeArticleModal() {
     </div>
   </div>
   <script>
-    // Google Apps Script 웹 앱 배포 후 URL을 아래 변수에 넣으면 매일 드라이브에서 당일 뉴스를 자동 실시간 조회합니다.
+    // Google Apps Script 웹 앱 배포 URL (읽기 전용 · 서버측 공개설정/PIN 검증)
     const NAIA_DAILY_NEWS_GAS_URL = 'https://script.google.com/macros/s/AKfycbyZVP1SvO4ADGjHFFrVoq_vO8MTGq1bTreQXy_1Pae3jchxGltcl_xIpv6Eu2Mnb_8ReA/exec';
     let _naiaDailyNewsState = {
-      data: window.NAIA_DAILY_NEWS || null,
+      data: null,
       loading: false,
       fetchedLive: false,
-      activeEdition: 'ait'
+      activeEdition: 'ait',
+      pinSubmitting: false,
+      pinErrorMsg: { ait: '', morning: '' },
+      unlockedPins: { ait: '', morning: '' }
     };
 
     function getKstTodayInfo() {
@@ -11637,6 +11640,14 @@ function closeArticleModal() {
       return /^https?:\/\//i.test(s) ? s : '';
     }
 
+    function buildEditionStatusHtml(ed, defaultTime) {
+      if (!ed) return `발행 대기 중 (${defaultTime}) <i class="fa-regular fa-clock ml-0.5"></i>`;
+      if (ed.visibility === '비공개') return '<i class="fa-solid fa-eye-slash mr-1"></i>현재 비공개';
+      if (ed.visibility === '일부공개' && !ed.unlocked) return '<i class="fa-solid fa-lock mr-1"></i>일부공개 (Hot Issue · PIN 잠금)';
+      if (ed.visibility === '일부공개' && ed.unlocked) return '<i class="fa-solid fa-lock-open mr-1"></i>인증 완료 · 전체 보기';
+      return '오늘의 브리핑 보기 <i class="fa-solid fa-arrow-right ml-0.5"></i>';
+    }
+
     function updateDailyNewsBadges() {
       const today = getKstTodayInfo();
       const badge = document.getElementById('dailyNewsDateBadge');
@@ -11648,22 +11659,33 @@ function closeArticleModal() {
       const aitEl = document.getElementById('dailyNewsAitStatus');
       const mornEl = document.getElementById('dailyNewsMorningStatus');
       if (aitEl) {
-        aitEl.innerHTML = isToday && d.ait
-          ? '오늘의 브리핑 보기 <i class="fa-solid fa-arrow-right ml-0.5"></i>'
-          : '발행 대기 중 (07:00 KST) <i class="fa-regular fa-clock ml-0.5"></i>';
+        aitEl.innerHTML = _naiaDailyNewsState.loading && !isToday
+          ? '불러오는 중... <i class="fa-solid fa-spinner fa-spin ml-0.5"></i>'
+          : buildEditionStatusHtml(isToday ? d.ait : null, '07:00 KST');
       }
       if (mornEl) {
-        mornEl.innerHTML = isToday && d.morning
-          ? '오늘의 브리핑 보기 <i class="fa-solid fa-arrow-right ml-0.5"></i>'
-          : '발행 대기 중 (08:00 KST) <i class="fa-regular fa-clock ml-0.5"></i>';
+        mornEl.innerHTML = _naiaDailyNewsState.loading && !isToday
+          ? '불러오는 중... <i class="fa-solid fa-spinner fa-spin ml-0.5"></i>'
+          : buildEditionStatusHtml(isToday ? d.morning : null, '08:00 KST');
       }
     }
 
-    async function loadDailyNewsLiveIfConfigured() {
-      if (!NAIA_DAILY_NEWS_GAS_URL || _naiaDailyNewsState.fetchedLive || _naiaDailyNewsState.loading) return;
+    async function loadDailyNewsLiveIfConfigured(forceReload) {
+      if (!NAIA_DAILY_NEWS_GAS_URL) {
+        _naiaDailyNewsState.data = window.NAIA_DAILY_NEWS || null;
+        updateDailyNewsBadges();
+        return;
+      }
+      if (!forceReload && (_naiaDailyNewsState.fetchedLive || _naiaDailyNewsState.loading)) return;
       _naiaDailyNewsState.loading = true;
+      updateDailyNewsBadges();
       try {
-        const res = await fetch(NAIA_DAILY_NEWS_GAS_URL + (NAIA_DAILY_NEWS_GAS_URL.includes('?') ? '&' : '?') + 't=' + Date.now(), { cache: 'no-store' });
+        const qs = new URLSearchParams();
+        if (_naiaDailyNewsState.unlockedPins.ait) qs.set('pin_ait', _naiaDailyNewsState.unlockedPins.ait);
+        if (_naiaDailyNewsState.unlockedPins.morning) qs.set('pin_morning', _naiaDailyNewsState.unlockedPins.morning);
+        qs.set('t', String(Date.now()));
+        const sep = NAIA_DAILY_NEWS_GAS_URL.includes('?') ? '&' : '?';
+        const res = await fetch(NAIA_DAILY_NEWS_GAS_URL + sep + qs.toString(), { cache: 'no-store' });
         if (res.ok) {
           const json = await res.json();
           if (json && json.date) {
@@ -11679,6 +11701,53 @@ function closeArticleModal() {
       }
     }
 
+    async function submitDailyNewsPin(edition) {
+      const edKey = edition === 'morning' ? 'morning' : 'ait';
+      const input = document.getElementById('dailyNewsPinInput');
+      const pinVal = input ? String(input.value || '').trim() : '';
+      if (!pinVal) {
+        _naiaDailyNewsState.pinErrorMsg[edKey] = 'PIN번호를 입력해 주세요.';
+        renderDailyNewsModal(edKey);
+        return;
+      }
+      _naiaDailyNewsState.pinSubmitting = true;
+      _naiaDailyNewsState.pinErrorMsg[edKey] = '';
+      renderDailyNewsModal(edKey);
+      try {
+        const qs = new URLSearchParams();
+        qs.set(edKey === 'morning' ? 'pin_morning' : 'pin_ait', pinVal);
+        if (edKey === 'ait' && _naiaDailyNewsState.unlockedPins.morning) qs.set('pin_morning', _naiaDailyNewsState.unlockedPins.morning);
+        if (edKey === 'morning' && _naiaDailyNewsState.unlockedPins.ait) qs.set('pin_ait', _naiaDailyNewsState.unlockedPins.ait);
+        qs.set('t', String(Date.now()));
+        const sep = NAIA_DAILY_NEWS_GAS_URL.includes('?') ? '&' : '?';
+        const res = await fetch(NAIA_DAILY_NEWS_GAS_URL + sep + qs.toString(), { cache: 'no-store' });
+        if (res.ok) {
+          const json = await res.json();
+          if (json && json.date) {
+            _naiaDailyNewsState.data = json;
+            _naiaDailyNewsState.fetchedLive = true;
+            const ed = json[edKey];
+            if (ed && ed.unlocked) {
+              _naiaDailyNewsState.unlockedPins[edKey] = pinVal;
+              _naiaDailyNewsState.pinErrorMsg[edKey] = '';
+            } else if (ed && ed.pinConfigured === false) {
+              _naiaDailyNewsState.pinErrorMsg[edKey] = '관리자 시트에 PIN번호가 아직 설정되지 않았습니다.';
+            } else {
+              _naiaDailyNewsState.pinErrorMsg[edKey] = 'PIN번호가 일치하지 않습니다. 다시 확인해 주세요.';
+            }
+          }
+        } else {
+          _naiaDailyNewsState.pinErrorMsg[edKey] = '서버 확인에 실패했습니다. 잠시 후 다시 시도해 주세요.';
+        }
+      } catch (err) {
+        _naiaDailyNewsState.pinErrorMsg[edKey] = '네트워크 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.';
+      } finally {
+        _naiaDailyNewsState.pinSubmitting = false;
+        updateDailyNewsBadges();
+        renderDailyNewsModal(edKey);
+      }
+    }
+
     function openDailyNewsModal(edition) {
       const m = document.getElementById('dailyNewsModal');
       if (!m) return;
@@ -11687,7 +11756,7 @@ function closeArticleModal() {
       document.body.style.overflow = 'hidden';
       renderDailyNewsModal(edition || 'ait');
       if (NAIA_DAILY_NEWS_GAS_URL && !_naiaDailyNewsState.fetchedLive) {
-        loadDailyNewsLiveIfConfigured().then(() => {
+        loadDailyNewsLiveIfConfigured(true).then(() => {
           if (!m.classList.contains('hidden')) renderDailyNewsModal(_naiaDailyNewsState.activeEdition);
         });
       }
@@ -11742,6 +11811,14 @@ function closeArticleModal() {
       if (dateEl) dateEl.textContent = today.label;
       if (!bodyEl) return;
 
+      if (_naiaDailyNewsState.loading && !_naiaDailyNewsState.fetchedLive) {
+        bodyEl.innerHTML = `<div class="py-12 px-4 text-center space-y-3">
+          <div class="w-12 h-12 mx-auto rounded-full bg-slate-100 text-sky-600 flex items-center justify-center text-xl"><i class="fa-solid fa-spinner fa-spin"></i></div>
+          <p class="text-sm font-bold text-slate-600">오늘의 뉴스와 공개 설정을 불러오는 중입니다...</p>
+        </div>`;
+        return;
+      }
+
       if (!d || d.date !== today.iso || !d[edKey]) {
         bodyEl.innerHTML = `<div class="py-12 px-4 text-center space-y-3">
           <div class="w-14 h-14 mx-auto rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center text-2xl"><i class="fa-regular fa-clock"></i></div>
@@ -11752,20 +11829,50 @@ function closeArticleModal() {
       }
 
       const ed = d[edKey];
+      if (ed.visibility === '비공개') {
+        bodyEl.innerHTML = `<div class="py-12 px-4 text-center space-y-3">
+          <div class="w-14 h-14 mx-auto rounded-2xl bg-slate-100 text-slate-500 flex items-center justify-center text-2xl"><i class="fa-solid fa-eye-slash"></i></div>
+          <h4 class="text-base font-extrabold text-slate-800">현재 비공개 상태입니다</h4>
+          <p class="text-xs sm:text-sm text-slate-500 max-w-md mx-auto leading-relaxed">관리자 설정에 따라 오늘의 ${isAit ? 'AIT뉴스' : '조간신문'}는 외부에 공개되지 않습니다.</p>
+        </div>`;
+        return;
+      }
+
       const hotBoxCls = isAit ? 'bg-sky-50 border-sky-200' : 'bg-amber-50 border-amber-200';
       const hotBadgeCls = isAit ? 'bg-sky-600 text-white' : 'bg-amber-600 text-white';
+      const lockBtnCls = isAit ? 'bg-sky-600 hover:bg-sky-500' : 'bg-amber-600 hover:bg-amber-500';
 
       let html = '';
       if (Array.isArray(ed.hotIssues) && ed.hotIssues.length) {
         html += `<section class="rounded-2xl border ${hotBoxCls} p-4 sm:p-5 space-y-3">
-          <div class="flex items-center gap-2">
+          <div class="flex items-center gap-2 flex-wrap">
             <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold ${hotBadgeCls}">오늘의 Hot Issue</span>
             <span class="text-xs font-semibold text-slate-500">${escapeDailyNewsHtml(ed.docTitle || '')}</span>
+            ${ed.visibility === '일부공개' ? `<span class="ml-auto px-2 py-0.5 rounded-full text-[10px] font-bold bg-white/80 text-slate-700 border border-slate-200">${ed.unlocked ? 'PIN 인증 완료' : '일부공개 (Hot Issue 무료)'}</span>` : ''}
           </div>
           <div class="space-y-3">
             ${ed.hotIssues.map((h, i) => `<div class="bg-white/90 rounded-xl p-3.5 border border-white shadow-sm"><strong class="text-sm font-black text-slate-900 block">${i + 1}. ${escapeDailyNewsHtml(h.title)}</strong><p class="text-xs sm:text-sm text-slate-700 leading-relaxed mt-1">${escapeDailyNewsHtml(h.summary)}</p></div>`).join('')}
           </div>
         </section>`;
+      }
+
+      if (ed.visibility === '일부공개' && !ed.unlocked) {
+        const errText = _naiaDailyNewsState.pinErrorMsg[edKey] || '';
+        html += `<section class="rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 p-6 text-center space-y-3">
+          <div class="w-12 h-12 mx-auto rounded-2xl bg-slate-900 text-amber-300 flex items-center justify-center text-xl shadow-sm"><i class="fa-solid fa-lock"></i></div>
+          <h4 class="text-base font-black text-slate-900">전체 기사 열람은 PIN 인증이 필요합니다</h4>
+          <p class="text-xs sm:text-sm text-slate-600 max-w-md mx-auto leading-relaxed">제1부(핵심 이슈 3선)와 제2부(6대 분야 18선)는 관리자가 부여한 PIN번호를 입력해야 열람할 수 있습니다.</p>
+          <form onsubmit="event.preventDefault(); submitDailyNewsPin('${edKey}');" class="flex items-center justify-center gap-2 max-w-xs mx-auto pt-1">
+            <input id="dailyNewsPinInput" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN번호 입력" class="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-bold text-center tracking-widest focus:outline-none focus:ring-2 focus:ring-sky-500" />
+            <button type="submit" ${ _naiaDailyNewsState.pinSubmitting ? 'disabled' : '' } class="px-4 py-2.5 rounded-xl ${lockBtnCls} text-white text-xs font-extrabold whitespace-nowrap shadow-sm transition">
+              ${_naiaDailyNewsState.pinSubmitting ? '확인 중...' : '열람하기'}
+            </button>
+          </form>
+          ${errText ? `<p class="text-xs font-bold text-rose-600">${escapeDailyNewsHtml(errText)}</p>` : ''}
+        </section>`;
+        bodyEl.innerHTML = html;
+        bodyEl.scrollTop = 0;
+        return;
       }
 
       if (Array.isArray(ed.part1) && ed.part1.length) {
@@ -11794,7 +11901,7 @@ function closeArticleModal() {
     });
     document.addEventListener('DOMContentLoaded', () => {
       updateDailyNewsBadges();
-      loadDailyNewsLiveIfConfigured();
+      loadDailyNewsLiveIfConfigured(true);
     });
   </script>
 </body>
