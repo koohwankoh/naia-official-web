@@ -1,10 +1,18 @@
 [
   {
+    "name": "AI 업무 지시서(프롬프트 173)",
+    "url": "https://www.naia.kr/ai-prompts-173/"
+  },
+  {
     "name": "슬라이드 디자인",
     "url": "https://www.naia.kr/slide_design/"
   },
   {
     "name": "이미지 생성",
     "url": "https://www.naia.kr/image-generation/"
+  },
+  {
+    "name": "엑셀 AI 데이터 분석·시각화",
+    "url": "https://www.naia.kr/excel-ai-data-analyst"
   }
 ]

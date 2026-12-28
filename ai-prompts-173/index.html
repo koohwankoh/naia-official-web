@@ -1,0 +1,2428 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <script src="/naia-session-v1010.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI 업무 지시서(프롬프트 173) | NAIA AI앱모음</title>
+  <meta name="description" content="NAIA 엔인공지능에이전트연구소 AI앱모음 — 업무상황 9분류 · 전문분야 10분류로 정리된 실무 AI 업무 지시서(프롬프트) 173장. 빈칸만 채워 복사해 ChatGPT·Claude·Gemini에 바로 사용하세요." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    :root {
+      --naia-navy: #0A2246;
+      --naia-navy-deep: #071936;
+      --naia-blue: #1D63DC;
+      --naia-blue-hover: #154DB3;
+      --naia-blue-soft: #EEF4FF;
+      --naia-gold: #F7A81B;
+      --naia-gold-soft: #FEF7E6;
+      --naia-teal: #0F766E;
+      --naia-teal-soft: #F0FDFA;
+      --bg-page: #F6F8FC;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #F1F5F9;
+      --border: #E2E8F0;
+      --border-strong: #CBD5E1;
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #64748B;
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 18px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 8px 24px rgba(10, 34, 70, 0.08);
+      --shadow-lg: 0 16px 36px rgba(10, 34, 70, 0.12);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: 'Noto Sans KR', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button, input, textarea, select { font-family: inherit; }
+
+    /* Header */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--naia-navy);
+      color: #fff;
+      border-bottom: 1px solid rgba(255,255,255,0.12);
+      box-shadow: 0 4px 18px rgba(7, 25, 54, 0.22);
+    }
+    .header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 20px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand-link {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: var(--naia-blue);
+      color: #fff;
+      font-weight: 800;
+      font-size: 12px;
+      letter-spacing: 0.06em;
+    }
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.2;
+    }
+    .brand-title {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .brand-sub {
+      font-size: 11px;
+      color: #93C5FD;
+      font-weight: 500;
+    }
+    .header-nav {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: #E2E8F0;
+      padding: 8px 13px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.16s, color 0.16s;
+      white-space: nowrap;
+    }
+    .nav-btn:hover { background: rgba(255,255,255,0.12); color: #fff; }
+    .nav-btn.active { background: rgba(29, 99, 220, 0.42); color: #fff; box-shadow: inset 0 0 0 1px rgba(147,197,253,0.4); }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .btn-bookmark-nav {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.2);
+      color: #FEF3C7;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.16s;
+    }
+    .btn-bookmark-nav:hover { background: rgba(255,255,255,0.18); }
+    .btn-home-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: var(--naia-gold);
+      color: var(--naia-navy);
+      font-size: 12px;
+      font-weight: 800;
+      transition: background 0.16s, transform 0.16s;
+      white-space: nowrap;
+    }
+    .btn-home-pill:hover { background: #FBBF24; transform: translateY(-1px); }
+    .mobile-menu-toggle {
+      display: none;
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.22);
+      background: rgba(255,255,255,0.08);
+      color: #fff;
+      font-size: 16px;
+      cursor: pointer;
+      align-items: center;
+      justify-content: center;
+    }
+    .mobile-drawer {
+      display: none;
+      background: var(--naia-navy-deep);
+      border-top: 1px solid rgba(255,255,255,0.1);
+      padding: 12px 16px 16px;
+      gap: 6px;
+      flex-direction: column;
+    }
+    .mobile-drawer.open { display: flex; }
+    .mobile-drawer .nav-btn { text-align: left; padding: 10px 12px; width: 100%; }
+
+    /* Container */
+    .main-wrap {
+      flex: 1;
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 28px 20px 88px;
+    }
+
+    /* Hero Section */
+    .hero-card {
+      background: linear-gradient(135deg, #0A2246 0%, #12366F 58%, #1D63DC 100%);
+      color: #fff;
+      border-radius: 22px;
+      padding: 40px 36px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: var(--shadow-lg);
+      margin-bottom: 34px;
+    }
+    .hero-card::after {
+      content: "";
+      position: absolute;
+      right: -80px;
+      top: -80px;
+      width: 320px;
+      height: 320px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(247, 168, 27, 0.22) 0%, rgba(247, 168, 27, 0) 70%);
+      pointer-events: none;
+    }
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: #FDE68A;
+      margin-bottom: 12px;
+    }
+    .hero-title {
+      margin: 0 0 12px;
+      font-size: clamp(26px, 3.6vw, 38px);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.25;
+    }
+    .hero-desc {
+      margin: 0 0 24px;
+      max-width: 680px;
+      color: #DBEAFE;
+      font-size: 15px;
+      line-height: 1.65;
+    }
+    .hero-search-form {
+      display: flex;
+      gap: 10px;
+      max-width: 660px;
+      background: #fff;
+      padding: 6px 6px 6px 16px;
+      border-radius: 14px;
+      box-shadow: 0 10px 28px rgba(7, 25, 54, 0.28);
+      margin-bottom: 14px;
+    }
+    .hero-search-input {
+      flex: 1;
+      border: none;
+      outline: none;
+      font-size: 15px;
+      color: var(--text-primary);
+      background: transparent;
+      min-width: 0;
+    }
+    .hero-search-input::placeholder { color: #94A3B8; }
+    .hero-search-btn {
+      padding: 11px 22px;
+      border-radius: 10px;
+      border: none;
+      background: var(--naia-blue);
+      color: #fff;
+      font-weight: 800;
+      font-size: 14px;
+      cursor: pointer;
+      transition: background 0.16s;
+      white-space: nowrap;
+    }
+    .hero-search-btn:hover { background: var(--naia-blue-hover); }
+    .quick-tags {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+    .quick-tags-label {
+      font-size: 12px;
+      color: #BFDBFE;
+      font-weight: 600;
+      margin-right: 2px;
+    }
+    .quick-tag-btn {
+      padding: 4px 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.24);
+      background: rgba(255,255,255,0.1);
+      color: #F8FAFC;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .quick-tag-btn:hover { background: rgba(255,255,255,0.22); border-color: rgba(255,255,255,0.45); }
+    .hero-cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+    .btn-primary-gold {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 20px;
+      border-radius: 12px;
+      border: none;
+      background: var(--naia-gold);
+      color: var(--naia-navy);
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.15s, background 0.15s;
+    }
+    .btn-primary-gold:hover { background: #FBBF24; transform: translateY(-1px); }
+    .btn-ghost-white {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 18px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.34);
+      background: rgba(255,255,255,0.1);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .btn-ghost-white:hover { background: rgba(255,255,255,0.2); }
+    .hero-stats {
+      margin-top: 26px;
+      padding-top: 20px;
+      border-top: 1px solid rgba(255,255,255,0.16);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 24px;
+    }
+    .hero-stat-item {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+    .hero-stat-num { font-size: 22px; font-weight: 800; color: #FDE68A; }
+    .hero-stat-label { font-size: 13px; color: #DBEAFE; font-weight: 500; }
+
+    /* Section Heading */
+    .section-block { margin-bottom: 42px; }
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .section-title {
+      margin: 0 0 4px;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: var(--naia-navy);
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    .section-sub {
+      margin: 0;
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+
+    /* 9 Work Situations Grid */
+    .sit-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .sit-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.16s, box-shadow 0.16s, border-color 0.16s;
+    }
+    .sit-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--naia-blue);
+      box-shadow: var(--shadow-md);
+    }
+    .sit-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 13px;
+      min-width: 0;
+    }
+    .sit-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: var(--naia-blue-soft);
+      color: var(--naia-blue);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+    .sit-name {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text-primary);
+      margin-bottom: 3px;
+    }
+    .sit-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+    .count-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      color: var(--naia-navy);
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* 10 Subject Packs Accordion */
+    .btn-outline {
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: #fff;
+      color: var(--text-primary);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s;
+    }
+    .btn-outline:hover { border-color: var(--naia-blue); color: var(--naia-blue); background: var(--naia-blue-soft); }
+    .pack-accordion-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .pack-acc {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.16s, box-shadow 0.16s;
+    }
+    .pack-acc.open { border-color: #93C5FD; box-shadow: var(--shadow-md); }
+    .pack-acc-trigger {
+      width: 100%;
+      background: transparent;
+      border: none;
+      padding: 18px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      cursor: pointer;
+      text-align: left;
+    }
+    .pack-acc-trigger:hover { background: #FAFBFD; }
+    .pack-acc-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+    .pack-acc-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 17px;
+      flex-shrink: 0;
+    }
+    .pack-acc-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .pack-acc-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+    .pack-acc-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+    .pack-acc-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+    .pack-chevron {
+      color: var(--text-muted);
+      transition: transform 0.2s;
+    }
+    .pack-acc.open .pack-chevron { transform: rotate(180deg); color: var(--naia-blue); }
+    .pack-acc-body {
+      display: none;
+      padding: 4px 20px 20px;
+      border-top: 1px solid var(--border);
+      background: #FCFDFE;
+    }
+    .pack-acc.open .pack-acc-body { display: block; }
+    .toc-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px 16px;
+      margin: 14px 0 16px;
+    }
+    .toc-item {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: #fff;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.14s;
+      font-size: 13.5px;
+      color: var(--text-primary);
+    }
+    .toc-item:hover {
+      border-color: #BFDBFE;
+      background: var(--naia-blue-soft);
+      color: var(--naia-blue);
+    }
+    .toc-code {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      min-width: 44px;
+    }
+    .toc-title { font-weight: 600; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .toc-sit-mini {
+      font-size: 11px;
+      color: var(--text-muted);
+      background: var(--bg-subtle);
+      padding: 2px 7px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+    .pack-acc-footer {
+      display: flex;
+      justify-content: flex-end;
+    }
+    .btn-link-pack {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: none;
+      background: var(--naia-blue);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .btn-link-pack:hover { background: var(--naia-blue-hover); }
+
+    /* 3-Step Quickstart Card */
+    .steps-strip {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 26px 28px;
+      box-shadow: var(--shadow-sm);
+    }
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+      margin-top: 16px;
+    }
+    .step-box {
+      padding: 18px;
+      border-radius: var(--radius-md);
+      background: var(--bg-page);
+      border: 1px solid var(--border);
+    }
+    .step-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--naia-navy);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+    .step-box h4 { margin: 0 0 6px; font-size: 15px; font-weight: 800; color: var(--text-primary); }
+    .step-box p { margin: 0; font-size: 13px; color: var(--text-secondary); }
+
+    /* List / All View */
+    .view-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .breadcrumb-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .btn-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: #fff;
+      color: var(--text-primary);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-back:hover { border-color: var(--naia-blue); color: var(--naia-blue); }
+    .breadcrumb-text { font-size: 13px; color: var(--text-muted); font-weight: 600; }
+    .list-title-row {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .list-title-row h2 {
+      margin: 0;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: var(--naia-navy);
+    }
+    .filter-panel {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .filter-top-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+    .search-box-inline {
+      flex: 1;
+      min-width: 240px;
+      position: relative;
+    }
+    .search-box-inline i {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+    .search-box-inline input {
+      width: 100%;
+      padding: 10px 14px 10px 38px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      font-size: 14px;
+      outline: none;
+      background: var(--bg-page);
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .search-box-inline input:focus { border-color: var(--naia-blue); background: #fff; }
+    .filter-select {
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+      cursor: pointer;
+    }
+    .toggle-chip {
+      padding: 9px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s;
+    }
+    .toggle-chip.active {
+      background: var(--naia-gold-soft);
+      border-color: var(--naia-gold);
+      color: #92400E;
+    }
+    .pack-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+    .pack-pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-page);
+      color: var(--text-secondary);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .pack-pill:hover { border-color: var(--naia-blue); color: var(--naia-blue); }
+    .pack-pill.active {
+      background: var(--naia-navy);
+      border-color: var(--naia-navy);
+      color: #fff;
+    }
+
+    /* Prompt Cards Grid */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .prompt-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      transition: transform 0.16s, box-shadow 0.16s, border-color 0.16s;
+      position: relative;
+    }
+    .prompt-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--naia-blue);
+      box-shadow: var(--shadow-md);
+    }
+    .card-meta-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .card-badges {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .code-badge {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text-muted);
+      letter-spacing: 0.02em;
+    }
+    .pack-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--naia-blue-soft);
+      color: var(--naia-blue);
+    }
+    .net-badge {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--naia-gold-soft);
+      color: #92400E;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .star-btn {
+      background: transparent;
+      border: none;
+      color: #CBD5E1;
+      font-size: 16px;
+      cursor: pointer;
+      padding: 2px 4px;
+      transition: transform 0.14s, color 0.14s;
+    }
+    .star-btn:hover { transform: scale(1.15); color: #F59E0B; }
+    .star-btn.saved { color: #F59E0B; }
+    .card-title {
+      margin: 0 0 6px;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text-primary);
+      line-height: 1.35;
+    }
+    .card-desc {
+      margin: 0;
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.55;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .card-footer-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid #F1F5F9;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .sit-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+    .card-open-hint { font-weight: 700; color: var(--naia-blue); }
+
+    .empty-state {
+      background: #fff;
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 48px 24px;
+      text-align: center;
+      color: var(--text-secondary);
+    }
+
+    /* Detail View */
+    .detail-shell {
+      max-width: 920px;
+      margin: 0 auto;
+    }
+    .detail-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+    .detail-header {
+      padding: 26px 28px 22px;
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(180deg, #FAFCFF 0%, #FFFFFF 100%);
+    }
+    .detail-badges {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .need-badge {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 11px;
+      border-radius: 8px;
+      background: var(--naia-gold-soft);
+      color: #92400E;
+    }
+    .detail-title {
+      margin: 0 0 8px;
+      font-size: clamp(22px, 3vw, 28px);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: var(--naia-navy);
+    }
+    .detail-desc {
+      margin: 0;
+      font-size: 15px;
+      color: var(--text-secondary);
+    }
+    .net-alert {
+      margin-top: 14px;
+      padding: 11px 14px;
+      border-radius: 10px;
+      background: #FFFBEB;
+      border: 1px solid #FCD34D;
+      color: #92400E;
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .detail-body-section {
+      padding: 24px 28px;
+      border-bottom: 1px solid var(--border);
+    }
+    .detail-body-section:last-child { border-bottom: none; }
+    .sub-heading-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .sub-heading {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--naia-navy);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .sub-caption {
+      font-size: 13px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+    .fill-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .field-group { display: flex; flex-direction: column; gap: 6px; }
+    .field-group.full { grid-column: 1 / -1; }
+    .field-label {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--naia-teal);
+    }
+    .field-input, .field-textarea {
+      width: 100%;
+      padding: 10px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: #F8FAFC;
+      font-size: 14px;
+      color: var(--text-primary);
+      outline: none;
+      transition: all 0.15s;
+    }
+    .field-input:focus, .field-textarea:focus {
+      border-color: var(--naia-blue);
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(29, 99, 220, 0.12);
+    }
+    .field-textarea { min-height: 108px; resize: vertical; line-height: 1.55; }
+
+    /* Prompt Output Preview */
+    .prompt-preview-box {
+      background: #F8FAFC;
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      padding: 20px 22px;
+      font-size: 14.5px;
+      line-height: 1.75;
+      color: var(--text-primary);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .ph-unfilled {
+      background: #FEF3C7;
+      color: #92400E;
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-weight: 700;
+    }
+    .ph-filled {
+      background: #DBEAFE;
+      color: #1E40AF;
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-weight: 700;
+    }
+    .safety-box {
+      margin-top: 14px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: var(--naia-teal-soft);
+      border: 1px solid #99F6E4;
+      font-size: 13px;
+      color: #115E59;
+    }
+    .safety-toggle-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      cursor: pointer;
+      margin-bottom: 6px;
+    }
+    .safety-lines-preview {
+      margin: 0;
+      padding-left: 22px;
+      font-size: 12.5px;
+      line-height: 1.6;
+      color: #134E4A;
+    }
+    .tip-box {
+      padding: 15px 18px;
+      border-radius: 12px;
+      background: var(--naia-blue-soft);
+      border: 1px solid #BFDBFE;
+      font-size: 13.5px;
+      color: #1E3A8A;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+    .sample-drawer {
+      margin-top: 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #fff;
+      overflow: hidden;
+    }
+    .sample-drawer-head {
+      padding: 12px 16px;
+      background: var(--bg-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+    .sample-drawer-body {
+      padding: 14px 16px;
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      white-space: pre-wrap;
+      line-height: 1.6;
+    }
+    .ai-links-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 16px;
+    }
+    .ai-link-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: #fff;
+      color: var(--text-primary);
+      font-size: 13px;
+      font-weight: 700;
+      transition: all 0.15s;
+    }
+    .ai-link-btn:hover { border-color: var(--naia-blue); color: var(--naia-blue); background: var(--naia-blue-soft); }
+
+    /* Sticky Bottom Action Bar for Detail */
+    .sticky-copy-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 45;
+      background: rgba(255,255,255,0.96);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border-strong);
+      box-shadow: 0 -6px 24px rgba(10, 34, 70, 0.1);
+      padding: 12px 20px;
+      display: none;
+    }
+    .sticky-copy-bar.visible { display: block; }
+    .sticky-copy-inner {
+      max-width: 920px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .btn-copy-main {
+      flex: 1;
+      padding: 13px 22px;
+      border-radius: 12px;
+      border: none;
+      background: var(--naia-blue);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.15s, transform 0.12s;
+    }
+    .btn-copy-main:hover { background: var(--naia-blue-hover); }
+    .btn-copy-main.copied { background: var(--naia-teal); }
+
+    /* Forge & Guide Views */
+    .tabs-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .tab-pill {
+      padding: 10px 18px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+    .tab-pill.active {
+      background: var(--naia-navy);
+      border-color: var(--naia-navy);
+      color: #fff;
+    }
+    .guide-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+    .guide-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 22px 24px;
+      box-shadow: var(--shadow-sm);
+    }
+    .guide-card h3 {
+      margin: 0 0 10px;
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--naia-navy);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .guide-card ul {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--text-secondary);
+      font-size: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 84px;
+      transform: translateX(-50%) translateY(18px);
+      background: #0F172A;
+      color: #fff;
+      padding: 11px 20px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 700;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.28);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 100;
+      white-space: nowrap;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* Footer */
+    .site-footer {
+      background: var(--naia-navy-deep);
+      color: #CBD5E1;
+      padding: 28px 20px;
+      margin-top: auto;
+      border-top: 1px solid rgba(255,255,255,0.08);
+    }
+    .footer-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      font-size: 12.5px;
+    }
+    .footer-inner a { color: #93C5FD; text-decoration: underline; }
+    .footer-inner a:hover { color: #FDE68A; }
+
+    .hidden { display: none !important; }
+
+    /* Responsive */
+    @media (max-width: 980px) {
+      .header-nav { display: none; }
+      .mobile-menu-toggle { display: inline-flex; }
+      .sit-grid, .cards-grid, .steps-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 680px) {
+      .hero-card { padding: 28px 20px; }
+      .hero-search-form { flex-direction: column; padding: 10px; }
+      .hero-search-btn { width: 100%; }
+      .sit-grid, .cards-grid, .steps-grid, .toc-grid, .fill-grid, .guide-grid {
+        grid-template-columns: 1fr;
+      }
+      .detail-header, .detail-body-section { padding: 20px 18px; }
+      .brand-sub { display: none; }
+      .btn-bookmark-nav span.label-txt { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="#home" class="brand-link" onclick="navigateTo('#home'); return false;">
+        <span class="brand-badge">NAIA</span>
+        <span class="brand-text">
+          <span class="brand-title">AI 업무 지시서(프롬프트 173)</span>
+          <span class="brand-sub">엔인공지능에이전트연구소 · AI앱모음</span>
+        </span>
+      </a>
+
+      <nav class="header-nav" aria-label="주요 메뉴">
+        <button type="button" class="nav-btn" data-route="home" onclick="navigateTo('#home')">업무별·홈</button>
+        <button type="button" class="nav-btn" data-route="packs" onclick="scrollToPacks()">분야별 목차</button>
+        <button type="button" class="nav-btn" data-route="all" onclick="navigateTo('#a')">173장 모두 보기</button>
+        <button type="button" class="nav-btn" data-route="forge" onclick="navigateTo('#forge')">지시서 만들기</button>
+        <button type="button" class="nav-btn" data-route="guide" onclick="navigateTo('#guide')">활용법·안전</button>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="btn-bookmark-nav" onclick="navigateTo('#saved')" title="즐겨찾기한 지시서 보기">
+          <i class="fa-solid fa-star"></i>
+          <span class="label-txt">즐겨찾기</span>
+          <span id="navSavedCount">0</span>
+        </button>
+        <a href="../" class="btn-home-pill">NAIA 홈 ↗</a>
+        <button type="button" class="mobile-menu-toggle" aria-label="모바일 메뉴 열기" onclick="toggleMobileDrawer()">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+      </div>
+    </div>
+
+    <div id="mobileDrawer" class="mobile-drawer">
+      <button type="button" class="nav-btn" onclick="navigateTo('#home'); toggleMobileDrawer(false)">업무별·홈</button>
+      <button type="button" class="nav-btn" onclick="scrollToPacks(); toggleMobileDrawer(false)">분야별 목차 (10개 분야)</button>
+      <button type="button" class="nav-btn" onclick="navigateTo('#a'); toggleMobileDrawer(false)">지시서 173장 모두 보기</button>
+      <button type="button" class="nav-btn" onclick="navigateTo('#forge'); toggleMobileDrawer(false)">내 문장을 지시서로 만들기</button>
+      <button type="button" class="nav-btn" onclick="navigateTo('#guide'); toggleMobileDrawer(false)">활용법 및 안전 수칙</button>
+    </div>
+  </header>
+
+  <main class="main-wrap" id="appRoot"></main>
+
+  <div id="stickyCopyBar" class="sticky-copy-bar">
+    <div class="sticky-copy-inner">
+      <button type="button" id="btnCopyPromptMain" class="btn-copy-main" onclick="copyCurrentPrompt()">
+        <i class="fa-regular fa-copy"></i>
+        <span id="btnCopyPromptLabel">지시서 복사하기 (안전 문구 포함)</span>
+      </button>
+      <button type="button" class="btn-outline" onclick="clearDetailFields()">빈칸 지우기</button>
+    </div>
+  </div>
+
+  <div id="toastEl" class="toast" role="status" aria-live="polite"></div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>
+        <strong style="color:#fff;">NAIA 엔인공지능에이전트연구소</strong> · AI앱모음 &gt; AI 업무 지시서(프롬프트 173)
+      </div>
+      <div>
+        업무분류 및 173종 구성 참조:
+        <a href="https://prompt.socialnbiz.com/" target="_blank" rel="noopener noreferrer">윤성임 박사 · 소셜앤비즈 AI 업무 지시서 ↗</a>
+        &nbsp;|&nbsp;
+        <a href="../">NAIA 공식 홈페이지로 돌아가기</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./prompts-data.js"></script>
+  <script>
+    (function () {
+      const PROMPTS = window.NAIA_PROMPTS_173 || [];
+      const PACKS = window.NAIA_PROMPT_PACKS || [];
+      const SITS = window.NAIA_PROMPT_SITS || [];
+      const SAFETY_LINES = window.NAIA_SAFETY_LINES || [];
+      const SAVED_KEY = 'naia_prompts_173_saved_v1';
+
+      const SECTION_HEADERS = new Set([
+        '역할', '과제', '맥락', '출력 형식', '출력형식', '작성 규칙', '규칙', '톤', '예시',
+        '주제', '스타일', '구도', '조명', '카메라', '색감', '분위기', '제외', '출력',
+        '회의 원문 자료', '금주 업무 메모', '받은 메일 원문', '분석할 원문 문서', '원본 자료',
+        '공지 필수 정보', '다듬을 초안', '원문 텍스트', '인터뷰 Q&A 메모', '원본 문구',
+        '고객 문의 원문', '전달할 내용(한국어)', '나의 반복 업무 목록', '사내 규정 원문',
+        '업무 진행 메모', '원문 자료', '실적 데이터', '수집한 리서치 자료', '검토할 문서 원문',
+        '우리 사업 및 시장 메모', '오류 메시지 및 현재 코드/설정', '당기 원본 데이터',
+        '주관식 응답 데이터', '정제할 원본 데이터', '목표 및 실적 데이터', '분석할 데이터',
+        '설문 집계 데이터', '원문 텍스트 목록', '음성 전사 원문', '검증할 초안 원문',
+        '실제 고객 후기 원문 (있는 경우)', '영상 내용 요약', '고객 리뷰 원문',
+        '원래 썼던 프롬프트', '고객 리뷰/항의 원문', '공고문 평가항목/질문 문항 (있는 경우)',
+        '문제 리뷰/상황 내용', '지원사업 공고문 원문', '농작업 메모 원문', '스마트팜 기록 메모',
+        '나의 경력 메모', '의심되는 문자/전화 내용 (내 개인정보는 빼고 입력)',
+        '출제 기반 강의 내용', '점검할 강의 교안 내용', '수강생 질문 원문',
+        '수강생 과제 내용', '상담 문의 내용'
+      ]);
+
+      let savedIds = new Set();
+      try {
+        const raw = localStorage.getItem(SAVED_KEY);
+        if (raw) JSON.parse(raw).forEach(id => savedIds.add(id));
+      } catch (_) {}
+
+      const state = {
+        view: 'home',
+        packFilter: 'all',
+        sitFilter: 'all',
+        query: '',
+        netOnly: false,
+        savedOnly: false,
+        openPacks: new Set(['공통']),
+        currentPromptId: null,
+        lastListHash: '#a',
+        detailValues: {},
+        detailMaterial: '',
+        includeSafety: true,
+        showSample: false,
+        forgeTab: 'refine'
+      };
+
+      const appRoot = document.getElementById('appRoot');
+      const stickyCopyBar = document.getElementById('stickyCopyBar');
+      const toastEl = document.getElementById('toastEl');
+      let toastTimer = null;
+
+      function esc(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function shortCode(id) {
+        return String(id || '').replace(/^NAIA-/, '');
+      }
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2400);
+      }
+
+      function persistSaved() {
+        try { localStorage.setItem(SAVED_KEY, JSON.stringify([...savedIds])); } catch (_) {}
+        const cntEl = document.getElementById('navSavedCount');
+        if (cntEl) cntEl.textContent = String(savedIds.size);
+      }
+
+      window.toggleSave = function (id, ev) {
+        if (ev) ev.stopPropagation();
+        if (savedIds.has(id)) {
+          savedIds.delete(id);
+          showToast('즐겨찾기에서 해제했습니다.');
+        } else {
+          savedIds.add(id);
+          showToast('즐겨찾기에 저장했습니다.');
+        }
+        persistSaved();
+        render();
+      };
+
+      window.toggleMobileDrawer = function (force) {
+        const d = document.getElementById('mobileDrawer');
+        if (!d) return;
+        if (typeof force === 'boolean') d.classList.toggle('open', force);
+        else d.classList.toggle('open');
+      };
+
+      window.navigateTo = function (hash) {
+        if (window.location.hash === hash) {
+          parseHashAndRender();
+        } else {
+          window.location.hash = hash;
+        }
+      };
+
+      window.scrollToPacks = function () {
+        if (state.view !== 'home') {
+          window.location.hash = '#home';
+          setTimeout(() => {
+            const el = document.getElementById('packsSection');
+            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }, 80);
+        } else {
+          const el = document.getElementById('packsSection');
+          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      };
+
+      function extractPlaceholders(body) {
+        const list = [];
+        const seen = new Set();
+        const lines = String(body || '').split('\n');
+        for (const line of lines) {
+          const trimmed = line.trim();
+          const re = /\[([^\[\]\n]{1,65})\]/g;
+          let m;
+          while ((m = re.exec(line)) !== null) {
+            const token = m[1].trim();
+            const isLineStartHeader = (m.index === line.indexOf(trimmed) && SECTION_HEADERS.has(token));
+            if (isLineStartHeader || SECTION_HEADERS.has(token)) continue;
+            if (/^(Step\s*\d+|Slide\s*N|1칸|2칸|3칸|방문|장기|재방문|광고|필독|안내|오늘의|바로|주요|Intro|Verse|Chorus|Bridge|Outro|Pre-Chorus|강조|멈춤|화면 전환|사진 삽입|입력 필요)/i.test(token)) continue;
+            if (!seen.has(token)) {
+              seen.add(token);
+              list.push(token);
+            }
+          }
+        }
+        return list;
+      }
+
+      function hasMaterialSlot(body) {
+        return /\(여기에[^)]*\)/.test(String(body || ''));
+      }
+
+      function buildFinalPromptText(prompt) {
+        let txt = String(prompt.body || '');
+        const phs = extractPlaceholders(txt);
+        phs.forEach(token => {
+          const val = (state.detailValues[token] || '').trim();
+          if (val) {
+            txt = txt.split('[' + token + ']').join(val);
+          }
+        });
+        const mat = (state.detailMaterial || '').trim();
+        if (hasMaterialSlot(txt)) {
+          if (mat) {
+            txt = txt.replace(/\(여기에[^)]*\)/, mat);
+          }
+        } else if (mat) {
+          txt += '\n\n[참고 자료]\n' + mat;
+        }
+        if (state.includeSafety) {
+          txt += '\n\n[공통 안전 수칙]\n' + SAFETY_LINES.join('\n');
+        }
+        return txt;
+      }
+
+      function buildHighlightedPreviewHtml(prompt) {
+        let html = esc(prompt.body || '');
+        const phs = extractPlaceholders(prompt.body || '');
+        phs.forEach(token => {
+          const rawEsc = esc('[' + token + ']');
+          const val = (state.detailValues[token] || '').trim();
+          const replacement = val
+            ? `<span class="ph-filled">${esc(val)}</span>`
+            : `<span class="ph-unfilled">${rawEsc}</span>`;
+          html = html.split(rawEsc).join(replacement);
+        });
+        const mat = (state.detailMaterial || '').trim();
+        if (hasMaterialSlot(prompt.body || '')) {
+          html = html.replace(/\(여기에[^)]*\)/, m =>
+            mat ? `<span class="ph-filled">${esc(mat)}</span>` : `<span class="ph-unfilled">${m}</span>`
+          );
+        } else if (mat) {
+          html += `\n\n[참고 자료]\n<span class="ph-filled">${esc(mat)}</span>`;
+        }
+        return html;
+      }
+
+      function copyTextToClipboard(text) {
+        if (navigator.clipboard && window.isSecureContext) {
+          return navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+        }
+        return fallbackCopy(text);
+      }
+
+      function fallbackCopy(text) {
+        return new Promise((resolve, reject) => {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.left = '-9999px';
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          try {
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            resolve();
+          } catch (err) {
+            document.body.removeChild(ta);
+            reject(err);
+          }
+        });
+      }
+
+      window.copyCurrentPrompt = function () {
+        const p = PROMPTS.find(x => x.id === state.currentPromptId);
+        if (!p) return;
+        const text = buildFinalPromptText(p);
+        copyTextToClipboard(text).then(() => {
+          const btn = document.getElementById('btnCopyPromptMain');
+          const lbl = document.getElementById('btnCopyPromptLabel');
+          if (btn) btn.classList.add('copied');
+          if (lbl) lbl.textContent = '복사 완료! AI 화면에 붙여넣으세요';
+          showToast('지시서를 복사했습니다. ChatGPT·Claude·Gemini에 바로 붙여넣으세요.');
+          setTimeout(() => {
+            if (btn) btn.classList.remove('copied');
+            if (lbl) lbl.textContent = state.includeSafety ? '지시서 복사하기 (안전 문구 포함)' : '지시서 복사하기';
+          }, 2200);
+        });
+      };
+
+      window.copySampleText = function () {
+        const p = PROMPTS.find(x => x.id === state.currentPromptId);
+        if (!p || !p.sample) return;
+        copyTextToClipboard(p.sample).then(() => showToast('예시 자료를 복사했습니다.'));
+      };
+
+      window.fillSampleIntoMaterial = function () {
+        const p = PROMPTS.find(x => x.id === state.currentPromptId);
+        if (!p || !p.sample) return;
+        state.detailMaterial = p.sample;
+        const ta = document.getElementById('detailMaterialInput');
+        if (ta) ta.value = p.sample;
+        updateDetailPreviewOnly();
+        showToast('예시 자료를 입력 칸에 바로 채웠습니다.');
+      };
+
+      window.copySafetyOnly = function () {
+        copyTextToClipboard(SAFETY_LINES.join('\n')).then(() => showToast('공통 안전 문구 3줄을 복사했습니다.'));
+      };
+
+      window.clearDetailFields = function () {
+        state.detailValues = {};
+        state.detailMaterial = '';
+        render();
+        showToast('입력한 빈칸을 초기화했습니다.');
+      };
+
+      function updateDetailPreviewOnly() {
+        const p = PROMPTS.find(x => x.id === state.currentPromptId);
+        if (!p) return;
+        const previewEl = document.getElementById('promptPreviewBox');
+        if (previewEl) previewEl.innerHTML = buildHighlightedPreviewHtml(p);
+        const phs = extractPlaceholders(p.body);
+        const filled = phs.filter(k => (state.detailValues[k] || '').trim()).length;
+        const progEl = document.getElementById('fillProgressText');
+        if (progEl) progEl.textContent = `${phs.length}개 중 ${filled}개 채움`;
+      }
+
+      window.onPlaceholderInput = function (idx, val) {
+        const p = PROMPTS.find(x => x.id === state.currentPromptId);
+        if (!p) return;
+        const phs = extractPlaceholders(p.body);
+        const key = phs[idx];
+        if (key !== undefined) {
+          state.detailValues[key] = val;
+          updateDetailPreviewOnly();
+        }
+      };
+
+      window.onMaterialInput = function (val) {
+        state.detailMaterial = val;
+        updateDetailPreviewOnly();
+      };
+
+      window.onToggleSafety = function (checked) {
+        state.includeSafety = checked;
+        const lbl = document.getElementById('btnCopyPromptLabel');
+        if (lbl) lbl.textContent = checked ? '지시서 복사하기 (안전 문구 포함)' : '지시서 복사하기';
+      };
+
+      window.toggleSampleDrawer = function () {
+        state.showSample = !state.showSample;
+        render();
+      };
+
+      window.handleHeroSearch = function (ev) {
+        ev.preventDefault();
+        const inp = document.getElementById('heroSearchInput');
+        const q = inp ? inp.value.trim() : '';
+        if (!q) {
+          navigateTo('#a');
+        } else {
+          navigateTo('#q/' + encodeURIComponent(q));
+        }
+      };
+
+      window.quickSearch = function (term) {
+        navigateTo('#q/' + encodeURIComponent(term));
+      };
+
+      window.togglePackAccordion = function (packId) {
+        if (state.openPacks.has(packId)) state.openPacks.delete(packId);
+        else state.openPacks.add(packId);
+        render();
+      };
+
+      window.toggleAllPacks = function () {
+        if (state.openPacks.size >= PACKS.length) {
+          state.openPacks.clear();
+        } else {
+          PACKS.forEach(pk => state.openPacks.add(pk.id));
+        }
+        render();
+      };
+
+      window.openPromptDetail = function (id) {
+        if (state.view === 'list') {
+          state.lastListHash = window.location.hash || '#a';
+        } else {
+          state.lastListHash = '#a';
+        }
+        navigateTo('#d/' + encodeURIComponent(id));
+      };
+
+      window.setListPack = function (packId) {
+        state.packFilter = packId;
+        render();
+      };
+
+      window.setListSit = function (sitId) {
+        state.sitFilter = sitId;
+        render();
+      };
+
+      window.setListQuery = function (q) {
+        state.query = q;
+        renderListGridOnly();
+      };
+
+      window.toggleNetOnly = function () {
+        state.netOnly = !state.netOnly;
+        render();
+      };
+
+      window.toggleSavedOnly = function () {
+        state.savedOnly = !state.savedOnly;
+        render();
+      };
+
+      window.resetListFilters = function () {
+        state.packFilter = 'all';
+        state.sitFilter = 'all';
+        state.query = '';
+        state.netOnly = false;
+        state.savedOnly = false;
+        render();
+      };
+
+      function getFilteredPrompts() {
+        const q = state.query.trim().toLowerCase();
+        return PROMPTS.filter(p => {
+          if (state.packFilter !== 'all' && p.pack !== state.packFilter) return false;
+          if (state.sitFilter !== 'all' && p.sit !== state.sitFilter) return false;
+          if (state.netOnly && !p.net) return false;
+          if (state.savedOnly && !savedIds.has(p.id)) return false;
+          if (q) {
+            const hay = [p.id, p.title, p.desc, p.pack, p.sit, p.need, ...(p.keywords || [])].join(' ').toLowerCase();
+            return hay.includes(q);
+          }
+          return true;
+        });
+      }
+
+      function renderCardsHtml(items) {
+        if (!items.length) {
+          return `
+            <div class="empty-state">
+              <i class="fa-solid fa-magnifying-glass" style="font-size:28px; color:#94A3B8; margin-bottom:10px;"></i>
+              <h3 style="margin:0 0 6px; color:var(--naia-navy);">조건에 맞는 지시서가 없습니다</h3>
+              <p style="margin:0 0 16px; font-size:14px;">다른 키워드로 검색하거나 필터를 초기화해 보세요. 원하는 지시서가 없다면 '지시서 만들기'에서 바로 생성할 수 있습니다.</p>
+              <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
+                <button type="button" class="btn-outline" onclick="resetListFilters()">필터 초기화</button>
+                <button type="button" class="btn-link-pack" onclick="navigateTo('#forge')">지시서 직접 만들기 →</button>
+              </div>
+            </div>
+          `;
+        }
+        return `<div class="cards-grid">` + items.map(p => {
+          const isSaved = savedIds.has(p.id);
+          return `
+            <article class="prompt-card" onclick="openPromptDetail('${esc(p.id)}')">
+              <div>
+                <div class="card-meta-top">
+                  <div class="card-badges">
+                    <span class="code-badge">${esc(shortCode(p.id))}</span>
+                    <span class="pack-badge">${esc(p.pack)}</span>
+                    ${p.net ? `<span class="net-badge"><i class="fa-solid fa-globe"></i> 웹 검색 켜기</span>` : ''}
+                  </div>
+                  <button type="button" class="star-btn ${isSaved ? 'saved' : ''}" onclick="toggleSave('${esc(p.id)}', event)" aria-label="즐겨찾기">
+                    <i class="fa-${isSaved ? 'solid' : 'regular'} fa-star"></i>
+                  </button>
+                </div>
+                <h3 class="card-title">${esc(p.title)}</h3>
+                <p class="card-desc">${esc(p.desc)}</p>
+              </div>
+              <div class="card-footer-row">
+                <span class="sit-tag"><i class="fa-regular fa-folder-open"></i> ${esc(p.sit)}</span>
+                <span class="card-open-hint">열기 →</span>
+              </div>
+            </article>
+          `;
+        }).join('') + `</div>`;
+      }
+
+      function renderListGridOnly() {
+        const items = getFilteredPrompts();
+        const cnt = document.getElementById('listResultCount');
+        if (cnt) cnt.textContent = `${items.length}장`;
+        const box = document.getElementById('listCardsContainer');
+        if (box) box.innerHTML = renderCardsHtml(items);
+      }
+
+      function renderHome() {
+        const sitCounts = {};
+        const packGroups = {};
+        PROMPTS.forEach(p => {
+          sitCounts[p.sit] = (sitCounts[p.sit] || 0) + 1;
+          if (!packGroups[p.pack]) packGroups[p.pack] = [];
+          packGroups[p.pack].push(p);
+        });
+
+        const allOpen = state.openPacks.size >= PACKS.length;
+
+        return `
+          <section class="hero-card">
+            <div class="hero-eyebrow"><i class="fa-solid fa-star"></i> NAIA AI앱모음 · FREE PROMPT PACK 173</div>
+            <h1 class="hero-title">AI 업무 지시서(프롬프트) 173장</h1>
+            <p class="hero-desc">
+              복사해서 빈칸만 채워 붙여넣으면 바로 실무에 쓸 수 있는 173장의 AI 업무 지시서입니다.
+              업무 상황별 9개 분류와 전문 분야별 10개 카테고리로 원하는 지시서를 10초 만에 찾아보세요.
+            </p>
+            <form class="hero-search-form" onsubmit="handleHeroSearch(event)">
+              <input id="heroSearchInput" class="hero-search-input" type="search" placeholder="예) 회의록 · 주간보고 · 엑셀 수식 · SNS · 이력서 · 농산물 · 강의계획서" aria-label="AI 업무 지시서 검색" />
+              <button type="submit" class="hero-search-btn"><i class="fa-solid fa-magnifying-glass"></i> 찾기</button>
+            </form>
+            <div class="quick-tags">
+              <span class="quick-tags-label">인기 검색:</span>
+              ${['회의록', '주간보고', '엑셀 수식', '상세페이지', 'SNS', '이력서', '강의계획서', '농산물', '스미싱'].map(t =>
+                `<button type="button" class="quick-tag-btn" onclick="quickSearch('${esc(t)}')">#${esc(t)}</button>`
+              ).join('')}
+            </div>
+            <div class="hero-cta-row">
+              <button type="button" class="btn-primary-gold" onclick="navigateTo('#a')">
+                <i class="fa-solid fa-table-cells-large"></i> 지시서 173장 모두 보기 →
+              </button>
+              <button type="button" class="btn-ghost-white" onclick="navigateTo('#forge')">
+                <i class="fa-solid fa-wand-magic-sparkles"></i> 내 문장을 지시서로 바꾸기
+              </button>
+              <button type="button" class="btn-ghost-white" onclick="navigateTo('#guide')">
+                <i class="fa-solid fa-shield-halved"></i> 활용법·안전 수칙
+              </button>
+            </div>
+            <div class="hero-stats">
+              <div class="hero-stat-item"><span class="hero-stat-num">${PROMPTS.length}장</span><span class="hero-stat-label">즉시 복사용 업무 지시서</span></div>
+              <div class="hero-stat-item"><span class="hero-stat-num">${SITS.length}개</span><span class="hero-stat-label">업무 상황별 분류</span></div>
+              <div class="hero-stat-item"><span class="hero-stat-num">${PACKS.length}개</span><span class="hero-stat-label">전문 분야별 카테고리</span></div>
+              <div class="hero-stat-item"><span class="hero-stat-num">100%</span><span class="hero-stat-label">가입·결제 없이 무료 활용</span></div>
+            </div>
+          </section>
+
+          <section class="section-block" aria-labelledby="sitSectionTitle">
+            <div class="section-head">
+              <div>
+                <h2 id="sitSectionTitle" class="section-title"><i class="fa-solid fa-briefcase" style="color:var(--naia-blue);"></i> 무슨 일을 하시나요? (업무별 9분류)</h2>
+                <p class="section-sub">지금 하시는 일을 고르시면 그 업무에 바로 쓰는 지시서만 모아서 보여드립니다.</p>
+              </div>
+              <button type="button" class="btn-outline" onclick="navigateTo('#a')">전체 173장 보기 →</button>
+            </div>
+            <div class="sit-grid">
+              ${SITS.map(s => `
+                <button type="button" class="sit-card" onclick="navigateTo('#s/${encodeURIComponent(s.id)}')">
+                  <div class="sit-left">
+                    <span class="sit-icon"><i class="fa-solid ${esc(s.icon)}"></i></span>
+                    <div>
+                      <div class="sit-name">${esc(s.id)}</div>
+                      <div class="sit-sub">${esc(s.sub)}</div>
+                    </div>
+                  </div>
+                  <span class="count-pill">${sitCounts[s.id] || 0}장</span>
+                </button>
+              `).join('')}
+            </div>
+          </section>
+
+          <section id="packsSection" class="section-block" aria-labelledby="packSectionTitle">
+            <div class="section-head">
+              <div>
+                <h2 id="packSectionTitle" class="section-title"><i class="fa-solid fa-folder-tree" style="color:var(--naia-blue);"></i> 분야별 지시서 목차 (10개 카테고리)</h2>
+                <p class="section-sub">분야를 펼치고 제목을 누르면 해당 지시서가 바로 열립니다.</p>
+              </div>
+              <button type="button" class="btn-outline" onclick="toggleAllPacks()">
+                <i class="fa-solid fa-${allOpen ? 'compress' : 'expand'}"></i> ${allOpen ? '모두 접기' : '모두 펼치기'}
+              </button>
+            </div>
+            <div class="pack-accordion-list">
+              ${PACKS.map(pk => {
+                const list = packGroups[pk.id] || [];
+                const isOpen = state.openPacks.has(pk.id);
+                return `
+                  <div class="pack-acc ${isOpen ? 'open' : ''}">
+                    <button type="button" class="pack-acc-trigger" onclick="togglePackAccordion('${esc(pk.id)}')" aria-expanded="${isOpen}">
+                      <div class="pack-acc-left">
+                        <span class="pack-acc-icon" style="background:${esc(pk.accent)};"><i class="fa-solid ${esc(pk.icon)}"></i></span>
+                        <div>
+                          <div class="pack-acc-title-row">
+                            <span class="pack-acc-title">${esc(pk.id)}</span>
+                            <span class="count-pill">${list.length}장</span>
+                          </div>
+                          <div class="pack-acc-desc">${esc(pk.desc)}</div>
+                        </div>
+                      </div>
+                      <div class="pack-acc-right">
+                        <i class="fa-solid fa-chevron-down pack-chevron"></i>
+                      </div>
+                    </button>
+                    <div class="pack-acc-body">
+                      <div class="toc-grid">
+                        ${list.map(p => `
+                          <button type="button" class="toc-item" onclick="openPromptDetail('${esc(p.id)}')">
+                            <span class="toc-code">${esc(shortCode(p.id))}</span>
+                            <span class="toc-title">${esc(p.title)}</span>
+                            <span class="toc-sit-mini">${esc(p.sit)}</span>
+                          </button>
+                        `).join('')}
+                      </div>
+                      <div class="pack-acc-footer">
+                        <button type="button" class="btn-link-pack" onclick="navigateTo('#p/${encodeURIComponent(pk.id)}')">
+                          ${esc(pk.id)} 목록으로 보기 (${list.length}장) →
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </section>
+
+          <section class="steps-strip">
+            <div class="section-head" style="margin-bottom:0;">
+              <div>
+                <h2 class="section-title" style="font-size:19px;"><i class="fa-solid fa-circle-play" style="color:var(--naia-gold);"></i> 처음이신가요? 세 걸음이면 끝납니다</h2>
+                <p class="section-sub">ChatGPT · Claude · Gemini 어디에 붙여넣어도 똑같이 작동합니다.</p>
+              </div>
+              <button type="button" class="btn-outline" onclick="navigateTo('#guide')">활용법 자세히 보기 →</button>
+            </div>
+            <div class="steps-grid">
+              <div class="step-box">
+                <span class="step-num">1</span>
+                <h4>업무를 고릅니다</h4>
+                <p>검색창에 하시는 일을 적거나 위 9개 업무·10개 분야 카드에서 필요한 지시서를 고릅니다.</p>
+              </div>
+              <div class="step-box">
+                <span class="step-num">2</span>
+                <h4>빈칸을 채웁니다</h4>
+                <p>지시서 상단의 [대상], [주제] 빈칸에 우리 회사·매장 정보만 채우면 본문이 실시간 완성됩니다.</p>
+              </div>
+              <div class="step-box">
+                <span class="step-num">3</span>
+                <h4>복사해 AI에 붙여넣습니다</h4>
+                <p>하단 [지시서 복사하기]를 누르면 거짓 정보 방지 안전 문구 3줄까지 함께 복사됩니다.</p>
+              </div>
+            </div>
+          </section>
+        `;
+      }
+
+      function renderList() {
+        const items = getFilteredPrompts();
+        const packCounts = {};
+        PROMPTS.forEach(p => { packCounts[p.pack] = (packCounts[p.pack] || 0) + 1; });
+
+        let pageHeading = '지시서 전체 (173장)';
+        let breadcrumb = '홈 › 전체 173장';
+        if (state.savedOnly) {
+          pageHeading = '즐겨찾기한 지시서';
+          breadcrumb = '홈 › 즐겨찾기';
+        } else if (state.packFilter !== 'all') {
+          pageHeading = state.packFilter;
+          breadcrumb = `홈 › 분야별 › ${state.packFilter}`;
+        } else if (state.sitFilter !== 'all') {
+          pageHeading = state.sitFilter;
+          breadcrumb = `홈 › 업무별 › ${state.sitFilter}`;
+        } else if (state.query.trim()) {
+          pageHeading = `'${state.query.trim()}' 검색 결과`;
+          breadcrumb = `홈 › 검색 › ${state.query.trim()}`;
+        }
+
+        return `
+          <div class="view-bar">
+            <div class="breadcrumb-row">
+              <button type="button" class="btn-back" onclick="navigateTo('#home')"><i class="fa-solid fa-arrow-left"></i> 처음으로</button>
+              <span class="breadcrumb-text">${esc(breadcrumb)}</span>
+            </div>
+            <button type="button" class="btn-outline" onclick="navigateTo('#forge')"><i class="fa-solid fa-wand-magic-sparkles"></i> 지시서 직접 만들기</button>
+          </div>
+
+          <div class="list-title-row">
+            <h2>${esc(pageHeading)}</h2>
+            <span id="listResultCount" class="count-pill" style="font-size:13px;">${items.length}장</span>
+          </div>
+
+          <div class="filter-panel">
+            <div class="filter-top-row">
+              <div class="search-box-inline">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input id="listSearchInput" type="search" value="${esc(state.query)}" oninput="setListQuery(this.value)" placeholder="여기서 다시 찾기 (제목·키워드·내용 검색)" aria-label="목록 내 검색" />
+              </div>
+              <select class="filter-select" aria-label="업무 상황별 필터" onchange="setListSit(this.value)">
+                <option value="all" ${state.sitFilter === 'all' ? 'selected' : ''}>업무별: 전체 (9분류)</option>
+                ${SITS.map(s => `<option value="${esc(s.id)}" ${state.sitFilter === s.id ? 'selected' : ''}>${esc(s.id)}</option>`).join('')}
+              </select>
+              <button type="button" class="toggle-chip ${state.netOnly ? 'active' : ''}" onclick="toggleNetOnly()">
+                <i class="fa-solid fa-globe"></i> 웹 검색 권장
+              </button>
+              <button type="button" class="toggle-chip ${state.savedOnly ? 'active' : ''}" onclick="toggleSavedOnly()">
+                <i class="fa-solid fa-star"></i> 즐겨찾기
+              </button>
+              ${(state.packFilter !== 'all' || state.sitFilter !== 'all' || state.query || state.netOnly || state.savedOnly)
+                ? `<button type="button" class="btn-outline" onclick="resetListFilters()">초기화</button>` : ''}
+            </div>
+
+            <div class="pack-pills" role="tablist" aria-label="분야별 카테고리 필터">
+              <button type="button" class="pack-pill ${state.packFilter === 'all' ? 'active' : ''}" onclick="setListPack('all')">전체 (${PROMPTS.length})</button>
+              ${PACKS.map(pk => `
+                <button type="button" class="pack-pill ${state.packFilter === pk.id ? 'active' : ''}" onclick="setListPack('${esc(pk.id)}')">
+                  ${esc(pk.id)} (${packCounts[pk.id] || 0})
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div id="listCardsContainer">${renderCardsHtml(items)}</div>
+        `;
+      }
+
+      function renderDetail() {
+        const idx = PROMPTS.findIndex(x => x.id === state.currentPromptId);
+        const p = PROMPTS[idx];
+        if (!p) {
+          return `<div class="empty-state"><h3>지시서를 찾을 수 없습니다.</h3><button type="button" class="btn-link-pack" onclick="navigateTo('#a')">173장 전체 목록으로</button></div>`;
+        }
+        const prevP = idx > 0 ? PROMPTS[idx - 1] : null;
+        const nextP = idx < PROMPTS.length - 1 ? PROMPTS[idx + 1] : null;
+        const isSaved = savedIds.has(p.id);
+        const phs = extractPlaceholders(p.body);
+        const filledCount = phs.filter(k => (state.detailValues[k] || '').trim()).length;
+        const hasMat = hasMaterialSlot(p.body);
+
+        return `
+          <div class="detail-shell">
+            <div class="view-bar">
+              <div class="breadcrumb-row">
+                <button type="button" class="btn-back" onclick="navigateTo('${esc(state.lastListHash || '#a')}')"><i class="fa-solid fa-arrow-left"></i> 목록으로</button>
+                <span class="breadcrumb-text">홈 › ${esc(p.pack)} › ${esc(shortCode(p.id))}</span>
+              </div>
+              <div style="display:flex; gap:8px; align-items:center;">
+                <button type="button" class="btn-outline" onclick="toggleSave('${esc(p.id)}')">
+                  <i class="fa-${isSaved ? 'solid' : 'regular'} fa-star" style="color:${isSaved ? '#F59E0B' : 'inherit'};"></i> ${isSaved ? '저장됨' : '즐겨찾기'}
+                </button>
+                ${prevP ? `<button type="button" class="btn-outline" onclick="openPromptDetail('${esc(prevP.id)}')" title="${esc(prevP.title)}">‹ 이전</button>` : ''}
+                ${nextP ? `<button type="button" class="btn-outline" onclick="openPromptDetail('${esc(nextP.id)}')" title="${esc(nextP.title)}">다음 ›</button>` : ''}
+              </div>
+            </div>
+
+            <div class="detail-card">
+              <div class="detail-header">
+                <div class="detail-badges">
+                  <span class="code-badge" style="font-size:12px;">${esc(p.id)}</span>
+                  <span class="pack-badge" style="cursor:pointer;" onclick="navigateTo('#p/${encodeURIComponent(p.pack)}')">${esc(p.pack)}</span>
+                  <span class="count-pill" style="cursor:pointer;" onclick="navigateTo('#s/${encodeURIComponent(p.sit)}')">${esc(p.sit)}</span>
+                  <span class="need-badge"><i class="fa-regular fa-file-lines"></i> 준비 자료: ${esc(p.need)}</span>
+                </div>
+                <h1 class="detail-title">${esc(p.title)}</h1>
+                <p class="detail-desc">${esc(p.desc)}</p>
+                ${p.net ? `
+                  <div class="net-alert">
+                    <i class="fa-solid fa-globe"></i>
+                    <span>이 지시서는 최신 정보·법령·동향 확인이 필요합니다. ChatGPT·Claude·Gemini에서 <strong>웹 검색 기능</strong>을 켠 뒤 실행하세요.</span>
+                  </div>
+                ` : ''}
+              </div>
+
+              <div class="detail-body-section">
+                <div class="sub-heading-row">
+                  <h2 class="sub-heading">
+                    <i class="fa-solid fa-pen-to-square" style="color:var(--naia-teal);"></i>
+                    빈칸 채우기
+                    <span class="sub-caption">입력하면 아래 지시서가 실시간으로 완성됩니다</span>
+                  </h2>
+                  <div style="display:flex; align-items:center; gap:10px;">
+                    ${phs.length ? `<span id="fillProgressText" class="count-pill">${phs.length}개 중 ${filledCount}개 채움</span>` : ''}
+                    <button type="button" class="btn-outline" style="padding:5px 10px; font-size:12px;" onclick="clearDetailFields()">초기화</button>
+                  </div>
+                </div>
+
+                <div class="fill-grid">
+                  ${phs.map((token, i) => `
+                    <div class="field-group">
+                      <label class="field-label" for="phField_${i}">[${esc(token)}]</label>
+                      <input id="phField_${i}" class="field-input" type="text"
+                        value="${esc(state.detailValues[token] || '')}"
+                        placeholder="${esc(token)} 내용을 입력하세요 (비워 두면 원문 유지)"
+                        oninput="onPlaceholderInput(${i}, this.value)" />
+                    </div>
+                  `).join('')}
+
+                  <div class="field-group full">
+                    <label class="field-label" for="detailMaterialInput">
+                      ${hasMat ? '자료 붙여넣기 (회의록·표·초안·메모 등 내 자료)' : '추가 참고 자료 붙여넣기 (선택 사항)'}
+                    </label>
+                    <textarea id="detailMaterialInput" class="field-textarea"
+                      placeholder="여기에 내 업무 자료나 메모를 붙여넣으세요. 개인정보(주민번호·계좌·비밀번호)는 반드시 지우고 입력하세요."
+                      oninput="onMaterialInput(this.value)">${esc(state.detailMaterial)}</textarea>
+                  </div>
+                </div>
+              </div>
+
+              <div class="detail-body-section">
+                <div class="sub-heading-row">
+                  <h2 class="sub-heading">
+                    <i class="fa-solid fa-file-code" style="color:var(--naia-blue);"></i>
+                    완성된 지시서 미리보기
+                  </h2>
+                  <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <button type="button" class="btn-outline" onclick="toggleSampleDrawer()">
+                      <i class="fa-regular fa-lightbulb"></i> ${state.showSample ? '예시 자료 닫기' : '예시 자료 보기'}
+                    </button>
+                    <button type="button" class="btn-link-pack" onclick="copyCurrentPrompt()">
+                      <i class="fa-regular fa-copy"></i> 지시서 복사
+                    </button>
+                  </div>
+                </div>
+
+                <div id="promptPreviewBox" class="prompt-preview-box">${buildHighlightedPreviewHtml(p)}</div>
+
+                <div class="safety-box">
+                  <label class="safety-toggle-label">
+                    <input type="checkbox" ${state.includeSafety ? 'checked' : ''} onchange="onToggleSafety(this.checked)" />
+                    <span>[안전] 복사 시 공통 안전 문구 3줄 자동 포함 (환각·지어내기 방지)</span>
+                  </label>
+                  <ul class="safety-lines-preview">
+                    ${SAFETY_LINES.map(l => `<li>${esc(l)}</li>`).join('')}
+                  </ul>
+                </div>
+
+                ${state.showSample && p.sample ? `
+                  <div class="sample-drawer">
+                    <div class="sample-drawer-head">
+                      <span><i class="fa-solid fa-flask" style="color:var(--naia-blue);"></i> 붙여넣어 볼 예시 자료 — 내 자료가 없을 때 먼저 테스트해 보세요</span>
+                      <div style="display:flex; gap:6px;">
+                        <button type="button" class="btn-outline" style="padding:5px 10px; font-size:12px;" onclick="fillSampleIntoMaterial()">입력 칸에 바로 채우기</button>
+                        <button type="button" class="btn-outline" style="padding:5px 10px; font-size:12px;" onclick="copySampleText()">예시 복사</button>
+                      </div>
+                    </div>
+                    <div class="sample-drawer-body">${esc(p.sample)}</div>
+                  </div>
+                ` : ''}
+
+                <div class="tip-box" style="margin-top:16px;">
+                  <i class="fa-solid fa-circle-info" style="margin-top:3px; flex-shrink:0;"></i>
+                  <div><strong>실전 활용 팁:</strong> ${esc(p.note)}</div>
+                </div>
+
+                <div class="ai-links-row">
+                  <span style="font-size:13px; font-weight:700; color:var(--text-secondary);">복사했다면 여기서 붙여넣으세요:</span>
+                  <a class="ai-link-btn" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">ChatGPT ↗</a>
+                  <a class="ai-link-btn" href="https://claude.ai/" target="_blank" rel="noopener noreferrer">Claude ↗</a>
+                  <a class="ai-link-btn" href="https://gemini.google.com/" target="_blank" rel="noopener noreferrer">Gemini ↗</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      window.setForgeTab = function (tab) {
+        state.forgeTab = tab;
+        render();
+      };
+
+      window.updateForgeOutput = function () {
+        const outEl = document.getElementById('forgeResultBox');
+        if (!outEl) return;
+        let prompt = '';
+        if (state.forgeTab === 'refine') {
+          const raw = (document.getElementById('forgeRaw')?.value || '').trim();
+          const use = document.getElementById('forgeUse')?.value || '업무 보고서·문서';
+          const aud = document.getElementById('forgeAud')?.value || '팀장·임원';
+          if (!raw) {
+            outEl.textContent = '위 칸에 지금 AI에게 쓰고 있는 문장을 입력하시면, 전문가용 구조화 지시서가 자동으로 생성됩니다.';
+            return;
+          }
+          prompt = `당신은 실무 프롬프트 설계 전문가입니다.\n아래 내가 쓰던 문장을 훨씬 정확하고 실무에 바로 쓸 수 있는 AI 업무 지시서로 고쳐 만들어 주세요.\n\n[지금 내가 쓰던 문장]\n${raw}\n\n[결과물 용도] ${use}\n[읽는 사람] ${aud}\n\n[요청 사항]\n1. [역할] · [과제] · [맥락] · [출력 형식] · [작성 규칙] 5단계 구조로 재구성해 주세요.\n2. 매번 바꿔 넣어야 할 정보는 [대괄호] 빈칸으로 표시해 주세요.\n3. 아래 공통 안전 문구 3줄을 끝에 반드시 포함해 주세요.\n\n${SAFETY_LINES.join('\n')}`;
+        } else {
+          const task = (document.getElementById('forgeTask')?.value || '').trim();
+          const aud = document.getElementById('forgeAud2')?.value || '고객·외부 파트너';
+          const fmt = document.getElementById('forgeFmt')?.value || '핵심 요약 + 표 + 실행 체크리스트';
+          if (!task) {
+            outEl.textContent = '위 칸에 반복적으로 시키고 싶은 업무를 한 줄 적으시면, 맞춤형 업무 지시서가 자동으로 생성됩니다.';
+            return;
+          }
+          prompt = `[역할] 당신은 해당 분야 10년 이상 경력의 실무 전문가입니다.\n[과제] 아래 업무를 완성도 높게 수행해 주세요.\n- 수행할 업무: ${task}\n[맥락]\n- 결과물을 읽거나 사용할 사람: ${aud}\n- 원하는 결과 형태: ${fmt}\n[작성 규칙]\n- 핵심 결론을 먼저 제시하고 군더더기를 줄여 작성해 주세요.\n- 추가 정보가 필요하면 작업 전에 먼저 질문해 주세요.\n\n[공통 안전 수칙]\n${SAFETY_LINES.join('\n')}`;
+        }
+        outEl.textContent = prompt;
+      };
+
+      window.copyForgeOutput = function () {
+        const outEl = document.getElementById('forgeResultBox');
+        if (!outEl || !outEl.textContent.trim()) return;
+        copyTextToClipboard(outEl.textContent.trim()).then(() => showToast('만들어진 지시서를 복사했습니다.'));
+      };
+
+      function renderForge() {
+        return `
+          <div class="detail-shell">
+            <div class="view-bar">
+              <div class="breadcrumb-row">
+                <button type="button" class="btn-back" onclick="navigateTo('#home')"><i class="fa-solid fa-arrow-left"></i> 처음으로</button>
+                <span class="breadcrumb-text">홈 › 지시서 만들기</span>
+              </div>
+              <button type="button" class="btn-outline" onclick="navigateTo('#a')">173장 목록 보기 →</button>
+            </div>
+
+            <div class="detail-card">
+              <div class="detail-header">
+                <div class="detail-badges"><span class="pack-badge">PROMPT FORGE · 무료</span></div>
+                <h1 class="detail-title">내 문장을 AI 업무 지시서로 바꾸기</h1>
+                <p class="detail-desc">173장 목록에 딱 맞는 항목이 없을 때, 평소 AI에게 대충 적던 한 줄을 입력하면 구조화된 고품질 지시서로 변환해 드립니다.</p>
+              </div>
+              <div class="detail-body-section">
+                <div class="tabs-row">
+                  <button type="button" class="tab-pill ${state.forgeTab === 'refine' ? 'active' : ''}" onclick="setForgeTab('refine')">내 문장 다듬기</button>
+                  <button type="button" class="tab-pill ${state.forgeTab === 'fresh' ? 'active' : ''}" onclick="setForgeTab('fresh')">처음부터 만들기</button>
+                </div>
+
+                ${state.forgeTab === 'refine' ? `
+                  <div class="fill-grid">
+                    <div class="field-group full">
+                      <label class="field-label" for="forgeRaw">지금 AI에게 쓰고 계신 문장 (짧아도 괜찮습니다)</label>
+                      <textarea id="forgeRaw" class="field-textarea" placeholder="예) 이번 달 매출 보고서 좀 깔끔하게 정리해줘" oninput="updateForgeOutput()"></textarea>
+                    </div>
+                    <div class="field-group">
+                      <label class="field-label" for="forgeUse">어디에 쓰는 결과물인가요?</label>
+                      <select id="forgeUse" class="field-input" onchange="updateForgeOutput()">
+                        <option>업무 보고서·기획서</option>
+                        <option>이메일·안내문·공지</option>
+                        <option>SNS·블로그·마케팅 홍보글</option>
+                        <option>데이터·엑셀 정리 및 분석</option>
+                        <option>강의안·교육·발표자료</option>
+                      </select>
+                    </div>
+                    <div class="field-group">
+                      <label class="field-label" for="forgeAud">누가 읽나요?</label>
+                      <select id="forgeAud" class="field-input" onchange="updateForgeOutput()">
+                        <option>팀장·임원·대표</option>
+                        <option>내부 팀원·실무자</option>
+                        <option>고객·소비자·학부모</option>
+                        <option>공공기관·심사위원</option>
+                        <option>비전공자·초보자</option>
+                      </select>
+                    </div>
+                  </div>
+                ` : `
+                  <div class="fill-grid">
+                    <div class="field-group full">
+                      <label class="field-label" for="forgeTask">반복적으로 시키고 싶은 업무 한 줄</label>
+                      <input id="forgeTask" class="field-input" type="text" placeholder="예) 매주 월요일 거래처 발주 내역을 요약해 알림 문자 작성" oninput="updateForgeOutput()" />
+                    </div>
+                    <div class="field-group">
+                      <label class="field-label" for="forgeAud2">누가 읽거나 쓰나요?</label>
+                      <select id="forgeAud2" class="field-input" onchange="updateForgeOutput()">
+                        <option>고객·외부 파트너</option>
+                        <option>팀장·경영진</option>
+                        <option>사내 동료</option>
+                        <option>수강생·학생</option>
+                      </select>
+                    </div>
+                    <div class="field-group">
+                      <label class="field-label" for="forgeFmt">원하는 결과 형태</label>
+                      <select id="forgeFmt" class="field-input" onchange="updateForgeOutput()">
+                        <option>핵심 요약 + 표 + 실행 체크리스트</option>
+                        <option>바로 발송할 이메일·문자 초안</option>
+                        <option>단계별 매뉴얼·가이드</option>
+                        <option>비교 분석표 + 추천안</option>
+                      </select>
+                    </div>
+                  </div>
+                `}
+
+                <div style="margin-top:22px;">
+                  <div class="sub-heading-row">
+                    <h2 class="sub-heading"><i class="fa-solid fa-wand-magic-sparkles" style="color:var(--naia-blue);"></i> 만들어진 지시서</h2>
+                    <button type="button" class="btn-link-pack" onclick="copyForgeOutput()"><i class="fa-regular fa-copy"></i> 지시서 복사</button>
+                  </div>
+                  <div id="forgeResultBox" class="prompt-preview-box">위 칸에 내용을 입력하시면 여기에 구조화된 지시서가 바로 생성됩니다.</div>
+                  <div class="ai-links-row">
+                    <span style="font-size:13px; font-weight:700; color:var(--text-secondary);">붙여넣을 곳:</span>
+                    <a class="ai-link-btn" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">ChatGPT ↗</a>
+                    <a class="ai-link-btn" href="https://claude.ai/" target="_blank" rel="noopener noreferrer">Claude ↗</a>
+                    <a class="ai-link-btn" href="https://gemini.google.com/" target="_blank" rel="noopener noreferrer">Gemini ↗</a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderGuide() {
+        return `
+          <div class="detail-shell">
+            <div class="view-bar">
+              <div class="breadcrumb-row">
+                <button type="button" class="btn-back" onclick="navigateTo('#home')"><i class="fa-solid fa-arrow-left"></i> 처음으로</button>
+                <span class="breadcrumb-text">홈 › 활용법·안전 수칙</span>
+              </div>
+              <button type="button" class="btn-link-pack" onclick="navigateTo('#a')">173장 지시서 보러 가기 →</button>
+            </div>
+
+            <div class="detail-card">
+              <div class="detail-header">
+                <div class="detail-badges"><span class="pack-badge">AI 업무 지시서 활용 가이드</span></div>
+                <h1 class="detail-title">안전하고 정확하게 AI 업무 지시서 쓰는 법</h1>
+                <p class="detail-desc">지시서로 바뀌는 것은 업무 속도이고, 끝까지 지켜야 할 것은 사람의 판단력과 정보보안입니다.</p>
+              </div>
+              <div class="detail-body-section">
+                <div class="guide-grid">
+                  <div class="guide-card">
+                    <h3><i class="fa-solid fa-wrench" style="color:var(--naia-blue);"></i> 결과가 잘 안 나올 때 고쳐 말하는 법</h3>
+                    <ul>
+                      <li><strong>한 번에 하나만 수정하세요:</strong> 여러 조건을 동시에 바꾸면 무엇이 효과 있었는지 알기 어렵습니다.</li>
+                      <li><strong>분량과 형식을 숫자로 지정하세요:</strong> "A4 한 장", "표 1개와 3줄 요약"처럼 적으면 품질이 달라집니다.</li>
+                      <li><strong>읽을 사람을 알려주세요:</strong> 임원 보고용인지, 고객 안내용인지에 따라 말투와 구성이 확 바뀝니다.</li>
+                      <li><strong>의심스러운 숫자는 근거를 되물으세요:</strong> "이 수치의 출처를 알려줘"라고 물으면 지어낸 내용이 드러납니다.</li>
+                    </ul>
+                  </div>
+
+                  <div class="guide-card" style="border-color:#FECACA; background:#FFFDFD;">
+                    <h3 style="color:#991B1B;"><i class="fa-solid fa-triangle-exclamation" style="color:#DC2626;"></i> 절대 넣지 말아야 할 민감 정보</h3>
+                    <ul>
+                      <li>주민등록번호, 여권번호, 계좌번호, 카드번호, 비밀번호</li>
+                      <li>고객 실명 명단, 휴대전화 번호, 주소, 인사평가·급여 기록</li>
+                      <li>외부 미공개 계약서 원문, 거래처 단가표, 핵심 기술 도면</li>
+                      <li>자료 입력 전 이름·회사명은 <strong>'A사', '김OO'</strong>처럼 가명으로 바꿔서 넣으세요.</li>
+                    </ul>
+                  </div>
+                </div>
+
+                <div class="safety-box" style="margin-top:20px; padding:20px;">
+                  <div class="sub-heading-row" style="margin-bottom:10px;">
+                    <h3 style="margin:0; font-size:16px; color:#0F766E;"><i class="fa-solid fa-shield-halved"></i> 어떤 지시서에든 붙이는 공통 안전 문구 3줄</h3>
+                    <button type="button" class="btn-link-pack" style="background:#0F766E;" onclick="copySafetyOnly()"><i class="fa-regular fa-copy"></i> 안전 문구 복사</button>
+                  </div>
+                  <p style="margin:0 0 10px; font-size:13.5px; color:#134E4A;">
+                    AI가 가장 위험할 때는 모르면서 아는 것처럼 그럴듯하게 지어낼 때입니다. 이 사이트의 모든 지시서는 복사할 때 아래 세 문장이 자동으로 함께 붙습니다.
+                  </p>
+                  <div style="background:#fff; border:1px solid #99F6E4; border-radius:10px; padding:14px 16px; font-weight:700; color:#0F172A; line-height:1.75;">
+                    ${SAFETY_LINES.map(l => `<div>${esc(l)}</div>`).join('')}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      function updateActiveNav() {
+        document.querySelectorAll('.header-nav .nav-btn').forEach(btn => {
+          const r = btn.getAttribute('data-route');
+          const active =
+            (r === 'home' && state.view === 'home') ||
+            (r === 'all' && state.view === 'list' && !state.savedOnly) ||
+            (r === 'forge' && state.view === 'forge') ||
+            (r === 'guide' && state.view === 'guide');
+          btn.classList.toggle('active', active);
+        });
+      }
+
+      function render() {
+        updateActiveNav();
+        if (state.view === 'detail') {
+          appRoot.innerHTML = renderDetail();
+          stickyCopyBar.classList.add('visible');
+        } else {
+          stickyCopyBar.classList.remove('visible');
+          if (state.view === 'home') appRoot.innerHTML = renderHome();
+          else if (state.view === 'list') appRoot.innerHTML = renderList();
+          else if (state.view === 'forge') appRoot.innerHTML = renderForge();
+          else if (state.view === 'guide') appRoot.innerHTML = renderGuide();
+        }
+      }
+
+      function parseHashAndRender() {
+        const raw = window.location.hash || '#home';
+        state.showSample = false;
+
+        if (raw === '#' || raw === '' || raw === '#home') {
+          state.view = 'home';
+        } else if (raw === '#a' || raw === '#all') {
+          state.view = 'list';
+          state.packFilter = 'all';
+          state.sitFilter = 'all';
+          state.query = '';
+          state.netOnly = false;
+          state.savedOnly = false;
+        } else if (raw === '#saved') {
+          state.view = 'list';
+          state.packFilter = 'all';
+          state.sitFilter = 'all';
+          state.query = '';
+          state.netOnly = false;
+          state.savedOnly = true;
+        } else if (raw.startsWith('#p/')) {
+          state.view = 'list';
+          state.packFilter = decodeURIComponent(raw.slice(3));
+          state.sitFilter = 'all';
+          state.query = '';
+          state.netOnly = false;
+          state.savedOnly = false;
+        } else if (raw.startsWith('#s/')) {
+          state.view = 'list';
+          state.packFilter = 'all';
+          state.sitFilter = decodeURIComponent(raw.slice(3));
+          state.query = '';
+          state.netOnly = false;
+          state.savedOnly = false;
+        } else if (raw.startsWith('#q/')) {
+          state.view = 'list';
+          state.packFilter = 'all';
+          state.sitFilter = 'all';
+          state.query = decodeURIComponent(raw.slice(3));
+          state.netOnly = false;
+          state.savedOnly = false;
+        } else if (raw.startsWith('#d/')) {
+          const id = decodeURIComponent(raw.slice(3));
+          if (state.currentPromptId !== id) {
+            state.currentPromptId = id;
+            state.detailValues = {};
+            state.detailMaterial = '';
+            state.includeSafety = true;
+          }
+          state.view = 'detail';
+        } else if (raw === '#forge') {
+          state.view = 'forge';
+        } else if (raw === '#guide' || raw === '#how') {
+          state.view = 'guide';
+        } else {
+          state.view = 'home';
+        }
+
+        render();
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      }
+
+      persistSaved();
+      window.addEventListener('hashchange', parseHashAndRender);
+      parseHashAndRender();
+    })();
+  </script>
+</body>
+</html>
