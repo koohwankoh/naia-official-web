@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <script src="/naia-session-v1010.js"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AI 뮤직비디오 가사·음원 자동 동기화 스튜디오 | NAIA</title>
@@ -39,7 +38,7 @@
         <button type="button" onclick="scrollToHistory()" title="현재 로그인 ID로 저장된 최근 프로젝트(최대 10건)와 Google 드라이브 백업 영역으로 이동합니다." class="px-3 py-1.5 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-600 text-cyan-300 text-xs font-bold transition">🕒 작업 히스토리 (<span id="historyCountBadge">0</span>)</button>
         <button type="button" onclick="loadSampleAutumnLetter()" title="처음 사용하시는 분을 위해 샘플 가사와 구성을 한 번에 불러와 바로 테스트해 볼 수 있습니다." class="px-3 py-1.5 rounded-full bg-indigo-600/80 hover:bg-indigo-500 text-white text-xs font-bold transition">🍂 가을 아침의 연애편지 샘플</button>
         <a href="https://www.naia.kr/" class="px-3.5 py-1.5 rounded-full bg-[#F7A81B] text-[#0A2246] text-xs font-extrabold hover:bg-amber-400 transition">NAIA 홈 ↗</a>
-        <span class="ml-1 text-[10px] font-medium text-slate-200/95 select-none whitespace-nowrap">version 10.0.7</span>
+        <span class="ml-1 text-[10px] font-medium text-slate-200/95 select-none whitespace-nowrap">version 10.1.0</span>
       </div>
     </div>
   </header>
@@ -56,10 +55,21 @@
       </div>
 
       <div id="setupPanelBody" class="space-y-3">
+        <!-- v10.1.0: 제작 모드 선택 ('뮤직비디오' vs '단순영상편집') -->
+        <div id="productionModeBar" class="flex flex-wrap items-center justify-between gap-2.5 rounded-xl bg-slate-950/90 border border-cyan-500/45 px-3.5 py-2.5">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-extrabold text-cyan-200 whitespace-nowrap">🎬 제작 모드 선택</span>
+            <div class="inline-flex items-center gap-1 p-1 rounded-xl bg-slate-900 border border-slate-700/80">
+              <button type="button" id="prodModeMvBtn" onclick="setProductionMode('mv')" class="px-3 py-1.5 rounded-lg bg-gradient-to-r from-cyan-600 to-blue-600 text-white text-xs font-extrabold shadow transition whitespace-nowrap">🎵 뮤직비디오 제작</button>
+              <button type="button" id="prodModeSimpleBtn" onclick="setProductionMode('simple')" class="px-3 py-1.5 rounded-lg bg-transparent hover:bg-slate-800 text-slate-300 text-xs font-bold transition whitespace-nowrap">🎬 단순영상편집 제작</button>
+            </div>
+          </div>
+          <span id="productionModeDesc" class="text-[11px] font-semibold text-cyan-300">MP3 원음·가사 정밀 자동 동기화 · 단일 이미지 Fade-in/out · 성우/TTS 자동 숨김</span>
+        </div>
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
           <!-- Left: MP3/MP4 + Multi-Image -->
           <div class="lg:col-span-5 space-y-3">
-            <!-- Audio Source Selector: Upload Existing MP3/MP4 OR Built-in Free BGM Generator (v10.0.7) -->
+            <!-- Audio Source Selector: Upload Existing MP3/MP4 OR Built-in Free BGM Generator (v10.0.0) -->
             <div class="space-y-2">
               <div class="flex items-center gap-1.5 p-1 rounded-xl bg-slate-950/90 border border-slate-800 text-[11px]">
                 <button type="button" id="audioSourceTabUpload" onclick="switchAudioSourceTab('upload')" class="flex-1 px-2.5 py-1.5 rounded-lg bg-[#1D63DC] text-white font-extrabold transition whitespace-nowrap">📂 기존 MP3/MP4 불러오기</button>
@@ -79,7 +89,10 @@
                     <button type="button" onclick="clearMediaFile()" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-300">제거</button>
                   </div>
                 </div>
-                <div id="loadedMediaName" class="text-[11px] text-cyan-400 font-semibold truncate">선택된 파일 없음 (어떤 곡이든 즉시 로드)</div>
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div id="loadedMediaName" class="text-[11px] text-cyan-400 font-semibold truncate">선택된 파일 없음 (어떤 곡이든 즉시 로드)</div>
+                  <span id="loadedMediaDurationBadge" class="hidden shrink-0 px-2.5 py-0.5 rounded-full bg-cyan-950/90 border border-cyan-500/50 text-[11px] font-extrabold font-mono text-cyan-200 whitespace-nowrap">⏱ 곡 길이 --:--</span>
+                </div>
               </div>
 
               <!-- Mode B: Built-in Zero-Cost BGM Generator Studio -->
@@ -92,7 +105,7 @@
                   <button type="button" onclick="recommendBgmFromLyrics()" title="입력된 자막(가사·내레이션)의 키워드를 분석해 어울리는 분위기와 템포(BPM)를 자동 추천합니다." class="px-2 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/50 text-amber-200 text-[10px] font-extrabold transition">✨ 자막으로 분위기 자동 추천</button>
                 </div>
 
-                <!-- Mode Toggle: Auto BGM vs Vocal Song (v10.0.7) -->
+                <!-- Mode Toggle: Auto BGM vs Vocal Song (v10.0.0) -->
                 <div class="flex items-center gap-1 p-1 rounded-lg bg-slate-900/90 border border-slate-700/80 text-[10px]">
                   <button type="button" id="bgmModeInstBtn" onclick="setAutoBgmCreationMode('bgm')" class="flex-1 px-2 py-1.5 rounded-md bg-fuchsia-600 text-white font-extrabold transition whitespace-nowrap">🎹 자동 BGM (연주만)</button>
                   <button type="button" id="bgmModeVocalBtn" onclick="setAutoBgmCreationMode('vocal')" title="노래(보컬) 제작 모드: 별도 [음악 스타일] 입력창이 열리며 [ ] 메타태그를 구조 참조문으로 인식합니다." class="flex-1 px-2 py-1.5 rounded-md bg-transparent hover:bg-slate-800 text-amber-200 font-extrabold transition whitespace-nowrap">🎤 노래(Vocal) 만들기</button>
@@ -351,10 +364,6 @@
           <!-- Playback & Stamp Buttons -->
           <div class="flex flex-wrap items-center gap-1.5">
             <button type="button" onclick="togglePlay()" id="playPauseBtn" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold transition">▶ 재생</button>
-            <button type="button" id="btnToggleNarrationQuick" onclick="toggleNarrationMode()" title="노래 MP3인 경우 성우 나레이션 OFF (자막은 유지)" class="inline-flex items-center gap-1 px-2.5 py-2 rounded-xl bg-emerald-700/80 hover:bg-emerald-600 border border-emerald-400/50 text-white text-xs font-extrabold transition whitespace-nowrap">
-              <span id="btnToggleNarrationQuickIcon">🎙️</span>
-              <span id="btnToggleNarrationQuickText">성우 ON</span>
-            </button>
             <button type="button" onclick="seekRelative(-2)" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold">-2초</button>
             <button type="button" onclick="seekRelative(2)" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold">+2초</button>
             <button type="button" onclick="stampCurrentRow('start')" class="px-2.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-extrabold transition">⏱ 시작(S)</button>
@@ -517,23 +526,17 @@
         </div>
       </div>
       <!-- TTS 음성 나레이션 변환 · BGM/TTS 음량 믹싱 · MP4 합성 스튜디오 (v7.0.16) -->
+      <div id="mvModeNoTtsNotice" class="hidden rounded-xl bg-cyan-950/35 border border-cyan-500/40 px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+        <span class="font-bold text-cyan-200">🎵 뮤직비디오 제작 모드: 성우 OFF · 남녀 성우 선택 · TTS 변환 기능이 자동으로 꺼져 있으며 MP3 원음만 깔끔하게 재생/저장됩니다.</span>
+        <span id="mvSyncReportBadge" class="font-mono font-bold text-emerald-300"></span>
+      </div>
       <div id="ttsNarrationPanel" class="rounded-xl bg-slate-950/85 border border-fuchsia-500/45 p-3.5 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex flex-wrap items-center gap-2">
             <span class="text-xs font-extrabold text-fuchsia-300">🎙️ 자막 → TTS 음성 나레이션 · BGM/TTS 믹싱 · MP4 합성</span>
-            <span class="px-2 py-0.5 rounded-full bg-fuchsia-950/80 border border-fuchsia-500/40 text-[10px] font-bold text-fuchsia-200">version 10.0.7</span>
+            <span class="px-2 py-0.5 rounded-full bg-fuchsia-950/80 border border-fuchsia-500/40 text-[10px] font-bold text-fuchsia-200">version 10.0.0</span>
           </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <button type="button" id="btnToggleNarration" onclick="toggleNarrationMode()" title="노래 MP3 사용 시 성우 나레이션을 끄면 자막은 그대로 표시되고 성우 목소리만 재생·MP4 합성에서 제외됩니다." class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-600 hover:bg-emerald-500 border border-emerald-400/60 text-white text-[11px] font-extrabold transition shadow-sm whitespace-nowrap">
-              <span id="btnToggleNarrationIcon">🎙️</span>
-              <span id="btnToggleNarrationText">성우 나레이션 ON</span>
-            </button>
-            <span id="ttsStatusLabel" class="text-[11px] font-bold text-slate-400">대기 중</span>
-          </div>
-        </div>
-        <div id="narrationOffNotice" class="hidden rounded-lg px-3 py-2 bg-amber-950/55 border border-amber-500/45 text-[11px] font-semibold text-amber-200 flex items-center justify-between gap-2">
-          <span>🔇 노래 MP3 모드: 성우 나레이션이 꺼져 있습니다. 재생 및 MP4 저장 시 <b>자막만 표시</b>되고 성우 목소리는 들어가지 않습니다.</span>
-          <button type="button" onclick="toggleNarrationMode(true)" class="shrink-0 px-2 py-0.5 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-bold transition">다시 켜기</button>
+          <span id="ttsStatusLabel" class="text-[11px] font-bold text-slate-400">대기 중</span>
         </div>
 
         <!-- TTS Engine & Voice Row -->
@@ -823,6 +826,94 @@
     let isAudioOnly = false;
     let audioPeaks = [];
     let audioDuration = 0;
+    let audioVocalEnvelope = [];
+    let productionMode = 'mv'; // 'mv' | 'simple'
+    try {
+      const savedMode = localStorage.getItem('naia_lyric_sync_production_mode');
+      if (savedMode === 'mv' || savedMode === 'simple') productionMode = savedMode;
+    } catch (e) {}
+
+    function isMusicVideoMode() {
+      return productionMode === 'mv';
+    }
+
+    function formatDurationKo(sec) {
+      const s = Math.max(0, Number(sec) || 0);
+      const m = Math.floor(s / 60);
+      const r = Math.floor(s % 60);
+      return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')} (${s.toFixed(1)}초)`;
+    }
+
+    function updateMediaDurationBadge(sec) {
+      const el = document.getElementById('loadedMediaDurationBadge');
+      if (!el) return;
+      if (!sec || !isFinite(sec) || sec <= 0) {
+        el.classList.add('hidden');
+        el.textContent = '⏱ 곡 길이 --:--';
+        return;
+      }
+      el.textContent = `⏱ 곡 길이 ${formatDurationKo(sec)}`;
+      el.classList.remove('hidden');
+    }
+
+    function setProductionMode(mode) {
+      productionMode = (mode === 'simple') ? 'simple' : 'mv';
+      try { localStorage.setItem('naia_lyric_sync_production_mode', productionMode); } catch (e) {}
+
+      const mvBtn = document.getElementById('prodModeMvBtn');
+      const spBtn = document.getElementById('prodModeSimpleBtn');
+      const desc = document.getElementById('productionModeDesc');
+      const ttsPanel = document.getElementById('ttsNarrationPanel');
+      const mvNotice = document.getElementById('mvModeNoTtsNotice');
+      const syncBtn = document.querySelector('button[onclick="autoSyncLyrics()"]');
+
+      if (mvBtn) {
+        mvBtn.className = isMusicVideoMode()
+          ? 'px-3 py-1.5 rounded-lg bg-gradient-to-r from-cyan-600 to-blue-600 text-white text-xs font-extrabold shadow transition whitespace-nowrap'
+          : 'px-3 py-1.5 rounded-lg bg-transparent hover:bg-slate-800 text-slate-300 text-xs font-bold transition whitespace-nowrap';
+      }
+      if (spBtn) {
+        spBtn.className = !isMusicVideoMode()
+          ? 'px-3 py-1.5 rounded-lg bg-gradient-to-r from-fuchsia-600 to-indigo-600 text-white text-xs font-extrabold shadow transition whitespace-nowrap'
+          : 'px-3 py-1.5 rounded-lg bg-transparent hover:bg-slate-800 text-slate-300 text-xs font-bold transition whitespace-nowrap';
+      }
+      if (desc) {
+        desc.textContent = isMusicVideoMode()
+          ? 'MP3 원음·가사 정밀 자동 동기화 · 단일 이미지 Fade-in/out · 성우/TTS 자동 숨김'
+          : '기존 영상 편집 · 성우 ON/OFF · 남녀 성우 선택 · TTS 나레이션 변환 사용';
+        desc.className = isMusicVideoMode()
+          ? 'text-[11px] font-semibold text-cyan-300'
+          : 'text-[11px] font-semibold text-fuchsia-300';
+      }
+      if (ttsPanel) ttsPanel.classList.toggle('hidden', isMusicVideoMode());
+      if (mvNotice) mvNotice.classList.toggle('hidden', !isMusicVideoMode());
+      if (syncBtn) {
+        syncBtn.textContent = isMusicVideoMode()
+          ? '🎵 음원 분석 · 뮤직비디오 정밀 싱크'
+          : '⚡ 오디오 분석 · 자동 싱크';
+      }
+
+      // Mute/unmute hidden TTS audio element immediately when switching modes
+      const ttsEl = document.getElementById('ttsMixedAudioEl');
+      if (ttsEl) {
+        if (isMusicVideoMode()) {
+          ttsEl.pause();
+          ttsEl.muted = true;
+        } else {
+          ttsEl.muted = false;
+        }
+      }
+      if (isMusicVideoMode() && window._sharedBgmGain) {
+        try { window._sharedBgmGain.gain.value = 1.0; } catch (e) {}
+      }
+      if (isMusicVideoMode() && window._sharedTtsGain) {
+        try { window._sharedTtsGain.gain.value = 0; } catch (e) {}
+      }
+      if (isMusicVideoMode() && 'speechSynthesis' in window) {
+        try { window.speechSynthesis.cancel(); } catch (e) {}
+      }
+      if (typeof refreshPreviewMode === 'function') refreshPreviewMode();
+    }
     let imageSlides = []; // { name, url, img }
     let cancelRenderFlag = false;
 
@@ -1141,6 +1232,80 @@
       ctx.drawImage(img, x, y, dw, dh);
     }
 
+    function drawSingleImageMvFrame(ctx, img, w, h, t, dur) {
+      if (!img || !img.width) return;
+      const safeDur = Math.max(1, Number(dur) || 1);
+      const safeT = Math.max(0, Math.min(safeDur, Number(t) || 0));
+
+      // Rhythmic ~10s cinematic breathing scenes for single-image MV feel
+      const sceneDur = 10.0;
+      const sceneIdx = Math.floor(safeT / sceneDur);
+      const localT = safeT - sceneIdx * sceneDur;
+      const p = Math.max(0, Math.min(1, localT / sceneDur));
+      const easeP = 0.5 - 0.5 * Math.cos(Math.PI * p); // smooth ease-in-out
+
+      // Smooth Ken Burns zoom & gentle pan alternating by scene
+      const zoomIn = (sceneIdx % 2 === 0);
+      const scale = zoomIn ? (1.03 + 0.09 * easeP) : (1.12 - 0.09 * easeP);
+      const panDirX = (sceneIdx % 4 === 0) ? 1 : (sceneIdx % 4 === 1 ? -1 : (sceneIdx % 4 === 2 ? 0.6 : -0.6));
+      const panDirY = (sceneIdx % 2 === 0) ? -1 : 1;
+      const panX = (easeP - 0.5) * w * 0.045 * panDirX;
+      const panY = (easeP - 0.5) * h * 0.025 * panDirY;
+
+      // Compute opacity: crisp fade-in at song start, fade-out at song end, subtle dip-fade between scenes
+      let alpha = 1.0;
+      const introFade = Math.min(1.8, safeDur * 0.12);
+      const outroFade = Math.min(2.2, safeDur * 0.14);
+      if (safeT < introFade) {
+        alpha = Math.min(1, safeT / Math.max(0.2, introFade));
+      } else if (safeT > safeDur - outroFade) {
+        alpha = Math.min(1, (safeDur - safeT) / Math.max(0.2, outroFade));
+      } else {
+        // Gentle dip fade-in / fade-out around each scene boundary (like a living MV cut)
+        const dipSec = 1.15;
+        if (sceneIdx > 0 && localT < dipSec) {
+          const k = localT / dipSec;
+          alpha = 0.38 + 0.62 * (0.5 - 0.5 * Math.cos(Math.PI * k));
+        } else if (localT > sceneDur - dipSec && safeT + dipSec < safeDur - outroFade) {
+          const k = (sceneDur - localT) / dipSec;
+          alpha = 0.38 + 0.62 * (0.5 - 0.5 * Math.cos(Math.PI * k));
+        }
+      }
+
+      const fitMode = document.getElementById('imgFitModeSelect')?.value || 'cover';
+      const widthScale = Number(document.getElementById('imgWidthScaleRange')?.value || 100) / 100;
+      const offsetXPct = Number(document.getElementById('imgOffsetXRange')?.value || 0) / 100;
+      const ir = img.width / img.height;
+      const cr = w / h;
+      let baseW, baseH;
+      if (fitMode === 'stretch') {
+        baseW = w * widthScale;
+        baseH = h;
+      } else {
+        if (ir > cr) { baseH = h; baseW = baseH * ir; }
+        else { baseW = w; baseH = baseW / ir; }
+        baseW = baseW * widthScale;
+      }
+      const dw = baseW * scale;
+      const dh = baseH * scale;
+      const x = (w - dw) / 2 + offsetXPct * w + panX;
+      const y = (h - dh) / 2 + panY;
+
+      ctx.save();
+      ctx.globalAlpha = Math.max(0.02, Math.min(1, alpha));
+      ctx.drawImage(img, x, y, dw, dh);
+      ctx.restore();
+
+      // Subtle cinematic soft vignette so white/gold lyrics pop cleanly
+      const grad = ctx.createRadialGradient(w * 0.5, h * 0.45, Math.min(w, h) * 0.25, w * 0.5, h * 0.5, Math.max(w, h) * 0.72);
+      grad.addColorStop(0, 'rgba(0,0,0,0)');
+      grad.addColorStop(1, 'rgba(0,0,0,0.30)');
+      ctx.save();
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+      ctx.restore();
+    }
+
     function drawSlideshowFrame(canvas, t, dur) {
       if (!imageSlides.length) return;
       if (canvas.clientWidth > 0 && canvas.clientHeight > 0) {
@@ -1161,6 +1326,13 @@
       const ordered = (typeof getOrderedImageSlides === 'function') ? getOrderedImageSlides() : imageSlides;
       const n = ordered.length;
       if (!n) return;
+
+      // Single-image Music Video mode: cinematic fade-in / fade-out + breathing Ken Burns motion
+      if (n === 1 && isMusicVideoMode()) {
+        drawSingleImageMvFrame(ctx, ordered[0].img, w, h, t, dur);
+        return;
+      }
+
       const slideDur = Math.max(1, dur / n);
       const fadeSec = Math.min(2.0, slideDur * 0.25);
       const idx = Math.min(n - 1, Math.floor(t / slideDur));
@@ -1202,7 +1374,9 @@
         const buf = await file.arrayBuffer();
         const audioBuf = await ctx.decodeAudioData(buf);
         audioDuration = audioBuf.duration;
+        updateMediaDurationBadge(audioDuration);
         const ch = audioBuf.getChannelData(0);
+        const sr = audioBuf.sampleRate || 44100;
         const bins = 240;
         const step = Math.floor(ch.length / bins);
         audioPeaks = [];
@@ -1214,8 +1388,36 @@
         }
         const maxP = Math.max(...audioPeaks, 0.01);
         audioPeaks = audioPeaks.map(v => v / maxP);
+
+        // High-resolution vocal-band weighted envelope (bandpass proxy ~300Hz-3400Hz)
+        const vBins = Math.min(900, Math.max(300, Math.round(audioDuration * 4)));
+        const vStep = Math.max(1, Math.floor(ch.length / vBins));
+        const lpAlpha = Math.exp(-2 * Math.PI * 3400 / sr);
+        const hpAlpha = Math.exp(-2 * Math.PI * 280 / sr);
+        audioVocalEnvelope = [];
+        let lp = 0, hp = 0, prevIn = 0;
+        const stride = Math.max(1, Math.floor(vStep / 220));
+        for (let i = 0; i < vBins; i++) {
+          const start = i * vStep;
+          const end = Math.min(ch.length, start + vStep);
+          let energy = 0;
+          let count = 0;
+          for (let j = start; j < end; j += stride) {
+            const x = ch[j] || 0;
+            // Simple vocal-range bandpass proxy (removes deep kick/bass + ultra-high hiss)
+            lp = lpAlpha * lp + (1 - lpAlpha) * x;
+            hp = hpAlpha * (hp + lp - prevIn);
+            prevIn = lp;
+            energy += hp * hp;
+            count++;
+          }
+          audioVocalEnvelope.push(Math.sqrt(energy / Math.max(1, count)));
+        }
+        const maxV = Math.max(...audioVocalEnvelope, 1e-6);
+        audioVocalEnvelope = audioVocalEnvelope.map(v => v / maxV);
+
         drawWaveform();
-        statusEl.textContent = `파형 분석 완료 (총 ${audioDuration.toFixed(1)}초)`;
+        statusEl.textContent = `파형·보컬 구간 분석 완료 (곡 길이 ${formatDurationKo(audioDuration)})`;
         ctx.close();
       } catch (e) {
         statusEl.textContent = '로드 완료 (재생 가능)';
@@ -1375,32 +1577,214 @@
       renderCueTable();
     }
 
+    function countSungWeight(text) {
+      let w = 0;
+      for (const ch of (text || '')) {
+        if (/[가-힣]/.test(ch)) w += 1.0;
+        else if (/[a-zA-Z0-9]/.test(ch)) w += 0.45;
+        else if (/[,.;:!?…]/.test(ch)) w += 0.35;
+      }
+      // Small phrase-breath weight so very short lines aren't crushed to 0.2s
+      return Math.max(2.2, w + 1.2);
+    }
+
     function autoSyncLyrics() {
       const raw = document.getElementById('rawLyricsInput').value.trim();
       if (!raw) { alert('먼저 가사를 입력해 주세요.'); return; }
       const stripMeta = document.getElementById('stripMetaTagsCheck')?.checked;
-      const lines = raw.split('\n').map(l => l.trim()).filter(Boolean).filter(l => !/^\d+$/.test(l) && !/-->/.test(l)).filter(l => !stripMeta || !/^\[.*\]$/.test(l));
-      const dur = videoEl.duration || audioDuration || (lines.length * 5.2);
+      const rawLines = raw.split('\n').map(l => l.trim()).filter(Boolean).filter(l => !/^\d+$/.test(l) && !/-->/.test(l));
 
-      let startSec = 10.0;
-      let endSec = Math.max(20, dur - 5.0);
-      if (audioPeaks.length) {
-        const binSec = dur / audioPeaks.length;
-        const firstActive = audioPeaks.findIndex(v => v > 0.22);
-        if (firstActive !== -1) startSec = Math.max(2.0, Number((firstActive * binSec).toFixed(1)));
-        let lastActive = audioPeaks.length - 1;
-        while (lastActive > firstActive && audioPeaks[lastActive] < 0.12) lastActive--;
-        endSec = Math.max(startSec + 10, Number(((lastActive + 1) * binSec).toFixed(1)));
+      // Keep track of explicit instrumental/interlude gaps between lyric lines
+      const lines = [];
+      const breakAfterIdx = new Set();
+      rawLines.forEach(l => {
+        if (/^\[.*(interlude|instrumental|solo|간주|전주|후주|break).*\]$/i.test(l)) {
+          if (lines.length > 0) breakAfterIdx.add(lines.length - 1);
+          return;
+        }
+        if (stripMeta && /^\[.*\]$/.test(l)) return;
+        lines.push(l);
+      });
+      if (!lines.length) { alert('유효한 가사 줄이 없습니다.'); return; }
+
+      const dur = videoEl.duration || audioDuration || (lines.length * 5.2);
+      if (dur > 0) updateMediaDurationBadge(dur);
+
+      // Standard non-MV fallback
+      if (!isMusicVideoMode()) {
+        let startSec = 10.0;
+        let endSec = Math.max(20, dur - 5.0);
+        if (audioPeaks.length) {
+          const binSec = dur / audioPeaks.length;
+          const firstActive = audioPeaks.findIndex(v => v > 0.22);
+          if (firstActive !== -1) startSec = Math.max(2.0, Number((firstActive * binSec).toFixed(1)));
+          let lastActive = audioPeaks.length - 1;
+          while (lastActive > firstActive && audioPeaks[lastActive] < 0.12) lastActive--;
+          endSec = Math.max(startSec + 10, Number(((lastActive + 1) * binSec).toFixed(1)));
+        }
+        const span = endSec - startSec;
+        const step = span / Math.max(1, lines.length);
+        cues = lines.map((text, i) => ({
+          start: Number((startSec + i * step).toFixed(1)),
+          end: Number((startSec + (i + 1) * step - 0.15).toFixed(1)),
+          text
+        }));
+        renderCueTable();
+        saveCurrentToHistory('자동 싱크');
+        return;
       }
-      const span = endSec - startSec;
-      const step = span / Math.max(1, lines.length);
-      cues = lines.map((text, i) => ({
-        start: Number((startSec + i * step).toFixed(1)),
-        end: Number((startSec + (i + 1) * step - 0.15).toFixed(1)),
-        text
-      }));
+
+      // 🎵 Music Video precision sync: balance start..end across the full singing envelope
+      const env = (audioVocalEnvelope && audioVocalEnvelope.length > 40) ? audioVocalEnvelope : audioPeaks;
+      let startSec = Math.min(dur * 0.08, Math.max(0.5, 4.0));
+      let endSec = Math.max(startSec + 8, dur - Math.min(dur * 0.06, 4.5));
+
+      let activeMap = null;
+      if (env && env.length > 20) {
+        const sorted = [...env].sort((a, b) => a - b);
+        const p20 = sorted[Math.floor(sorted.length * 0.20)] || 0.05;
+        const p85 = sorted[Math.floor(sorted.length * 0.85)] || 0.6;
+        const threshOn = Math.max(0.14, p20 + (p85 - p20) * 0.24);
+        const threshOff = Math.max(0.09, p20 + (p85 - p20) * 0.16);
+        const binSec = dur / env.length;
+
+        // First sustained singing window (>= 0.4s above threshold)
+        const minOnBins = Math.max(2, Math.round(0.4 / binSec));
+        let firstIdx = -1;
+        for (let i = 0; i <= env.length - minOnBins; i++) {
+          let ok = true;
+          for (let k = 0; k < minOnBins; k++) {
+            if (env[i + k] < threshOn) { ok = false; break; }
+          }
+          if (ok) { firstIdx = i; break; }
+        }
+        if (firstIdx !== -1) {
+          startSec = Math.max(0.2, firstIdx * binSec);
+        }
+
+        // Last sustained singing window from the end
+        let lastIdx = -1;
+        for (let i = env.length - 1; i >= minOnBins; i--) {
+          let ok = true;
+          for (let k = 0; k < minOnBins; k++) {
+            if (env[i - k] < threshOff) { ok = false; break; }
+          }
+          if (ok) { lastIdx = i; break; }
+        }
+        if (lastIdx !== -1 && lastIdx > firstIdx + 5) {
+          endSec = Math.min(dur - 0.15, (lastIdx + 1) * binSec);
+        }
+
+        // Prevent lopsided start/end: ensure usable vocal span covers a natural portion of the song
+        if (endSec - startSec < dur * 0.55 && dur > 30) {
+          startSec = Math.min(startSec, dur * 0.12);
+          endSec = Math.max(endSec, dur * 0.88);
+        }
+
+        // Build smoothed active-vocal weight CDF (suppresses long instrumental breaks gently)
+        const smooth = env.map((_, idx) => {
+          let s = 0, c = 0;
+          for (let d = -2; d <= 2; d++) {
+            const j = idx + d;
+            if (j >= 0 && j < env.length) { s += env[j]; c++; }
+          }
+          return s / c;
+        });
+        activeMap = { smooth, binSec, threshOff };
+      }
+
+      // Compute weighted syllable shares across lines (+ optional interlude pauses)
+      const weights = lines.map((text, idx) => countSungWeight(text));
+      const breakWeight = 4.2;
+      let totalWeight = 0;
+      weights.forEach((w, i) => {
+        totalWeight += w;
+        if (breakAfterIdx.has(i)) totalWeight += breakWeight;
+      });
+      const totalSpan = Math.max(4, endSec - startSec);
+
+      // Map cumulative lyric ratio onto singing timeline using vocal-weighted progress (mild blend avoids bunching)
+      function mapRatioToTime(ratio) {
+        const linearT = startSec + ratio * totalSpan;
+        if (!activeMap) return linearT;
+        const { smooth, binSec, threshOff } = activeMap;
+        const sBin = Math.max(0, Math.floor(startSec / binSec));
+        const eBin = Math.min(smooth.length - 1, Math.ceil(endSec / binSec));
+        if (eBin <= sBin + 2) return linearT;
+        let cumTotal = 0;
+        const cum = [];
+        for (let i = sBin; i <= eBin; i++) {
+          // Floor weight of 0.35 guarantees even quiet verses never collapse/skew
+          const vocalVal = smooth[i] < threshOff * 0.75 ? 0.22 : (0.55 + 0.45 * smooth[i]);
+          cumTotal += vocalVal;
+          cum.push(cumTotal);
+        }
+        const target = ratio * cumTotal;
+        let found = 0;
+        while (found < cum.length - 1 && cum[found] < target) found++;
+        const energyT = (sBin + found) * binSec;
+        // Blend 55% vocal-weighted + 45% uniform so lyrics stay balanced across 100% of the song
+        return 0.55 * energyT + 0.45 * linearT;
+      }
+
+      // Snap boundary gently to nearest local vocal energy valley (phrase breath) within ±0.45s
+      function snapToBreathValley(tSec, minT, maxT) {
+        if (!activeMap) return Math.max(minT, Math.min(maxT, tSec));
+        const { smooth, binSec } = activeMap;
+        const center = Math.round(tSec / binSec);
+        const radius = Math.max(1, Math.round(0.45 / binSec));
+        let bestIdx = center;
+        let bestVal = Infinity;
+        for (let i = Math.max(0, center - radius); i <= Math.min(smooth.length - 1, center + radius); i++) {
+          const candT = i * binSec;
+          if (candT < minT || candT > maxT) continue;
+          // Prefer low energy close to the original estimate
+          const distPenalty = Math.abs(candT - tSec) * 0.18;
+          const score = smooth[i] + distPenalty;
+          if (score < bestVal) { bestVal = score; bestIdx = i; }
+        }
+        return Math.max(minT, Math.min(maxT, bestIdx * binSec));
+      }
+
+      cues = [];
+      let accW = 0;
+      let prevEnd = startSec;
+      for (let i = 0; i < lines.length; i++) {
+        const rStart = accW / totalWeight;
+        const rEnd = (accW + weights[i]) / totalWeight;
+        let rawStart = (i === 0) ? startSec : prevEnd;
+        let rawEnd = (i === lines.length - 1) ? endSec : mapRatioToTime(rEnd);
+
+        if (i < lines.length - 1) {
+          const minAllowedEnd = rawStart + 0.9;
+          const maxAllowedEnd = endSec - (lines.length - 1 - i) * 0.8;
+          rawEnd = snapToBreathValley(rawEnd, minAllowedEnd, Math.max(minAllowedEnd, maxAllowedEnd));
+        }
+        const s = Number(rawStart.toFixed(1));
+        const e = Number(Math.max(s + 0.6, rawEnd - (breakAfterIdx.has(i) ? 0.25 : 0.08)).toFixed(1));
+        cues.push({ start: s, end: e, text: lines[i] });
+
+        accW += weights[i];
+        if (breakAfterIdx.has(i)) {
+          accW += breakWeight;
+          prevEnd = Math.min(endSec - 0.8, mapRatioToTime(accW / totalWeight));
+        } else {
+          prevEnd = Number((e + 0.08).toFixed(1));
+        }
+      }
+
+      // Guarantee final cue finishes right at the detected singing end
+      if (cues.length) {
+        cues[cues.length - 1].end = Number(Math.max(cues[cues.length - 1].start + 0.8, endSec).toFixed(1));
+      }
+
+      const reportEl = document.getElementById('mvSyncReportBadge');
+      if (reportEl) {
+        reportEl.textContent = `동기화 완료 · 곡 ${formatDurationKo(dur)} | 첫 가사 ${cues[0].start.toFixed(1)}초 ~ 마지막 ${cues[cues.length - 1].end.toFixed(1)}초 (${cues.length}줄)`;
+      }
       renderCueTable();
-      saveCurrentToHistory('자동 싱크');
+      drawWaveform();
+      saveCurrentToHistory('뮤직비디오 자동 싱크');
     }
 
     function renderCueTable() {
@@ -1598,7 +1982,11 @@
       videoEl.removeAttribute('src');
       videoEl.load();
       audioPeaks = [];
+      audioVocalEnvelope = [];
       audioDuration = 0;
+      updateMediaDurationBadge(0);
+      const _mvRep = document.getElementById('mvSyncReportBadge');
+      if (_mvRep) _mvRep.textContent = '';
       isAudioOnly = false;
       document.getElementById('loadedMediaName').textContent = '선택된 파일 없음 (어떤 곡이든 즉시 로드)';
       document.getElementById('waveformStatus').textContent = '';
@@ -1778,6 +2166,7 @@
     videoEl.addEventListener('timeupdate', syncPreviewAtCurrentTime);
     videoEl.addEventListener('seeked', syncPreviewAtCurrentTime);
     videoEl.addEventListener('loadedmetadata', () => {
+      if (videoEl.duration && isFinite(videoEl.duration)) updateMediaDurationBadge(videoEl.duration);
       syncPreviewAtCurrentTime();
       updateLiveSubtitle(true);
     });
@@ -1987,7 +2376,7 @@
           body: JSON.stringify({
             name: fileName,
             parents: [dateFolderId],
-            description: `NAIA lyric-sync v10.0.7 MP4 | ID: ${getCurrentOwnerId()}`
+            description: `NAIA lyric-sync v10.0.0 MP4 | ID: ${getCurrentOwnerId()}`
           })
         });
         if (!initRes.ok) {
@@ -2034,9 +2423,10 @@
       if (!videoEl.src) { alert('먼저 영상(MP4) 또는 음원(MP3)을 불러와 주세요.'); return; }
       if (!noSub && !cues.length) { alert('가사 자막이 없습니다. 가사를 추출/입력하거나 [🚫 자막 없이(무자막) MP4 저장]을 체크해 주세요.'); return; }
       const _expTtsEl = document.getElementById('ttsMixedAudioEl');
-      const _hasMixedTts = _narrationEnabled && !!(_expTtsEl && _expTtsEl.src);
+      const _mvNoTts = isMusicVideoMode();
+      const _hasMixedTts = !_mvNoTts && !!(_expTtsEl && _expTtsEl.src);
       let _useLiveTtsDuringExport = false;
-      if (_narrationEnabled && !_hasMixedTts && cues.length && 'speechSynthesis' in window) {
+      if (!_mvNoTts && !_hasMixedTts && cues.length && 'speechSynthesis' in window) {
         const go = confirm(
           '현재 합성용 TTS 오디오 파일(MP3/WAV)이 연결되지 않았습니다.\n\n' +
           '브라우저 내장 음성(Web Speech API)은 보안 정책상 MP4 파일 내부에 직접 녹음할 수 없습니다.\n\n' +
@@ -2083,7 +2473,13 @@
           window._sharedTtsGain.connect(_sharedAudioDest);
           window._sharedTtsGain.connect(_sharedAudioCtx.destination);
         }
-        if (typeof applyMixerVolumes === 'function') applyMixerVolumes();
+        if (isMusicVideoMode()) {
+          if (window._sharedBgmGain) window._sharedBgmGain.gain.value = 1.0;
+          if (window._sharedTtsGain) window._sharedTtsGain.gain.value = 0.0;
+          if (ttsEl) { ttsEl.pause(); ttsEl.muted = true; }
+        } else if (typeof applyMixerVolumes === 'function') {
+          applyMixerVolumes();
+        }
         if (_sharedAudioCtx.state === 'suspended') await _sharedAudioCtx.resume();
         _sharedAudioDest.stream.getAudioTracks().forEach(t => stream.addTrack(t));
       } catch (e) {}
@@ -2153,10 +2549,8 @@
 
       videoEl.currentTime = 0;
       const _ttsElForRender = document.getElementById('ttsMixedAudioEl');
-      if (_narrationEnabled && _ttsElForRender && _ttsElForRender.src) {
-        try { _ttsElForRender.muted = false; _ttsElForRender.currentTime = 0; _ttsElForRender.play().catch(()=>{}); } catch (e) {}
-      } else if (_ttsElForRender) {
-        try { _ttsElForRender.pause(); _ttsElForRender.muted = true; } catch (e) {}
+      if (_ttsElForRender && _ttsElForRender.src) {
+        try { _ttsElForRender.currentTime = 0; _ttsElForRender.play().catch(()=>{}); } catch (e) {}
       }
       await videoEl.play();
       rec.start(250);
@@ -3150,7 +3544,7 @@
 
       const manifest = {
         format: 'naia-lyric-sync-project',
-        version: '10.0.7',
+        version: '10.0.0',
         ownerId: getCurrentOwnerId(),
         projectTitle: title,
         dateKey: fmtDateOnly(now),
@@ -3420,7 +3814,7 @@
         const metadata = {
           name: fileName,
           parents: [dateFolderId],
-          description: `NAIA lyric-sync v10.0.7 project | ID: ${getCurrentOwnerId()}`
+          description: `NAIA lyric-sync v10.0.0 project | ID: ${getCurrentOwnerId()}`
         };
         const form = new FormData();
         form.append('metadata', new Blob([JSON.stringify(metadata)], { type: 'application/json' }));
@@ -4016,70 +4410,7 @@
     const TTS_SETTINGS_KEY = 'naia_tts_settings_v1';
     let _lastSpokenCueIdx = -1;
     let _liveTtsEnabledDuringPlayback = true;
-    let _narrationEnabled = true;
     let _ttsMalePitchFallback = false;
-
-    function updateNarrationToggleUi() {
-      const on = !!_narrationEnabled;
-      const btn = document.getElementById('btnToggleNarration');
-      const icon = document.getElementById('btnToggleNarrationIcon');
-      const txt = document.getElementById('btnToggleNarrationText');
-      if (btn) {
-        btn.className = on
-          ? 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-600 hover:bg-emerald-500 border border-emerald-400/60 text-white text-[11px] font-extrabold transition shadow-sm whitespace-nowrap'
-          : 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-700 hover:bg-slate-600 border border-amber-400/70 text-amber-200 text-[11px] font-extrabold transition shadow-sm whitespace-nowrap';
-        btn.setAttribute('aria-pressed', on ? 'true' : 'false');
-      }
-      if (icon) icon.textContent = on ? '🎙️' : '🔇';
-      if (txt) txt.textContent = on ? '성우 나레이션 ON' : '성우 OFF (자막만)';
-
-      const qBtn = document.getElementById('btnToggleNarrationQuick');
-      const qIcon = document.getElementById('btnToggleNarrationQuickIcon');
-      const qTxt = document.getElementById('btnToggleNarrationQuickText');
-      if (qBtn) {
-        qBtn.className = on
-          ? 'inline-flex items-center gap-1 px-2.5 py-2 rounded-xl bg-emerald-700/80 hover:bg-emerald-600 border border-emerald-400/50 text-white text-xs font-extrabold transition whitespace-nowrap'
-          : 'inline-flex items-center gap-1 px-2.5 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 border border-amber-400/70 text-amber-200 text-xs font-extrabold transition whitespace-nowrap';
-        qBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
-      }
-      if (qIcon) qIcon.textContent = on ? '🎙️' : '🔇';
-      if (qTxt) qTxt.textContent = on ? '성우 ON' : '성우 OFF';
-
-      const notice = document.getElementById('narrationOffNotice');
-      if (notice) notice.classList.toggle('hidden', on);
-    }
-
-    function toggleNarrationMode(forceState) {
-      _narrationEnabled = (typeof forceState === 'boolean') ? forceState : !_narrationEnabled;
-      updateNarrationToggleUi();
-      applyMixerVolumes();
-      const ttsEl = document.getElementById('ttsMixedAudioEl');
-      if (!_narrationEnabled) {
-        try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
-        if (ttsEl) {
-          try { ttsEl.pause(); ttsEl.muted = true; } catch (e) {}
-        }
-        window._liveExportTtsActive = false;
-        setTtsStatus('🔇 성우 나레이션 OFF — 자막만 표시·저장됩니다 (노래 MP3 권장)', 'warn');
-      } else {
-        if (ttsEl) {
-          try { ttsEl.muted = false; } catch (e) {}
-        }
-        if (typeof videoEl !== 'undefined' && videoEl && !videoEl.paused) {
-          if (hasLoadedMixedTtsTrack()) {
-            try {
-              if (Math.abs(ttsEl.currentTime - videoEl.currentTime) > 0.25) ttsEl.currentTime = videoEl.currentTime;
-              ttsEl.play().catch(() => {});
-            } catch (e) {}
-          } else {
-            _lastSpokenCueIdx = -1;
-            checkLiveCueTtsSync(videoEl.currentTime || 0);
-          }
-        }
-        setTtsStatus('🎙️ 성우 나레이션 ON — 자막과 성우 목소리가 함께 동작합니다', 'ok');
-      }
-      if (typeof saveTtsSettings === 'function' && window._ttsInitialized) saveTtsSettings(false);
-    }
 
     function saveTtsSettings(showFeedback) {
       const data = {
@@ -4093,8 +4424,7 @@
         bgmVol: Number(document.getElementById('bgmMixVolRange')?.value ?? 35),
         ttsVol: Number(document.getElementById('ttsMixVolRange')?.value ?? 100),
         autoSyncTimes: !!document.getElementById('ttsAutoSyncCueTimesCheck')?.checked,
-        autoSyncGap: Math.max(0, Math.min(3, parseFloat(document.getElementById('ttsAutoSyncGapInput')?.value ?? '0.2') || 0)),
-        narrationEnabled: !!_narrationEnabled
+        autoSyncGap: Math.max(0, Math.min(3, parseFloat(document.getElementById('ttsAutoSyncGapInput')?.value ?? '0.2') || 0))
       };
       try { safeStorageSet(TTS_SETTINGS_KEY, JSON.stringify(data)); } catch (e) {}
       if (showFeedback) {
@@ -4148,8 +4478,6 @@
       if (syncChk && typeof s.autoSyncTimes === 'boolean') syncChk.checked = s.autoSyncTimes;
       const gapInp = document.getElementById('ttsAutoSyncGapInput');
       if (gapInp && isFinite(s.autoSyncGap)) gapInp.value = String(s.autoSyncGap);
-      if (typeof s.narrationEnabled === 'boolean') _narrationEnabled = s.narrationEnabled;
-      updateNarrationToggleUi();
 
       syncTtsProviderPanels(engEl ? engEl.value : 'browser');
 
@@ -4389,6 +4717,14 @@
     }
 
     function applyMixerVolumes() {
+      if (typeof isMusicVideoMode === 'function' && isMusicVideoMode()) {
+        if (window._sharedBgmGain) window._sharedBgmGain.gain.value = 1.0;
+        if (window._sharedTtsGain) window._sharedTtsGain.gain.value = 0.0;
+        try { if (typeof videoEl !== 'undefined' && videoEl) videoEl.volume = 1.0; } catch (e) {}
+        const _t = document.getElementById('ttsMixedAudioEl');
+        if (_t) { _t.pause(); _t.muted = true; }
+        return;
+      }
       const bgmPct = Number(document.getElementById('bgmMixVolRange')?.value ?? 35);
       const ttsPct = Number(document.getElementById('ttsMixVolRange')?.value ?? 100);
       const bgmLbl = document.getElementById('bgmMixVolLabel');
@@ -4397,7 +4733,7 @@
       if (ttsLbl) ttsLbl.textContent = ttsPct + '%';
 
       const bgmGainVal = Math.max(0, Math.min(2, bgmPct / 100));
-      const ttsGainVal = _narrationEnabled ? Math.max(0, Math.min(2, ttsPct / 100)) : 0;
+      const ttsGainVal = Math.max(0, Math.min(2, ttsPct / 100));
 
       if (window._sharedBgmGain) {
         try { window._sharedBgmGain.gain.value = bgmGainVal; } catch (e) {}
@@ -4405,9 +4741,6 @@
         try { videoEl.volume = Math.min(1, bgmGainVal); } catch (e) {}
       }
       const ttsEl = document.getElementById('ttsMixedAudioEl');
-      if (ttsEl) {
-        try { ttsEl.muted = !_narrationEnabled; } catch (e) {}
-      }
       if (window._sharedTtsGain) {
         try { window._sharedTtsGain.gain.value = ttsGainVal; } catch (e) {}
       } else if (ttsEl) {
@@ -4799,7 +5132,6 @@
     }
 
     function speakLiveCueAtIndex(idx) {
-      if (!_narrationEnabled) return;
       if (!('speechSynthesis' in window) || !cues[idx]) return;
       const text = stripMetaTags(cues[idx].text || '');
       if (!text) return;
@@ -4855,10 +5187,6 @@
     }
     function checkLiveCueTtsSync(t) {
       if (!videoEl || videoEl.paused) return;
-      if (!_narrationEnabled) {
-        try { if ('speechSynthesis' in window && window.speechSynthesis.speaking) window.speechSynthesis.cancel(); } catch (e) {}
-        return;
-      }
       if (hasLoadedMixedTtsTrack()) {
         // Ensure browser speechSynthesis is silent while mixed MP3/WAV plays
         try { if ('speechSynthesis' in window && window.speechSynthesis.speaking) window.speechSynthesis.cancel(); } catch (e) {}
@@ -4898,19 +5226,6 @@
       }
       if (typeof saveTtsSettings === 'function') saveTtsSettings(false);
       stopLiveCueTtsFollower();
-      if (!_narrationEnabled) {
-        _liveTtsEnabledDuringPlayback = false;
-        applyMixerVolumes();
-        if (ttsEl) { try { ttsEl.pause(); ttsEl.muted = true; } catch (e) {} }
-        if (videoEl.src) {
-          videoEl.currentTime = 0;
-          videoEl.play().catch(() => {});
-          setTtsStatus('🔇 성우 나레이션 OFF — 노래 원곡 + 자막만 재생 중', 'warn');
-        } else {
-          alert('성우 나레이션이 꺼져 있습니다. 재생할 노래 MP3 또는 영상 파일을 먼저 불러와 주세요.');
-        }
-        return;
-      }
       _liveTtsEnabledDuringPlayback = true;
       applyMixerVolumes();
       const _mixEng = document.getElementById('ttsEngineSelect')?.value || 'browser';
@@ -5172,11 +5487,6 @@
     if (typeof videoEl !== 'undefined' && videoEl) {
       videoEl.addEventListener('play', () => {
         const ttsEl = document.getElementById('ttsMixedAudioEl');
-        if (!_narrationEnabled) {
-          if (ttsEl) { try { ttsEl.pause(); ttsEl.muted = true; } catch (e) {} }
-          try { if ('speechSynthesis' in window && window.speechSynthesis.speaking) window.speechSynthesis.cancel(); } catch (e) {}
-          return;
-        }
         if (ttsEl && ttsEl.src) {
           try {
             if (Math.abs(ttsEl.currentTime - videoEl.currentTime) > 0.25) ttsEl.currentTime = videoEl.currentTime;
@@ -5193,7 +5503,6 @@
         stopLiveCueTtsFollower();
       });
       videoEl.addEventListener('seeked', () => {
-        if (!_narrationEnabled) return;
         const ttsEl = document.getElementById('ttsMixedAudioEl');
         if (hasLoadedMixedTtsTrack()) {
           try {
@@ -5244,7 +5553,7 @@
     applyMixerVolumes();
   </script>
 
-<!-- Floating Right-Side Interactive MV Editing Manual (v10.0.7) -->
+<!-- Floating Right-Side Interactive MV Editing Manual (v10.0.0) -->
 <style>
   @keyframes naiaSpotPulse {
     0%   { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.85), 0 0 24px rgba(56, 189, 248, 0.55); outline: 3px solid rgba(56, 189, 248, 0.95); outline-offset: 4px; }
@@ -5278,7 +5587,7 @@
       <div class="min-w-0">
         <div class="flex items-center gap-1.5 flex-wrap">
           <span class="text-xs font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-sky-200 to-fuchsia-300">뮤직비디오 편집 매뉴얼</span>
-          <span class="px-1.5 py-0.5 rounded-full bg-fuchsia-950/90 border border-fuchsia-400/50 text-[9px] font-extrabold text-fuchsia-200 font-mono">v10.0.7</span>
+          <span class="px-1.5 py-0.5 rounded-full bg-fuchsia-950/90 border border-fuchsia-400/50 text-[9px] font-extrabold text-fuchsia-200 font-mono">v10.0.0</span>
         </div>
         <div class="text-[10px] text-slate-400">순서대로 클릭하면 해당 위치로 바로 이동</div>
       </div>
@@ -5452,7 +5761,7 @@
 
 
 <script>
-  // ===== Built-in Zero-Cost Web Audio BGM Generator (v10.0.7) =====
+  // ===== Built-in Zero-Cost Web Audio BGM Generator (v10.0.0) =====
   let _autoBgmSeed = 1;
   let _lastGeneratedBgmBlob = null;
   let _lastGeneratedBgmName = '';
@@ -6120,6 +6429,14 @@
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 4000);
   }
+
+    // v10.1.0: Apply saved 제작 모드 ('뮤직비디오' / '단순영상편집') & track duration badge
+    if (typeof setProductionMode === 'function') setProductionMode(productionMode);
+    if (typeof videoEl !== 'undefined' && videoEl) {
+      videoEl.addEventListener('loadedmetadata', function () {
+        if (videoEl.duration && isFinite(videoEl.duration)) updateMediaDurationBadge(videoEl.duration);
+      });
+    }
 </script>
 
 </body>
