@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AI 뮤직비디오 가사·음원 자동 동기화 스튜디오 | NAIA (피클 v11.0.24 테스트)</title>
+  <title>AI 뮤직비디오 가사·음원 자동 동기화 스튜디오 | NAIA (피클 v11.0.25 테스트)</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
@@ -44,6 +44,23 @@
     #naiaManualPanel details > summary { list-style: none; }
     #naiaManualPanel details > summary::-webkit-details-marker { display: none; }
     #naiaManualPanel details[open] > summary .m-chev { transform: rotate(90deg); }
+    /* ===== 피클 v11.0.25: 매뉴얼·설정 패널 접기/펼치기 + 메인 확대 + 가사 표 가독성·양방향 동기화 ===== */
+    /* (1) 매뉴얼: 펼치면 오른쪽 매뉴얼 컬럼(약 344px)만큼 비켜 주고, 접으면 메인 작업 영역이 화면 전체 폭으로 확대된다. 매뉴얼은 메인이 아니다. */
+    #mainWorkspace { transition: max-width 0.18s ease, margin 0.18s ease; }
+    body.naia-manual-closed #mainWorkspace { max-width: none !important; }
+    @media (min-width: 1024px) {
+      body.naia-manual-open #mainWorkspace { max-width: none !important; width: auto; margin-left: 0; margin-right: 344px; }
+    }
+    /* (2) 우측 설정 패널 접힘 → 좌측 미리보기·파형·재생바·가사 표가 12칸 전체 폭으로 확대 */
+    #previewStageGrid.settings-collapsed #previewStageLeft { grid-column: 1 / -1; }
+    #previewStageGrid.settings-collapsed #previewStageRight { display: none !important; }
+    #previewStageGrid.settings-collapsed #previewVideoBox { max-width: calc(62vh * 16 / 9); max-height: 62vh; margin-left: auto; margin-right: auto; }
+    /* (3) 가사 미세 조정 표: 고정 레이아웃 + 가사 내용 칸 대폭 확장(최소 240px, 남는 폭 전부) + 자동 높이 + 양방향 동기화 강조 */
+    #manualCuePanel table.cue-table { table-layout: fixed; min-width: 660px; }
+    #manualCuePanel textarea.cue-text-area { min-width: 240px; font-size: 14px; line-height: 1.375; }
+    #cueTableScrollBox { scroll-behavior: smooth; }
+    #cueTableBody tr.cue-row-hover { background-color: rgba(56, 189, 248, 0.13) !important; box-shadow: inset 4px 0 0 #38bdf8 !important; border-color: rgba(56, 189, 248, 0.45) !important; }
+    #cueTableBody tr.cue-sync-active { background-color: rgba(245, 158, 11, 0.18) !important; box-shadow: inset 4px 0 0 #f59e0b !important; border-color: rgba(245, 158, 11, 0.6) !important; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col bg-[#0b1120] text-slate-100 antialiased">
@@ -63,12 +80,12 @@
         <button type="button" onclick="scrollToHistory()" title="현재 로그인 ID로 저장된 최근 프로젝트(최대 10건)와 Google 드라이브 백업 영역으로 이동합니다." class="px-3 py-1.5 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-600 text-cyan-300 text-xs font-bold transition">🕒 작업 히스토리 (<span id="historyCountBadge">0</span>)</button>
         <button type="button" onclick="loadSampleAutumnLetter()" title="처음 사용하시는 분을 위해 샘플 가사와 구성을 한 번에 불러와 바로 테스트해 볼 수 있습니다." class="px-3 py-1.5 rounded-full bg-indigo-600/80 hover:bg-indigo-500 text-white text-xs font-bold transition">🍂 가을 아침의 연애편지 샘플</button>
         <a href="https://www.naia.kr/" class="px-3.5 py-1.5 rounded-full bg-[#F7A81B] text-[#0A2246] text-xs font-extrabold hover:bg-amber-400 transition">NAIA 홈 ↗</a>
-        <span class="ml-1 px-2 py-0.5 rounded-full bg-purple-600/80 border border-purple-300/50 text-[10px] font-bold text-white select-none whitespace-nowrap" title="v11.0.24(피클): 자동 싱크 동선 보강 · 줄별 시작/끝 현재 시점 찍기와 ±0.5초 미세 조정 · "수동 자막 표(3. 구간별 부분 수동 미세 조정)를 미리보기·파형 바로 아래에 항상 표시 · 상단 화면 고정이 표를 가리지 않도록 높이 제한 · EQ 세로 위치(하단 높이) 0%=맨 아래/100%=맨 위 방향 수정 + 가로 폭·세로 높이·가로 위치 자유 조절과 직접 드래그 · 초보자용 12단계 편집 매뉴얼(스크롤)">version 10.2.1 (피클 v11.0.24)</span>
+        <span class="ml-1 px-2 py-0.5 rounded-full bg-purple-600/80 border border-purple-300/50 text-[10px] font-bold text-white select-none whitespace-nowrap" title="v11.0.25(피클): 매뉴얼 접기/펼치기(접으면 메인 작업 영역이 화면 전체 폭으로 확대) · ▶ 재생/-2초/+2초/⏱ 시작(S)/⏹ 끝(E) 컨트롤 바를 초 단위 오디오 파형 바로 아래로 이동(영상 보면서 재생·일시정지) · 우측 설정 패널(첫음·앵커·무결성·자막 스타일·EQ) 접기/펼치기(접으면 미리보기·가사 표가 전체 폭으로 확대) · 가사 미세 조정 표의 가사 칸 대폭 확장 + 자동 높이(전체 가사 표시) · 파형↔가사 표 양방향 동기화(파형 클릭·드래그 → 해당 줄 자동 선택·스크롤, 표 호버·클릭 → 시각·파형 커서 동기화)">version 10.2.2 (피클 v11.0.25)</span>
       </div>
     </div>
   </header>
 
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 space-y-4">
+  <main id="mainWorkspace" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 space-y-4">
     <!-- Section 1: Collapsible Media, Images & Lyrics Loader + Global Calibration -->
     <section class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-2">
@@ -347,6 +364,7 @@
           </div>
         </div>
         <div class="flex items-center gap-2 text-xs">
+          <button type="button" id="settingsExpandBtn" onclick="setSettingsPanelOpen(true)" title="접어 둔 우측 설정 패널(첫음·앵커·무결성·자막 스타일·EQ·내보내기)을 다시 펼칩니다" class="hidden px-2.5 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white text-[11px] font-extrabold shadow transition whitespace-nowrap">▶ 설정 펼치기</button>
           <span id="modeBadge" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 font-bold">대기 중</span>
           <span id="timeDisplay" class="font-mono font-bold text-cyan-300 bg-slate-950 px-2.5 py-1 rounded-lg border border-slate-800">0.0초 / 0.0초</span>
         </div>
@@ -387,7 +405,17 @@
               </div>
               <span id="waveformStatus" class="text-[11px] text-emerald-400 font-semibold"></span>
             </div>
-            <canvas id="waveformCanvas" height="76" class="w-full h-[76px] rounded-lg bg-slate-950 border border-slate-800 cursor-pointer" title="파형을 클릭하면 해당 초 위치로 이동합니다"></canvas>
+            <canvas id="waveformCanvas" height="76" class="w-full h-[76px] rounded-lg bg-slate-950 border border-slate-800 cursor-pointer" title="파형을 클릭·드래그하면 해당 초 위치로 이동하고, 그 시각의 가사 줄이 아래 표에서 자동 선택됩니다"></canvas>
+          </div>
+
+          <!-- ▶ 피클 v11.0.25: 재생·구간 이동·시작/끝 찍기 컨트롤 바 — 초 단위 오디오 파형 바로 아래로 이동 (뮤직비디오 화면을 보면서 재생/일시정지) -->
+          <div id="transportControlBar" class="flex flex-wrap items-center gap-1.5 rounded-xl bg-slate-950/70 border border-emerald-500/30 px-2.5 py-2">
+            <button type="button" onclick="togglePlay()" id="playPauseBtn" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold transition shadow" title="재생 / 일시정지 (Space)">▶ 재생</button>
+            <button type="button" onclick="seekRelative(-2)" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold" title="2초 뒤로">-2초</button>
+            <button type="button" onclick="seekRelative(2)" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold" title="2초 앞으로">+2초</button>
+            <button type="button" onclick="stampCurrentRow('start')" class="px-2.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-extrabold transition" title="지금 이 시점을 선택된 줄의 시작 시간으로 기록 (단축키 S)">⏱ 시작(S)</button>
+            <button type="button" onclick="stampCurrentRow('end')" class="px-2.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold transition" title="지금 이 시점을 선택된 줄의 끝 시간으로 기록 (단축키 E)">⏹ 끝(E)</button>
+            <span class="ml-auto hidden lg:inline text-[10px] text-slate-400">💡 파형을 클릭·드래그하면 그 시각의 가사 줄이 아래 표에서 자동으로 선택·스크롤됩니다</span>
           </div>
 
           <!-- 🎯 피클 v11.0.24: 3. 구간별 부분 수동 미세 조정 — 미리보기·파형 바로 아래에 항상 선명하게 표시 (뮤직비디오·단순영상편집 공통) -->
@@ -421,18 +449,26 @@
               ⓘ 브라우저 자동 추정(첫음·끝음 + 글자 수 배분)은 <b class="text-amber-300">대략 초안</b>입니다. 정확한 싱크는 ① 재생 중 줄을 클릭해 <b class="text-amber-300">[⏱ 시작] / [⏹ 끝]</b>으로 현재 시점 찍기 → 필요하면 <b class="text-amber-300">±0.1 / ±0.5초</b> 미세 조정, ② 밀리는 구간은 위 <b class="text-purple-300">[📌 앵커 고정]</b>, ③ 가장 정확한 음절 싱크는 <b class="text-emerald-300">🐍 Python 강제정렬(.json) 불러오기</b>를 사용하세요.
             </p>
             <div id="cueTableScrollBox" class="overflow-x-auto max-h-[260px] overflow-y-auto rounded-xl border border-slate-800 transition-all">
-              <table class="w-full text-left border-collapse text-xs">
+              <table class="cue-table w-full text-left border-collapse text-xs">
+                <colgroup>
+                  <col style="width: 32px;" />
+                  <col style="width: 104px;" />
+                  <col style="width: 104px;" />
+                  <col />
+                  <col style="width: 86px;" />
+                  <col style="width: 62px;" />
+                </colgroup>
                 <thead class="sticky top-0 bg-slate-950 text-slate-400 border-b border-slate-800 z-10">
                   <tr>
-                    <th class="py-2 px-2 w-10">#</th>
-                    <th class="py-2 px-2">시작 시간 (초) · 미세 조정</th>
-                    <th class="py-2 px-2">종료 시간 (초) · 미세 조정</th>
+                    <th class="py-2 px-1 text-center">#</th>
+                    <th class="py-2 px-1 text-center" title="윗줄: 시작 시간(초) 숫자 입력 · 아랫줄: -.5 / -.1 / +.1 / +.5초 미세 조정">시작 시간 (초)</th>
+                    <th class="py-2 px-1 text-center" title="윗줄: 종료 시간(초) 숫자 입력 · 아랫줄: -.5 / -.1 / +.1 / +.5초 미세 조정">종료 시간 (초)</th>
                     <th class="py-2 px-2">가사 내용 (직접 수정 가능)</th>
-                    <th class="py-2 px-2 w-[104px] text-center">현재 시점으로</th>
-                    <th class="py-2 px-2 w-16 text-right">동작</th>
+                    <th class="py-2 px-1 text-center">현재 시점으로</th>
+                    <th class="py-2 px-1 text-right">동작</th>
                   </tr>
                 </thead>
-                <tbody id="cueTableBody" class="divide-y divide-slate-800/80 bg-slate-900/50">
+                <tbody id="cueTableBody" onmouseleave="onCueRowHover(-1)" class="divide-y divide-slate-800/80 bg-slate-900/50">
                   <tr><td colspan="6" class="py-6 text-center text-slate-500">MP3·MP4와 가사를 입력한 뒤 [⚡ 음원 분석 · 뮤직비디오 정밀 싱크]를 클릭하세요. (이 표는 미리보기·파형 바로 아래에 항상 표시됩니다)</td></tr>
                 </tbody>
               </table>
@@ -440,15 +476,12 @@
           </div>
         </div>
 
-        <!-- Right 5 cols: Transport, Style & Export -->
+        <!-- Right 5 cols: Settings (Anchor, Style, EQ, Export) -->
         <div id="previewStageRight" class="lg:col-span-5 space-y-3 bg-slate-950/60 border border-slate-800 rounded-xl p-3.5">
-          <!-- Playback & Stamp Buttons -->
-          <div class="flex flex-wrap items-center gap-1.5">
-            <button type="button" onclick="togglePlay()" id="playPauseBtn" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold transition">▶ 재생</button>
-            <button type="button" onclick="seekRelative(-2)" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold">-2초</button>
-            <button type="button" onclick="seekRelative(2)" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold">+2초</button>
-            <button type="button" onclick="stampCurrentRow('start')" class="px-2.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-extrabold transition">⏱ 시작(S)</button>
-            <button type="button" onclick="stampCurrentRow('end')" class="px-2.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold transition">⏹ 끝(E)</button>
+          <!-- ⚙️ 피클 v11.0.25: 우측 설정 패널 접기/펼치기 헤더 (접으면 미리보기·파형·재생바·가사 표가 12칸 전체 폭으로 확대) -->
+          <div id="settingsPanelHeader" class="flex flex-wrap items-center justify-between gap-1.5 pb-2 border-b border-slate-800/80">
+            <span class="text-xs font-extrabold text-cyan-200">⚙️ 설정 패널 <span class="text-[10px] font-normal text-slate-400">(첫음·앵커·무결성·자막 스타일·EQ·내보내기)</span></span>
+            <button type="button" id="settingsCollapseBtn" onclick="setSettingsPanelOpen(false)" title="설정 패널을 접어서 실시간 미리보기·가사 표를 화면 전체 폭으로 넓게 봅니다" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-cyan-500/40 text-cyan-200 text-[11px] font-extrabold whitespace-nowrap transition">◀ 설정 접기 (미리보기 확대)</button>
           </div>
 
           <!-- v10.1.1: 뮤직비디오 첫음·끝음 1클릭 정밀 동기화 바 -->
@@ -1003,6 +1036,8 @@
     let selectedIdx = 0;
     let playingIdx = -1;
     let manualSelectHold = false; // 피클 v11.0.24: 표에서 줄을 직접 클릭하면 재생 중에도 그 줄 선택 유지
+    let waveHoverCueIdx = -1; // 피클 v11.0.25: 가사 표에서 마우스를 올린(호버) 줄 번호 — 파형 위에 해당 구간을 시안색 테두리로 표시
+    let _waveDragging = false; // 피클 v11.0.25: 파형을 마우스/터치로 드래그해 스크럽하는 중인지
     let mediaUrl = '';
     let currentMediaFile = null;
     let isAudioOnly = false;
@@ -1191,15 +1226,39 @@
       updateLiveSubtitle(videoEl.paused);
     }
 
-    function autoSizeCueTextarea(el) {
+    // 피클 v11.0.25: 가사 칸 자동 높이 — 내용 줄 수에 맞게 전체 가사가 잘림 없이 100% 보이도록 높이를 늘린다
+    function autoGrowTextarea(el) {
       if (!el) return;
-      el.style.height = 'auto';
-      const targetH = Math.max(48, Math.min(220, el.scrollHeight));
-      el.style.height = targetH + 'px';
+      const text = String(el.value != null ? el.value : (el.textContent || ''));
+      const lines = Math.max(1, text.split('\n').length);
+      let lh = 20, padV = 14, borderV = 2;
+      try {
+        if (typeof getComputedStyle === 'function') {
+          const cs = getComputedStyle(el);
+          if (cs) {
+            const plh = parseFloat(cs.lineHeight);
+            if (isFinite(plh) && plh > 0) lh = plh;
+            padV = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
+            borderV = (parseFloat(cs.borderTopWidth) || 0) + (parseFloat(cs.borderBottomWidth) || 0);
+          }
+        }
+      } catch (e) {}
+      const minByLines = Math.ceil(lines * lh + padV + borderV + 2);
+      if (el.style) el.style.height = 'auto';
+      const measured = Number(el.scrollHeight) || 0;
+      const targetH = Math.max(40, minByLines, measured);
+      if (el.style) {
+        el.style.height = targetH + 'px';
+        el.style.overflowY = 'hidden';
+      }
+    }
+
+    function autoSizeCueTextarea(el) {
+      autoGrowTextarea(el);
     }
 
     function autoSizeAllCueTextareas() {
-      document.querySelectorAll('#cueTableBody textarea.cue-text-area').forEach(autoSizeCueTextarea);
+      document.querySelectorAll('#cueTableBody textarea.cue-text-area').forEach(function (ta) { autoGrowTextarea(ta); });
     }
 
     // 피클 v11.0.24: 재생 시점 t에 화면에 그려야 할 자막 줄 찾기 (미리보기·내보내기·표 강조 공용)
@@ -1956,6 +2015,14 @@
           const x2 = (c.end / dur) * w;
           ctx.fillStyle = idx === playingIdx ? 'rgba(34, 211, 238, 0.28)' : (idx === selectedIdx ? 'rgba(245, 158, 11, 0.22)' : 'rgba(56, 189, 248, 0.08)');
           ctx.fillRect(x1, rulerH, Math.max(1, x2 - x1), h - rulerH);
+          // 피클 v11.0.25: 표에서 마우스를 올린(호버) 가사 줄의 구간을 파형 위에 시안색 테두리로 표시
+          if (typeof waveHoverCueIdx !== 'undefined' && idx === waveHoverCueIdx) {
+            ctx.save();
+            ctx.strokeStyle = 'rgba(56, 189, 248, 0.95)';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(x1 + 1, rulerH + 1, Math.max(1, x2 - x1) - 2, h - rulerH - 2);
+            ctx.restore();
+          }
         });
 
         // Draw seconds ticks every 10s / 20s / 30s depending on duration
@@ -2068,13 +2135,32 @@
       if (el) el.textContent = '';
     });
 
+    // 피클 v11.0.25: 파형 클릭·드래그·스크럽 → 재생 위치·파형 커서·미리보기 프레임과 함께 가사 표의 해당 줄을 즉시 선택·스크롤
     waveCanvas.addEventListener('click', (e) => {
       const dur = videoEl.duration || audioDuration;
       if (!dur) return;
-      const rect = waveCanvas.getBoundingClientRect();
-      const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-      videoEl.currentTime = ratio * dur;
+      scrubWaveformTo(_waveTimeFromEvent(e), { behavior: 'smooth' });
     });
+    waveCanvas.addEventListener('pointerdown', (e) => {
+      const dur = videoEl.duration || audioDuration;
+      if (!dur) return;
+      if (typeof e.button === 'number' && e.button !== 0) return;
+      _waveDragging = true;
+      try { if (typeof waveCanvas.setPointerCapture === 'function' && e.pointerId != null) waveCanvas.setPointerCapture(e.pointerId); } catch (err) {}
+      scrubWaveformTo(_waveTimeFromEvent(e), { behavior: 'auto' });
+      if (typeof e.preventDefault === 'function') e.preventDefault();
+    });
+    waveCanvas.addEventListener('pointermove', (e) => {
+      if (!_waveDragging) return;
+      scrubWaveformTo(_waveTimeFromEvent(e), { behavior: 'auto' });
+    });
+    waveCanvas.addEventListener('pointerup', (e) => {
+      if (!_waveDragging) return;
+      _waveDragging = false;
+      try { if (typeof waveCanvas.releasePointerCapture === 'function' && e.pointerId != null) waveCanvas.releasePointerCapture(e.pointerId); } catch (err) {}
+      scrubWaveformTo(_waveTimeFromEvent(e), { behavior: 'smooth' });
+    });
+    waveCanvas.addEventListener('pointercancel', () => { _waveDragging = false; });
 
     function handleLyricFile(file) {
       if (!file) return;
@@ -2850,41 +2936,48 @@
         return;
       }
       tbody.innerHTML = cues.map((c, i) => `
-        <tr id="cue-row-${i}" onclick="selectCue(${i}, true)" class="border border-transparent cursor-pointer hover:bg-slate-800/60 transition ${i === playingIdx ? 'playing-row' : ''} ${i === selectedIdx ? 'active-row' : ''}">
-          <td class="py-2 px-2 font-mono ${i === playingIdx ? 'text-cyan-300 font-extrabold' : 'text-slate-400'}">${i === playingIdx ? '▶ ' : ''}${i + 1}${c.anchored ? ' <span class="ml-0.5 px-1 py-0.5 rounded bg-purple-700/70 border border-purple-300/60 text-purple-100 text-[9px] font-bold" title="현재 시점에 고정된 앵커 (파형 A' + (i + 1) + ')">📌</span>' : ''}</td>
-          <td class="py-2 px-2">
-            <div class="flex items-center gap-0.5">
-              <button type="button" onclick="event.stopPropagation(); selectCue(${i}, true); nudgeCue(${i}, 'start', -0.5)" class="px-1 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[10px] font-bold text-slate-200" title="이 줄 시작을 0.5초 앞당기기">-.5</button>
-              <button type="button" onclick="event.stopPropagation(); selectCue(${i}, true); nudgeCue(${i}, 'start', -0.1)" class="px-1 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[10px]" title="이 줄 시작을 0.1초 앞당기기">-.1</button>
-              <input type="number" step="0.01" value="${Number(c.start).toFixed(2)}" onchange="updateCueField(${i}, 'start', this.value)" onclick="event.stopPropagation()" onfocus="selectCue(${i}, true)" class="w-16 bg-slate-950 border border-slate-700 rounded px-1 py-1 text-center font-mono text-cyan-300" />
-              <button type="button" onclick="event.stopPropagation(); selectCue(${i}, true); nudgeCue(${i}, 'start', 0.1)" class="px-1 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[10px]" title="이 줄 시작을 0.1초 늦추기">+.1</button>
-              <button type="button" onclick="event.stopPropagation(); selectCue(${i}, true); nudgeCue(${i}, 'start', 0.5)" class="px-1 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[10px] font-bold text-slate-200" title="이 줄 시작을 0.5초 늦추기">+.5</button>
+        <tr id="cue-row-${i}" onclick="onCueRowClick(${i})" onmouseenter="onCueRowHover(${i})" class="cue-row border border-transparent cursor-pointer hover:bg-slate-800/60 transition ${i === playingIdx ? 'playing-row' : ''} ${i === selectedIdx ? 'active-row' : ''}">
+          <td class="py-2 px-1 align-top text-center font-mono ${i === playingIdx ? 'text-cyan-300 font-extrabold' : 'text-slate-400'}">${i === playingIdx ? '▶ ' : ''}${i + 1}${c.anchored ? ' <span class="ml-0.5 px-1 py-0.5 rounded bg-purple-700/70 border border-purple-300/60 text-purple-100 text-[9px] font-bold" title="현재 시점에 고정된 앵커 (파형 A' + (i + 1) + ')">📌</span>' : ''}</td>
+          <td class="py-2 px-1 align-top">
+            <div class="flex flex-col items-center gap-1">
+              <input type="number" step="0.01" value="${Number(c.start).toFixed(2)}" onchange="updateCueField(${i}, 'start', this.value)" onclick="event.stopPropagation()" onfocus="selectCue(${i}, true)" title="이 줄 시작 시간(초). 숫자를 고치면 바로 반영됩니다." class="cue-time-input w-[64px] bg-slate-950 border border-slate-700 rounded px-1 py-1 text-center font-mono text-[12px] text-cyan-300 focus:border-cyan-400 focus:outline-none" />
+              <div class="flex items-center justify-center gap-0.5">
+                <button type="button" onclick="event.stopPropagation(); selectCue(${i}, true); nudgeCue(${i}, 'start', -0.5)" class="px-1 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[9px] font-bold text-slate-200" title="이 줄 시작을 0.5초 앞당기기">-.5</button>
+                <button type="button" onclick="event.stopPropagation(); selectCue(${i}, true); nudgeCue(${i}, 'start', -0.1)" class="px-1 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[9px]" title="이 줄 시작을 0.1초 앞당기기">-.1</button>
+                <button type="button" onclick="event.stopPropagation(); selectCue(${i}, true); nudgeCue(${i}, 'start', 0.1)" class="px-1 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[9px]" title="이 줄 시작을 0.1초 늦추기">+.1</button>
+                <button type="button" onclick="event.stopPropagation(); selectCue(${i}, true); nudgeCue(${i}, 'start', 0.5)" class="px-1 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[9px] font-bold text-slate-200" title="이 줄 시작을 0.5초 늦추기">+.5</button>
+              </div>
             </div>
           </td>
-          <td class="py-2 px-2">
-            <div class="flex items-center gap-0.5">
-              <button type="button" onclick="event.stopPropagation(); selectCue(${i}, true); nudgeCue(${i}, 'end', -0.5)" class="px-1 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[10px] font-bold text-slate-200" title="이 줄 끝을 0.5초 앞당기기">-.5</button>
-              <button type="button" onclick="event.stopPropagation(); selectCue(${i}, true); nudgeCue(${i}, 'end', -0.1)" class="px-1 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[10px]" title="이 줄 끝을 0.1초 앞당기기">-.1</button>
-              <input type="number" step="0.01" value="${Number(c.end).toFixed(2)}" onchange="updateCueField(${i}, 'end', this.value)" onclick="event.stopPropagation()" onfocus="selectCue(${i}, true)" class="w-16 bg-slate-950 border border-slate-700 rounded px-1 py-1 text-center font-mono text-amber-300" />
-              <button type="button" onclick="event.stopPropagation(); selectCue(${i}, true); nudgeCue(${i}, 'end', 0.1)" class="px-1 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[10px]" title="이 줄 끝을 0.1초 늦추기">+.1</button>
-              <button type="button" onclick="event.stopPropagation(); selectCue(${i}, true); nudgeCue(${i}, 'end', 0.5)" class="px-1 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[10px] font-bold text-slate-200" title="이 줄 끝을 0.5초 늦추기">+.5</button>
+          <td class="py-2 px-1 align-top">
+            <div class="flex flex-col items-center gap-1">
+              <input type="number" step="0.01" value="${Number(c.end).toFixed(2)}" onchange="updateCueField(${i}, 'end', this.value)" onclick="event.stopPropagation()" onfocus="selectCue(${i}, true)" title="이 줄 종료 시간(초). 숫자를 고치면 바로 반영됩니다." class="cue-time-input w-[64px] bg-slate-950 border border-slate-700 rounded px-1 py-1 text-center font-mono text-[12px] text-amber-300 focus:border-amber-400 focus:outline-none" />
+              <div class="flex items-center justify-center gap-0.5">
+                <button type="button" onclick="event.stopPropagation(); selectCue(${i}, true); nudgeCue(${i}, 'end', -0.5)" class="px-1 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[9px] font-bold text-slate-200" title="이 줄 끝을 0.5초 앞당기기">-.5</button>
+                <button type="button" onclick="event.stopPropagation(); selectCue(${i}, true); nudgeCue(${i}, 'end', -0.1)" class="px-1 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[9px]" title="이 줄 끝을 0.1초 앞당기기">-.1</button>
+                <button type="button" onclick="event.stopPropagation(); selectCue(${i}, true); nudgeCue(${i}, 'end', 0.1)" class="px-1 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[9px]" title="이 줄 끝을 0.1초 늦추기">+.1</button>
+                <button type="button" onclick="event.stopPropagation(); selectCue(${i}, true); nudgeCue(${i}, 'end', 0.5)" class="px-1 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[9px] font-bold text-slate-200" title="이 줄 끝을 0.5초 늦추기">+.5</button>
+              </div>
             </div>
           </td>
           <td class="py-2 px-2 align-middle">
-            <textarea rows="2" oninput="autoSizeCueTextarea(this); updateCueField(${i}, 'text', this.value)" onclick="event.stopPropagation(); selectCue(${i}, true)" class="cue-text-area w-full min-h-[44px] bg-slate-950/70 border border-slate-700 rounded px-2.5 py-1 text-slate-100 text-[13px] leading-relaxed resize-y focus:border-cyan-400 focus:outline-none overflow-hidden" style="word-break: keep-all; overflow-wrap: break-word;">${escapeHtmlSafe(c.text)}</textarea>
+            <textarea rows="1" oninput="autoGrowTextarea(this); updateCueField(${i}, 'text', this.value)" onclick="event.stopPropagation()" onfocus="onCueRowFocus(${i})" title="가사를 직접 수정할 수 있습니다. 줄이 길어지면 높이가 자동으로 늘어나 전체 가사가 잘리지 않고 보입니다." class="cue-text-area w-full min-h-[40px] bg-slate-950/70 border border-slate-700 rounded px-2.5 py-1.5 text-slate-100 text-[14px] leading-snug resize-y focus:border-cyan-400 focus:outline-none" style="word-break: keep-all; overflow-wrap: break-word; overflow-y: hidden;">${escapeHtmlSafe(c.text)}</textarea>
           </td>
-          <td class="py-2 px-2 text-center whitespace-nowrap">
+          <td class="py-2 px-1 align-top text-center whitespace-nowrap">
             <div class="flex flex-col gap-1 items-stretch">
               <button type="button" onclick="event.stopPropagation(); selectCue(${i}, true); stampCurrentRow('start')" class="px-1.5 py-1 rounded bg-amber-600/85 hover:bg-amber-500 text-white text-[10px] font-extrabold" title="재생 중 지금 이 시점을 ${i + 1}번 줄 시작 시간으로 기록 (단축키 S)">⏱ 시작</button>
               <button type="button" onclick="event.stopPropagation(); selectCue(${i}, true); stampCurrentRow('end')" class="px-1.5 py-1 rounded bg-indigo-600/85 hover:bg-indigo-500 text-white text-[10px] font-extrabold" title="재생 중 지금 이 시점을 ${i + 1}번 줄 끝 시간으로 기록하고 다음 줄로 이동 (단축키 E)">⏹ 끝</button>
             </div>
           </td>
-          <td class="py-2 px-2 text-right whitespace-nowrap space-x-1">
-            <button type="button" onclick="event.stopPropagation(); playFromCue(${i})" class="px-2 py-1 rounded bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-bold" title="이 구간부터 재생">▶</button>
-            <button type="button" onclick="event.stopPropagation(); deleteCue(${i})" class="px-2 py-1 rounded bg-rose-700/80 hover:bg-rose-600 text-white text-[11px] font-bold" title="삭제">✕</button>
+          <td class="py-2 px-1 align-top text-right whitespace-nowrap">
+            <div class="flex items-center justify-end gap-1">
+              <button type="button" onclick="event.stopPropagation(); playFromCue(${i})" class="px-1.5 py-1 rounded bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-bold" title="이 줄 시작부터 재생">▶</button>
+              <button type="button" onclick="event.stopPropagation(); deleteCue(${i})" class="px-1.5 py-1 rounded bg-rose-700/80 hover:bg-rose-600 text-white text-[11px] font-bold" title="삭제">✕</button>
+            </div>
           </td>
         </tr>
       `).join('');
+      if (typeof autoSizeAllCueTextareas === 'function') autoSizeAllCueTextareas();
       updateLiveSubtitle(videoEl.paused);
       if (typeof refreshSyncDiagnosticsUi === 'function') refreshSyncDiagnosticsUi();
     }
@@ -3159,9 +3252,11 @@
     }
 
     function playFromCue(idx) {
-      selectCue(idx);
+      // 피클 v11.0.25: ▶를 누른 줄을 선택 유지하고, 시작 시각으로 재생 위치·파형 커서·미리보기 프레임을 즉시 동기화
+      selectCue(idx, true);
       if (videoEl.src) {
         videoEl.currentTime = cues[idx].start;
+        if (typeof syncPreviewAtCurrentTime === 'function') syncPreviewAtCurrentTime();
         videoEl.play();
       }
     }
@@ -3425,6 +3520,140 @@
           box.scrollTo({ top: Math.max(0, targetTop), behavior: 'smooth' });
         }
       }
+    }
+
+    // =========================================================
+    // 피클 v11.0.25: 파형 ↔ 가사 미세 조정 표 양방향 동기화
+    //  · 파형 클릭·드래그·스크럽 → 그 시각의(또는 가장 가까운) 가사 줄을 active + 좌측 강조 바로 즉시 하이라이트 + 표 안 자동 스크롤
+    //  · 표 행 호버 → 그 줄과 파형 위 해당 구간만 하이라이트(시각 이동 없음)
+    //  · 표 행 클릭/▶ → 그 줄 시작 시각으로 currentTime·파형 커서·미리보기 프레임 즉시 동기화 (manualSelectHold 유지)
+    // =========================================================
+
+    // 시각 t에 '가장 가까운' 가사 줄 (줄 사이 틈·간주 구간에서도 바로 수정할 줄을 찾는다)
+    function findNearestCueIndex(t) {
+      if (!cues || !cues.length) return -1;
+      const tt = Number(t) || 0;
+      let best = -1, bestDist = Infinity;
+      for (let i = 0; i < cues.length; i++) {
+        const c = cues[i];
+        const s = Number(c.start) || 0;
+        const e = Number(c.end) || 0;
+        let d = 0;
+        if (tt < s) d = s - tt;
+        else if (tt > e) d = tt - e;
+        if (d < bestDist) { bestDist = d; best = i; }
+        if (d === 0) return i;
+      }
+      return best;
+    }
+
+    // #cueTableScrollBox 안에서 해당 행을 화면 중앙 근처로 부드럽게 자동 스크롤
+    function scrollCueRowIntoView(idx, behavior) {
+      if (idx == null || Number(idx) < 0) return false;
+      const box = document.getElementById('cueTableScrollBox');
+      const tr = document.getElementById('cue-row-' + idx);
+      if (!box || !tr || typeof box.getBoundingClientRect !== 'function' || typeof tr.getBoundingClientRect !== 'function') return false;
+      const boxRect = box.getBoundingClientRect();
+      const trRect = tr.getBoundingClientRect();
+      const boxH = box.clientHeight || boxRect.height || 0;
+      const targetTop = (box.scrollTop || 0) + (trRect.top - boxRect.top) - (boxH / 2 - (trRect.height || 0) / 2);
+      const top = Math.max(0, Math.round(targetTop));
+      if (typeof box.scrollTo === 'function') box.scrollTo({ top: top, behavior: behavior || 'smooth' });
+      else box.scrollTop = top;
+      return true;
+    }
+
+    // 파형 → 표: 파형을 클릭/드래그/스크럽해 재생 위치가 바뀌면 해당 시각의 가사 줄을 즉시 하이라이트 + 자동 스크롤
+    function syncCueTableToTime(t, opts) {
+      opts = opts || {};
+      if (!cues || !cues.length) return -1;
+      const tt = Number(t) || 0;
+      let idx = (typeof findActiveCueIndex === 'function') ? findActiveCueIndex(tt, 0.4) : -1;
+      if (idx === -1) idx = findNearestCueIndex(tt);
+      if (idx === -1) return -1;
+      if (typeof selectCue === 'function') selectCue(idx, true);
+      else { selectedIdx = idx; manualSelectHold = true; }
+      manualSelectHold = true; // 파형에서 고른 줄은 재생이 지나가도 유지 → 바로 ⏱/⏹·±미세 조정 가능
+      const rows = document.querySelectorAll('#cueTableBody tr');
+      if (rows && typeof rows.forEach === 'function') {
+        rows.forEach((tr, i) => {
+          if (!tr || !tr.classList) return;
+          tr.classList.toggle('cue-sync-active', i === idx);
+          tr.classList.toggle('cue-row-hover', false);
+        });
+      }
+      const activeTr = document.getElementById('cue-row-' + idx);
+      if (activeTr && activeTr.classList) {
+        activeTr.classList.add('active-row');
+        activeTr.classList.add('cue-sync-active');
+      }
+      scrollCueRowIntoView(idx, opts.behavior || 'smooth');
+      if (opts.draw !== false && typeof drawWaveform === 'function') drawWaveform();
+      return idx;
+    }
+
+    // 파형 위 마우스/터치 X 좌표 → 시각(초)
+    function _waveTimeFromEvent(e) {
+      const dur = (videoEl && (videoEl.duration || 0)) || audioDuration || 0;
+      if (!dur) return 0;
+      const rect = waveCanvas.getBoundingClientRect();
+      const width = rect.width || 1;
+      const ratio = Math.max(0, Math.min(1, ((e && e.clientX ? e.clientX : 0) - rect.left) / width));
+      return ratio * dur;
+    }
+
+    // 파형 클릭·드래그 → 재생 위치·파형 커서·미리보기 프레임·표 선택을 한 번에 동기화
+    function scrubWaveformTo(t, opts) {
+      opts = opts || {};
+      const dur = (videoEl && (videoEl.duration || 0)) || audioDuration || 0;
+      if (!dur) return -1;
+      const clamped = Math.max(0, Math.min(dur, Number(t) || 0));
+      videoEl.currentTime = clamped;
+      const idx = syncCueTableToTime(clamped, { behavior: opts.behavior || 'smooth' });
+      if (typeof syncPreviewAtCurrentTime === 'function') syncPreviewAtCurrentTime();
+      else if (typeof drawWaveform === 'function') drawWaveform();
+      return idx;
+    }
+
+    // 표 → 파형/미리보기: 행 클릭(또는 ▶) 시 해당 줄 시작 시각으로 재생 위치·파형 커서·미리보기 프레임을 즉시 이동
+    function seekToCueTime(idx) {
+      if (!cues || !cues[idx]) return false;
+      const t = Math.max(0, Number(cues[idx].start) || 0);
+      if (videoEl) videoEl.currentTime = t;
+      if (typeof syncPreviewAtCurrentTime === 'function') syncPreviewAtCurrentTime();
+      else if (typeof drawWaveform === 'function') drawWaveform();
+      return true;
+    }
+
+    // 표 행 클릭: 선택 고정(manualSelectHold) + 해당 줄 시작 시각으로 이동
+    function onCueRowClick(idx) {
+      if (typeof selectCue === 'function') selectCue(idx, true);
+      manualSelectHold = true;
+      seekToCueTime(idx);
+    }
+
+    // 표 행 호버(mouseenter): 시각 이동 없이 그 줄 + 파형 위 해당 구간만 하이라이트
+    function onCueRowHover(idx) {
+      const i = Number(idx);
+      waveHoverCueIdx = (idx == null || !isFinite(i) || i < 0) ? -1 : i;
+      const rows = document.querySelectorAll('#cueTableBody tr');
+      if (rows && typeof rows.forEach === 'function') {
+        rows.forEach((tr, n) => {
+          if (tr && tr.classList) tr.classList.toggle('cue-row-hover', n === waveHoverCueIdx);
+        });
+      }
+      if (waveHoverCueIdx >= 0) {
+        const tr = document.getElementById('cue-row-' + waveHoverCueIdx);
+        if (tr && tr.classList) tr.classList.add('cue-row-hover');
+      }
+      if (typeof drawWaveform === 'function') drawWaveform();
+    }
+
+    // 표의 가사 칸에 포커스/편집 진입: 타이핑·포커스가 튀지 않게 하이라이트만 한다(재생 위치는 이동하지 않음)
+    function onCueRowFocus(idx) {
+      if (typeof selectCue === 'function') selectCue(idx, true);
+      manualSelectHold = true;
+      onCueRowHover(idx);
     }
 
     function syncPreviewAtCurrentTime() {
@@ -4049,6 +4278,29 @@
       }
       if (btn) btn.textContent = cueTableExpanded ? '⤡ 가사표 기본 크기' : '⤢ 가사표 크게 보기';
     }
+
+    // ── 피클 v11.0.25: 우측 설정 패널(첫음·앵커·무결성·자막 스타일·EQ·내보내기) 접기/펼치기 ──
+    //  · 접으면 #previewStageGrid에 settings-collapsed → 좌측 미리보기·파형·재생바·가사 표가 12칸 전체 폭으로 확대
+    //  · 접힌 상태에서는 독 헤더의 [▶ 설정 펼치기] 버튼으로 다시 펼친다
+    let settingsPanelOpen = true;
+    function setSettingsPanelOpen(open) {
+      settingsPanelOpen = !!open;
+      const grid = document.getElementById('previewStageGrid');
+      const right = document.getElementById('previewStageRight');
+      const collapseBtn = document.getElementById('settingsCollapseBtn');
+      const expandBtn = document.getElementById('settingsExpandBtn');
+      if (grid && grid.classList) grid.classList.toggle('settings-collapsed', !settingsPanelOpen);
+      if (right && right.classList) right.classList.toggle('hidden', !settingsPanelOpen);
+      if (collapseBtn && collapseBtn.classList) collapseBtn.classList.toggle('hidden', !settingsPanelOpen);
+      if (expandBtn && expandBtn.classList) expandBtn.classList.toggle('hidden', settingsPanelOpen);
+      try { localStorage.setItem('naia_settings_panel_open', settingsPanelOpen ? '1' : '0'); } catch (e) {}
+      // 폭이 바뀐 뒤 파형을 새 폭에 맞춰 다시 그린다
+      if (typeof drawWaveform === 'function') {
+        try { setTimeout(function () { try { drawWaveform(); } catch (e) {} }, 240); } catch (e) {}
+      }
+      return settingsPanelOpen;
+    }
+    function toggleSettingsPanel() { return setSettingsPanelOpen(!settingsPanelOpen); }
 
     // =========================================================
     // v8.0.3: Per-Login-ID CapCut-style Project & History Manager (IndexedDB)
@@ -6047,6 +6299,21 @@
       }
     }
 
+    // 피클 v11.0.25: 창 크기·패널 폭(매뉴얼/설정 접기·펼치기) 변경이 끝나면 파형을 새 폭에 맞춰 다시 그린다
+    let _waveResizeTimer = null;
+    try {
+      window.addEventListener('resize', function () {
+        clearTimeout(_waveResizeTimer);
+        _waveResizeTimer = setTimeout(function () { try { drawWaveform(); } catch (e) {} }, 120);
+      });
+      ['mainWorkspace', 'previewStageGrid'].forEach(function (id) {
+        const el = document.getElementById(id);
+        if (el && typeof el.addEventListener === 'function') {
+          el.addEventListener('transitionend', function () { try { drawWaveform(); } catch (e) {} });
+        }
+      });
+    } catch (e) {}
+
     loadGdriveClientIdUI();
   </script>
 
@@ -7731,7 +7998,7 @@
     applyMixerVolumes();
   </script>
 
-<!-- Floating Right-Side Interactive MV Editing Manual (v11.0.24(피클) · 초보자용 12단계 상세) -->
+<!-- Floating Right-Side Interactive MV Editing Manual (v11.0.25(피클) · 초보자용 12단계 상세 · 접기/펼치기 시 메인 화면 확대) -->
 <style>
   @keyframes naiaSpotPulse {
     0%   { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.85), 0 0 24px rgba(56, 189, 248, 0.55); outline: 3px solid rgba(56, 189, 248, 0.95); outline-offset: 4px; }
@@ -7748,10 +8015,10 @@
 
 <!-- Collapsed Right-Edge Toggle Tab -->
 <button type="button" id="naiaManualTabBtn" onclick="toggleNaiaManual(true)"
-  title="클릭하면 오른쪽에 뮤직비디오 편집 매뉴얼(초보자용 12단계)이 열립니다."
+  title="클릭하면 오른쪽에 뮤직비디오 편집 매뉴얼(초보자용 12단계)이 펼쳐집니다. 매뉴얼을 접으면 메인 작업 화면이 화면 전체 폭으로 확대됩니다."
   class="fixed right-2 top-1/2 -translate-y-1/2 z-40 px-2.5 py-3.5 rounded-l-2xl rounded-r-lg bg-gradient-to-b from-cyan-500 via-indigo-600 to-fuchsia-600 hover:brightness-110 text-white shadow-2xl border border-white/25 transition-all flex flex-col items-center gap-1.5 cursor-pointer select-none">
-  <span class="text-base leading-none">📘</span>
-  <span class="text-[11px] font-extrabold tracking-widest leading-tight" style="writing-mode: vertical-rl;">편집 매뉴얼</span>
+  <span class="text-base leading-none">📖</span>
+  <span class="text-[11px] font-extrabold tracking-widest leading-tight" style="writing-mode: vertical-rl;">매뉴얼 펼치기</span>
 </button>
 
 <!-- Expanded Colorful Manual Drawer (헤더 고정 + 단계 목록 스크롤) -->
@@ -7763,13 +8030,13 @@
       <div class="min-w-0">
         <div class="flex items-center gap-1.5 flex-wrap">
           <span class="text-xs font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-sky-200 to-fuchsia-300">뮤직비디오 편집 매뉴얼</span>
-          <span class="px-1.5 py-0.5 rounded-full bg-fuchsia-950/90 border border-fuchsia-400/50 text-[9px] font-extrabold text-fuchsia-200 font-mono">v11.0.24(피클)</span>
+          <span class="px-1.5 py-0.5 rounded-full bg-fuchsia-950/90 border border-fuchsia-400/50 text-[9px] font-extrabold text-fuchsia-200 font-mono">v11.0.25(피클)</span>
         </div>
-        <div class="text-[10px] text-slate-400">순서대로 [이동 →] 클릭 · 단계마다 <b class="text-cyan-300">[자세히 보기]</b> 펼침 · 목록은 위아래 스크롤</div>
+        <div class="text-[10px] text-slate-400">순서대로 [이동 →] 클릭 · 단계마다 <b class="text-cyan-300">[자세히 보기]</b> 펼침 · 목록은 위아래 스크롤 · <b class="text-cyan-300">[매뉴얼 접기 ▸]</b>로 닫으면 메인 화면 확대</div>
       </div>
     </div>
-    <button type="button" onclick="toggleNaiaManual(false)" title="매뉴얼 접기"
-      class="w-6 h-6 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-300 text-xs font-bold flex items-center justify-center shrink-0">✕</button>
+    <button type="button" id="naiaManualCollapseBtn" onclick="toggleNaiaManual(false)" title="매뉴얼 접기 (접으면 메인 작업 화면이 화면 전체 폭으로 확대됩니다)"
+      class="px-2 h-6 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-200 text-[10px] font-extrabold flex items-center justify-center gap-0.5 shrink-0 whitespace-nowrap">매뉴얼 접기 ▸</button>
   </div>
 
   <div id="naiaManualScroll" class="space-y-1">
@@ -8100,18 +8367,32 @@
 </aside>
 
 <script>
+  // 피클 v11.0.25: 매뉴얼 접기/펼치기 — 매뉴얼은 메인이 아니다.
+  //  · 펼치면: 오른쪽 매뉴얼 컬럼(약 344px)만큼 메인이 비켜 주고(body.naia-manual-open)
+  //  · 접으면: body.naia-manual-closed → 메인 작업 영역(#mainWorkspace)이 화면 전체 폭으로 확대
   function toggleNaiaManual(open) {
     const panel = document.getElementById('naiaManualPanel');
     const tab = document.getElementById('naiaManualTabBtn');
     if (!panel || !tab) return;
-    if (open) {
+    const isOpen = !!open;
+    if (isOpen) {
       panel.classList.remove('hidden');
       tab.classList.add('hidden');
     } else {
       panel.classList.add('hidden');
       tab.classList.remove('hidden');
     }
-    try { localStorage.setItem('naia_manual_drawer_open', open ? '1' : '0'); } catch (e) {}
+    const bodyEl = (typeof document !== 'undefined' && document.body) ? document.body : null;
+    if (bodyEl && bodyEl.classList) {
+      bodyEl.classList.toggle('naia-manual-open', isOpen);
+      bodyEl.classList.toggle('naia-manual-closed', !isOpen);
+    }
+    try { localStorage.setItem('naia_manual_drawer_open', isOpen ? '1' : '0'); } catch (e) {}
+    // 메인 폭이 바뀐 뒤 파형을 새 폭에 맞춰 다시 그린다
+    if (typeof drawWaveform === 'function') {
+      try { setTimeout(function () { try { drawWaveform(); } catch (e) {} }, 240); } catch (e) {}
+    }
+    return isOpen;
   }
 
   // 피클 v11.0.24: 목적지가 접힌 입력창·숨은 탭·숨은 모드 안에 있으면 먼저 펼쳐서 실제로 보이게 한다
@@ -8137,6 +8418,14 @@
     const anchorBar = document.getElementById('mvVocalAnchorBar');
     if (anchorBar && (anchorBar === target || anchorBar.contains(target)) && anchorBar.classList.contains('hidden') && typeof setProductionMode === 'function') {
       setProductionMode('mv');
+    }
+    // 4) 피클 v11.0.25: 우측 설정 패널(첫음·앵커·무결성·자막 스타일·EQ·내보내기)이 접혀 있으면 먼저 자동으로 펼친 뒤 이동
+    const rightCol = document.getElementById('previewStageRight');
+    const stageGrid = document.getElementById('previewStageGrid');
+    const gridCollapsed = !!(stageGrid && stageGrid.classList && stageGrid.classList.contains('settings-collapsed'));
+    const colHidden = !!(rightCol && rightCol.classList && rightCol.classList.contains('hidden'));
+    if ((gridCollapsed || colHidden) && rightCol && (rightCol === target || rightCol.contains(target)) && typeof setSettingsPanelOpen === 'function') {
+      setSettingsPanelOpen(true);
     }
     return document.getElementById(targetId) || target;
   }
@@ -8179,8 +8468,16 @@
   (function initNaiaManualDrawer() {
     let saved = null;
     try { saved = localStorage.getItem('naia_manual_drawer_open'); } catch (e) {}
-    const shouldOpen = saved !== null ? saved === '1' : (window.innerWidth >= 1480);
+    // 피클 v11.0.25: 매뉴얼은 메인이 아니다 → 처음 방문에는 접힌 상태(메인 전체 확대)로 시작하고, 사용자가 펼친 적이 있으면 그 상태를 기억한다
+    const shouldOpen = saved !== null ? saved === '1' : false;
     toggleNaiaManual(shouldOpen);
+  })();
+  (function initNaiaSettingsPanel() {
+    let saved = null;
+    try { saved = localStorage.getItem('naia_settings_panel_open'); } catch (e) {}
+    if (typeof setSettingsPanelOpen === 'function') {
+      setSettingsPanelOpen(saved !== null ? saved === '1' : true);
+    }
   })();
 </script>
 
