@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko">
+<!-- NAIA v12.0.0(피클) — 방문·조회수 통계 대시보드 + 경량 방문 수집기 + GA4 동적 로더 (2027-01-01 빌드) -->
 <head>
   <script src="/naia-session-v1010.js"></script>
   <meta charset="UTF-8" />
@@ -807,7 +808,7 @@
   <div id="view-landing" class="flex-1 flex flex-col">
     <!-- NAVIGATION BAR (MENU-DRIVEN ARCHITECTURE: www.koist.ai.kr STYLE) -->
     <header class="border-b border-blue-800/80 bg-[#0A2246] sticky top-0 z-40 shadow-lg text-white">
-      <!-- Row 1: NAIA CI Logo (left) & 로그인 / 회원가입 / 검색 / version 11.0.20 (right, same height) -->
+      <!-- Row 1: NAIA CI Logo (left) & 로그인 / 회원가입 / 검색 / version 12.0.0(피클) (right, same height) -->
       <div class="bg-[#1D63DC] border-b border-white/15">
         <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-[68px] flex items-center justify-between gap-3">
           <!-- Logo -->
@@ -815,7 +816,7 @@
             <span class="naia-header-logo-wrap"><img class="naia-header-logo-img" src="data:image/webp;base64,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" alt="NAIA 엔인공지능연구소 공식 로고" width="660" height="221" /></span>
           </a>
 
-          <!-- Right utility bar: exact order 로그인 / 회원가입 / 검색 돋보기 / version 11.0.20 -->
+          <!-- Right utility bar: exact order 로그인 / 회원가입 / 검색 돋보기 / version 12.0.0(피클) -->
           <div id="naiaTopAuthControls" class="flex items-center justify-end gap-1.5 sm:gap-2 min-w-0 shrink-0">
             <button id="btnHeaderWrite" onclick="openAdminEditorShortcut()" class="hidden naia-writer-el px-2.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold transition text-xs flex items-center gap-1 shadow whitespace-nowrap">
               <i class="fa-solid fa-pen-nib"></i> <span class="hidden md:inline">글쓰기(CMS)</span>
@@ -839,7 +840,7 @@
             <button type="button" class="naia-nav-icon w-9 h-9 rounded-lg bg-white/15 hover:bg-white/25 border border-white/25 text-white flex items-center justify-center transition" aria-label="기사 검색" title="기사 검색" onclick="document.getElementById('naiaArticleSearch').showModal()">
               <i class="fa-solid fa-magnifying-glass text-sm" aria-hidden="true"></i>
             </button>
-            <span class="hidden sm:inline-block ml-0.5 text-[11px] font-semibold text-blue-100 select-none whitespace-nowrap">version 11.0.20</span>
+            <span class="hidden sm:inline-block ml-0.5 text-[11px] font-semibold text-blue-100 select-none whitespace-nowrap">version 12.0.0(피클)</span>
             <button id="btnMobileMenu" type="button" aria-controls="mobileMenu" aria-expanded="false" onclick="toggleMobileMenu()" class="lg:hidden naia-nav-icon w-9 h-9 rounded-lg bg-slate-900/90 border border-slate-600 text-white hover:text-cyan-300 flex items-center justify-center transition" aria-label="메뉴 열기">
               <i class="fa-solid fa-bars text-base" id="iconMobileBars"></i>
             </button>
@@ -3233,6 +3234,9 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
           <button onclick="switchAdminTab(this, 'tab-dash')" class="admin-nav-btn w-full px-3 py-2.5 rounded-lg text-left flex items-center gap-2.5 bg-cyan-500 text-slate-950 font-bold transition" data-tab="tab-dash">
             <i class="fa-solid fa-chart-pie w-4 text-center"></i> 대시보드 요약
           </button>
+          <button onclick="switchAdminTab(this, 'tab-visits')" class="admin-nav-btn w-full px-3 py-2.5 rounded-lg text-left flex items-center gap-2.5 text-slate-300 hover:bg-slate-800 transition" data-tab="tab-visits">
+            <i class="fa-solid fa-chart-line w-4 text-center text-cyan-400"></i> 방문·조회수 통계
+          </button>
           <button onclick="switchAdminTab(this, 'tab-ceo')" class="admin-nav-btn w-full px-3 py-2.5 rounded-lg text-left flex items-center gap-2.5 text-slate-300 hover:bg-slate-800 transition" data-tab="tab-ceo">
             <i class="fa-solid fa-user-tie w-4 text-center text-amber-400"></i> 대표이사 인사말 & 프로필 관리
           </button>
@@ -3317,6 +3321,185 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
               <p>2. <strong>8대 사업영역 카탈로그</strong>: 웨이크업뉴스 기획특집(고구환 기자)과 생활문학(나인빛 기자)을 반영한 22개 솔루션 카탈로그가 구축되어 있습니다.</p>
               <p>3. <strong>무코딩 실시간 수정</strong>: 연구소 주소, 대표전화번호, 공식 도메인, 카탈로그 항목 및 대표이사 인사말을 코딩 없이 관리자 포털에서 즉시 수정할 수 있습니다.</p>
             </div>
+          </div>
+        </div>
+
+        <!-- v12.0.0(피클): 방문·조회수 통계 대시보드 (KPI 5종 · Chart.js 4종 · 엑셀/CSV · GA4 설정) -->
+        <div id="tab-visits" class="admin-tab-pane hidden space-y-5">
+          <!-- 헤더 · 데이터 소스 배지 · 기간 필터 -->
+          <div class="glass-card p-5 sm:p-6 rounded-2xl border-slate-800 space-y-4">
+            <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+              <div class="space-y-1.5">
+                <div class="flex flex-wrap items-center gap-2">
+                  <h3 class="text-lg font-extrabold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-chart-line text-cyan-400"></i> 방문·조회수 통계
+                  </h3>
+                  <span id="vsModeBadge" class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold border bg-amber-500/20 text-amber-300 border-amber-500/40">미리보기 샘플 데이터 (실제 집계 연동 전)</span>
+                  <span id="vsSampleChip" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-200 border border-amber-500/30"><i class="fa-solid fa-flask"></i> 샘플 데이터</span>
+                </div>
+                <p id="vsModeDetail" class="text-[11px] text-slate-400 leading-relaxed">방문 통계를 불러오는 중입니다...</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <div id="vsPeriodGroup" class="inline-flex rounded-xl border border-slate-700 bg-slate-900/80 p-1 gap-1" role="group" aria-label="기간 필터">
+                  <button type="button" class="vs-period-btn px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-300 hover:text-white" data-vs-period="today" aria-pressed="false">오늘</button>
+                  <button type="button" class="vs-period-btn px-3 py-1.5 rounded-lg text-xs font-bold transition bg-cyan-500 text-slate-950 font-extrabold" data-vs-period="7d" aria-pressed="true">7일</button>
+                  <button type="button" class="vs-period-btn px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-300 hover:text-white" data-vs-period="30d" aria-pressed="false">30일</button>
+                  <button type="button" class="vs-period-btn px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-300 hover:text-white" data-vs-period="all" aria-pressed="false">전체</button>
+                </div>
+                <button type="button" id="vsRefreshBtn" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 text-xs font-bold flex items-center gap-1.5 transition"><i class="fa-solid fa-rotate"></i> 새로고침</button>
+                <span id="vsUpdatedAt" class="text-[10px] text-slate-500 whitespace-nowrap"></span>
+              </div>
+            </div>
+            <p id="vsLoadState" class="hidden text-[11px] text-cyan-300"><i class="fa-solid fa-spinner fa-spin"></i> 방문 통계를 불러오는 중입니다...</p>
+
+            <!-- KPI 요약 카드 5종 -->
+            <div id="vsKpiGrid" class="grid grid-cols-2 lg:grid-cols-5 gap-3">
+              <div class="p-4 rounded-xl bg-slate-900/70 border border-cyan-500/25">
+                <span class="text-[11px] text-slate-400 flex items-center gap-1.5"><i class="fa-solid fa-eye text-cyan-400"></i> 전체 누적 조회수</span>
+                <div id="vsKpiTotal" class="text-2xl font-extrabold text-cyan-400 mt-1 whitespace-nowrap">-</div>
+                <span id="vsKpiTotalSub" class="text-[10px] text-slate-400 mt-1 block">-</span>
+              </div>
+              <div class="p-4 rounded-xl bg-slate-900/70 border border-emerald-500/25">
+                <span class="text-[11px] text-slate-400 flex items-center gap-1.5"><i class="fa-solid fa-calendar-day text-emerald-400"></i> 오늘 조회수</span>
+                <div id="vsKpiToday" class="text-2xl font-extrabold text-emerald-400 mt-1 whitespace-nowrap">-</div>
+                <span id="vsKpiTodaySub" class="text-[10px] text-slate-400 mt-1 block">-</span>
+              </div>
+              <div class="p-4 rounded-xl bg-slate-900/70 border border-sky-500/25">
+                <span class="text-[11px] text-slate-400 flex items-center gap-1.5"><i class="fa-solid fa-chart-simple text-sky-400"></i> 최근 7일 조회수</span>
+                <div id="vsKpi7d" class="text-2xl font-extrabold text-sky-400 mt-1 whitespace-nowrap">-</div>
+                <span id="vsKpi7dSub" class="text-[10px] text-slate-400 mt-1 block">-</span>
+              </div>
+              <div class="p-4 rounded-xl bg-slate-900/70 border border-violet-500/25">
+                <span class="text-[11px] text-slate-400 flex items-center gap-1.5"><i class="fa-solid fa-calendar-check text-violet-400"></i> 이번 달 조회수</span>
+                <div id="vsKpiMonth" class="text-2xl font-extrabold text-violet-400 mt-1 whitespace-nowrap">-</div>
+                <span id="vsKpiMonthSub" class="text-[10px] text-slate-400 mt-1 block">-</span>
+              </div>
+              <div class="p-4 rounded-xl bg-slate-900/70 border border-amber-500/25 col-span-2 lg:col-span-1">
+                <span class="text-[11px] text-slate-400 flex items-center gap-1.5"><i class="fa-solid fa-stopwatch text-amber-400"></i> 평균 체류시간 (선택 기간)</span>
+                <div id="vsKpiAvgDur" class="text-2xl font-extrabold text-amber-400 mt-1 whitespace-nowrap">-</div>
+                <span id="vsKpiAvgDurSub" class="text-[10px] text-slate-400 mt-1 block">-</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 차트 1 · 유입 경로 -->
+          <div class="grid grid-cols-1 xl:grid-cols-3 gap-4">
+            <div class="glass-card p-5 rounded-2xl border-slate-800 xl:col-span-2 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h4 class="text-sm font-bold text-white flex items-center gap-2"><i class="fa-solid fa-arrow-trend-up text-cyan-400"></i> 조회수 추이 <span id="vsTrendCaption" class="text-[11px] text-slate-400 font-normal"></span></h4>
+                <div id="vsGranGroup" class="inline-flex rounded-lg border border-slate-700 bg-slate-900/80 p-0.5 gap-0.5" role="group" aria-label="일간·월간 전환">
+                  <button type="button" class="vs-gran-btn px-3 py-1 rounded-md text-[11px] font-bold transition bg-cyan-500 text-slate-950 font-extrabold" data-vs-gran="day" aria-pressed="true">일간</button>
+                  <button type="button" class="vs-gran-btn px-3 py-1 rounded-md text-[11px] font-bold transition text-slate-300 hover:text-white" data-vs-gran="month" aria-pressed="false">월간</button>
+                </div>
+              </div>
+              <div class="relative h-72 w-full">
+                <canvas id="vsChartTrend" aria-label="조회수 추이 차트" role="img"></canvas>
+              </div>
+              <p id="vsTrendNote" class="hidden text-[11px] text-amber-300"></p>
+            </div>
+            <div class="glass-card p-5 rounded-2xl border-slate-800 space-y-3">
+              <h4 class="text-sm font-bold text-white flex items-center gap-2"><i class="fa-solid fa-share-nodes text-emerald-400"></i> 유입 경로 분포</h4>
+              <div class="relative h-48 w-full">
+                <canvas id="vsChartChannel" aria-label="유입 경로 도넛 차트" role="img"></canvas>
+              </div>
+              <p id="vsChannelNote" class="hidden text-[11px] text-amber-300"></p>
+              <table class="w-full text-[11px]">
+                <thead>
+                  <tr class="text-slate-400 text-left">
+                    <th class="pb-1 font-semibold">채널</th>
+                    <th class="pb-1 font-semibold text-right">건수</th>
+                    <th class="pb-1 font-semibold text-right">비율</th>
+                  </tr>
+                </thead>
+                <tbody id="vsChannelTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- 차트 2 · 페이지뷰 순위 / 차트 4 · 기기 분포 -->
+          <div class="grid grid-cols-1 xl:grid-cols-3 gap-4">
+            <div class="glass-card p-5 rounded-2xl border-slate-800 xl:col-span-2 space-y-3">
+              <h4 class="text-sm font-bold text-white flex items-center gap-2"><i class="fa-solid fa-ranking-star text-amber-400"></i> 페이지뷰 순위 TOP 10 <span class="text-[11px] text-slate-400 font-normal">(선택 기간 기준)</span></h4>
+              <div class="relative h-72 w-full">
+                <canvas id="vsChartPages" aria-label="페이지뷰 순위 가로 막대 차트" role="img"></canvas>
+              </div>
+              <p id="vsPagesNote" class="hidden text-[11px] text-amber-300"></p>
+              <div class="overflow-x-auto">
+                <table class="w-full text-xs">
+                  <thead>
+                    <tr class="text-slate-400 text-left border-b border-slate-800">
+                      <th class="py-1.5 pr-2 font-semibold w-10">순위</th>
+                      <th class="py-1.5 pr-2 font-semibold">경로</th>
+                      <th class="py-1.5 pr-2 font-semibold text-right">조회수</th>
+                      <th class="py-1.5 pr-2 font-semibold text-right">비중</th>
+                      <th class="py-1.5 font-semibold text-right">평균 체류시간</th>
+                    </tr>
+                  </thead>
+                  <tbody id="vsPagesTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="glass-card p-5 rounded-2xl border-slate-800 space-y-3">
+              <h4 class="text-sm font-bold text-white flex items-center gap-2"><i class="fa-solid fa-mobile-screen-button text-violet-400"></i> 기기 분포</h4>
+              <div class="relative h-52 w-full">
+                <canvas id="vsChartDevice" aria-label="기기 분포 도넛 차트" role="img"></canvas>
+              </div>
+              <p id="vsDeviceNote" class="hidden text-[11px] text-amber-300"></p>
+              <div id="vsDeviceLegend" class="space-y-2.5"></div>
+              <p class="text-[10px] text-slate-500 leading-relaxed">기기 유형은 브라우저의 User-Agent 문자열을 모바일 / PC / 태블릿 3종으로만 분류해 집계합니다. 전체 UA 문자열은 저장하지 않습니다.</p>
+            </div>
+          </div>
+
+          <!-- 검색어 · 연령별 · 성별 안내 + GA4 설정 -->
+          <div class="glass-card p-5 sm:p-6 rounded-2xl border-slate-800 space-y-4">
+            <h4 class="text-sm font-bold text-white flex items-center gap-2"><i class="fa-solid fa-circle-info text-amber-400"></i> 검색어 · 연령별 · 성별 통계 안내</h4>
+            <div class="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-100 leading-relaxed">
+              <strong>검색어·연령별·성별 항목은 브라우저와 이 방문 시트만으로는 알 수 없습니다.</strong>
+              방문자 브라우저가 보내는 경로·유입 채널·기기 유형·시각·체류시간만 수집되며, 검색어·연령대·성별은 Google Analytics 4(GA4)나 검색 포털 도구에 사이트를 등록해야만 확인할 수 있습니다. (이용자 통계 수집 시 개인정보처리방침에 해당 내용을 안내해야 합니다.)
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+              <div class="p-3 rounded-xl bg-slate-900/60 border border-slate-800 space-y-1">
+                <div class="font-bold text-cyan-300 flex items-center gap-1.5"><i class="fa-solid fa-magnifying-glass"></i> 검색어</div>
+                <p class="text-slate-300 leading-relaxed">Google Search Console · 네이버 서치어드바이저에 <code>www.naia.kr</code>을 등록하면 실제 검색 유입 검색어와 노출·클릭 수를 확인할 수 있습니다.</p>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-900/60 border border-slate-800 space-y-1">
+                <div class="font-bold text-cyan-300 flex items-center gap-1.5"><i class="fa-solid fa-users"></i> 연령별</div>
+                <p class="text-slate-300 leading-relaxed">GA4를 연결하면 연령대별 방문 비중을 볼 수 있습니다. (GA4가 추정하는 일부 사용자만 수집되며 전수 집계가 아닙니다.)</p>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-900/60 border border-slate-800 space-y-1">
+                <div class="font-bold text-cyan-300 flex items-center gap-1.5"><i class="fa-solid fa-venus-mars"></i> 성별</div>
+                <p class="text-slate-300 leading-relaxed">성별 역시 GA4의 추정 데이터로만 확인됩니다. 이 대시보드의 방문통계에는 포함되지 않습니다.</p>
+              </div>
+            </div>
+            <div class="border-t border-slate-800 pt-4 grid grid-cols-1 lg:grid-cols-2 gap-4">
+              <div class="space-y-2">
+                <label for="vsGa4IdInput" class="block text-xs font-bold text-white">GA4 측정 ID (G-...)</label>
+                <div class="flex gap-2">
+                  <input id="vsGa4IdInput" type="text" inputmode="text" autocomplete="off" spellcheck="false" placeholder="예: G-ABCD1234E5" class="flex-1 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs font-mono focus:outline-none focus:border-cyan-400" />
+                  <button type="button" id="vsSaveGa4Btn" class="px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-extrabold transition whitespace-nowrap">저장</button>
+                </div>
+                <p id="vsGa4Status" class="text-[11px] text-slate-400 leading-relaxed">저장된 측정 ID가 없으면 외부 분석 스크립트를 전혀 불러오지 않습니다.</p>
+                <p class="text-[10px] text-slate-500 leading-relaxed">저장 시 <code>localStorage(naia_stats_config_v1)</code>와 <code>NAIA_CONFIG</code>(GAS <code>NAIA_CONFIG</code> 시트 <code>naia_stats_config</code> 키)에 함께 반영되며, 유효한 <code>G-XXXX</code> 형식일 때만 사이트 로드 시 <code>gtag.js</code>를 동적으로 불러옵니다.</p>
+              </div>
+              <div class="space-y-2 text-[11px]">
+                <div class="text-xs font-bold text-white">Google Search Console · 네이버 서치어드바이저 소유 확인 메타 태그</div>
+                <p class="text-slate-300 leading-relaxed">각 도구에서 발급한 소유 확인 메타 태그를 <code>index.html</code>의 <code>&lt;head&gt;</code> 안에 아래 형태로 추가한 뒤 배포하세요. (또는 DNS 확인 방식을 사용합니다.)</p>
+                <pre class="p-3 rounded-xl bg-slate-950 border border-slate-800 text-[10px] text-emerald-200 overflow-x-auto leading-relaxed">&lt;meta name="google-site-verification" content="발급받은 값" /&gt;
+&lt;meta name="naver-site-verification" content="발급받은 값" /&gt;</pre>
+              </div>
+            </div>
+          </div>
+
+          <!-- 엑셀(.xlsx) 다운로드 -->
+          <div class="glass-card p-5 sm:p-6 rounded-2xl border-slate-800 space-y-3">
+            <h4 class="text-sm font-bold text-white flex items-center gap-2"><i class="fa-solid fa-file-excel text-emerald-400"></i> 방문통계 엑셀 다운로드</h4>
+            <p class="text-xs text-slate-400 leading-relaxed">현재 선택한 기간(<span id="vsExportPeriodLabel" class="text-cyan-300 font-bold">최근 7일</span>) 기준으로 7개 시트가 들어 있는 다중 시트 <code>.xlsx</code> 통합문서를 즉시 생성합니다: <code>요약</code> · <code>일간추이</code> · <code>월간추이</code> · <code>페이지뷰순위</code> · <code>유입경로</code> · <code>기기별</code> · <code>원본방문로그</code></p>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" id="vsXlsxBtn" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold flex items-center gap-1.5 transition"><i class="fa-solid fa-file-excel"></i> 엑셀(.xlsx) 다운로드</button>
+              <button type="button" id="vsCsvBtn" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-bold flex items-center gap-1.5 transition"><i class="fa-solid fa-file-csv"></i> CSV(오프라인 폴백) 다운로드</button>
+              <span id="vsExportStatus" class="text-[11px] text-slate-400"></span>
+            </div>
+            <p class="text-[10px] text-slate-500 leading-relaxed">엑셀 생성은 SheetJS(<code>xlsx.full.min.js</code>) CDN을 클릭 시점에 불러와 사용하며, 오프라인이거나 CDN을 불러오지 못하면 자동으로 CSV 파일로 대체 다운로드합니다. 파일명은 <code>NAIA_방문통계_YYYYMMDD.xlsx</code> 형식입니다.</p>
           </div>
         </div>
 
@@ -4585,6 +4768,7 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
       document.querySelectorAll('.admin-tab-pane').forEach(pane => pane.classList.add('hidden'));
       const target = document.getElementById(tabId);
       if (target) target.classList.remove('hidden');
+      if (tabId === 'tab-visits' && window.NAIA_VISIT_STATS) { try { window.NAIA_VISIT_STATS.onShow(); } catch (e) {} }
       renderAdminTables();
     }
 
@@ -12246,6 +12430,1152 @@ function closeArticleModal() {
       updateDailyNewsBadges();
       loadDailyNewsLiveIfConfigured(true);
     });
+  </script>
+
+  <!-- v12.0.0(피클): 경량 방문 수집기 & GA4 동적 로더 (index.html · admin.html 공용) -->
+  <script id="naia-visit-collector-v12">
+/* ============================================================================
+ * NAIA v12.0.0(피클) — 경량 방문 수집기 & GA4 동적 로더 (index.html · admin.html 공용)
+ *  - 페이지 로드 시 1회 방문 기록(경로/유입채널/기기/시각/세션ID)을
+ *    localStorage('naia_visits_local_v1')에 누적하고 GAS로 action:'track_visit' 전송
+ *  - 실패해도 조용히 무시 (팝업·콘솔 오류·로그인 동작 영향 0)
+ *  - visibilitychange / pagehide 시 체류시간(action:'visit_duration') 기록
+ *  - localStorage 또는 NAIA_CONFIG 에 유효한 GA4 측정 ID(^G-[A-Z0-9]{6,}$)가 있을 때만
+ *    gtag.js 동적 로드 (빈 값·형식 오류면 외부 요청 0)
+ *  - 개인정보 최소 수집: IP·이름·연락처·정확한 위치·전체 UA 문자열은 저장하지 않음(기기 유형만 분류)
+ * ========================================================================== */
+(function () {
+  'use strict';
+  if (window.NAIA_VISIT_API) return;
+
+  var VERSION_LABEL = '12.0.0(피클)';
+  var VISITS_KEY = 'naia_visits_local_v1';
+  var CFG_KEY = 'naia_stats_config_v1';
+  var SESSION_KEY = 'naia_visit_session_id';
+  var MAX_LOCAL = 300;
+  var GA4_RE = /^G-[A-Z0-9]{6,}$/;
+
+  var startedAt = Date.now();
+  var lastSentDuration = 0;
+  var visitRecord = null;
+
+  function safeGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function safeSet(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
+
+  function getGasUrl() {
+    try { if (typeof getGasDbUrl === 'function') { var u = getGasDbUrl(); if (u) return String(u).trim(); } } catch (e) {}
+    var saved = safeGet('naia_gas_db_url');
+    if (saved && saved.indexOf('http') === 0) return saved.trim();
+    try { if (typeof DEFAULT_GAS_DB_URL !== 'undefined' && DEFAULT_GAS_DB_URL) return String(DEFAULT_GAS_DB_URL); } catch (e) {}
+    return '';
+  }
+
+  // 기기 유형: 모바일 / PC / 태블릿
+  function deviceType(ua) {
+    ua = ua || (navigator && navigator.userAgent) || '';
+    if (/iPad|Tablet|PlayBook|Silk/i.test(ua) || (/Android/i.test(ua) && !/Mobile/i.test(ua))) return 'tablet';
+    if (/Mobi|Android|iPhone|iPod|IEMobile|Opera Mini/i.test(ua)) return 'mobile';
+    return 'pc';
+  }
+
+  // 유입 경로 분류: naver / google / kakao / direct / sns / other
+  function extractHost(ref) {
+    try { if (typeof URL === 'function') return new URL(ref, location.href).hostname.toLowerCase(); } catch (e) {}
+    var m = /^[a-z][a-z0-9+.-]*:\/\/([^\/?#:]+)/i.exec(String(ref || ''));
+    return m ? m[1].toLowerCase() : '';
+  }
+
+  function classifyChannel(ref, host) {
+    if (!ref) return 'direct';
+    var h = extractHost(ref);
+    if (!h) return 'other';
+    var own = String(host || location.hostname || '').toLowerCase();
+    if (own && (h === own || h === 'www.' + own || 'www.' + h === own)) return 'direct';
+    if (/(^|\.)naver\.com$|(^|\.)naver\.me$/.test(h)) return 'naver';
+    if (/(^|\.)google\.[a-z]{2,}(\.[a-z]{2,})?$/.test(h) || /(^|\.)google\.com$/.test(h)) return 'google';
+    if (/(^|\.)kakao\.com$|kakaotalk|(^|\.)kakao\.co\.kr$/.test(h)) return 'kakao';
+    if (/(^|\.)instagram\.com$|(^|\.)facebook\.com$|(^|\.)fb\.com$|(^|\.)t\.co$|(^|\.)twitter\.com$|(^|\.)x\.com$|(^|\.)youtube\.com$|(^|\.)youtu\.be$|(^|\.)linkedin\.com$|(^|\.)threads\.net$|(^|\.)threads\.com$|(^|\.)band\.us$|(^|\.)t\.me$|(^|\.)telegram\.org$|(^|\.)tiktok\.com$|(^|\.)pinterest\.com$/.test(h)) return 'sns';
+    return 'other';
+  }
+
+  function getSessionId() {
+    try {
+      var sid = sessionStorage.getItem(SESSION_KEY);
+      if (!sid) {
+        sid = 's_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 10);
+        sessionStorage.setItem(SESSION_KEY, sid);
+      }
+      return sid;
+    } catch (e) {
+      return 's_tmp_' + Math.random().toString(36).slice(2, 10);
+    }
+  }
+
+  function readLocalVisits() {
+    try {
+      var raw = localStorage.getItem(VISITS_KEY);
+      var arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr.filter(function (x) { return x && typeof x === 'object'; }) : [];
+    } catch (e) { return []; }
+  }
+
+  function writeLocalVisits(arr) {
+    try { return safeSet(VISITS_KEY, JSON.stringify(Array.isArray(arr) ? arr : [])); } catch (e) { return false; }
+  }
+
+  function sendToGas(payload) {
+    try {
+      var url = getGasUrl();
+      if (!url || typeof fetch !== 'function') return;
+      var p = fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload),
+        keepalive: true
+      });
+      if (p && typeof p.catch === 'function') p.catch(function () {});
+    } catch (e) { /* 조용히 무시 */ }
+  }
+
+  function recordVisit() {
+    try {
+      if (window.top !== window.self) return null; // iframe 내부 미리보기 등은 집계 제외
+      var now = Date.now();
+      var sid = getSessionId();
+      var ref = '';
+      try { ref = String(document.referrer || '').slice(0, 200); } catch (e) {}
+      var path = '/';
+      try { path = String(location.pathname || '/') || '/'; } catch (e) {}
+      var rec = {
+        id: 'v_' + sid + '_' + now + '_' + Math.random().toString(36).slice(2, 6),
+        ts: new Date(now).toISOString(),
+        path: path,
+        referrer: ref,
+        channel: classifyChannel(ref),
+        device: deviceType(),
+        sessionId: sid,
+        duration: 0
+      };
+      var arr = readLocalVisits();
+      arr.push(rec);
+      if (arr.length > MAX_LOCAL) arr = arr.slice(arr.length - MAX_LOCAL);
+      writeLocalVisits(arr);
+      sendToGas({ action: 'track_visit', visit: rec });
+      return rec;
+    } catch (e) { return null; }
+  }
+
+  function flushDuration() {
+    try {
+      if (!visitRecord) return;
+      var dur = Math.round((Date.now() - startedAt) / 1000);
+      if (dur < 1) dur = 1;
+      if (dur === lastSentDuration) return;
+      lastSentDuration = dur;
+      visitRecord.duration = dur;
+      var arr = readLocalVisits();
+      for (var i = arr.length - 1; i >= 0; i--) {
+        if (arr[i] && arr[i].id === visitRecord.id) { arr[i].duration = dur; break; }
+      }
+      writeLocalVisits(arr);
+      sendToGas({
+        action: 'visit_duration',
+        id: visitRecord.id,
+        sessionId: visitRecord.sessionId,
+        path: visitRecord.path,
+        duration: dur,
+        ts: visitRecord.ts
+      });
+    } catch (e) { /* 조용히 무시 */ }
+  }
+
+  function getGa4Id() {
+    var id = '';
+    try {
+      var cfg = JSON.parse(safeGet(CFG_KEY) || '{}');
+      if (cfg && cfg.ga4Id) id = String(cfg.ga4Id).trim();
+    } catch (e) {}
+    if (!id) {
+      try { if (window.NAIA_CONFIG && window.NAIA_CONFIG.ga4MeasurementId) id = String(window.NAIA_CONFIG.ga4MeasurementId).trim(); } catch (e) {}
+    }
+    if (!id) return '';
+    id = id.toUpperCase();
+    return GA4_RE.test(id) ? id : '';
+  }
+
+  function loadGA4() {
+    try {
+      var id = getGa4Id();
+      if (!id) return false; // 유효한 ID가 없으면 외부 요청을 전혀 하지 않음
+      if (window.__naiaGa4Loaded === id) return true;
+      window.__naiaGa4Loaded = id;
+      var s = document.createElement('script');
+      s.async = true;
+      s.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(id);
+      s.id = 'naia-ga4-gtag';
+      (document.head || document.documentElement).appendChild(s);
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
+      window.gtag('js', new Date());
+      window.gtag('config', id);
+      return true;
+    } catch (e) { return false; }
+  }
+
+  function initCollector() {
+    try { if (!visitRecord) visitRecord = recordVisit(); } catch (e) {}
+    try { loadGA4(); } catch (e) {}
+    try {
+      document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'hidden') flushDuration();
+      });
+      window.addEventListener('pagehide', flushDuration);
+    } catch (e) {}
+  }
+
+  window.NAIA_VISIT_API = {
+    version: VERSION_LABEL,
+    VISITS_KEY: VISITS_KEY,
+    CFG_KEY: CFG_KEY,
+    GA4_RE: GA4_RE,
+    getGasUrl: getGasUrl,
+    deviceType: deviceType,
+    classifyChannel: classifyChannel,
+    readLocalVisits: readLocalVisits,
+    writeLocalVisits: writeLocalVisits,
+    getGa4Id: getGa4Id,
+    loadGA4: loadGA4,
+    recordVisit: recordVisit,
+    flushDuration: flushDuration
+  };
+
+  try {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initCollector);
+    else initCollector();
+  } catch (e) {}
+})();
+  </script>
+
+  <!-- v12.0.0(피클): 관리자 방문·조회수 통계 대시보드 -->
+  <script id="naia-visit-stats-dashboard-v12">
+/* ============================================================================
+ * NAIA v12.0.0(피클) — 관리자 「방문·조회수 통계」 대시보드 (admin.html · index.html 공용)
+ *  - KPI 5종 · 기간 필터(오늘/7일/30일/전체) · Chart.js 차트 4종 · 순위/유입/기기 표
+ *  - 데이터 소스: GAS get_visit_stats(NAIA_VISITS 시트) + localStorage(naia_visits_local_v1)
+ *    0건이면 "미리보기 샘플 데이터(실제 집계 연동 전)" 배지와 함께 샘플 데이터를 표시
+ *  - 엑셀(.xlsx) 7시트 즉시 생성(SheetJS CDN 동적 로드) + 오프라인 CSV 폴백
+ *  - 검색어·연령별·성별 안내 + GA4 측정 ID 설정(localStorage · NAIA_CONFIG)
+ * ========================================================================== */
+(function () {
+  'use strict';
+  if (window.NAIA_VISIT_STATS) return;
+
+  var VERSION_LABEL = 'v12.0.0(피클)';
+  var CFG_KEY = 'naia_stats_config_v1';
+  var GA4_RE = /^G-[A-Z0-9]{6,}$/;
+  var GAS_TIMEOUT_MS = 6000;
+  var MAX_RAW_EXPORT = 5000;
+
+  var CHANNELS = [
+    { key: 'naver', label: '네이버', color: '#03C75A' },
+    { key: 'google', label: '구글', color: '#4285F4' },
+    { key: 'kakao', label: '카카오톡', color: '#FEE500' },
+    { key: 'direct', label: '직접', color: '#00D2FF' },
+    { key: 'sns', label: 'SNS', color: '#A855F7' },
+    { key: 'other', label: '기타', color: '#64748B' }
+  ];
+  var DEVICES = [
+    { key: 'mobile', label: '모바일', color: '#00D2FF' },
+    { key: 'pc', label: 'PC', color: '#F59E0B' },
+    { key: 'tablet', label: '태블릿', color: '#A855F7' }
+  ];
+  var PERIOD_LABELS = { today: '오늘', '7d': '최근 7일', '30d': '최근 30일', all: '전체' };
+
+  var state = {
+    period: '7d',
+    gran: 'day',
+    mode: 'sample',
+    loaded: false,
+    loading: false,
+    bound: false,
+    visits: [],
+    stats: null,
+    gas: { ok: false, count: 0, error: '' },
+    localCount: 0,
+    updatedAt: null,
+    detailText: '',
+    charts: {}
+  };
+
+  // ---------------------------------------------------------------- helpers
+  function el(id) { return document.getElementById(id); }
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function fmtNum(n) { return Number(n || 0).toLocaleString('ko-KR'); }
+  function fmtPct(part, total) { if (!total) return '0.0%'; return (part / total * 100).toFixed(1) + '%'; }
+  function startOfDay(d) { return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+  function addDays(d, n) { return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); }
+  function dayKey(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+  function monthKey(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function fmtDur(sec) {
+    sec = Math.round(Number(sec) || 0);
+    if (sec <= 0) return '0초';
+    if (sec < 60) return sec + '초';
+    var m = Math.floor(sec / 60), s = sec % 60;
+    if (m < 60) return m + '분 ' + (s < 10 ? '0' + s : s) + '초';
+    var hh = Math.floor(m / 60); m = m % 60;
+    return hh + '시간 ' + m + '분';
+  }
+  function hhmmss(d) {
+    if (!d) return '';
+    var t = d instanceof Date ? d : new Date(d);
+    if (isNaN(t.getTime())) return '';
+    return pad2(t.getHours()) + ':' + pad2(t.getMinutes()) + ':' + pad2(t.getSeconds());
+  }
+  function kstString(v) {
+    var d = v instanceof Date ? v : new Date(v);
+    if (isNaN(d.getTime())) return String(v == null ? '' : v);
+    try {
+      var parts = {};
+      new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false })
+        .formatToParts(d).forEach(function (p) { parts[p.type] = p.value; });
+      var hour = parts.hour === '24' ? '00' : parts.hour;
+      return parts.year + '-' + parts.month + '-' + parts.day + ' ' + hour + ':' + parts.minute + ':' + parts.second;
+    } catch (e) { return d.toISOString(); }
+  }
+  function toast(msg, type) {
+    try { if (typeof showToast === 'function') { showToast(msg, type || 'info'); return; } } catch (e) {}
+    try { console.log('[NAIA 방문통계] ' + msg); } catch (e) {}
+  }
+  function setNote(id, text) {
+    var n = el(id); if (!n) return;
+    n.textContent = text || '';
+    if (text) n.classList.remove('hidden'); else n.classList.add('hidden');
+  }
+
+  // ------------------------------------------------------------ local config
+  function loadCfg() {
+    try { var c = JSON.parse(localStorage.getItem(CFG_KEY) || '{}'); return (c && typeof c === 'object') ? c : {}; } catch (e) { return {}; }
+  }
+  function saveCfg(cfg) {
+    try { localStorage.setItem(CFG_KEY, JSON.stringify(cfg)); return true; } catch (e) { return false; }
+  }
+  function publishNaiaConfig(cfg) {
+    try {
+      window.NAIA_CONFIG = window.NAIA_CONFIG || {};
+      window.NAIA_CONFIG.ga4MeasurementId = (cfg && cfg.ga4Id) || '';
+      window.NAIA_CONFIG.stats = { ga4Id: (cfg && cfg.ga4Id) || '', updatedAt: (cfg && cfg.updatedAt) || '' };
+    } catch (e) {}
+  }
+
+  // --------------------------------------------------------------- sample data
+  function mulberry32(a) {
+    return function () {
+      a |= 0; a = a + 0x6D2B79F5 | 0;
+      var t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  var SAMPLE_PATHS = [
+    { path: '/', w: 26 }, { path: '/index.html', w: 16 }, { path: '/lyric-sync/', w: 9 }, { path: '/lyric-sync/index.html', w: 6 },
+    { path: '/rotary-1/index.html', w: 5 }, { path: '/rotary-2/index.html', w: 4 }, { path: '/rotary-3/index.html', w: 3.5 },
+    { path: '/excel-ai-data-analyst/', w: 3 }, { path: '/writing-studio/', w: 3 }, { path: '/ebook_player/', w: 2.5 },
+    { path: '/image-generation/', w: 2.5 }, { path: '/video-practice/', w: 1.6 }, { path: '/slide_design/', w: 1.4 },
+    { path: '/7-10/', w: 1.2 }, { path: '/ai-prompts-173/', w: 1.2 }, { path: '/admin.html', w: 0.8 }
+  ];
+  var SAMPLE_CHANNELS = [{ key: 'direct', w: 36 }, { key: 'naver', w: 25 }, { key: 'google', w: 14 }, { key: 'kakao', w: 12 }, { key: 'sns', w: 8 }, { key: 'other', w: 5 }];
+  var SAMPLE_DEVICES = [{ key: 'mobile', w: 62 }, { key: 'pc', w: 34 }, { key: 'tablet', w: 4 }];
+
+  function pickWeighted(list, rnd) {
+    var total = 0, i;
+    for (i = 0; i < list.length; i++) total += list[i].w;
+    var r = rnd() * total;
+    for (i = 0; i < list.length; i++) { r -= list[i].w; if (r <= 0) return list[i]; }
+    return list[list.length - 1];
+  }
+
+  // 실제 데이터가 0건일 때만 쓰는 미리보기용 샘플(저장하지 않음, 결정적 난수로 매번 동일)
+  function buildSampleVisits() {
+    var rnd = mulberry32(20270101);
+    var out = [];
+    var now = new Date();
+    var sod = startOfDay(now);
+    var days = 365;
+    for (var d = days - 1; d >= 0; d--) {
+      var day = addDays(sod, -d);
+      var dow = day.getDay();
+      var growth = 1 + (days - 1 - d) / days * 0.85;
+      var week = (dow === 0 || dow === 6) ? 0.72 : (dow === 1 ? 1.08 : 1.0);
+      var n = Math.max(2, Math.round(26 * growth * week * (0.8 + rnd() * 0.45)));
+      for (var k = 0; k < n; k++) {
+        var h = Math.floor(rnd() * 24);
+        if (h < 7 && rnd() < 0.72) h = 8 + Math.floor(rnd() * 15);
+        if (h >= 9 && h <= 22 && rnd() < 0.45) h = 9 + Math.floor(rnd() * 14);
+        var ts = new Date(day.getFullYear(), day.getMonth(), day.getDate(), h, Math.floor(rnd() * 60), Math.floor(rnd() * 60));
+        if (ts.getTime() > now.getTime()) ts = new Date(now.getTime() - Math.floor(rnd() * 3600000));
+        var dur = Math.round(15 + Math.exp(rnd() * 1.9 + 1.6));
+        if (dur > 900) dur = 900;
+        out.push({
+          id: 'sample_' + d + '_' + k,
+          ts: ts.toISOString(),
+          path: pickWeighted(SAMPLE_PATHS, rnd).path,
+          referrer: '',
+          channel: pickWeighted(SAMPLE_CHANNELS, rnd).key,
+          device: pickWeighted(SAMPLE_DEVICES, rnd).key,
+          sessionId: 'sample_s_' + d + '_' + (k % 37),
+          duration: dur,
+          sample: true
+        });
+      }
+    }
+    return out;
+  }
+
+  // --------------------------------------------------------------- data fetch
+  function getGasUrl() {
+    try { if (window.NAIA_VISIT_API && window.NAIA_VISIT_API.getGasUrl) return window.NAIA_VISIT_API.getGasUrl(); } catch (e) {}
+    try { if (typeof getGasDbUrl === 'function') { var u = getGasDbUrl(); if (u) return String(u).trim(); } } catch (e) {}
+    try { if (typeof DEFAULT_GAS_DB_URL !== 'undefined' && DEFAULT_GAS_DB_URL) return String(DEFAULT_GAS_DB_URL); } catch (e) {}
+    return '';
+  }
+  function readLocalVisits() {
+    try { if (window.NAIA_VISIT_API && window.NAIA_VISIT_API.readLocalVisits) return window.NAIA_VISIT_API.readLocalVisits(); } catch (e) {}
+    try { var a = JSON.parse(localStorage.getItem('naia_visits_local_v1') || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; }
+  }
+  function toIso(v) {
+    if (v == null || v === '') return '';
+    if (typeof v === 'number') { var d = new Date(v); return isNaN(d.getTime()) ? '' : d.toISOString(); }
+    var t = new Date(v);
+    return isNaN(t.getTime()) ? '' : t.toISOString();
+  }
+  function normalizeRow(r) {
+    if (Array.isArray(r)) {
+      return { id: String(r[0] || ''), ts: toIso(r[1]), path: String(r[2] || '/'), referrer: String(r[3] || ''), channel: String(r[4] || 'other'), device: String(r[5] || 'pc'), sessionId: String(r[6] || ''), duration: Number(r[7] || 0) };
+    }
+    if (!r || typeof r !== 'object') return null;
+    var ts = toIso(r.ts || r.timestamp || r.time || r.date);
+    if (!ts) return null;
+    return {
+      id: String(r.id || ''),
+      ts: ts,
+      path: String(r.path || '/'),
+      referrer: String(r.referrer || ''),
+      channel: String(r.channel || 'other'),
+      device: String(r.device || 'pc'),
+      sessionId: String(r.sessionId || r.session_id || ''),
+      duration: Number(r.duration || r.duration_sec || 0)
+    };
+  }
+
+  function fetchGasVisits() {
+    return new Promise(function (resolve) {
+      var url = getGasUrl();
+      if (!url) { resolve({ ok: false, rows: [], error: 'no-url' }); return; }
+      var ctrl = null, timer = null;
+      try {
+        if (typeof AbortController !== 'undefined') { ctrl = new AbortController(); timer = setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, GAS_TIMEOUT_MS); }
+        var sep = url.indexOf('?') >= 0 ? '&' : '?';
+        var reqUrl = url + sep + 'action=get_visit_stats&days=800&_=' + Date.now();
+        fetch(reqUrl, { method: 'GET', signal: ctrl ? ctrl.signal : undefined, headers: { 'Accept': 'application/json' } })
+          .then(function (res) { return res.json(); })
+          .then(function (data) {
+            if (timer) clearTimeout(timer);
+            if (data && data.status === 'ok' && Array.isArray(data.visits)) {
+              var rows = data.visits.map(normalizeRow).filter(Boolean);
+              resolve({ ok: true, rows: rows, error: '' });
+            } else {
+              resolve({ ok: false, rows: [], error: (data && data.code) ? String(data.code) : 'no-visits-field' });
+            }
+          })
+          .catch(function (e) {
+            if (timer) clearTimeout(timer);
+            resolve({ ok: false, rows: [], error: String((e && e.name) || (e && e.message) || e) });
+          });
+      } catch (e) {
+        if (timer) clearTimeout(timer);
+        resolve({ ok: false, rows: [], error: String(e) });
+      }
+    });
+  }
+
+  function mergeVisits(remote, local) {
+    var seen = {}, out = [];
+    function add(v, src) {
+      var n = normalizeRow(v); if (!n) return;
+      if (!n.id) n.id = (n.sessionId || 'na') + '|' + n.ts;
+      if (seen[n.id]) return;
+      seen[n.id] = true; n.source = src; out.push(n);
+    }
+    (remote || []).forEach(function (v) { add(v, 'gas'); });
+    (local || []).forEach(function (v) { add(v, 'local'); });
+    return out;
+  }
+
+  function mixedAdded(merged, remoteCount) { return merged.length > remoteCount; }
+
+  // ---------------------------------------------------------------- aggregate
+  function computeStats(visits, period, now) {
+    var sod = startOfDay(now);
+    var d7 = addDays(sod, -6), d30 = addDays(sod, -29);
+    var monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+    var total = 0, today = 0, last7 = 0, month = 0, durAllSum = 0, durAllN = 0;
+    var filtered = [];
+    var i, v, d, du;
+    for (i = 0; i < visits.length; i++) {
+      v = visits[i]; d = new Date(v.ts); if (isNaN(d.getTime())) continue;
+      total++;
+      if (d >= sod) today++;
+      if (d >= d7) last7++;
+      if (d >= monthStart) month++;
+      du = Number(v.duration) || 0;
+      if (du > 0) { durAllSum += du; durAllN++; }
+      var keep = period === 'all' ? true : period === 'today' ? d >= sod : period === '7d' ? d >= d7 : d >= d30;
+      if (keep) filtered.push(v);
+    }
+    var durSum = 0, durN = 0;
+    for (i = 0; i < filtered.length; i++) { du = Number(filtered[i].duration) || 0; if (du > 0) { durSum += du; durN++; } }
+    var avgDur = durN ? durSum / durN : 0;
+    var avgDurAll = durAllN ? durAllSum / durAllN : 0;
+
+    // 일간(또는 오늘 시간대별) 추이
+    var daily = [], dailyNote = '';
+    if (period === 'today') {
+      var hourMap = {};
+      for (i = 0; i < filtered.length; i++) { var hd = new Date(filtered[i].ts); if (!isNaN(hd.getTime())) hourMap[hd.getHours()] = (hourMap[hd.getHours()] || 0) + 1; }
+      for (var h = 0; h < 24; h++) daily.push({ label: pad2(h) + '시', count: hourMap[h] || 0 });
+      dailyNote = '오늘 24시간 시간대별';
+    } else {
+      var start = period === '7d' ? d7 : period === '30d' ? d30 : null;
+      if (!start) {
+        var minT = null;
+        for (i = 0; i < visits.length; i++) { var t = new Date(visits[i].ts).getTime(); if (!isNaN(t) && (minT === null || t < minT)) minT = t; }
+        start = minT !== null ? startOfDay(new Date(minT)) : sod;
+        if ((sod - start) / 86400000 > 89) { start = addDays(sod, -89); dailyNote = '최근 90일 표시 (전체 기간 중)'; }
+        else dailyNote = '전체 기간 일별';
+      } else {
+        dailyNote = period === '7d' ? '최근 7일 일별' : '최근 30일 일별';
+      }
+      var dayMap = {};
+      for (i = 0; i < filtered.length; i++) { var fd = new Date(filtered[i].ts); if (isNaN(fd.getTime())) continue; var kk = dayKey(fd); dayMap[kk] = (dayMap[kk] || 0) + 1; }
+      var cur = startOfDay(start), guard = 0;
+      while (cur <= sod && guard++ < 400) {
+        var key = dayKey(cur);
+        daily.push({ label: pad2(cur.getMonth() + 1) + '-' + pad2(cur.getDate()), fullKey: key, count: dayMap[key] || 0 });
+        cur = addDays(cur, 1);
+      }
+    }
+
+    // 월간 추이(최근 12개월)
+    var monthly = [];
+    var monthMap = {};
+    for (i = 0; i < visits.length; i++) { var md = new Date(visits[i].ts); if (isNaN(md.getTime())) continue; var mk = monthKey(md); monthMap[mk] = (monthMap[mk] || 0) + 1; }
+    for (var m = 11; m >= 0; m--) {
+      var mDate = new Date(now.getFullYear(), now.getMonth() - m, 1);
+      var mKey = monthKey(mDate);
+      monthly.push({ label: String(mDate.getFullYear()).slice(2) + '.' + pad2(mDate.getMonth() + 1), fullKey: mKey, count: monthMap[mKey] || 0 });
+    }
+
+    // 페이지뷰 순위
+    var pageMap = {};
+    for (i = 0; i < filtered.length; i++) {
+      var p = String(filtered[i].path || '/');
+      if (!pageMap[p]) pageMap[p] = { path: p, count: 0, durSum: 0, durN: 0 };
+      var pm = pageMap[p]; pm.count++;
+      du = Number(filtered[i].duration) || 0; if (du > 0) { pm.durSum += du; pm.durN++; }
+    }
+    var pages = Object.keys(pageMap).map(function (k) {
+      var o = pageMap[k];
+      return { path: o.path, count: o.count, share: filtered.length ? o.count / filtered.length : 0, avgDuration: o.durN ? o.durSum / o.durN : 0 };
+    });
+    pages.sort(function (a, b) { return b.count - a.count || (a.path < b.path ? -1 : a.path > b.path ? 1 : 0); });
+    var topPages = pages.slice(0, 10);
+
+    // 유입 경로 · 기기
+    var chMap = {}; CHANNELS.forEach(function (c) { chMap[c.key] = 0; });
+    var dvMap = {}; DEVICES.forEach(function (x) { dvMap[x.key] = 0; });
+    for (i = 0; i < filtered.length; i++) {
+      var ck = String(filtered[i].channel || 'other'); if (!(ck in chMap)) ck = 'other';
+      chMap[ck]++;
+      var dk = String(filtered[i].device || 'pc'); if (!(dk in dvMap)) dk = 'pc';
+      dvMap[dk]++;
+    }
+    var channels = CHANNELS.map(function (c) { return { key: c.key, label: c.label, color: c.color, count: chMap[c.key], share: filtered.length ? chMap[c.key] / filtered.length : 0 }; });
+    var devices = DEVICES.map(function (x) { return { key: x.key, label: x.label, color: x.color, count: dvMap[x.key], share: filtered.length ? dvMap[x.key] / filtered.length : 0 }; });
+
+    return {
+      total: total, today: today, last7: last7, month: month,
+      filteredCount: filtered.length, filtered: filtered,
+      avgDur: avgDur, avgDurAll: avgDurAll, durN: durN,
+      daily: daily, dailyNote: dailyNote, monthly: monthly,
+      topPages: topPages, pagesAll: pages, channels: channels, devices: devices
+    };
+  }
+
+  // --------------------------------------------------------------- chart util
+  var centerTextPlugin = {
+    id: 'vsCenterText',
+    afterDraw: function (chart, args, opts) {
+      if (!opts || !opts.text) return;
+      var ctx = chart.ctx; var area = chart.chartArea; if (!area) return;
+      var cx = (area.left + area.right) / 2, cy = (area.top + area.bottom) / 2;
+      ctx.save();
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#e2e8f0'; ctx.font = '700 15px "Noto Sans KR", Inter, sans-serif';
+      ctx.fillText(String(opts.text), cx, cy - 7);
+      ctx.fillStyle = '#94a3b8'; ctx.font = '500 10px "Noto Sans KR", Inter, sans-serif';
+      ctx.fillText(String(opts.sub || ''), cx, cy + 11);
+      ctx.restore();
+    }
+  };
+
+  function destroyChart(key) {
+    if (state.charts[key]) { try { state.charts[key].destroy(); } catch (e) {} state.charts[key] = null; }
+  }
+  function ensureChartJs() {
+    if (window.Chart) return Promise.resolve(true);
+    if (ensureChartJs._p) return ensureChartJs._p;
+    ensureChartJs._p = new Promise(function (resolve) {
+      var s = document.createElement('script');
+      s.src = 'https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js';
+      s.async = true;
+      s.onload = function () { resolve(!!window.Chart); };
+      s.onerror = function () { ensureChartJs._p = null; resolve(false); };
+      document.head.appendChild(s);
+    });
+    return ensureChartJs._p;
+  }
+
+  var BASE_TOOLTIP = { backgroundColor: 'rgba(2,6,23,0.95)', borderColor: 'rgba(0,210,255,0.35)', borderWidth: 1, titleColor: '#e2e8f0', bodyColor: '#cbd5e1', padding: 10 };
+
+  function renderTrend(s) {
+    var canvas = el('vsChartTrend'); if (!canvas) return;
+    destroyChart('trend');
+    var isDay = state.gran === 'day';
+    var series = isDay ? s.daily : s.monthly;
+    var cap = el('vsTrendCaption');
+    if (cap) cap.textContent = isDay ? ('일간 · ' + s.dailyNote) : '월간 · 최근 12개월 월별';
+    if (!window.Chart) { setNote('vsTrendNote', '차트 라이브러리(Chart.js)를 불러오지 못해 추이 차트를 표시할 수 없습니다.'); return; }
+    var labels = series.map(function (x) { return x.label; });
+    var data = series.map(function (x) { return x.count; });
+    var dataset = isDay
+      ? { label: '조회수', data: data, borderColor: '#00D2FF', backgroundColor: 'rgba(0,210,255,0.16)', fill: true, tension: 0.35, pointRadius: data.length > 40 ? 0 : 2.5, pointHoverRadius: 5, pointBackgroundColor: '#00D2FF', borderWidth: 2 }
+      : { label: '조회수', data: data, backgroundColor: 'rgba(0,210,255,0.62)', hoverBackgroundColor: 'rgba(0,210,255,0.88)', borderRadius: 6, borderSkipped: false, maxBarThickness: 42 };
+    var cfg = {
+      type: isDay ? 'line' : 'bar',
+      data: { labels: labels, datasets: [dataset] },
+      options: {
+        responsive: true, maintainAspectRatio: false, animation: { duration: 250 },
+        interaction: { mode: 'index', intersect: false },
+        plugins: { legend: { display: false }, tooltip: Object.assign({}, BASE_TOOLTIP, { callbacks: { label: function (c) { return ' 조회수 ' + fmtNum(c.parsed.y) + '건'; } } }) },
+        scales: {
+          x: { ticks: { color: '#94a3b8', maxRotation: 0, autoSkip: true, maxTicksLimit: 14, font: { size: 10 } }, grid: { display: false } },
+          y: { beginAtZero: true, ticks: { color: '#94a3b8', precision: 0, font: { size: 10 } }, grid: { color: 'rgba(148,163,184,0.12)' } }
+        }
+      }
+    };
+    try { state.charts.trend = new window.Chart(canvas.getContext('2d'), cfg); setNote('vsTrendNote', ''); }
+    catch (e) { setNote('vsTrendNote', '차트 렌더링 오류: ' + ((e && e.message) || e)); }
+  }
+
+  function renderPagesChart(s) {
+    var canvas = el('vsChartPages'); if (!canvas) return;
+    destroyChart('pages');
+    if (!window.Chart) { setNote('vsPagesNote', '차트 라이브러리를 불러오지 못해 순위 표만 표시합니다.'); return; }
+    var tp = s.topPages;
+    if (!tp.length) { setNote('vsPagesNote', '선택한 기간에 조회 기록이 없습니다.'); destroyChart('pages'); return; }
+    var cfg = {
+      type: 'bar',
+      data: {
+        labels: tp.map(function (p) { return p.path; }),
+        datasets: [{ label: '조회수', data: tp.map(function (p) { return p.count; }), backgroundColor: 'rgba(0,210,255,0.55)', hoverBackgroundColor: 'rgba(0,210,255,0.85)', borderRadius: 5, maxBarThickness: 22 }]
+      },
+      options: {
+        indexAxis: 'y', responsive: true, maintainAspectRatio: false, animation: { duration: 250 },
+        plugins: {
+          legend: { display: false },
+          tooltip: Object.assign({}, BASE_TOOLTIP, { callbacks: { label: function (c) { var p = tp[c.dataIndex]; return ' 조회수 ' + fmtNum(p.count) + '건 · 비중 ' + (p.share * 100).toFixed(1) + '% · 평균 체류 ' + fmtDur(p.avgDuration); } } })
+        },
+        scales: {
+          x: { beginAtZero: true, ticks: { color: '#94a3b8', precision: 0, font: { size: 10 } }, grid: { color: 'rgba(148,163,184,0.12)' } },
+          y: { ticks: { color: '#cbd5e1', font: { size: 10 } }, grid: { display: false } }
+        }
+      }
+    };
+    try { state.charts.pages = new window.Chart(canvas.getContext('2d'), cfg); setNote('vsPagesNote', ''); }
+    catch (e) { setNote('vsPagesNote', '차트 렌더링 오류: ' + ((e && e.message) || e)); }
+  }
+
+  function renderChannelChart(s) {
+    var canvas = el('vsChartChannel'); if (!canvas) return;
+    destroyChart('channel');
+    if (!window.Chart) { setNote('vsChannelNote', '차트 라이브러리를 불러오지 못해 표만 표시합니다.'); return; }
+    var cfg = {
+      type: 'doughnut',
+      data: { labels: s.channels.map(function (c) { return c.label; }), datasets: [{ data: s.channels.map(function (c) { return c.count; }), backgroundColor: s.channels.map(function (c) { return c.color; }), borderColor: '#0f172a', borderWidth: 2, hoverOffset: 6 }] },
+      plugins: [centerTextPlugin],
+      options: {
+        responsive: true, maintainAspectRatio: false, cutout: '62%', animation: { duration: 250 },
+        plugins: {
+          legend: { display: false },
+          vsCenterText: { text: fmtNum(s.filteredCount), sub: '조회수' },
+          tooltip: Object.assign({}, BASE_TOOLTIP, { callbacks: { label: function (c) { var it = s.channels[c.dataIndex]; return ' ' + it.label + ' ' + fmtNum(it.count) + '건 (' + (it.share * 100).toFixed(1) + '%)'; } } })
+        }
+      }
+    };
+    try { state.charts.channel = new window.Chart(canvas.getContext('2d'), cfg); setNote('vsChannelNote', ''); }
+    catch (e) { setNote('vsChannelNote', '차트 렌더링 오류: ' + ((e && e.message) || e)); }
+  }
+
+  function renderDeviceChart(s) {
+    var canvas = el('vsChartDevice'); if (!canvas) return;
+    destroyChart('device');
+    if (!window.Chart) { setNote('vsDeviceNote', '차트 라이브러리를 불러오지 못해 목록만 표시합니다.'); return; }
+    var cfg = {
+      type: 'doughnut',
+      data: { labels: s.devices.map(function (d) { return d.label; }), datasets: [{ data: s.devices.map(function (d) { return d.count; }), backgroundColor: s.devices.map(function (d) { return d.color; }), borderColor: '#0f172a', borderWidth: 2, hoverOffset: 6 }] },
+      plugins: [centerTextPlugin],
+      options: {
+        responsive: true, maintainAspectRatio: false, cutout: '62%', animation: { duration: 250 },
+        plugins: {
+          legend: { display: false },
+          vsCenterText: { text: fmtNum(s.filteredCount), sub: '방문' },
+          tooltip: Object.assign({}, BASE_TOOLTIP, { callbacks: { label: function (c) { var it = s.devices[c.dataIndex]; return ' ' + it.label + ' ' + fmtNum(it.count) + '건 (' + (it.share * 100).toFixed(1) + '%)'; } } })
+        }
+      }
+    };
+    try { state.charts.device = new window.Chart(canvas.getContext('2d'), cfg); setNote('vsDeviceNote', ''); }
+    catch (e) { setNote('vsDeviceNote', '차트 렌더링 오류: ' + ((e && e.message) || e)); }
+  }
+
+  // --------------------------------------------------------------- rendering
+  function renderKpis(s, now) {
+    var pLabel = PERIOD_LABELS[state.period];
+    var a, b;
+    a = el('vsKpiTotal'); if (a) a.textContent = fmtNum(s.total);
+    b = el('vsKpiTotalSub'); if (b) b.textContent = '선택 기간(' + pLabel + ') ' + fmtNum(s.filteredCount) + '건 · ' + fmtPct(s.filteredCount, s.total);
+    a = el('vsKpiToday'); if (a) a.textContent = fmtNum(s.today);
+    b = el('vsKpiTodaySub'); if (b) b.textContent = pad2(now.getMonth() + 1) + '/' + pad2(now.getDate()) + ' 기준 · 이번 달 ' + fmtNum(s.month) + '건';
+    a = el('vsKpi7d'); if (a) a.textContent = fmtNum(s.last7);
+    b = el('vsKpi7dSub'); if (b) b.textContent = '일평균 ' + (s.last7 / 7).toFixed(1) + '건';
+    a = el('vsKpiMonth'); if (a) a.textContent = fmtNum(s.month);
+    b = el('vsKpiMonthSub'); if (b) b.textContent = '일평균 ' + (s.month / Math.max(1, now.getDate())).toFixed(1) + '건 (' + now.getDate() + '일 경과)';
+    a = el('vsKpiAvgDur'); if (a) a.textContent = fmtDur(s.avgDur);
+    b = el('vsKpiAvgDurSub'); if (b) b.textContent = '선택 기간 ' + fmtNum(s.durN) + '건 기록 · 전체 평균 ' + fmtDur(s.avgDurAll);
+  }
+
+  function renderPeriodButtons() {
+    var root = el('tab-visits'); if (!root) return;
+    var btns = root.querySelectorAll('[data-vs-period]');
+    for (var i = 0; i < btns.length; i++) {
+      var b = btns[i];
+      var on = b.getAttribute('data-vs-period') === state.period;
+      b.classList.toggle('bg-cyan-500', on);
+      b.classList.toggle('text-slate-950', on);
+      b.classList.toggle('font-extrabold', on);
+      b.classList.toggle('text-slate-300', !on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+  }
+  function renderGranButtons() {
+    var root = el('tab-visits'); if (!root) return;
+    var btns = root.querySelectorAll('[data-vs-gran]');
+    for (var i = 0; i < btns.length; i++) {
+      var b = btns[i];
+      var on = b.getAttribute('data-vs-gran') === state.gran;
+      b.classList.toggle('bg-cyan-500', on);
+      b.classList.toggle('text-slate-950', on);
+      b.classList.toggle('font-extrabold', on);
+      b.classList.toggle('text-slate-300', !on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+  }
+
+  function renderBadge() {
+    var badge = el('vsModeBadge'), chip = el('vsSampleChip'), detail = el('vsModeDetail');
+    if (badge) {
+      if (state.mode === 'real') {
+        badge.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-extrabold border bg-emerald-500/20 text-emerald-300 border-emerald-500/40';
+        badge.textContent = '● 실시간 집계 연결됨';
+      } else {
+        badge.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-extrabold border bg-amber-500/20 text-amber-300 border-amber-500/40';
+        badge.textContent = '미리보기 샘플 데이터 (실제 집계 연동 전)';
+      }
+    }
+    if (chip) { if (state.mode === 'sample') chip.classList.remove('hidden'); else chip.classList.add('hidden'); }
+    if (detail) detail.textContent = state.detailText || '';
+  }
+
+  function renderTables(s) {
+    var tb = el('vsPagesTableBody');
+    if (tb) {
+      if (!s.topPages.length) {
+        tb.innerHTML = '<tr><td colspan="5" class="py-6 text-center text-slate-500">선택한 기간에 조회 기록이 없습니다.</td></tr>';
+      } else {
+        tb.innerHTML = s.topPages.map(function (p, i) {
+          var rankCls = i === 0 ? 'bg-amber-500/25 text-amber-300 border-amber-500/40' : 'bg-slate-800 text-slate-300 border-slate-700';
+          return '<tr class="border-t border-slate-800/80 hover:bg-slate-800/40">' +
+            '<td class="py-2 pr-2 align-middle"><span class="inline-flex w-6 h-6 items-center justify-center rounded-lg border text-[10px] font-extrabold ' + rankCls + '">' + (i + 1) + '</span></td>' +
+            '<td class="py-2 pr-2 align-middle"><code class="text-[11px] text-cyan-200 break-all">' + esc(p.path) + '</code></td>' +
+            '<td class="py-2 pr-2 text-right align-middle font-bold text-white whitespace-nowrap">' + fmtNum(p.count) + '건</td>' +
+            '<td class="py-2 pr-2 text-right align-middle whitespace-nowrap"><div class="flex items-center justify-end gap-1.5"><span class="text-slate-300">' + (p.share * 100).toFixed(1) + '%</span><span class="hidden sm:inline-block w-14 h-1.5 rounded-full bg-slate-800 overflow-hidden"><span class="block h-full bg-cyan-400" style="width:' + Math.min(100, p.share * 100).toFixed(1) + '%"></span></span></div></td>' +
+            '<td class="py-2 text-right align-middle text-slate-300 whitespace-nowrap">' + fmtDur(p.avgDuration) + '</td>' +
+            '</tr>';
+        }).join('');
+      }
+    }
+    var cb = el('vsChannelTableBody');
+    if (cb) {
+      cb.innerHTML = s.channels.map(function (c) {
+        return '<tr class="border-t border-slate-800/80 hover:bg-slate-800/40">' +
+          '<td class="py-1.5 pr-2 align-middle"><span class="inline-block w-2.5 h-2.5 rounded-full mr-1.5 align-middle" style="background:' + c.color + '"></span><span class="align-middle text-slate-200">' + esc(c.label) + '</span></td>' +
+          '<td class="py-1.5 pr-2 text-right align-middle font-bold text-white whitespace-nowrap">' + fmtNum(c.count) + '건</td>' +
+          '<td class="py-1.5 text-right align-middle text-slate-300 whitespace-nowrap">' + (c.share * 100).toFixed(1) + '%</td>' +
+          '</tr>';
+      }).join('');
+    }
+    var dl = el('vsDeviceLegend');
+    if (dl) {
+      dl.innerHTML = s.devices.map(function (d) {
+        return '<div class="space-y-1">' +
+          '<div class="flex items-center justify-between text-xs"><span class="flex items-center gap-1.5 text-slate-200"><span class="inline-block w-2.5 h-2.5 rounded-full" style="background:' + d.color + '"></span>' + esc(d.label) + '</span>' +
+          '<span class="font-bold text-white">' + fmtNum(d.count) + '건 <span class="text-slate-400 font-normal">(' + (d.share * 100).toFixed(1) + '%)</span></span></div>' +
+          '<div class="h-1.5 rounded-full bg-slate-800 overflow-hidden"><span class="block h-full rounded-full" style="width:' + Math.min(100, d.share * 100).toFixed(1) + '%;background:' + d.color + '"></span></div>' +
+          '</div>';
+      }).join('');
+    }
+  }
+
+  function updateExportLabel() {
+    var lbl = el('vsExportPeriodLabel');
+    if (lbl) lbl.textContent = PERIOD_LABELS[state.period];
+  }
+
+  function renderAll() {
+    if (!state.loaded) return;
+    var now = new Date();
+    var s = computeStats(state.visits, state.period, now);
+    state.stats = s;
+    state.statsNow = now;
+    renderBadge();
+    renderKpis(s, now);
+    renderPeriodButtons();
+    renderGranButtons();
+    ensureChartJs().then(function () {
+      if (!state.loaded || !state.stats) return;
+      var cur = state.stats;
+      renderTrend(cur); renderPagesChart(cur); renderChannelChart(cur); renderDeviceChart(cur);
+      renderTables(cur);
+    });
+    renderTables(s);
+    updateExportLabel();
+    var u = el('vsUpdatedAt');
+    if (u) u.textContent = '마지막 갱신 ' + hhmmss(state.updatedAt || now);
+  }
+
+  function setLoadingUi(loading) {
+    var rb = el('vsRefreshBtn');
+    if (rb) { rb.disabled = !!loading; rb.innerHTML = loading ? '<i class="fa-solid fa-spinner fa-spin"></i> 불러오는 중' : '<i class="fa-solid fa-rotate"></i> 새로고침'; }
+    var st = el('vsLoadState');
+    if (st) { st.textContent = loading ? '방문 통계를 불러오는 중입니다...' : ''; if (loading) st.classList.remove('hidden'); else st.classList.add('hidden'); }
+  }
+
+  function loadAll() {
+    if (state.loading) return Promise.resolve();
+    state.loading = true;
+    setLoadingUi(true);
+    var local = readLocalVisits();
+    state.localCount = local.length;
+    return fetchGasVisits().then(function (g) {
+      state.gas = { ok: g.ok, count: g.rows.length, error: g.error || '' };
+      var remoteCount = g.ok ? g.rows.length : 0;
+      // 실시간 집계 전환 기준: NAIA_VISITS 시트/API(get_visit_stats) 데이터가 1건 이상일 때
+      if (remoteCount > 0) {
+        var merged = mergeVisits(g.rows, local);
+        state.mode = 'real';
+        state.visits = merged;
+        var parts = ['NAIA_VISITS 시트 ' + fmtNum(remoteCount) + '건'];
+        if (mixedAdded(merged, remoteCount)) parts.push('이 브라우저 로컬 수집 ' + fmtNum(merged.length - remoteCount) + '건');
+        state.detailText = '실시간 집계 연결됨 — ' + parts.join(' + ') + ' (중복 제거 후 ' + fmtNum(merged.length) + '건)';
+      } else {
+        state.mode = 'sample';
+        state.visits = buildSampleVisits();
+        state.detailText = 'NAIA_VISITS 시트·API 데이터가 아직 0건이라 화면 구성용 샘플 데이터를 표시 중입니다. '
+          + (local.length ? ('방문 수집기는 동작 중 — 이 브라우저 로컬 수집 ' + fmtNum(local.length) + '건은 저장됐고, ') : '')
+          + 'GAS에 gas_visits_patch.gs(get_visit_stats)가 적용되어 시트에 방문이 쌓이면 자동으로 실시간 집계로 전환됩니다.'
+          + (g.ok ? '' : ' (GAS 조회: ' + g.error + ')');
+      }
+      state.updatedAt = new Date();
+      state.loaded = true;
+      state.loading = false;
+      setLoadingUi(false);
+      renderAll();
+    }).catch(function (e) {
+      state.loading = false;
+      setLoadingUi(false);
+      state.mode = 'sample';
+      state.visits = buildSampleVisits();
+      state.detailText = '통계를 불러오지 못해 샘플 데이터를 표시 중입니다. (' + ((e && e.message) || e) + ')';
+      state.updatedAt = new Date();
+      state.loaded = true;
+      renderAll();
+    });
+  }
+
+  // ------------------------------------------------------------ GA4 settings
+  function setGa4Status(kind, msg) {
+    var st = el('vsGa4Status'); if (!st) return;
+    if (kind === 'ok') st.className = 'text-[11px] text-emerald-300';
+    else if (kind === 'err') st.className = 'text-[11px] text-rose-300';
+    else st.className = 'text-[11px] text-slate-400';
+    st.textContent = msg;
+  }
+  function refreshGa4Status() {
+    var cfg = loadCfg();
+    var id = cfg.ga4Id || '';
+    if (id) setGa4Status('ok', '저장된 GA4 측정 ID: ' + id + ' — 새로고침 시 gtag.js가 자동 로드됩니다.');
+    else setGa4Status('info', '저장된 측정 ID가 없어 외부 분석 스크립트(gtag.js)를 전혀 불러오지 않습니다.');
+  }
+  function saveGa4Config() {
+    var inp = el('vsGa4IdInput');
+    var val = inp ? String(inp.value || '').trim().toUpperCase() : '';
+    if (val && !GA4_RE.test(val)) {
+      setGa4Status('err', 'GA4 측정 ID 형식이 올바르지 않습니다. G- 뒤에 영문 대문자·숫자 6자 이상이어야 합니다. (예: G-ABCD1234E5)');
+      return;
+    }
+    var cfg = loadCfg();
+    cfg.ga4Id = val;
+    cfg.updatedAt = new Date().toISOString();
+    var okLocal = saveCfg(cfg);
+    publishNaiaConfig(cfg);
+    // GAS NAIA_CONFIG 시트와도 연계 (실패해도 로컬 저장은 유지, 조용히 무시)
+    try {
+      if (typeof postToGasDb === 'function') {
+        var p = postToGasDb({ action: 'saveConfig', key: 'naia_stats_config', value: { ga4Id: val, updatedAt: cfg.updatedAt } });
+        if (p && p.catch) p.catch(function () {});
+      }
+    } catch (e) {}
+    if (inp) inp.value = val;
+    if (!okLocal) { setGa4Status('err', '브라우저 저장소(localStorage)에 저장하지 못했습니다. 시크릿 모드·용량 제한을 확인하세요.'); return; }
+    if (val) {
+      setGa4Status('ok', '저장됨: ' + val + ' — localStorage · NAIA_CONFIG에 반영했고, gtag.js를 즉시 불러옵니다.');
+      try { if (window.NAIA_VISIT_API && window.NAIA_VISIT_API.loadGA4) window.NAIA_VISIT_API.loadGA4(); } catch (e) {}
+      toast('GA4 측정 ID가 저장되었습니다: ' + val, 'success');
+    } else {
+      setGa4Status('info', 'GA4 측정 ID를 비웠습니다. 외부 분석 스크립트를 불러오지 않습니다.');
+      toast('GA4 측정 ID가 비워졌습니다.', 'info');
+    }
+  }
+
+  // ------------------------------------------------------------ excel export
+  var _xlsxPromise = null;
+  function ensureXlsxLib() {
+    if (window.XLSX) return Promise.resolve(window.XLSX);
+    if (_xlsxPromise) return _xlsxPromise;
+    _xlsxPromise = new Promise(function (resolve, reject) {
+      try {
+        var s = document.createElement('script');
+        s.src = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
+        s.async = true;
+        s.onload = function () { if (window.XLSX) resolve(window.XLSX); else { _xlsxPromise = null; reject(new Error('XLSX 미로드')); } };
+        s.onerror = function () { _xlsxPromise = null; reject(new Error('SheetJS CDN 오류')); };
+        document.head.appendChild(s);
+      } catch (e) { _xlsxPromise = null; reject(e); }
+    });
+    return _xlsxPromise;
+  }
+  function setExportStatus(msg) { var e = el('vsExportStatus'); if (e) e.textContent = msg || ''; }
+
+  function buildExportModel() {
+    var s = state.stats || computeStats(state.visits, state.period, new Date());
+    var now = state.statsNow || new Date();
+    var modeLabel = state.mode === 'real' ? '실시간 집계 (NAIA_VISITS 시트 / 로컬 수집)' : '미리보기 샘플 데이터 (실제 집계 연동 전)';
+    var pLabel = PERIOD_LABELS[state.period] || state.period;
+    var generated = kstString(new Date());
+    var stamp = dayKey(now).replace(/-/g, '');
+    var raw = (s.filtered || []).slice().sort(function (a, b) { return new Date(a.ts) - new Date(b.ts); });
+    var rawCut = raw.length > MAX_RAW_EXPORT;
+    if (rawCut) raw = raw.slice(0, MAX_RAW_EXPORT);
+
+    var summary = [
+      ['NAIA 방문·조회수 통계 요약'],
+      ['생성 시각(KST)', generated],
+      ['사이트 버전', VERSION_LABEL],
+      ['데이터 모드', modeLabel],
+      ['선택 기간', pLabel],
+      ['데이터 전체 건수', state.visits.length],
+      ['선택 기간 조회수', s.filteredCount],
+      [],
+      ['항목', '값', '비고'],
+      ['전체 누적 조회수', s.total, '전체 데이터 기준'],
+      ['오늘 조회수', s.today, '오늘(' + dayKey(now) + ') 기준'],
+      ['최근 7일 조회수', s.last7, '최근 7일 기준'],
+      ['이번 달 조회수', s.month, monthKey(now) + ' 기준'],
+      ['평균 체류시간(초)', Math.round(s.avgDur * 10) / 10, '선택 기간 · 체류시간 기록 ' + s.durN + '건 기준'],
+      ['전체 평균 체류시간(초)', Math.round(s.avgDurAll * 10) / 10, '전체 데이터 기준'],
+      [],
+      ['참고', '검색어·연령별·성별 통계는 브라우저/구글시트만으로 수집할 수 없어 GA4·Google Search Console·네이버 서치어드바이저 연동이 필요합니다.'],
+      ['원본방문로그', rawCut ? ('선택 기간 ' + raw.length + '건 중 앞 ' + MAX_RAW_EXPORT + '건만 수록') : (raw.length + '건 수록')]
+    ];
+    var dailyRows = [['날짜/시간대', '조회수', '비고']];
+    s.daily.forEach(function (d) { dailyRows.push([d.label, d.count, s.dailyNote]); });
+    var monthlyRows = [['월', '조회수']];
+    s.monthly.forEach(function (m) { monthlyRows.push([m.label, m.count]); });
+    var pageRows = [['순위', '경로', '조회수', '비중(%)', '평균 체류시간(초)']];
+    s.topPages.forEach(function (p, i) { pageRows.push([i + 1, p.path, p.count, Math.round(p.share * 1000) / 10, Math.round(p.avgDuration * 10) / 10]); });
+    var channelRows = [['채널', '건수', '비율(%)']];
+    s.channels.forEach(function (c) { channelRows.push([c.label, c.count, Math.round(c.share * 1000) / 10]); });
+    var deviceRows = [['기기', '건수', '비율(%)']];
+    s.devices.forEach(function (d) { deviceRows.push([d.label, d.count, Math.round(d.share * 1000) / 10]); });
+    var rawRows = [['id', '시각(KST)', '경로', '유입채널', '유입경로(referrer)', '기기', '세션ID', '체류시간(초)']];
+    var chLabel = {}; CHANNELS.forEach(function (c) { chLabel[c.key] = c.label; });
+    var dvLabel = {}; DEVICES.forEach(function (d) { dvLabel[d.key] = d.label; });
+    raw.forEach(function (v) {
+      rawRows.push([v.id || '', kstString(v.ts), v.path || '/', chLabel[v.channel] || v.channel || '기타', v.referrer || '', dvLabel[v.device] || v.device || 'PC', v.sessionId || '', Number(v.duration) || 0]);
+    });
+
+    return {
+      filename: 'NAIA_방문통계_' + stamp + '.xlsx',
+      csvFilename: 'NAIA_방문통계_' + stamp + '.csv',
+      stamp: stamp, generated: generated, modeLabel: modeLabel, pLabel: pLabel,
+      sheets: [
+        { name: '요약', rows: summary, cols: [22, 60, 50] },
+        { name: '일간추이', rows: dailyRows, cols: [14, 10, 32] },
+        { name: '월간추이', rows: monthlyRows, cols: [12, 10] },
+        { name: '페이지뷰순위', rows: pageRows, cols: [6, 40, 10, 10, 16] },
+        { name: '유입경로', rows: channelRows, cols: [14, 10, 10] },
+        { name: '기기별', rows: deviceRows, cols: [12, 10, 10] },
+        { name: '원본방문로그', rows: rawRows, cols: [26, 20, 30, 10, 40, 8, 22, 12] }
+      ]
+    };
+  }
+
+  function downloadXlsx() {
+    if (!state.loaded) { toast('통계 데이터를 아직 불러오지 않았습니다.', 'info'); return Promise.resolve(false); }
+    var btn = el('vsXlsxBtn');
+    var old = btn ? btn.innerHTML : '';
+    if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> 엑셀 생성 중...'; }
+    setExportStatus('엑셀(.xlsx) 파일을 생성하는 중입니다...');
+    return ensureXlsxLib().then(function (XLSX) {
+      var model = buildExportModel();
+      var wb = XLSX.utils.book_new();
+      model.sheets.forEach(function (sh) {
+        var ws = XLSX.utils.aoa_to_sheet(sh.rows);
+        if (sh.cols) ws['!cols'] = sh.cols.map(function (w) { return { wch: w }; });
+        XLSX.utils.book_append_sheet(wb, ws, sh.name);
+      });
+      XLSX.writeFile(wb, model.filename, { compression: true });
+      setExportStatus('✅ ' + model.filename + ' 생성 완료 (' + model.sheets.length + '개 시트)');
+      toast('엑셀 파일(' + model.filename + ')이 생성되었습니다.', 'success');
+      return true;
+    }).catch(function (e) {
+      setExportStatus('SheetJS(CDN)를 불러오지 못해 CSV 오프라인 파일로 대체 다운로드합니다.');
+      toast('엑셀 라이브러리 로드 실패 — CSV 파일로 대체합니다.', 'info');
+      try { downloadCsv(); } catch (e2) {}
+      return false;
+    }).then(function (r) {
+      if (btn) { btn.disabled = false; btn.innerHTML = old; }
+      return r;
+    });
+  }
+
+  function csvCell(v) {
+    var s = String(v == null ? '' : v);
+    if (/[",\r\n]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+    return s;
+  }
+  function downloadCsv() {
+    var model = buildExportModel();
+    var lines = [];
+    lines.push('NAIA 방문통계 (' + VERSION_LABEL + ') — CSV 오프라인 내보내기');
+    lines.push('생성 시각(KST),' + csvCell(model.generated));
+    lines.push('데이터 모드,' + csvCell(model.modeLabel));
+    lines.push('선택 기간,' + csvCell(model.pLabel));
+    model.sheets.forEach(function (sh) {
+      lines.push('');
+      lines.push('[' + sh.name + ']');
+      sh.rows.forEach(function (r) { lines.push(r.map(csvCell).join(',')); });
+    });
+    var text = '\ufeff' + lines.join('\r\n');
+    var blob = new Blob([text], { type: 'text/csv;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = model.csvFilename; a.style.display = 'none';
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { try { document.body.removeChild(a); URL.revokeObjectURL(url); } catch (e) {} }, 600);
+    setExportStatus('✅ ' + model.csvFilename + ' 생성 완료 (CSV 오프라인 폴백)');
+    return model;
+  }
+
+  // -------------------------------------------------------------------- bind
+  function bind() {
+    if (state.bound) return;
+    var root = el('tab-visits'); if (!root) return;
+    var i;
+    var pbtns = root.querySelectorAll('[data-vs-period]');
+    for (i = 0; i < pbtns.length; i++) {
+      (function (b) {
+        b.addEventListener('click', function () {
+          var p = b.getAttribute('data-vs-period');
+          if (PERIOD_LABELS[p]) { state.period = p; if (state.loaded) renderAll(); else renderPeriodButtons(); }
+        });
+      })(pbtns[i]);
+    }
+    var gbtns = root.querySelectorAll('[data-vs-gran]');
+    for (i = 0; i < gbtns.length; i++) {
+      (function (b) {
+        b.addEventListener('click', function () {
+          var g = b.getAttribute('data-vs-gran');
+          if (g === 'day' || g === 'month') { state.gran = g; if (state.loaded) renderAll(); else renderGranButtons(); }
+        });
+      })(gbtns[i]);
+    }
+    var rb = el('vsRefreshBtn'); if (rb) rb.addEventListener('click', function () { loadAll(); });
+    var xb = el('vsXlsxBtn'); if (xb) xb.addEventListener('click', function () { downloadXlsx(); });
+    var cb = el('vsCsvBtn'); if (cb) cb.addEventListener('click', function () { try { downloadCsv(); } catch (e) { setExportStatus('CSV 생성 오류: ' + ((e && e.message) || e)); } });
+    var sb = el('vsSaveGa4Btn'); if (sb) sb.addEventListener('click', saveGa4Config);
+    var gi = el('vsGa4IdInput');
+    if (gi) {
+      gi.value = loadCfg().ga4Id || '';
+      gi.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); saveGa4Config(); } });
+    }
+    refreshGa4Status();
+    renderGranButtons();
+    renderPeriodButtons();
+    state.bound = true;
+  }
+
+  function onShow() {
+    if (!state.bound) bind();
+    if (!state.loaded && !state.loading) {
+      loadAll();
+    } else if (state.loaded) {
+      try { requestAnimationFrame(function () { renderAll(); }); } catch (e) { renderAll(); }
+    }
+    // SheetJS 미리 로드(다운로드 클릭 즉시 생성). 실패해도 조용히 무시
+    try { ensureXlsxLib().catch(function () {}); } catch (e) {}
+  }
+
+  window.NAIA_VISIT_STATS = {
+    version: VERSION_LABEL,
+    onShow: onShow,
+    loadAll: loadAll,
+    refresh: loadAll,
+    renderAll: renderAll,
+    downloadXlsx: downloadXlsx,
+    downloadCsv: downloadCsv,
+    buildExportModel: buildExportModel,
+    computeStats: computeStats,
+    buildSampleVisits: buildSampleVisits,
+    getState: function () { return state; }
+  };
+
+  try {
+    publishNaiaConfig(loadCfg());
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind);
+    else bind();
+  } catch (e) {}
+})();
   </script>
 </body>
 </html>
