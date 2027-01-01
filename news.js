@@ -108,6 +108,18 @@ window.naiaNews = [
   "group": "health"
  },
  {
+  "url": "https://www.wakeupnews.co.kr/news/articleView.html?idxno=2198",
+  "title": "[건강생활] 나이가 들면서 생기는 어깨 통증",
+  "author": "윤태기",
+  "date": "2026.12.08 22:29",
+  "stamp": 1796736542,
+  "thumbnail": "https://cdn.wakeupnews.co.kr/news/photo/202612/2198_5400_514.jpg",
+  "summary": [
+   "겨울철 심해지는 노화성 어깨 통증 회전근개파열·오십견 구분하고 안전한 운동으로 관리해야. 기온 하강 시 근육 긴장으로 통증 악화시 관절 가동 줄인 등척성 운동 효"
+  ],
+  "group": "health"
+ },
+ {
   "url": "https://www.wakeupnews.co.kr/news/articleView.html?idxno=2195",
   "title": "[AI퍼스트] 대화하는 챗봇에서 행동하는 비서로, 메타 뮤즈가 여는 자율형 AI 에이전트 시대",
   "author": "고구환",
@@ -300,6 +312,18 @@ window.naiaNews = [
   "group": "food"
  },
  {
+  "url": "https://www.wakeupnews.co.kr/news/articleView.html?idxno=2009",
+  "title": "[AI퍼스트] 대한민국 AI 경쟁력(2), AI 패권의 사수 조건: 독자 파운데이션 모델 과 프론티어 AI의 투트랙 국가 전략",
+  "author": "고구환",
+  "date": "2026.10.12 12:12",
+  "stamp": 1791774764,
+  "thumbnail": "https://cdn.wakeupnews.co.kr/news/photo/202610/2009_5200_4024.png",
+  "summary": [
+   "글로벌 AI 기술 패권 경쟁이 국가 총력전 양상으로 치닫는 가운데 대한민국의 기술적 위상은 객관적 지표로 입증되고 있다. 지난 1년간 정부의 과감한 GPU 인프라"
+  ],
+  "group": "ai"
+ },
+ {
   "url": "https://www.wakeupnews.co.kr/news/articleView.html?idxno=2010",
   "title": "[AI퍼스트] 대한민국 AI 경쟁력(1) Frontier AI 확보와 독파모의 시너지: 사이버안보부터 K-문샷까지 AI 3강 도약의 국가적 전략",
   "author": "고구환",
@@ -310,6 +334,18 @@ window.naiaNews = [
    "글로벌 AI 패권 전쟁이 한층 격화되는 가운데 대한민국이 독자적인 파운데이션 모델을 확보하는 것은 단순한 기술 개발을 넘어 국가 생존을 위한 필수적 전략 과제이다"
   ],
   "group": "ai"
+ },
+ {
+  "url": "https://www.wakeupnews.co.kr/news/articleView.html?idxno=1945",
+  "title": "[기획연재 : 만화로 배우는 천자문 | 과거에서 배우는 삶의 지혜] 제29화 ‘뛰어난 인재와 치열한 경쟁’. 俊乂密勿(준예밀물)",
+  "author": "고구환",
+  "date": "2026.09.20 18:03",
+  "stamp": 1789895030,
+  "thumbnail": "https://cdn.wakeupnews.co.kr/news/photo/202609/1945_5119_3714.jpeg",
+  "summary": [
+   "우주의 문을 여는 천자문(千字文) 29번째 시간!이번 시간에는 훌륭한 사람들이 모여 나라를 튼튼하게 만드는 이야기와, 옛날 춘추전국시대의 치열했던 두뇌 싸움에 대"
+  ],
+  "group": "han"
  },
  {
   "url": "https://www.wakeupnews.co.kr/news/articleView.html?idxno=1906",
@@ -334,6 +370,18 @@ window.naiaNews = [
    "우주의 문을 여는 천자문(千字文) 27 번째 시간!우리가 사는 세상에는 수많은 영웅이 존재한다. 나라가 어려울 때 지혜와 용기를 내어 세상을 구한 사람들은 시간이"
   ],
   "group": "han"
+ },
+ {
+  "url": "https://www.wakeupnews.co.kr/news/articleView.html?idxno=1822",
+  "title": "[기획연재 | 노래로 즐기는 한국음식] 곰탕 이야기 – 세월을 끓여낸 따뜻한 위로의 진국",
+  "author": "고구환",
+  "date": "2026.08.17 21:54",
+  "stamp": 1786971243,
+  "thumbnail": "https://cdn.wakeupnews.co.kr/news/photo/202608/1822_4846_955.png",
+  "summary": [
+   "노래로 즐기는 한국음식. 스물여섯 번째 곰탕여름이 서서히 지나가고 있는 지금. 이열치열(以熱治熱)이라 했다. 올해 여름도 지독하게 무더워서 차가운 음식과 음료수를"
+  ],
+  "group": "food"
  },
  {
   "url": "https://www.wakeupnews.co.kr/news/articleView.html?idxno=1809",
