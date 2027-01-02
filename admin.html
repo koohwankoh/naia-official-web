@@ -1,9 +1,201 @@
 <!DOCTYPE html>
 <html lang="ko">
-<!-- NAIA v12.0.1(피클) — 방문·조회수 통계 대시보드 + 경량 방문 수집기 + GA4 동적 로더 (2027-01-01 빌드) -->
+<!-- NAIA v12.0.2(피클) — 로그인·세션·로그아웃 보안 강화(재입력 강제·탭 간 세션 동기화·단일 로그아웃 전파) (2027-01-02 빌드) -->
 <head>
-  <script src="/naia-session-v1010.js"></script>
   <meta charset="UTF-8" />
+  <!-- NAIA v12.0.2(피클): 로그인·세션 보안 — BroadcastChannel('naia_auth_sync_v1') + storage 핑-퐁 하이브리드 세션
+       (기존 /naia-session-v1010.js 대체 · HTML 내장). 로그인 상태는 메모리와 "현재 탭" sessionStorage에만 두며
+       localStorage에는 남기지 않는다. 같은 브라우저의 새 창/새 탭은 살아 있는 로그인 탭의 메모리 세션을
+       핑-퐁으로만 이어받고(비밀번호 미포함), 모든 탭/브라우저를 닫으면 자동 로그인되지 않는다.
+       어느 한 탭에서든 로그아웃하면 모든 창·탭이 즉시 로그아웃된다. -->
+  <script id="naia-session-v1202">
+  (() => {
+    'use strict';
+    const BC_NAME = 'naia_auth_sync_v1';
+    const SS_KEY = 'naia_auth_session_v1202';       // 현재 탭 sessionStorage 전용(새로고침 연속성용, 탭을 닫으면 소멸)
+    const LS_LOGOUT_NONCE = 'naia_auth_logout_nonce'; // 로그아웃 시각 신호(로그인 정보 아님)
+    const LS_PING = 'naia_auth_sync_ping';          // 새 탭 → 살아 있는 탭 동기화 요청 신호
+    const LS_PONG = 'naia_auth_sync_pong';          // BroadcastChannel 미지원 브라우저용 짧은 응답(1.5초 뒤 자동 삭제)
+    const LEGACY_KEYS = ['naia_browser_auth_1010', 'naia_browser_auth_tab_1010', 'naia_browser_auth_fallback_1010',
+      'naia_admin_session_v1', 'naia_current_member_v1', 'naia_saved_login_id'];
+    const WAIT_MS = 220;
+    const blank = () => ({ id: '', admin: null, member: null, updatedAt: 0 });
+    const listeners = new Set();
+    const uid = () => (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function')
+      ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2);
+    const valid = s => !!(s && typeof s.id === 'string' && s.id && typeof s.updatedAt === 'number' && s.updatedAt > 0 && (s.admin || s.member));
+    const readJSON = (store, key) => { try { return JSON.parse(store.getItem(key) || 'null'); } catch (_) { return null; } };
+    const writeJSON = (store, key, v) => { try { if (v == null) store.removeItem(key); else store.setItem(key, JSON.stringify(v)); } catch (_) {} };
+    const readLogoutNonce = () => { try { return Number(localStorage.getItem(LS_LOGOUT_NONCE) || '0') || 0; } catch (_) { return 0; } };
+    let state = blank(), ready = false, acquiring = null;
+    let lastLogoutTs = readLogoutNonce();
+    let bc = null;
+    try { if (typeof BroadcastChannel === 'function') bc = new BroadcastChannel(BC_NAME); } catch (_) { bc = null; }
+
+    function purgeLegacy() {
+      LEGACY_KEYS.forEach(k => {
+        try { localStorage.removeItem(k); } catch (_) {}
+        try { sessionStorage.removeItem(k); } catch (_) {}
+      });
+    }
+    const isFresh = s => valid(s) && (s.updatedAt || 0) >= lastLogoutTs;
+    function saveTabState() {
+      if (valid(state)) writeJSON(sessionStorage, SS_KEY, state);
+      else { try { sessionStorage.removeItem(SS_KEY); } catch (_) {} }
+    }
+    function emit() { listeners.forEach(fn => { try { fn(state); } catch (_) {} }); }
+    function newer(a, b) { if (!a) return b; if (!b) return a; return (b.updatedAt || 0) > (a.updatedAt || 0) ? b : a; }
+    function adoptState(next) {
+      if (!isFresh(next)) return;
+      if (valid(state) && state.id === next.id && (next.updatedAt || 0) < (state.updatedAt || 0)) return;
+      state = next; saveTabState(); emit();
+    }
+    function adoptBlank() {
+      const had = valid(state);
+      state = blank();
+      try { sessionStorage.removeItem(SS_KEY); } catch (_) {}
+      if (had) emit();
+    }
+    function handleLogout(ts) {
+      const t = Number(ts) || Date.now();
+      if (t > lastLogoutTs) lastLogoutTs = t;
+      try { localStorage.removeItem(LS_PONG); } catch (_) {}
+      adoptBlank();
+    }
+    function handleSyncState(next) {
+      if (acquiring) {
+        if (isFresh(next)) { acquiring.best = newer(acquiring.best, next); if (acquiring.wake) acquiring.wake(); }
+        return;
+      }
+      if (!ready) return;
+      if (valid(next)) adoptState(next); else adoptBlank();
+    }
+
+    if (bc) bc.onmessage = ({ data }) => {
+      if (!data || typeof data !== 'object') return;
+      if (data.type === 'PING') {
+        if (ready && isFresh(state)) { try { bc.postMessage({ type: 'PONG', reqId: data.reqId, state }); } catch (_) {} }
+      } else if (data.type === 'PONG') {
+        if (acquiring && data.reqId === acquiring.reqId) handleSyncState(data.state);
+      } else if (data.type === 'STATE') {
+        handleSyncState(data.state);
+      } else if (data.type === 'LOGOUT') {
+        handleLogout(data.ts);
+      }
+    };
+
+    window.addEventListener('storage', e => {
+      if (!e) return;
+      if (e.key === LS_LOGOUT_NONCE && e.newValue != null) { handleLogout(e.newValue); return; }
+      if (e.key === LS_PONG && e.newValue) {
+        try {
+          const m = JSON.parse(e.newValue);
+          if (m && acquiring && m.reqId === acquiring.reqId) handleSyncState(m.state);
+        } catch (_) {}
+        return;
+      }
+      if (e.key === LS_PING && e.newValue && ready && isFresh(state)) {
+        try {
+          const m = JSON.parse(e.newValue);
+          if (m && m.reqId) {
+            const payload = JSON.stringify({ reqId: m.reqId, state });
+            try {
+              localStorage.setItem(LS_PONG, payload);
+              setTimeout(() => { try { if (localStorage.getItem(LS_PONG) === payload) localStorage.removeItem(LS_PONG); } catch (_) {} }, 1500);
+            } catch (_) {}
+            if (bc) { try { bc.postMessage({ type: 'PONG', reqId: m.reqId, state }); } catch (_) {} }
+          }
+        } catch (_) {}
+      }
+    });
+
+    window.addEventListener('pageshow', e => {
+      if (e && e.persisted) { // bfcache 복원: 그 사이 다른 탭에서 로그아웃했는지 확인
+        lastLogoutTs = Math.max(lastLogoutTs, readLogoutNonce());
+        if (valid(state) && (state.updatedAt || 0) < lastLogoutTs) handleLogout(lastLogoutTs);
+        else if (valid(state)) saveTabState();
+      }
+    });
+
+    async function acquire() {
+      purgeLegacy();
+      try { localStorage.removeItem(LS_PONG); } catch (_) {}
+      lastLogoutTs = Math.max(lastLogoutTs, readLogoutNonce());
+      const navEntry = (typeof performance !== 'undefined' && performance.getEntriesByType)
+        ? performance.getEntriesByType('navigation')[0] : null;
+      const navType = navEntry && navEntry.type;
+      // 1) 같은 탭 새로고침만 sessionStorage 연속성 허용 (브라우저 재시작·닫힌 탭 복원·새 창은 해당 없음)
+      if (navType === 'reload') {
+        const sess = readJSON(sessionStorage, SS_KEY);
+        if (isFresh(sess)) { state = sess; ready = true; emit(); return; }
+      }
+      // 2) window.opener 폴백 (같은 출처에서 window.open으로 열린 창)
+      try {
+        if (window.opener && !window.opener.closed) {
+          const openerApi = window.opener.NAIA_SESSION;
+          const os = openerApi && typeof openerApi.get === 'function' ? openerApi.get() : null;
+          if (isFresh(os)) { state = os; saveTabState(); ready = true; emit(); return; }
+        }
+      } catch (_) {}
+      // 3) 살아 있는 다른 탭에 핑 → 퐁(메모리 세션, 비밀번호 없음)으로 이어받기
+      const reqId = uid();
+      acquiring = { reqId, best: null, wake: null };
+      const wait = new Promise(resolve => {
+        let done = false;
+        const finish = () => { if (done) return; done = true; resolve(); };
+        acquiring.wake = finish;
+        setTimeout(finish, WAIT_MS);
+      });
+      if (bc) { try { bc.postMessage({ type: 'PING', reqId }); } catch (_) {} }
+      try { localStorage.setItem(LS_PING, JSON.stringify({ reqId, ts: Date.now() })); } catch (_) {}
+      await wait;
+      const got = acquiring ? acquiring.best : null;
+      acquiring = null;
+      // 동기화 신호 키는 남기지 않는다(로그인 정보가 아니라 신호지만 localStorage를 깨끗하게 유지)
+      try { const pm = JSON.parse(localStorage.getItem(LS_PONG) || 'null'); if (pm && pm.reqId === reqId) localStorage.removeItem(LS_PONG); } catch (_) {}
+      try { const qm = JSON.parse(localStorage.getItem(LS_PING) || 'null'); if (qm && qm.reqId === reqId) localStorage.removeItem(LS_PING); } catch (_) {}
+      state = isFresh(got) ? got : blank();
+      saveTabState();
+      ready = true;
+      emit();
+    }
+
+    function update(patch) {
+      try { localStorage.removeItem(LS_PONG); } catch (_) {}
+      const base = valid(state) ? state : blank();
+      const now = Math.max(Date.now(), lastLogoutTs + 1);
+      const next = { ...base, ...patch, updatedAt: now };
+      next.id = (next.admin || next.member) ? (base.id || uid()) : '';
+      if (valid(next)) {
+        state = next; saveTabState();
+        if (bc) { try { bc.postMessage({ type: 'STATE', state }); } catch (_) {} }
+      } else {
+        state = blank();
+        try { sessionStorage.removeItem(SS_KEY); } catch (_) {}
+        if (bc) { try { bc.postMessage({ type: 'STATE', state: blank() }); } catch (_) {} }
+      }
+      return state;
+    }
+    function logout() {
+      const ts = Math.max(Date.now(), lastLogoutTs + 1);
+      lastLogoutTs = ts;
+      state = blank();
+      try { sessionStorage.removeItem(SS_KEY); } catch (_) {}
+      try { localStorage.setItem(LS_LOGOUT_NONCE, String(ts)); localStorage.removeItem(LS_PONG); localStorage.removeItem(LS_PING); } catch (_) {}
+      purgeLegacy();
+      if (bc) { try { bc.postMessage({ type: 'LOGOUT', ts }); } catch (_) {} }
+    }
+
+    const initial = acquire();
+    window.NAIA_SESSION = {
+      ready: initial,
+      get: () => state,
+      update,
+      logout,
+      subscribe: fn => { listeners.add(fn); return () => listeners.delete(fn); }
+    };
+  })();
+  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>NAIA 나이아 | 엔인공지능연구소</title>
   <meta name="description" content="인공지능으로 사람의 지혜와 창의성을 확장하고 배움·창작·소통·가치를 실현합니다. NAIA의 AI 연구·교육·콘텐츠·개발 서비스를 만나보세요." />
@@ -818,7 +1010,7 @@
   <div id="view-landing" class="flex-1 flex flex-col">
     <!-- NAVIGATION BAR (MENU-DRIVEN ARCHITECTURE: www.koist.ai.kr STYLE) -->
     <header class="border-b border-blue-800/80 bg-[#0A2246] sticky top-0 z-40 shadow-lg text-white">
-      <!-- Row 1: NAIA CI Logo (left) & 로그인 / 회원가입 / 검색 / version 12.0.1(피클) (right, same height) -->
+      <!-- Row 1: NAIA CI Logo (left) & 로그인 / 회원가입 / 검색 / version 12.0.2(피클) (right, same height) -->
       <div class="bg-[#1D63DC] border-b border-white/15">
         <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-[68px] flex items-center justify-between gap-2 sm:gap-3">
           <!-- Logo -->
@@ -826,7 +1018,7 @@
             <span class="naia-header-logo-wrap"><img class="naia-header-logo-img" src="data:image/webp;base64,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" alt="NAIA 엔인공지능연구소 공식 로고" width="660" height="221" /></span>
           </a>
 
-          <!-- Right utility bar: exact order 로그인 / 회원가입 / 검색 돋보기 / version 12.0.1(피클) -->
+          <!-- Right utility bar: exact order 로그인 / 회원가입 / 검색 돋보기 / version 12.0.2(피클) -->
           <div id="naiaTopAuthControls" class="flex items-center justify-end gap-1.5 sm:gap-2 min-w-0">
             <button id="btnHeaderWrite" onclick="openAdminEditorShortcut()" class="hidden naia-writer-el px-2.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold transition text-xs flex items-center gap-1 shadow whitespace-nowrap">
               <i class="fa-solid fa-pen-nib"></i> <span class="hidden md:inline">글쓰기(CMS)</span>
@@ -850,7 +1042,7 @@
             <button type="button" class="naia-nav-icon w-9 h-9 rounded-lg bg-white/15 hover:bg-white/25 border border-white/25 text-white flex items-center justify-center transition" aria-label="기사 검색" title="기사 검색" onclick="document.getElementById('naiaArticleSearch').showModal()">
               <i class="fa-solid fa-magnifying-glass text-sm" aria-hidden="true"></i>
             </button>
-            <span class="hidden sm:inline-block ml-0.5 text-[11px] font-semibold text-blue-100 select-none whitespace-nowrap">version 12.0.1(피클)</span>
+            <span class="hidden sm:inline-block ml-0.5 text-[11px] font-semibold text-blue-100 select-none whitespace-nowrap">version 12.0.2(피클)</span>
             <button id="btnMobileMenu" type="button" aria-controls="mobileMenu" aria-expanded="false" onclick="toggleMobileMenu()" class="lg:hidden naia-nav-icon w-9 h-9 rounded-lg bg-slate-900/90 border border-slate-600 text-white hover:text-cyan-300 flex items-center justify-center transition" aria-label="메뉴 열기">
               <i class="fa-solid fa-bars text-base" id="iconMobileBars"></i>
             </button>
@@ -4388,11 +4580,11 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
           <form id="adminPwForm" autocomplete="off" class="space-y-4 max-w-md text-xs">
             <div>
               <label class="block font-medium text-slate-300 mb-1">현재 비밀번호 *</label>
-              <input type="password" id="curPw" required class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-white" autocomplete="current-password" placeholder="현재 비밀번호 입력" />
+              <input type="password" id="curPw" required class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-white" autocomplete="off" spellcheck="false" placeholder="현재 비밀번호 입력" />
             </div>
             <div>
               <label class="block font-medium text-slate-300 mb-1">신규 비밀번호 (8자 이상) *</label>
-              <input type="password" id="newPw" minlength="8" required class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-white" autocomplete="new-password" placeholder="새로운 안전한 비밀번호 입력" />
+              <input type="password" id="newPw" minlength="8" required class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-white" autocomplete="new-password" spellcheck="false" placeholder="새로운 안전한 비밀번호 입력" />
             </div>
             <div>
               <label class="block font-medium text-slate-300 mb-1">신규 비밀번호 확인 (한 번 더 입력) *</label>
@@ -4411,7 +4603,7 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
             <p class="text-[11px] text-amber-100 leading-relaxed">
               비밀번호가 저장되었습니다. 첫 번째로 입력하신 신규 비밀번호를 정확히 기억하고 계신지 한 번 더 입력해 확인해 주세요.
             </p>
-            <input type="password" id="adminPwMemoryInput" required autocomplete="new-password" placeholder="변경된 신규 비밀번호를 다시 입력" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-amber-500/40 text-white" />
+            <input type="password" id="adminPwMemoryInput" required autocomplete="new-password" spellcheck="false" placeholder="변경된 신규 비밀번호를 다시 입력" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-amber-500/40 text-white" />
             <div id="adminPwMemoryError" class="hidden text-rose-300 text-[11px] font-semibold"></div>
             <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs transition">
               새 비밀번호 기억 확인 완료
@@ -6466,6 +6658,51 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
         Object.keys(sessionStorage).filter(k => /^naia_(?:unlocked_|.*_unlocked$)/.test(k)).forEach(k => sessionStorage.removeItem(k));
       } catch (_) {}
     }
+    // ===== v12.0.2(피클): 로그인 입력값 보안 — 저장·자동완성 값 무시, 사용자가 직접 입력한 값만 인증에 사용 =====
+    const NAIA_AUTH_INPUT_IDS = ['loginId', 'loginPw', 'memLoginEmail', 'memLoginPw', 'aiAppsPinInput', 'memOldPw', 'memNewPw', 'memNewPwConfirm', 'memPwMemoryInput', 'adminPwMemoryInput'];
+    function naiaMarkTypedInput(el) {
+      try { if (el && el.id && NAIA_AUTH_INPUT_IDS.includes(el.id)) el.dataset.naiaTyped = '1'; } catch (_) {}
+    }
+    document.addEventListener('input', (e) => naiaMarkTypedInput(e.target), true);
+    document.addEventListener('change', (e) => naiaMarkTypedInput(e.target), true);
+    function naiaClearInputById(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      try { el.value = ''; delete el.dataset.naiaTyped; } catch (_) {}
+    }
+    function naiaClearAuthInputs() {
+      NAIA_AUTH_INPUT_IDS.forEach(naiaClearInputById);
+    }
+    function naiaRequireManuallyTyped(ids) {
+      let ok = true;
+      ids.forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (String(el.value || '') !== '' && el.dataset.naiaTyped !== '1') {
+          el.value = ''; delete el.dataset.naiaTyped; ok = false;
+        }
+      });
+      if (!ok) {
+        try { showToast('브라우저에 저장·자동 입력된 값은 사용할 수 없습니다. 아이디와 비밀번호를 직접 입력해 주세요.', 'error'); } catch (_) {}
+        const firstEmpty = ids.map(id => document.getElementById(id)).find(el => el && !el.value);
+        if (firstEmpty) setTimeout(() => { try { firstEmpty.focus(); } catch (_) {} }, 30);
+      }
+      return ok;
+    }
+    // v12.0.2(피클): 레거시 평문 관리자 비밀번호(naia_admin_pw)가 남아 있으면 확인용 해시(naia_admin_pw_hash)로 바꾸고 평문은 즉시 삭제한다.
+    (function migrateLegacyAdminPwPlaintext() {
+      try {
+        const plain = localStorage.getItem('naia_admin_pw');
+        if (!plain) return;
+        if (localStorage.getItem('naia_admin_pw_hash')) { localStorage.removeItem('naia_admin_pw'); return; }
+        Promise.resolve(typeof hashAdminPassword === 'function' ? hashAdminPassword(plain) : null).then(h => {
+          try {
+            if (h && !localStorage.getItem('naia_admin_pw_hash')) localStorage.setItem('naia_admin_pw_hash', h);
+            if (localStorage.getItem('naia_admin_pw_hash')) localStorage.removeItem('naia_admin_pw');
+          } catch (_) {}
+        }).catch(() => {});
+      } catch (_) {}
+    })();
     function saveAdminSession(id, userLabel, isDeputy) {
       const member = isDeputy && currentMember
         ? { id: currentMember.id || '', userId: currentMember.userId || '', email: currentMember.email || '' }
@@ -6514,6 +6751,7 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
       if (!isAdminLoggedIn && !currentMember && (oldAdmin || oldMember)) {
         clearNaiaPinUnlocks();
         _pendingAdminTarget = null;
+        try { naiaClearAuthInputs(); } catch (_) {}
         closeMemberAuthModal();
         closeAdminLoginModal();
       }
@@ -6554,20 +6792,19 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
     function openAdminLoginModal() {
       const err = document.getElementById('loginErrorMsg');
       if (err) err.classList.add('hidden');
+      try { document.getElementById('adminLoginForm')?.reset(); } catch (_) {}
+      naiaClearInputById('loginId');
+      naiaClearInputById('loginPw');
       const idEl = document.getElementById('loginId');
-      const pwEl = document.getElementById('loginPw');
-      if (idEl) idEl.value = '';
-      if (pwEl) pwEl.value = '';
       const m = document.getElementById('adminLoginModal');
       if (m) m.classList.remove('hidden');
       setTimeout(() => { if (idEl) idEl.focus(); }, 60);
     }
 
     function closeAdminLoginModal() {
-      const idEl = document.getElementById('loginId');
-      const pwEl = document.getElementById('loginPw');
-      if (idEl) idEl.value = '';
-      if (pwEl) pwEl.value = '';
+      try { document.getElementById('adminLoginForm')?.reset(); } catch (_) {}
+      naiaClearInputById('loginId');
+      naiaClearInputById('loginPw');
       const m = document.getElementById('adminLoginModal');
       if (m) m.classList.add('hidden');
     }
@@ -6583,6 +6820,7 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
 
     async function submitAdminLogin() {
       await NAIA_SESSION.ready;
+      if (!naiaRequireManuallyTyped(['loginId', 'loginPw'])) return;
       const id = (document.getElementById('loginId')?.value || '').trim();
       const pw = document.getElementById('loginPw')?.value || '';
       const err = document.getElementById('loginErrorMsg');
@@ -6599,8 +6837,7 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
         userLabel = 'pr_editor (홍보·미디어 관리자)';
       } else {
         if (err) err.classList.remove('hidden');
-        const pwEl = document.getElementById('loginPw');
-        if (pwEl) pwEl.value = '';
+        naiaClearInputById('loginPw');
         return;
       }
 
@@ -6631,6 +6868,10 @@ NAIA는 언제나 가장 앞선 자리에서 혁신의 표준을 세우고, 기�
       NAIA_SESSION.logout();
       updateMemberAuthUi();
       if (_adminIdleTimer) { clearTimeout(_adminIdleTimer); _adminIdleTimer = null; }
+      try { document.getElementById('adminLoginForm')?.reset(); } catch (_) {}
+      try { document.getElementById('memberLoginForm')?.reset(); } catch (_) {}
+      try { naiaClearAuthInputs(); } catch (_) {}
+      try { purgeSavedLoginId(); } catch (_) {}
       const idEl = document.getElementById('loginId');
       const pwEl = document.getElementById('loginPw');
       if (idEl) idEl.value = '';
@@ -9405,18 +9646,14 @@ function closeArticleModal() {
       }
     }
 
+    // v12.0.2(피클): 아이디·비밀번호 저장/자동복원 완전 폐지 — 남아 있는 저장 기록은 즉시 삭제한다.
     const savedLoginIdKey = 'naia_saved_login_id';
-    function readSavedLoginId() {
-      try { return localStorage.getItem(savedLoginIdKey) || ''; } catch (_) { return ''; }
+    function purgeSavedLoginId() {
+      try { localStorage.removeItem(savedLoginIdKey); sessionStorage.removeItem(savedLoginIdKey); } catch (_) {}
     }
-    function rememberLoginId() {
-      const control = document.getElementById('memRememberId');
-      if (!control) return;
-      try {
-        if (control.checked) localStorage.setItem(savedLoginIdKey, document.getElementById('memLoginEmail').value.trim());
-        else localStorage.removeItem(savedLoginIdKey);
-      } catch (_) {}
-    }
+    try { purgeSavedLoginId(); } catch (_) {}
+    function readSavedLoginId() { try { purgeSavedLoginId(); } catch (_) {} return ''; }
+    function rememberLoginId() { try { purgeSavedLoginId(); } catch (_) {} }
     function openAccountFromMenu() {
       closeMobileMenu();
       openMemberAuthModal();
@@ -9454,15 +9691,17 @@ function closeArticleModal() {
       if (!modal) return;
       updateMemberAuthUi();
       const title = document.getElementById('naiaAccountTitle');
+      // v12.0.2(피클): 누구를 막론하고 로그인 모달을 열 때마다 아이디·비밀번호 입력란을 무조건 비운다.
+      try { document.getElementById('memberLoginForm')?.reset(); } catch (_) {}
+      naiaClearInputById('memLoginEmail');
+      naiaClearInputById('memLoginPw');
       if (currentMember || isAdminLoggedIn) {
         title.textContent = '내 계정';
         document.getElementById('memberPwChangeForm')?.classList.add('hidden');
         document.getElementById('memberPwMemoryVerifyForm')?.classList.add('hidden');
       } else {
+        try { purgeSavedLoginId(); } catch (_) {}
         switchMemberAuthTab('login');
-        const savedId = readSavedLoginId();
-        document.getElementById('memLoginEmail').value = savedId;
-        document.getElementById('memRememberId').checked = Boolean(savedId);
       }
       modal.classList.remove('hidden');
       modal.classList.add('flex');
@@ -9472,6 +9711,9 @@ function closeArticleModal() {
     function closeMemberAuthModal() {
       const modal = document.getElementById('memberAuthModal');
       if (!modal) return;
+      try { document.getElementById('memberLoginForm')?.reset(); } catch (_) {}
+      naiaClearInputById('memLoginEmail');
+      naiaClearInputById('memLoginPw');
       modal.classList.add('hidden');
       modal.classList.remove('flex');
     }
@@ -9487,13 +9729,17 @@ function closeArticleModal() {
       idPanel.hidden = tab !== 'id';
       document.getElementById('naiaAccountTitle').textContent = ({login:'회원로그인', signup:'회원가입', forgot:'비밀번호찾기', id:'아이디찾기'})[tab] || '회원로그인';
       if (tab === 'id') {
-        const saved = readSavedLoginId();
-        document.getElementById('naiaSavedId').textContent = saved ? '이 브라우저에 저장한 아이디: ' + saved : '이 브라우저에 저장한 아이디가 없습니다.';
+        try { purgeSavedLoginId(); } catch (_) {}
+        document.getElementById('naiaSavedId').textContent = '보안 정책(v12.0.2)에 따라 이 브라우저에 아이디를 저장하지 않습니다.';
         loginForm?.classList.add('hidden');
         signupForm?.classList.add('hidden');
         return;
       }
       if (tab === 'login') {
+        // v12.0.2(피클): 로그인 화면으로 전환할 때마다 입력란을 비운다(저장·자동완성 기록 무시).
+        try { loginForm?.reset(); } catch (_) {}
+        naiaClearInputById('memLoginEmail');
+        naiaClearInputById('memLoginPw');
         if (loginForm) loginForm.classList.remove('hidden');
         if (signupForm) signupForm.classList.add('hidden');
         if (btnL) btnL.className = 'py-2 rounded-lg text-xs font-bold bg-cyan-500 text-slate-950 transition';
@@ -11146,6 +11392,7 @@ function closeArticleModal() {
         loginForm.parentNode.replaceChild(cloneL, loginForm);
         cloneL.addEventListener('submit', async (e) => {
           e.preventDefault();
+          if (!naiaRequireManuallyTyped(['memLoginEmail', 'memLoginPw'])) return;
           const identRaw = document.getElementById('memLoginEmail').value.trim();
           const ident = identRaw.toLowerCase();
           const pw = document.getElementById('memLoginPw').value;
@@ -11180,6 +11427,7 @@ function closeArticleModal() {
 
           const pwHash = await hashMemberPassword(pw);
           if (ident === 'admin' || ident === 'naia_admin') {
+            naiaClearInputById('memLoginPw');
             showToast('관리자 아이디 또는 비밀번호를 확인해 주세요.', 'error');
             return;
           }
@@ -11192,6 +11440,7 @@ function closeArticleModal() {
           await syncAllFromGasDb(false, AbortSignal.timeout(8000));
           const found = membersData.find(matchFn);
           if (!found) {
+            naiaClearInputById('memLoginPw');
             showToast('성함(또는 이메일) 또는 비밀번호가 올바르지 않습니다.', 'error');
             return;
           }
@@ -11576,11 +11825,11 @@ function closeArticleModal() {
       <form id="adminLoginForm" autocomplete="off" class="space-y-3.5" onsubmit="event.preventDefault(); submitAdminLogin();">
         <div>
           <label class="block font-medium text-slate-300 mb-1">관리자 아이디 (ID)</label>
-          <input type="text" id="loginId" autocomplete="off" required class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white focus:border-cyan-500 focus:outline-none transition text-xs font-mono" placeholder="관리자 아이디 입력" />
+          <input type="text" id="loginId" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-form-type="other" required class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white focus:border-cyan-500 focus:outline-none transition text-xs font-mono" placeholder="관리자 아이디 입력" />
         </div>
         <div>
           <label class="block font-medium text-slate-300 mb-1">비밀번호 (Password)</label>
-          <input type="password" id="loginPw" autocomplete="new-password" required class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white focus:border-cyan-500 focus:outline-none transition text-xs font-mono" placeholder="비밀번호를 입력하세요" />
+          <input type="password" id="loginPw" autocomplete="new-password" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-form-type="other" required class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white focus:border-cyan-500 focus:outline-none transition text-xs font-mono" placeholder="비밀번호를 입력하세요" />
         </div>
         <div id="loginErrorMsg" class="hidden text-rose-400 text-xs font-medium flex items-center gap-1.5">
           <i class="fa-solid fa-triangle-exclamation"></i> <span>아이디 또는 비밀번호가 올바르지 않습니다.</span>
@@ -11627,7 +11876,7 @@ function closeArticleModal() {
         본 AI 앱은 비밀번호를 부여받은 분만 이용할 수 있습니다. 관리자로부터 안내받으신 <strong>4자리 숫자 비밀번호</strong>를 입력해 주세요.
       </p>
       <form onsubmit="submitAiAppsPin(event)" class="space-y-3">
-        <input type="password" id="aiAppsPinInput" maxlength="4" inputmode="numeric" autocomplete="off" placeholder="••••"
+        <input type="password" id="aiAppsPinInput" maxlength="4" inputmode="numeric" autocomplete="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" placeholder="••••"
           class="w-full px-4 py-3 rounded-xl border-2 border-slate-300 focus:border-[#1D63DC] text-center text-xl font-extrabold tracking-[0.6em] text-slate-900 outline-none" />
         <p id="aiAppsPinError" class="hidden text-xs text-rose-600 font-bold text-center">비밀번호가 일치하지 않습니다. 다시 확인해 주세요.</p>
         <div class="flex items-center gap-2 pt-1">
@@ -11856,7 +12105,7 @@ function closeArticleModal() {
             </fieldset>
             <div id="naiaPasswordFields" class="pt-2 border-t border-slate-800 space-y-2">
               <div class="text-[11px] font-bold text-amber-300">비밀번호 변경 (변경 시에만 입력 · 2회 입력 후 기억 확인)</div>
-              <input id="memOldPw" type="password" autocomplete="current-password" placeholder="현재 비밀번호" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white" />
+              <input id="memOldPw" type="password" autocomplete="off" spellcheck="false" placeholder="현재 비밀번호" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white" />
               <input id="memNewPw" type="password" minlength="6" autocomplete="new-password" placeholder="새 비밀번호 (6자 이상)" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white" />
               <input id="memNewPwConfirm" type="password" minlength="6" autocomplete="new-password" placeholder="새 비밀번호 확인 (한 번 더 입력)" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white" />
             </div>
@@ -11867,18 +12116,17 @@ function closeArticleModal() {
           <form id="memberPwMemoryVerifyForm" onsubmit="verifyMemberChangedPwMemory(event)" autocomplete="off" class="hidden text-left p-3.5 rounded-xl bg-amber-950/50 border border-amber-500/50 space-y-2.5">
             <div class="text-xs font-bold text-amber-300"><i class="fa-solid fa-key mr-1"></i> 변경된 비밀번호 최종 기억 확인</div>
             <p class="text-[11px] text-amber-100 leading-relaxed">새 비밀번호가 저장되었습니다. 첫 번째로 입력하신 새 비밀번호를 정확히 기억하고 계신지 한 번 더 입력해 확인해 주세요.</p>
-            <input id="memPwMemoryInput" type="password" required autocomplete="new-password" placeholder="변경된 새 비밀번호를 다시 입력" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-amber-500/40 text-xs text-white" />
+            <input id="memPwMemoryInput" type="password" required autocomplete="new-password" spellcheck="false" placeholder="변경된 새 비밀번호를 다시 입력" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-amber-500/40 text-xs text-white" />
             <div id="memPwMemoryError" class="hidden text-[11px] text-rose-300 font-semibold"></div>
             <button type="submit" class="w-full py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs">새 비밀번호 기억 확인 완료</button>
           </form>
         </div>
 
         <div id="memberAuthTabsWrap" class="space-y-4">
-          <form id="memberLoginForm" class="space-y-4">
-            <div><label for="memLoginEmail" class="block text-sm mb-1">아이디</label><input id="memLoginEmail" type="text" autocomplete="username" required class="w-full px-3 py-3 rounded-lg bg-slate-950 border border-slate-600 text-white" /></div>
-            <div><label for="memLoginPw" class="block text-sm mb-1">비밀번호</label><input id="memLoginPw" type="password" autocomplete="current-password" required class="w-full px-3 py-3 rounded-lg bg-slate-950 border border-slate-600 text-white" /></div>
+          <form id="memberLoginForm" class="space-y-4" autocomplete="off">
+            <div><label for="memLoginEmail" class="block text-sm mb-1">아이디</label><input id="memLoginEmail" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-form-type="other" required class="w-full px-3 py-3 rounded-lg bg-slate-950 border border-slate-600 text-white" /></div>
+            <div><label for="memLoginPw" class="block text-sm mb-1">비밀번호</label><input id="memLoginPw" type="password" autocomplete="new-password" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-form-type="other" required class="w-full px-3 py-3 rounded-lg bg-slate-950 border border-slate-600 text-white" /></div>
             <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
-              <label class="flex items-center gap-2"><input id="memRememberId" type="checkbox" /> 아이디저장</label>
               <button type="button" onclick="switchMemberAuthTab('id')" class="text-cyan-300 underline">아이디찾기</button>
               <button type="button" onclick="switchMemberAuthTab('forgot')" class="text-cyan-300 underline">비밀번호찾기</button>
             </div>
@@ -12573,7 +12821,7 @@ function closeArticleModal() {
   <!-- v12.0.1(피클): 경량 방문 수집기 & GA4 동적 로더 (index.html · admin.html 공용) -->
   <script id="naia-visit-collector-v12">
 /* ============================================================================
- * NAIA v12.0.1(피클) — 경량 방문 수집기 & GA4 동적 로더 (index.html · admin.html 공용)
+ * NAIA v12.0.2(피클) — 경량 방문 수집기 & GA4 동적 로더 (index.html · admin.html 공용)
  *  - 페이지 로드 시 1회 방문 기록(경로/유입채널/기기/시각/세션ID)을
  *    localStorage('naia_visits_local_v1')에 누적하고 GAS로 action:'track_visit' 전송
  *  - 실패해도 조용히 무시 (팝업·콘솔 오류·로그인 동작 영향 0)
@@ -12586,7 +12834,7 @@ function closeArticleModal() {
   'use strict';
   if (window.NAIA_VISIT_API) return;
 
-  var VERSION_LABEL = '12.0.1(피클)';
+  var VERSION_LABEL = '12.0.2(피클)';
   var VISITS_KEY = 'naia_visits_local_v1';
   var CFG_KEY = 'naia_stats_config_v1';
   var SESSION_KEY = 'naia_visit_session_id';
@@ -12797,7 +13045,7 @@ function closeArticleModal() {
   <!-- v12.0.1(피클): 관리자 방문·조회수 통계 대시보드 -->
   <script id="naia-visit-stats-dashboard-v12">
 /* ============================================================================
- * NAIA v12.0.1(피클) — 관리자 「방문·조회수 통계」 대시보드 (admin.html · index.html 공용)
+ * NAIA v12.0.2(피클) — 관리자 「방문·조회수 통계」 대시보드 (admin.html · index.html 공용)
  *  - KPI 5종 · 기간 필터(오늘/7일/30일/전체) · Chart.js 차트 4종 · 순위/유입/기기 표
  *  - 데이터 소스: GAS get_visit_stats(NAIA_VISITS 시트) + localStorage(naia_visits_local_v1)
  *    0건이면 "미리보기 샘플 데이터(실제 집계 연동 전)" 배지와 함께 샘플 데이터를 표시
@@ -12808,7 +13056,7 @@ function closeArticleModal() {
   'use strict';
   if (window.NAIA_VISIT_STATS) return;
 
-  var VERSION_LABEL = 'v12.0.1(피클)';
+  var VERSION_LABEL = 'v12.0.2(피클)';
   var CFG_KEY = 'naia_stats_config_v1';
   var GA4_RE = /^G-[A-Z0-9]{6,}$/;
   var GAS_TIMEOUT_MS = 6000;
